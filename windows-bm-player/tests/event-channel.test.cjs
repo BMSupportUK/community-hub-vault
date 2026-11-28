@@ -24,3 +24,4 @@ test('daily feeds fill the gaps before and after an event',()=>{
  expect(rows[0].end).toBe(rows[1].start);expect(rows[2].start).toBe(rows[1].end);
 });
 test('ordinary provider listings remain untouched',()=>{const rows=[{title:'News 28/11',start:1,end:2}];expect(eventGuide('BBC One',rows,100)).toBe(rows);});
+test('channel list names drop dates',()=>{const {channelName}=require('../event-channel.cjs');expect(channelName('UK | Live Events 28/11/2026')).toBe('UK | Live Events');expect(channelName('Racing (Sat 28 Nov)')).toBe('Racing');expect(channelName('Sky Sports Main Event')).toBe('Sky Sports Main Event');});

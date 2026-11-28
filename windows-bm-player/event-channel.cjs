@@ -7,7 +7,10 @@ function eventChannel(name){
  const text=match[2].trim(),time=/(?:^|\s)([01]?\d|2[0-3]):([0-5]\d)(?=\s|$)/.exec(text);
  return {number:match[1],title:eventTitle(time?text.replace(time[0],' ').trim():text),hour:time?Number(time[1]):null,minute:time?Number(time[2]):null};
 }
-function channelLabel(name,row){const e=eventChannel(name);return e?e.number:(row+1)+'  '+name;}
+const DATE_ANY=new RegExp(DATE_TAIL.source.replace(/\\s\*\$$/,'').replace(/^\\s\*/,''),'gi');
+// Channel list never shows a date in the name; identity/playback keep the original name.
+function channelName(name){return String(name||'').replace(DATE_ANY,' ').replace(/\(\s*\)|\[\s*\]/g,' ').replace(/\s{2,}/g,' ').replace(/\s*[|·–-]\s*$/,'').trim();}
+function channelLabel(name,row){const e=eventChannel(name);return e?e.number:(row+1)+'  '+channelName(name);}
 function eventProgramme(name,now=Date.now()){
  const e=eventChannel(name);if(!e||!e.title||e.hour===null)return null;
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).map(p=>[p.type,p.value]));
@@ -32,4 +35,4 @@ function eventGuide(name,rows,now=Date.now()){
  if(at<to)out.push(gap(at,to));
  return out;
 }
-module.exports={eventChannel,channelLabel,eventProgramme,eventGuide};
+module.exports={channelName,eventChannel,channelLabel,eventProgramme,eventGuide};

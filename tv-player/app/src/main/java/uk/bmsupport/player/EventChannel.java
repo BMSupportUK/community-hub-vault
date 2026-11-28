@@ -11,7 +11,10 @@ final class EventChannel {
  private static final Pattern TIME=Pattern.compile("(?:^|\\s)([01]?\\d|2[0-3]):([0-5]\\d)(?=\\s|$)");
  private static final Pattern DATE_TAIL=Pattern.compile("\\s*(?:[|·–-]\\s*)?\\(?\\[?(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?[, ]+)?(?:\\d{1,2}[/.-]\\d{1,2}(?:[/.-]\\d{2,4})?|\\d{1,2}\\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\\s+\\d{4})?)\\]?\\)?\\s*$",Pattern.CASE_INSENSITIVE);
  static String title(String text){return DATE_TAIL.matcher(text).replaceFirst("").trim();}
- static String label(String name,int row){Matcher m=FEED.matcher(name);return m.matches()?m.group(1):(row+1)+"  "+name;}
+ private static final Pattern DATE_ANY=Pattern.compile(DATE_TAIL.pattern().replaceFirst("^\\\\s\\*","").replaceFirst("\\\\s\\*\\$$",""),Pattern.CASE_INSENSITIVE);
+ /** Channel list never shows a date in the name; identity/playback keep the original name. */
+ static String name(String name){return DATE_ANY.matcher(name).replaceAll(" ").replaceAll("\\(\\s*\\)|\\[\\s*\\]"," ").replaceAll("\\s{2,}"," ").replaceAll("\\s*[|·–-]\\s*$","").trim();}
+ static String label(String name,int row){Matcher m=FEED.matcher(name);return m.matches()?m.group(1):(row+1)+"  "+name(name);}
  static GuideGridView.Prog programme(String name,long now){
   Matcher m=FEED.matcher(name);if(!m.matches())return null;
   String text=m.group(2).trim();Matcher t=TIME.matcher(text);if(!t.find())return null;
