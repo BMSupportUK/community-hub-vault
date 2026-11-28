@@ -10,8 +10,15 @@ function eventChannel(name){
 const DATE_ANY=new RegExp(DATE_TAIL.source.replace(/\\s\*\$$/,'').replace(/^\\s\*/,''),'gi');
 // Channel list never shows a date in the name; identity/playback keep the original name.
 function channelName(name){return String(name||'').replace(DATE_ANY,' ').replace(/\(\s*\)|\[\s*\]/g,' ').replace(/\s{2,}/g,' ').replace(/\s*[|·–-]\s*$/,'').trim();}
-// A channel whose name is only a date (a provider day divider) is never listed as a channel.
-function dateOnly(name){const rest=String(name||'').replace(/^\s*\d{1,4}\s*\|/,'').replace(DATE_ANY,'').replace(/(?:today'?s?|live events?|events?)/gi,'').replace(/[\s|#*=_~·–:.,()\[\]-]+/g,'');DATE_ANY.lastIndex=0;return rest===''&&new RegExp(DATE_ANY.source,'i').test(String(name||''));}
+// A channel whose name is only a date (a provider day divider, e.g. "##### SATURDAY 28TH NOVEMBER #####") is never listed as a channel.
+const DAY_WORD=/\b(?:(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/gi;
+const DAY_NUM=/\b(?:\d{4}[\/.-]\d{1,2}[\/.-]\d{1,2}|\d{1,2}[\/.-]\d{1,2}(?:[\/.-]\d{2,4})?|\d{1,2}(?:st|nd|rd|th))\b/gi;
+const DAY_FILLER=/\b(?:today'?s?|tonight'?s?|tomorrow'?s?|live|events?|sports?|schedule|fixtures?|listings?|of|the|on|for|uk|gmt|bst|time|\d{1,2}:\d{2}|\d{1,4})\b/gi;
+function dateOnly(name){
+ const s=String(name||'').replace(/^\s*\d{1,4}\s*\|/,'');
+ if(!s.match(DAY_WORD)&&!s.match(DAY_NUM))return false;
+ return s.replace(DAY_NUM,' ').replace(DAY_WORD,' ').replace(DAY_FILLER,' ').replace(/[^\p{L}\p{N}]+/gu,'')==='';
+}
 function channelLabel(name,row){const e=eventChannel(name);return e?(e.title?e.number+'  '+e.title:e.number):(row+1)+'  '+channelName(name);}
 function eventProgramme(name,now=Date.now()){
  const e=eventChannel(name);if(!e||!e.title||e.hour===null)return null;

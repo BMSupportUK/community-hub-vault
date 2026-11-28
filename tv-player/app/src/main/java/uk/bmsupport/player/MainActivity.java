@@ -2506,7 +2506,8 @@ public class MainActivity extends Activity {
         synchronized (parsedLists) { Object[] hit = parsedLists.get(key); if (hit != null && stamp.equals(hit[0])) return (List<Item>) hit[1]; }
         JSONArray a = new JSONArray(cachedGet(kind, listActionFor(kind), ""));
         List<Item> l = new ArrayList<>(a.length());
-        for (int i = 0; i < a.length(); i++) { JSONObject o = a.optJSONObject(i); if (o != null) l.add(live ? liveItem(o) : itemFrom(kind, o, null, i)); }
+        // Provider day-divider rows (a channel named only a date) never reach any Live TV list.
+        for (int i = 0; i < a.length(); i++) { JSONObject o = a.optJSONObject(i); if (o == null || ("live".equals(kind) && EventChannel.dateOnly(o.optString("name")))) continue; l.add(live ? liveItem(o) : itemFrom(kind, o, null, i)); }
         l = java.util.Collections.unmodifiableList(l);
         // Stamp taken after reading so a list replaced mid-parse is re-read next time.
         String after = f.lastModified() + ":" + f.length() + ":" + SecureLogin.field(prefs, "user");
@@ -2543,6 +2544,7 @@ public class MainActivity extends Activity {
             String cid = base.category == null ? "" : base.category;
             String cn = catName.containsKey(cid) ? catName.get(cid) : "";
             if (hideAdult(cn)) continue;
+            if ("live".equals(kind) && EventChannel.dateOnly(base.name)) continue;
             Item it = base.copyAs(cn);
             everything.add(it);
             if (!cid.isEmpty()) { List<Item> g = groups.get(cid); if (g == null) groups.put(cid, g = new ArrayList<>()); g.add(it); }
@@ -2555,7 +2557,7 @@ public class MainActivity extends Activity {
 
     private List<Item> parseItems(String kind, JSONArray a, String category) throws Exception {
         List<Item> l = new ArrayList<>();
-        for (int i = 0; i < a.length(); i++) l.add(itemFrom(kind, a.getJSONObject(i), category, i));
+        for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); if ("live".equals(kind) && EventChannel.dateOnly(o.optString("name"))) continue; l.add(itemFrom(kind, o, category, i)); }
         return l;
     }
 

@@ -6,6 +6,7 @@ import {forScreen as safeText} from '../safe-error.cjs';
 import {LEVELS as BOOST_LEVELS,HIGH_NOTE,level as boostLevel,next as nextBoost} from '../sound-boost.cjs';
 import {LABELS as FEED_LABELS} from '../feed-status.cjs';
 import {isRadio,splitRadioChannels} from '../radio-channel.cjs';
+import {dateOnly} from '../event-channel.cjs';
 import {episodeTitle} from '../episode-title.cjs';
 import {VideoSurface} from './video-surface';
 import {PlayerControls,usePlayerControls} from './player-controls';
@@ -138,7 +139,7 @@ async function keepCatalogues(){const user=stateRef.current?.user;for(const k of
  const categories=navData.saved?navData.categories:orderCategories(navData.categories,state?.settings?.['category_order_'+kind]);
  const [shown,setShown]=useState(150);useEffect(()=>setShown(150),[kind,category,query,sort,data]);
  const grow=e=>{const t=e.currentTarget;if(t.scrollTop+t.clientHeight*3>t.scrollHeight)setShown(n=>n+150);};
- const items=orderBrowse(kind==='live'&&!navData.saved?filterLive(navData.items,category,query):navData.items.filter(i=>(category==='all'||i.category===category)&&i.name.toLowerCase().includes(query.toLowerCase())),kind,sort);
+ const items=orderBrowse(kind==='live'&&!navData.saved?filterLive(navData.items.filter(i=>!dateOnly(i.name)),category,query):navData.items.filter(i=>(category==='all'||i.category===category)&&i.name.toLowerCase().includes(query.toLowerCase())),kind,sort);
  useEffect(()=>{if(view!=='browse'||loading||kind==='live')return;const visible=data.saved?items:items.slice(0,shown);loadRatings(visible.filter(item=>!ratings[ratingKey(item)]));},[view,loading,kind,data,category,query,sort,shown]);
  async function preview(item){
   if(playingView)return;

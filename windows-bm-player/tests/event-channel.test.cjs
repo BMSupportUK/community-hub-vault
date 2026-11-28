@@ -27,3 +27,7 @@ test('ordinary provider listings remain untouched',()=>{const rows=[{title:'News
 test('channel list names drop dates',()=>{const {channelName}=require('../event-channel.cjs');expect(channelName('UK | Live Events 28/11/2026')).toBe('UK | Live Events');expect(channelName('Racing (Sat 28 Nov)')).toBe('Racing');expect(channelName('Sky Sports Main Event')).toBe('Sky Sports Main Event');});
 
 test('date-only channels are not listed',()=>{const {dateOnly}=require('../event-channel.cjs');expect(dateOnly('##### 28/11/2026 #####')).toBe(true);expect(dateOnly('Today\'s Live Events - Sat 28 Nov')).toBe(true);expect(dateOnly('08 | 09:30 FIA WEC')).toBe(false);expect(dateOnly('Sky Sports F1')).toBe(false);});
+
+test('provider day dividers in any wording are not listed',()=>{const {dateOnly}=require('../event-channel.cjs');
+ for(const n of ['##### SATURDAY 28TH NOVEMBER #####','Saturday 28th November 2026','00 | Sat 28th Nov','--- 2026-11-28 ---','Todays Live Events - Saturday 28/11','*** Sunday 29th November - UK Time ***'])expect(dateOnly(n)).toBe(true);
+ for(const n of ['08 | 09:30 FIA WEC','23 | WWE Crown Jewel | 17:00','12 | Toughman Contest | 12AM','19 | Manx ABC vs Merseyside 18:30 (Not guaranteed )','Super Sunday','NFL Sunday Ticket 08 |','Sky Sports Main Event'])expect(dateOnly(n)).toBe(false);});
