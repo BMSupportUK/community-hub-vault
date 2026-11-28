@@ -10,6 +10,8 @@ function eventChannel(name){
 const DATE_ANY=new RegExp(DATE_TAIL.source.replace(/\\s\*\$$/,'').replace(/^\\s\*/,''),'gi');
 // Channel list never shows a date in the name; identity/playback keep the original name.
 function channelName(name){return String(name||'').replace(DATE_ANY,' ').replace(/\(\s*\)|\[\s*\]/g,' ').replace(/\s{2,}/g,' ').replace(/\s*[|·–-]\s*$/,'').trim();}
+// A channel whose name is only a date (a provider day divider) is never listed as a channel.
+function dateOnly(name){const rest=String(name||'').replace(/^\s*\d{1,4}\s*\|/,'').replace(DATE_ANY,'').replace(/(?:today'?s?|live events?|events?)/gi,'').replace(/[\s|#*=_~·–:.,()\[\]-]+/g,'');DATE_ANY.lastIndex=0;return rest===''&&new RegExp(DATE_ANY.source,'i').test(String(name||''));}
 function channelLabel(name,row){const e=eventChannel(name);return e?(e.title?e.number+'  '+e.title:e.number):(row+1)+'  '+channelName(name);}
 function eventProgramme(name,now=Date.now()){
  const e=eventChannel(name);if(!e||!e.title||e.hour===null)return null;
@@ -35,4 +37,4 @@ function eventGuide(name,rows,now=Date.now()){
  if(at<to)out.push(gap(at,to));
  return out;
 }
-module.exports={channelName,eventChannel,channelLabel,eventProgramme,eventGuide};
+module.exports={dateOnly,channelName,eventChannel,channelLabel,eventProgramme,eventGuide};

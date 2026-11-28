@@ -6,7 +6,7 @@ import {isRadio} from '../radio-channel.cjs';
 import {ChannelName} from './channel-name';
 import {ChannelLogo} from './channel-logo';
 import guideAxis from '../guide-axis.cjs';
-import {channelLabel,eventGuide} from '../event-channel.cjs';
+import {channelLabel,eventGuide,dateOnly} from '../event-channel.cjs';
 
 // Live TV laid out like the Android/Amazon BM Player: preview top-left, programme info beside it with
 // Search TV / Voice search top right, a slim date row (◀ 24h / Now / 24h ▶ / Category pill) and the guide grid below.
@@ -35,7 +35,8 @@ const GuideRow=memo(function GuideRow({ch,n,on,rows,listed,start,now,axisWidth,g
    </div>;
 });
 
-export function LiveGuide({radioMode=false,onFull,maxScreens=1,onMulti,channels,categories,category,onCategory,allCount,selected,onPreview,onChoose,onReminder,onCatchup,reminders,isFavourite,onFavourite,playing,hidden,query,onQuery,onVoice,toast,epg,cache,feedLabel}){
+export function LiveGuide({radioMode=false,onFull,maxScreens=1,onMulti,channels:allChannels,categories,category,onCategory,allCount,selected,onPreview,onChoose,onReminder,onCatchup,reminders,isFavourite,onFavourite,playing,hidden,query,onQuery,onVoice,toast,epg,cache,feedLabel}){
+ const channels=allChannels.filter(ch=>!dateOnly(ch.name));
  const [start,setStart]=useState(slotOf(Date.now()));
  const [focus,setFocus]=useState(null); // {channel, programme}
  const [catOpen,setCatOpen]=useState(false);

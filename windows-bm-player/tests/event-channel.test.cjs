@@ -2,7 +2,7 @@ const {test,expect}=require('bun:test');
 const {channelLabel,eventProgramme,eventGuide}=require('../event-channel.cjs');
 test('numbered event lists the event name only',()=>{expect(channelLabel('08 | 09:30 FIA WEC (28/11/2026)',2)).toBe('08  FIA WEC');expect(channelLabel('02 |',2)).toBe('02');});
 test('ordinary channel keeps its existing label',()=>expect(channelLabel('Sky Sports F1',2)).toBe('3  Sky Sports F1'));
-test('leading time becomes today’s event start, not part of its title',()=>{const p=eventProgramme('08 | 09:30 FIA WEC ',Date.parse('2026-11-09T08:00:00Z'));expect(p.title).toBe('08  FIA WEC');expect(p.start).toBe(Date.parse('2026-11-09T09:30:00Z'));});
+test('leading time becomes today’s event start, not part of its title',()=>{const p=eventProgramme('08 | 09:30 FIA WEC ',Date.parse('2026-11-09T08:00:00Z'));expect(p.title).toBe('FIA WEC');expect(p.start).toBe(Date.parse('2026-11-09T09:30:00Z'));});
 test('trailing time preserves title numbers',()=>{const p=eventProgramme('18 | OKTAGON 97: Severino vs. Holzer 17:00',Date.parse('2026-11-09T08:00:00Z'));expect(p.title).toBe('OKTAGON 97: Severino vs. Holzer');expect(p.start).toBe(Date.parse('2026-11-09T17:00:00Z'));});
 test('UK summer start converts to UTC',()=>expect(eventProgramme('01 | 12:00 Trackside Live!',Date.parse('2026-07-01T08:00:00Z')).start).toBe(Date.parse('2026-07-01T11:00:00Z')));
 test('empty or untimed channels never invent programme times',()=>{expect(eventProgramme('21 | ')).toBeNull();expect(eventProgramme('07 | Live Cycling')).toBeNull();});
@@ -25,3 +25,5 @@ test('daily feeds fill the gaps before and after an event',()=>{
 });
 test('ordinary provider listings remain untouched',()=>{const rows=[{title:'News 28/11',start:1,end:2}];expect(eventGuide('BBC One',rows,100)).toBe(rows);});
 test('channel list names drop dates',()=>{const {channelName}=require('../event-channel.cjs');expect(channelName('UK | Live Events 28/11/2026')).toBe('UK | Live Events');expect(channelName('Racing (Sat 28 Nov)')).toBe('Racing');expect(channelName('Sky Sports Main Event')).toBe('Sky Sports Main Event');});
+
+test('date-only channels are not listed',()=>{const {dateOnly}=require('../event-channel.cjs');expect(dateOnly('##### 28/11/2026 #####')).toBe(true);expect(dateOnly('Today\'s Live Events - Sat 28 Nov')).toBe(true);expect(dateOnly('08 | 09:30 FIA WEC')).toBe(false);expect(dateOnly('Sky Sports F1')).toBe(false);});

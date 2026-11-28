@@ -5406,7 +5406,7 @@ public class MainActivity extends Activity {
             shownCh.clear(); requested.clear(); gen[0]++;
             java.util.Set<String> allowed = new java.util.HashSet<>(); for (String[] c : catRows) allowed.add(c[0]);
             boolean favTab = PhoneLiveRow.FAVOURITES.equals(cat[0]);
-            for (Item it : liveChannels) if (allowed.contains(it.category) && RadioChannel.inTvGuide(it.name, guideCategoryNames.get(it.category)) && (favTab ? isSaved("fav", it) : (cat[0].equals("*") || cat[0].equals(it.category)))) shownCh.add(it);
+            for (Item it : liveChannels) if (allowed.contains(it.category) && !EventChannel.dateOnly(it.name) && RadioChannel.inTvGuide(it.name, guideCategoryNames.get(it.category)) && (favTab ? isSaved("fav", it) : (cat[0].equals("*") || cat[0].equals(it.category)))) shownCh.add(it);
             // Stable sort: Womens Football rows sit above FA Player ones; everything else keeps provider order.
             java.util.Collections.sort(shownCh, (a, b) -> ChannelListOrder.compare(a.name, b.name));
             catBtn.setText((live ? "☰ Categories: " : "Category: ") + cat[1]);
