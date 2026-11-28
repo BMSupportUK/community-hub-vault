@@ -69,13 +69,21 @@ public class BackupPlayerActivity extends Activity {
     private final Runnable feedTick = new Runnable() {
         @Override public void run() {
             if (mp == null || isFinishing()) return;
-            feedStatus.progress(mp.getTime(), android.os.SystemClock.elapsedRealtime());
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (feedStatus.progress(mp.getTime(), now)) playbackRecovered();
             updateFeedNote();
             if (controlPlayer != null) controlPlayer.refresh();
             rideThrough();
             ui.postDelayed(this, 500);
         }
     };
+
+    /** A recovered clock/frame is evidence of playback even if VLC omitted its Playing event. */
+    private void playbackRecovered() {
+        reconnect.recovered();
+        ui.removeCallbacks(retryLive);
+        retryQueued = false;
+    }
 
     private void updateFeedNote() {
         if (mp == null || feedNote == null) return;
@@ -227,10 +235,8 @@ public class BackupPlayerActivity extends Activity {
                     started = true;
                     cuRetries = 0;
                     feedStatus.playing(android.os.SystemClock.elapsedRealtime());
+                    playbackRecovered();
                     feedNote.setVisibility(TextView.GONE);
-                    reconnect.recovered();
-                    ui.removeCallbacks(retryLive);
-                    retryQueued = false;
                     // After a catch up skip the sound stays off until the picture shows (waitPicture turns it on).
                     if (!hushing) applyBoost(); else try { mp.setVolume(0); } catch (Exception ignored) {}
                     ride.playing(android.os.SystemClock.elapsedRealtime());
@@ -246,7 +252,7 @@ public class BackupPlayerActivity extends Activity {
                     if (ev.getVoutCount() > 0) { vout = true; if (!hushing) ui.postDelayed(dropStill, 150); }
                     break;
                 case MediaPlayer.Event.TimeChanged:
-                    feedStatus.progress(ev.getTimeChanged(), android.os.SystemClock.elapsedRealtime());
+                    if (feedStatus.progress(ev.getTimeChanged(), android.os.SystemClock.elapsedRealtime())) playbackRecovered();
                     updateFeedNote();
                     break;
                 case MediaPlayer.Event.EncounteredError:
@@ -539,7 +545,8 @@ public class BackupPlayerActivity extends Activity {
 
     /** Adverts and picture/sound changes: reopen a frozen picture quietly, refresh the retry budget, keep the audio track. */
     private void rideThrough() {
-        if (mp == null || (!isLive() && !catchup()) || paused || retryQueued) return;
+        // Keep sampling while a retry is queued: a stream can recover before that timer fires.
+        if (mp == null || (!isLive() && !catchup()) || paused) return;
         long now = android.os.SystemClock.elapsedRealtime();
         if (ride.stable(now)) { errors = 0; ride.freezeReopens = 0; }
         if (now - lastSample < 1000) return;
@@ -550,6 +557,9 @@ public class BackupPlayerActivity extends Activity {
             org.videolan.libvlc.interfaces.IMedia.Stats st = media.getStats();
             media.release();
             if (st != null) { link.bytes(st.readBytes, st.demuxReadBytes, now); BufferBlame.pingMs = link.pingMs(); BufferBlame.channelKbps = link.kbps(); }
+            if (st != null && feedStatus.rendered(st.displayedPictures, st.decodedAudio, now)) playbackRecovered();
+            // A recovered stream must not be reopened by the stale retry timer.
+            if (retryQueued) return;
             if (radioStream() && st != null) {
                 // Audio-only radio never produces video frames; do not reopen it for a missing/frozen picture.
                 boolean noData = reconnect.noData(st.readBytes, -1, now);

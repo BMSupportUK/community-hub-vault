@@ -32,8 +32,28 @@ public final class BackupFeedStatusTest {
         BackupFeedStatus status = new BackupFeedStatus();
         status.reset(0); status.playing(0); status.buffering(20);
         assertTrue(status.stalled(true, true, 2000));
-        status.progress(3000, 2100);
+        status.progress(1000, 2050);
+        assertTrue(status.progress(3000, 2100));
         assertFalse(status.stalled(true, true, 2100));
+    }
+
+    @Test public void decodedPicturesClearBufferingWhenTheLiveClockDoesNotMove() {
+        BackupFeedStatus status = new BackupFeedStatus();
+        status.reset(0); status.playing(0); status.buffering(20);
+        status.progress(0, 1000);
+        status.rendered(20, 0, 2000);
+        assertTrue(status.stalled(true, true, 3000));
+        assertTrue(status.rendered(40, 0, 3100));
+        assertFalse(status.stalled(true, true, 3100));
+    }
+
+    @Test public void decodedSoundClearsBufferingForAudioOnlyStreams() {
+        BackupFeedStatus status = new BackupFeedStatus();
+        status.reset(0); status.playing(0); status.buffering(20);
+        status.rendered(0, 10, 1000);
+        assertTrue(status.stalled(true, true, 3000));
+        assertTrue(status.rendered(0, 20, 3100));
+        assertFalse(status.stalled(true, true, 3100));
     }
 
     @Test public void startupPauseAndReopenNeverInheritAStall() {

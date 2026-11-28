@@ -674,6 +674,13 @@ public class PlayerActivity extends Activity {
         feedNote.setVisibility(TextView.VISIBLE);
     }
 
+    /** Reconcile the notice with real playback, not just a possibly stale buffering callback. */
+    private void clearBufferingNotice() {
+        showFeed(FeedStatus.label(blackSent, false));
+        ui.removeCallbacks(showReconnectNote);
+        if (reconnectNote != null) reconnectNote.setVisibility(TextView.GONE);
+    }
+
     // Startup owns the refresh rate. Fresh playback only waits for its first picture.
     private android.view.View loadingCover;
     private boolean uncovered, firstFrame;
@@ -697,7 +704,13 @@ public class PlayerActivity extends Activity {
         loadingCover = cover;
         root.addView(cover, 1, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         player.setVolume(0f);
-        listen(new Player.Listener() { @Override public void onRenderedFirstFrame() { firstFrame = true; maybeUncover(); } });
+        listen(new Player.Listener() { @Override public void onRenderedFirstFrame() {
+            firstFrame = true;
+            // A late first frame also clears a previous black/buffering notice.
+            blackSent = false;
+            clearBufferingNotice();
+            maybeUncover();
+        } });
 
     }
 
@@ -744,14 +757,13 @@ public class PlayerActivity extends Activity {
                     if (stallStartedAt > 0) onStallEnded(now - stallStartedAt, reconnects > 0);
                     everReady = true; stallStartedAt = 0; reconnects = 0; lastStableAt = now;
                     if (player != null) surveySubtitles(player.getCurrentTracks());
-                    showFeed(FeedStatus.label(blackSent, false));
+                    clearBufferingNotice();
                     if ("live".equals(kind())) {
                         ui.removeCallbacks(cleanPlay); ui.postDelayed(cleanPlay, ChannelHealth.CLEAN_MS);
                         if (!blackArmed) { blackArmed = true; ui.postDelayed(blackCheck, ChannelHealth.BLACK_MS); }
                     }
                     // The periodic watch stays armed across READY and subsequent buffering.
                     ui.removeCallbacks(reopenStream); reconnectPending = false; bufferWatch.reset();
-                    { ui.removeCallbacks(showReconnectNote); if (reconnectNote != null) reconnectNote.setVisibility(TextView.GONE); }
                 } else if (s == Player.STATE_ENDED && "live".equals(kind())) {
                     // Live never really ends: the provider dropped the stream (picture and sound stop
                     // with no buffering sign). Record it and reopen the channel at now.
@@ -761,6 +773,10 @@ public class PlayerActivity extends Activity {
                     // buffering into the break; a plain provider restart outside adverts reopens at once.
                     reconnect(advertGrace() ? StreamRecovery.cushioned(recoveryName()) : true);
                 }
+            }
+            @Override public void onIsPlayingChanged(boolean playing) {
+                // Some recovered live feeds keep their old buffering state; actual playback wins.
+                if (playing) clearBufferingNotice();
             }
             @Override public void onPositionDiscontinuity(Player.PositionInfo o, Player.PositionInfo n, int reason) {
                 // A clock jump in the stream (typical at an advert break) is a switch, not a seek by the viewer.
@@ -1011,6 +1027,12 @@ public class PlayerActivity extends Activity {
     private final Runnable stallWatch = new Runnable() {
         @Override public void run() {
             if (player == null || isFinishing()) return;
+            if (player.getPlaybackState() == Player.STATE_READY && player.isPlaying()) {
+                // A missed state callback must not leave Buffering… over a playing picture.
+                androidx.media3.exoplayer.DecoderCounters counters = player.getVideoDecoderCounters();
+                if (blackSent && counters != null && counters.renderedOutputBufferCount > 0) blackSent = false;
+                clearBufferingNotice();
+            }
             if (reconnectPending && reopenForBuffer && player.getBufferedPosition() > reopenBufferedPosition) {
                 ui.removeCallbacks(reopenStream); reconnectPending=false;
                 { ui.removeCallbacks(showReconnectNote); if (reconnectNote != null) reconnectNote.setVisibility(TextView.GONE); }
