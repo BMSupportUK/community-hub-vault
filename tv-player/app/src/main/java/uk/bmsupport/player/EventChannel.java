@@ -14,6 +14,7 @@ final class EventChannel {
  private static final Pattern DATE_ANY=Pattern.compile(DATE_TAIL.pattern().replaceFirst("^\\\\s\\*","").replaceFirst("\\\\s\\*\\$$",""),Pattern.CASE_INSENSITIVE);
  /** Channel list never shows a date in the name; identity/playback keep the original name. */
  static String name(String name){return DATE_ANY.matcher(name).replaceAll(" ").replaceAll("\\(\\s*\\)|\\[\\s*\\]"," ").replaceAll("\\s{2,}"," ").replaceAll("\\s*[|·–-]\\s*$","").trim();}
+ static String listName(String name){String l=label(name,0);return FEED.matcher(name).matches()?l:name(name);}
  static String label(String name,int row){Matcher m=FEED.matcher(name);if(m.matches()){String t=title(TIME.matcher(m.group(2).trim()).replaceFirst(" ").trim());return t.isEmpty()?m.group(1):t;}return (row+1)+"  "+name(name);}
  static GuideGridView.Prog programme(String name,long now){
   Matcher m=FEED.matcher(name);if(!m.matches())return null;

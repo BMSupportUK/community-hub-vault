@@ -73,7 +73,7 @@ final class LiveDrawerOverlay {
             java.util.List<String> names = new java.util.ArrayList<>();
             int sel = 0;
             for (int i = 0; i < list[0].size(); i++) {
-                names.add(list[0].get(i).name);
+                names.add(EventChannel.listName(list[0].get(i).name));
                 if (currentId != null && currentId.equals(list[0].get(i).id)) sel = i;
             }
             drawer.showChannels(names, sel);
