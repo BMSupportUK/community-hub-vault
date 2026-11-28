@@ -380,8 +380,7 @@ public class GuideGridView extends View {
         // header
         fill.setColor(0xFF0F1A30); c.drawRect(0, 0, W, hh, fill);
         txt.setColor(0xFFF1F5F9); txt.setTextSize(15 * d); txt.setFakeBoldText(true);
-        java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.UK);
-        c.drawText(df.format(new java.util.Date(windowStart * 1000)), 10 * d, hh * 0.68f, txt);
+        // No date above the channel list: the corner stays empty.
         txt.setFakeBoldText(false);
         buildAxis(ch, gridW);
         txt.setTextSize(15 * d); txt.setFakeBoldText(false);

@@ -107,7 +107,7 @@ export function LiveGuide({radioMode=false,onFull,maxScreens=1,onMulti,channels:
    {channels.map(ch=><button key={ch.id} className={selected?.id===ch.id?'selected':''} onFocus={()=>setFocus({channel:ch,programme:null})} onClick={()=>pick(ch,null)}><ChannelLogo channel={ch}/><span>{ch.name}</span></button>)}
    {!channels.length&&<p className="empty">No radio stations found.</p>}
   </div>:<div className="lg-grid" ref={grid}>
-   <div className="lg-row lg-head" style={{width:axis.width+240}}><div className="lg-ch">{new Date(start).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</div><div className="lg-times">{axis.times.slice(0,-1).map(t=><span key={t} style={{left:axis.x(t)}}>{clock(t)}</span>)}</div></div>
+   <div className="lg-row lg-head" style={{width:axis.width+240}}><div className="lg-ch"></div><div className="lg-times">{axis.times.slice(0,-1).map(t=><span key={t} style={{left:axis.x(t)}}>{clock(t)}</span>)}</div></div>
    {channels.map((ch,n)=><GuideRow key={ch.id} ch={ch} n={n} on={selected?.id===ch.id} rows={guide[ch.id]} listed={list(ch.id)} start={start} now={now} axisWidth={axis.width} gridWidth={gridWidth} query={query} category={catName(ch.category)} reminderKey={reminderKeyFor(reminders,ch.id)} h={handlers}/>)}
    {!channels.length&&<p className="empty">No channels in {currentCat}.</p>}
   </div>}
