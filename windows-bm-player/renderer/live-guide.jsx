@@ -6,7 +6,7 @@ import {isRadio} from '../radio-channel.cjs';
 import {ChannelName} from './channel-name';
 import {ChannelLogo} from './channel-logo';
 import guideAxis from '../guide-axis.cjs';
-import {channelLabel,eventProgramme} from '../event-channel.cjs';
+import {channelLabel,eventGuide} from '../event-channel.cjs';
 
 // Live TV laid out like the Android/Amazon BM Player: preview top-left, programme info beside it with
 // Search TV / Voice search top right, a slim date row (◀ 24h / Now / 24h ▶ / Category pill) and the guide grid below.
@@ -50,7 +50,7 @@ export function LiveGuide({radioMode=false,onFull,maxScreens=1,onMulti,channels,
  // Update the clock/progress only; scrolling and elapsed time never request listings.
  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),60000);return()=>clearInterval(timer);},[]);
  useEffect(()=>{grid.current?.scrollTo(0,0);setFocus(null);},[category]);
- const list=id=>{const rows=guide[id]||[];if(rows.length)return rows;const event=eventProgramme(channels.find(ch=>ch.id===id)?.name,now);return event?[event]:[];};
+ const list=id=>eventGuide(channels.find(ch=>ch.id===id)?.name,guide[id]||[],now);
  const onAt=(id,t)=>list(id).find(p=>p.start<=t&&p.end>t);
  const nextAfter=(id,p)=>list(id).find(q=>q.start>=p.end);
  const shownCh=focus?.channel||selected;

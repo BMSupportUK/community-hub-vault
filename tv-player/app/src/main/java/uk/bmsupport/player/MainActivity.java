@@ -4990,7 +4990,7 @@ public class MainActivity extends Activity {
                         if (fixtures != null) { got = GuideListings.parse(fixtures, now); full = true; }
                         else try { got = GuideListings.parse(new JSONObject(Net.get(api("get_short_epg") + "&stream_id=" + it.id + "&limit=30")).optJSONArray("epg_listings"), now); } catch (Exception ignored) {}
                         if (got == null) return;
-                        final List<GuideGridView.Prog> res = got; final boolean gotFull = full;
+                        final List<GuideGridView.Prog> res = EventChannel.listings(it.name, got, now); final boolean gotFull = full || res != got;
                         ui.post(() -> {
                             if (guideFetchedAt.containsKey(it.id)) return; // the open guide already fetched it
                             long t = System.currentTimeMillis() / 1000;
@@ -5468,7 +5468,7 @@ public class MainActivity extends Activity {
                 Long covered = guideCoveredTo.get(it.id);
                 boolean fresh = c != null && at != null && (!GuideListings.stale(at, c, nowS, win, viewEnd, guideFullFetched.contains(it.id))
                         || (!c.isEmpty() && covered != null && viewEnd <= covered && nowS - at < GuideListings.REFRESH_SECS));
-                if (c != null) { if (!grid.loaded(r)) grid.setProgs(r, c); if (fresh) return; }
+                if (c != null) { if (!grid.loaded(r)) grid.setProgs(r, EventChannel.listings(it.name, c, nowS)); if (fresh) return; }
                 if (!requested.add(it.id)) return;
                 final int g = gen[0];
                 guideIo.execute(() -> {
@@ -5492,10 +5492,8 @@ public class MainActivity extends Activity {
                         ok = true; full0 = true;
                     } catch (Exception ignored) {}
                     }
-                    if (got.isEmpty()) {
-                        GuideGridView.Prog event = EventChannel.programme(it.name, now);
-                        if (event != null) { got.add(event); ok = true; full0 = true; }
-                    }
+                    List<GuideGridView.Prog> daily = EventChannel.listings(it.name, got, now);
+                    if (daily != got) { got = daily; ok = true; full0 = true; }
                     final List<GuideGridView.Prog> res = got; final boolean fetched = ok, gotFull = full0;
                     ui.post(() -> {
                         requested.remove(it.id);

@@ -1,8 +1,26 @@
 const {test,expect}=require('bun:test');
-const {channelLabel,eventProgramme}=require('../event-channel.cjs');
+const {channelLabel,eventProgramme,eventGuide}=require('../event-channel.cjs');
 test('numbered event keeps its feed number rather than list position',()=>expect(channelLabel('08 | 09:30 FIA WEC ',2)).toBe('08'));
 test('ordinary channel keeps its existing label',()=>expect(channelLabel('Sky Sports F1',2)).toBe('3  Sky Sports F1'));
 test('leading time becomes today’s event start, not part of its title',()=>{const p=eventProgramme('08 | 09:30 FIA WEC ',Date.parse('2026-11-09T08:00:00Z'));expect(p.title).toBe('FIA WEC');expect(p.start).toBe(Date.parse('2026-11-09T09:30:00Z'));});
 test('trailing time preserves title numbers',()=>{const p=eventProgramme('18 | OKTAGON 97: Severino vs. Holzer 17:00',Date.parse('2026-11-09T08:00:00Z'));expect(p.title).toBe('OKTAGON 97: Severino vs. Holzer');expect(p.start).toBe(Date.parse('2026-11-09T17:00:00Z'));});
 test('UK summer start converts to UTC',()=>expect(eventProgramme('01 | 12:00 Trackside Live!',Date.parse('2026-07-01T08:00:00Z')).start).toBe(Date.parse('2026-07-01T11:00:00Z')));
 test('empty or untimed channels never invent programme times',()=>{expect(eventProgramme('21 | ')).toBeNull();expect(eventProgramme('07 | Live Cycling')).toBeNull();});
+test('daily event dates are removed without changing event numbers or supplied times',()=>{
+ const now=Date.parse('2026-11-28T12:00:00Z');
+ expect(eventProgramme('18 | OKTAGON 97 17:00 (28/11/2026)',now).title).toBe('OKTAGON 97');
+ const rows=[{id:'real',title:'OKTAGON 97 | Sat, 28 Nov 2026',start:now,end:now+3600000}];
+ const event=eventGuide('18 | ',rows,now).find(p=>p.id==='real');
+ expect(event.title).toBe('OKTAGON 97');expect(event.start).toBe(now);expect(event.end).toBe(now+3600000);
+ expect(rows[0].title).toBe('OKTAGON 97 | Sat, 28 Nov 2026');
+});
+test('empty daily feeds show No Event Scheduled',()=>{
+ const now=Date.parse('2026-11-28T12:00:00Z'),rows=eventGuide('21 | ',[],now);
+ expect(rows.map(p=>p.title)).toEqual(['No Event Scheduled']);expect(rows[0].start<=now&&rows[0].end>now).toBe(true);
+});
+test('daily feeds fill the gaps before and after an event',()=>{
+ const now=Date.parse('2026-11-28T12:00:00Z'),rows=eventGuide('01 | 17:00 Live Racing 28/11',[],now);
+ expect(rows.map(p=>p.title)).toEqual(['No Event Scheduled','Live Racing','No Event Scheduled']);
+ expect(rows[0].end).toBe(rows[1].start);expect(rows[2].start).toBe(rows[1].end);
+});
+test('ordinary provider listings remain untouched',()=>{const rows=[{title:'News 28/11',start:1,end:2}];expect(eventGuide('BBC One',rows,100)).toBe(rows);});

@@ -1,5 +1,7 @@
 package uk.bmsupport.player;
 import java.util.Calendar;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -7,15 +9,35 @@ import java.util.regex.Pattern;
 final class EventChannel {
  private static final Pattern FEED=Pattern.compile("^\\s*(\\d{1,4})\\s*\\|\\s*(.*)$");
  private static final Pattern TIME=Pattern.compile("(?:^|\\s)([01]?\\d|2[0-3]):([0-5]\\d)(?=\\s|$)");
+ private static final Pattern DATE_TAIL=Pattern.compile("\\s*(?:[|·–-]\\s*)?\\(?\\[?(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?[, ]+)?(?:\\d{1,2}[/.-]\\d{1,2}(?:[/.-]\\d{2,4})?|\\d{1,2}\\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\\s+\\d{4})?)\\]?\\)?\\s*$",Pattern.CASE_INSENSITIVE);
+ static String title(String text){return DATE_TAIL.matcher(text).replaceFirst("").trim();}
  static String label(String name,int row){Matcher m=FEED.matcher(name);return m.matches()?m.group(1):(row+1)+"  "+name;}
  static GuideGridView.Prog programme(String name,long now){
   Matcher m=FEED.matcher(name);if(!m.matches())return null;
   String text=m.group(2).trim();Matcher t=TIME.matcher(text);if(!t.find())return null;
-  String title=(text.substring(0,t.start())+" "+text.substring(t.end())).trim();if(title.isEmpty())return null;
+  String title=title(text.substring(0,t.start())+" "+text.substring(t.end()));if(title.isEmpty())return null;
   Calendar date=Calendar.getInstance(TimeZone.getTimeZone("Europe/London"));date.setTimeInMillis(now*1000);
   date.set(Calendar.HOUR_OF_DAY,Integer.parseInt(t.group(1)));date.set(Calendar.MINUTE,Integer.parseInt(t.group(2)));date.set(Calendar.SECOND,0);date.set(Calendar.MILLISECOND,0);
   long start=date.getTimeInMillis()/1000;
   // Match saved fixtures' three-hour fallback when no finish time is supplied.
   return new GuideGridView.Prog(title,start,start+10800);
+ }
+ static List<GuideGridView.Prog> listings(String name,List<GuideGridView.Prog> rows,long now){
+  if(!FEED.matcher(name).matches())return rows;
+  List<GuideGridView.Prog> programmes=new ArrayList<>();
+  for(GuideGridView.Prog p:rows){GuideGridView.Prog clean=new GuideGridView.Prog(title(p.title),p.st,p.en);clean.desc=p.desc;programmes.add(clean);}
+  if(rows.isEmpty()){GuideGridView.Prog p=programme(name,now);if(p!=null)programmes.add(p);}
+  programmes.sort((a,b)->Long.compare(a.st,b.st));
+  long from=now-10800,to=now+129600;
+  for(GuideGridView.Prog p:programmes){from=Math.min(from,p.st);to=Math.max(to,p.en);}
+  long at=from;
+  List<GuideGridView.Prog> out=new ArrayList<>();
+  for(GuideGridView.Prog p:programmes){
+   if(p.en<=from||p.st>=to)continue;
+   if(p.st>at)out.add(new GuideGridView.Prog("No Event Scheduled",at,p.st));
+   out.add(p);at=Math.max(at,p.en);
+  }
+  if(at<to)out.add(new GuideGridView.Prog("No Event Scheduled",at,to));
+  return out;
  }
 }

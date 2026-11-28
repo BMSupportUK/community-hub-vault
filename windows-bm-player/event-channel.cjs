@@ -1,9 +1,11 @@
 // Presentation-only daily feeds: retain the original name/id for matching and playback.
+const DATE_TAIL=/\s*(?:[|·–-]\s*)?\(?\[?(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?[, ]+)?(?:\d{1,2}[\/.-]\d{1,2}(?:[\/.-]\d{2,4})?|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\s+\d{4})?)\]?\)?\s*$/i;
+function eventTitle(title){return String(title||'').replace(DATE_TAIL,'').trim();}
 function eventChannel(name){
  const match=/^\s*(\d{1,4})\s*\|\s*(.*)$/.exec(String(name||''));
  if(!match)return null;
  const text=match[2].trim(),time=/(?:^|\s)([01]?\d|2[0-3]):([0-5]\d)(?=\s|$)/.exec(text);
- return {number:match[1],title:time?text.replace(time[0],' ').trim():text,hour:time?Number(time[1]):null,minute:time?Number(time[2]):null};
+ return {number:match[1],title:eventTitle(time?text.replace(time[0],' ').trim():text),hour:time?Number(time[1]):null,minute:time?Number(time[2]):null};
 }
 function channelLabel(name,row){const e=eventChannel(name);return e?e.number:(row+1)+'  '+name;}
 function eventProgramme(name,now=Date.now()){
@@ -15,4 +17,19 @@ function eventProgramme(name,now=Date.now()){
  // Match saved fixtures' three-hour fallback when the provider supplies no finish time.
  return {id:'event:'+start,title:e.title,desc:'',start,end:start+10800000};
 }
-module.exports={eventChannel,channelLabel,eventProgramme};
+function eventGuide(name,rows,now=Date.now()){
+ if(!eventChannel(name))return rows;
+ const fallback=rows.length?null:eventProgramme(name,now);
+ const programmes=(rows.length?rows:fallback?[fallback]:[]).map(p=>({...p,title:eventTitle(p.title)})).sort((a,b)=>a.start-b.start);
+ const from=Math.min(now-10800000,...programmes.map(p=>p.start)),to=Math.max(now+129600000,...programmes.map(p=>p.end)),out=[];
+ let at=from;
+ const gap=(start,end)=>({id:'no-event:'+start,title:'No Event Scheduled',desc:'',start,end});
+ for(const p of programmes){
+  if(p.end<=from||p.start>=to)continue;
+  if(p.start>at)out.push(gap(at,p.start));
+  out.push(p);at=Math.max(at,p.end);
+ }
+ if(at<to)out.push(gap(at,to));
+ return out;
+}
+module.exports={eventChannel,channelLabel,eventProgramme,eventGuide};
