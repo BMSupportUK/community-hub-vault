@@ -140,7 +140,7 @@ async function catalogue(kind){
  const rows=await provider(kind==='series'?'get_series':'get_'+prefix+'_streams');
  const cats=(Array.isArray(categories)?categories:[]).map(c=>({id:String(c.category_id),name:c.category_name}));
  const names=new Map(cats.map(c=>[c.id,c.name]));const items=(Array.isArray(rows)?rows:[]).map(r=>core.itemFromProvider(kind,r)).map(i=>({...i,categoryName:names.get(i.category)||''}));
- const result=kind==='live'?require('../hub-split.cjs').split(cats,items):{categories:cats,items};noteFault('timing '+kind+' '+(Date.now()-t0)+'ms '+items.length+' items');cache.set(kind,result);store.refreshed={...(store.refreshed||{}),[kind]:Date.now()};save();send({type:'state',state:publicState()});return result;
+ const result=kind==='live'?require('../hub-split.cjs').split(cats,items.filter(i=>!require('../event-channel.cjs').dateOnly(i.name))):{categories:cats,items};noteFault('timing '+kind+' '+(Date.now()-t0)+'ms '+items.length+' items');cache.set(kind,result);store.refreshed={...(store.refreshed||{}),[kind]:Date.now()};save();send({type:'state',state:publicState()});return result;
  })();pending.set(kind,task);try{return await task;}finally{pending.delete(kind);}
 }
 async function refresh(startup=false){
