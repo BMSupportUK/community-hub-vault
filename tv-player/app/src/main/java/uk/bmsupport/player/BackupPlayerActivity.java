@@ -180,6 +180,7 @@ public class BackupPlayerActivity extends Activity {
         installControls(root);
         setContentView(root);
         liveDrawer = new LiveDrawerOverlay(this, root, getIntent().getStringExtra("content_id"));
+        scheduleKickoff();
         ui.postDelayed(() -> note.setVisibility(TextView.GONE), 4000);
 
         urls = getIntent().getStringArrayExtra("urls");
@@ -600,6 +601,19 @@ public class BackupPlayerActivity extends Activity {
         for (int i = 0; i < t.length; i++) if (ids[i] == cur && wantedAudio.equals(names[i])) return;
         int id = LiveRideThrough.pickAudio(ids, names, wantedAudio);
         if (id >= 0) mp.setAudioTrack(id);
+    }
+
+    /** Hub channels: reopen at each listed match start (see KickoffReopen). */
+    private final Runnable kickoff = () -> {
+        if (mp == null || isFinishing()) return;
+        if (!this.retryQueued) open();
+        scheduleKickoff();
+    };
+    private void scheduleKickoff() {
+        if (!isLive() || catchup()) return;
+        long at = KickoffReopen.next(getIntent().getLongArrayExtra("kickoff_starts"), System.currentTimeMillis() / 1000);
+        ui.removeCallbacks(kickoff);
+        if (at > 0) ui.postDelayed(kickoff, (at - System.currentTimeMillis() / 1000) * 1000);
     }
 
     private int errors;

@@ -3060,6 +3060,16 @@ public class MainActivity extends Activity {
             intent.putExtra("event_name", retryEvent.optString("title")).putExtra("event_alternatives", alternatives.toString());
         }
         if ("live".equals(it.kind)) intent.putExtra("urls", streamUrls(it));
+        if ("live".equals(it.kind) && KickoffReopen.applies(categoryName(it))) {
+            List<GuideGridView.Prog> progs = guideCache.get(it.id);
+            if (progs != null) {
+                long now = System.currentTimeMillis() / 1000;
+                List<Long> st = new ArrayList<>();
+                for (GuideGridView.Prog pr : progs) if (pr.st > now - 600 && pr.st < now + 12 * 3600 && !"No Event Scheduled".equalsIgnoreCase(pr.title)) st.add(pr.st);
+                long[] arr = new long[st.size()]; for (int i = 0; i < arr.length; i++) arr[i] = st.get(i);
+                intent.putExtra("kickoff_starts", arr);
+            }
+        }
         if ("live".equals(it.kind)) intent.putExtra("swap_options", swapOptions(it));
         if ("live".equals(it.kind) && liveChannels != null && StreamRecovery.isHdName(it.name)) {
             for (Item o : liveChannels) {
