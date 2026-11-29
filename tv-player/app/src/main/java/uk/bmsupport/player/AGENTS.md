@@ -1,7 +1,7 @@
 # tv-player activity rules
 - 📻 Radio has a home pill and station preview; radio stays out of TV EPG/drawers.
 - Movie selections use showFilm with cached MediaHero metadata and existing playback commands; Back restores the retained poster view so category and scroll selection are not reset.
-- Movie/episode playback preserves the complete frame in Fit/best-fit without black-bar sampling or zoom; backup surfaces refit on layout changes so full-screen resizing cannot retain a clipped viewport.
+- Movie/episode playback starts on Stretch (FilmPicture: fill, no bars, nothing cut); the player's Picture button cycles Stretch/Fit/Zoom, saved per device, in both engines; never automatic black-bar zoom. Live stays Fit.
 - VPN Settings and playback use VpnServerList for lowest-raw-traffic-first rows with numeric readings and relative bars; bars compare listed servers, never imply an undocumented capacity percentage.
 - Upcoming programme selections and their reminder icons confirm reminder changes before preview routing; current programmes/channel labels retain normal playback behaviour.
 - Channel/preview EPG shares FixtureGuide: non-official sports/club feeds first read saved website fixtures, authoritative responses bypass provider expansion, ordinary/unmatched channels use provider short/full-day tables. Category entry never calls country-refresh endpoints.

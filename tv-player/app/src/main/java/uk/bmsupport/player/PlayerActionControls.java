@@ -31,9 +31,16 @@ final class PlayerActionControls {
         Button reportButton = button(a, "⚠ Report a problem"); reportButton.setOnClickListener(v -> report.run());
         Button swapButton = button(a, "⇄ Swap channel"); swapButton.setOnClickListener(v -> swap.run());
         Button subsButton = button(a, "💬 Subtitles"); subsButton.setOnClickListener(v -> { if (subtitles != null) subtitles.run(); });
-        for (Button b : new Button[]{reportButton, swapButton, subsButton}) {
+        Button picButton = button(a, "⛶ Picture: " + FilmPicture.label(FilmPicture.current(a)));
+        picButton.setOnClickListener(v -> {
+            String id = FilmPicture.next(FilmPicture.current(a)); FilmPicture.set(a, id);
+            picButton.setText("⛶ Picture: " + FilmPicture.label(id));
+            if (a instanceof FilmPicture.Target) ((FilmPicture.Target) a).applyPicture();
+        });
+        for (Button b : new Button[]{reportButton, swapButton, subsButton, picButton}) {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2); p.leftMargin = (int)(12 * a.getResources().getDisplayMetrics().density); row.addView(b, p);
         }
+        picButton.setVisibility(PlayerControls.canSkip(kind(a)) && a instanceof FilmPicture.Target ? View.VISIBLE : View.GONE);
         subsButton.setVisibility(subtitles != null && !"live".equals(kind(a)) ? View.VISIBLE : View.GONE);
         reportButton.setVisibility(PlayerControls.canReport(kind(a)) ? View.VISIBLE : View.GONE);
         swapButton.setVisibility("live".equals(kind(a)) && !a.getIntent().hasExtra("catchup_prefix") ? View.VISIBLE : View.GONE);

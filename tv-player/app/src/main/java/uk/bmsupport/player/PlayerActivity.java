@@ -42,7 +42,14 @@ import androidx.media3.ui.PlayerView;
  * hardware video (H.264/HEVC/VP9/AV1 up to 4K where the device supports it) plus FFmpeg audio
  * (AC-3, E-AC-3, DTS, TrueHD...). Tries each stream address in turn.
  */
-public class PlayerActivity extends Activity {
+public class PlayerActivity extends Activity implements FilmPicture.Target {
+    /** Films/episodes: Stretch (default, full screen, nothing cut off), Fit or Zoom from the Picture button. */
+    @Override public void applyPicture() {
+        if (view == null || !PlayerControls.canSkip(kind())) return;
+        String m = FilmPicture.current(this);
+        view.setResizeMode("zoom".equals(m) ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            : "fit".equals(m) ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT : androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL);
+    }
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(PhoneScale.wrap(b)); }
     /** IPTV panels often block unknown players, so identify as VLC like most IPTV apps. */
     static final String UA = "VLC/3.0.20 LibVLC/3.0.20";
@@ -491,7 +498,7 @@ public class PlayerActivity extends Activity {
         root.addView(linkNote, linkLp);
         ui.post(linkTick);
         // Films and series show the whole picture (Fit): Zoom cropped wide films' sides off on TVs.
-        if (PlayerControls.canSkip(kind())) { view.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT); }
+        applyPicture(); // films/episodes start stretched full screen; the Picture button switches Fit/Zoom
         // No automatic zoom past black bars: it cut the sides off films and episodes. The whole picture always shows.
         view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) vis -> {
             ctrlRow.setVisibility(vis);

@@ -152,24 +152,25 @@ class MacEngine {
     if (typeof ua === 'function') userAgent = ua;
   }
   send(data) { if (this.win && !this.win.isDestroyed()) this.win.webContents.send('player:event', { type: 'video', ...data }); }
-  play(index, url, { buffer = 3000, resume = 0, live = true, subtitles = null, fill = false, steady = false } = {}) {
+  play(index, url, { buffer = 3000, resume = 0, live = true, subtitles = null, fill = false, steady = false, picture = null } = {}) {
     const src = toProxy(url);
     // A reconnect or swap keeps the screen's sound choice, so a quiet screen never starts blaring over the chosen one.
     const volume = this.sessions.get(index)?.volume;
     this.sessions.set(index, { position: 0, duration: 0, state: 1, seekable: false, volume });
     this.endBackup(index);
-    this.send({ action: 'play', index, src, kind: streamKind(url), buffer: Number(buffer) || 3000, resume: Number(resume) || 0, live: live !== false, subtitles, fill: !!fill, steady });
+    this.send({ action: 'play', index, src, kind: streamKind(url), buffer: Number(buffer) || 3000, resume: Number(resume) || 0, live: live !== false, subtitles, fill: !!fill, steady, picture });
     if (volume !== undefined) this.send({ action: 'volume', index, volume });
   }
+  setPicture(index, mode) { this.send({ action: 'picture', index, mode }); }
   backupReady() { return backupReady(); }
   /** Play through the backup engine; films, episodes and catch up keep their place (seeking restarts the conversion there). */
-  playBackup(index, url, { buffer = 3000, resume = 0, live = true, fill = false, steady = false, audioId = 0, subtitleId = -1, tracks = null, paused = false, rate = 1 } = {}) {
+  playBackup(index, url, { buffer = 3000, resume = 0, live = true, fill = false, steady = false, picture = null, audioId = 0, subtitleId = -1, tracks = null, paused = false, rate = 1 } = {}) {
     this.endBackup(index);
     const token = crypto.randomBytes(12).toString('hex'), ss = live ? 0 : Math.max(0, Number(resume) || 0);
     backups.set(token, { url, ss, live, proc: null, duration: 0, audioId, tracks });
     const old = this.sessions.get(index);
     this.sessions.set(index, { position: 0, duration: 0, state: 1, seekable: false, backup: { token, url, live, offset: ss, buffer,steady,fill,audioId,subtitleId,rate,paused }, volume: old?.volume });
-    this.send({ action: 'play', index, src: `${SCHEME}://backup-${token}/stream.ts`, kind: 'ts', buffer: Number(buffer) || 3000, resume: 0, live: true, subtitles: null, fill: !!fill, steady });
+    this.send({ action: 'play', index, src: `${SCHEME}://backup-${token}/stream.ts`, kind: 'ts', buffer: Number(buffer) || 3000, resume: 0, live: true, subtitles: null, fill: !!fill, steady, picture });
     if(subtitleId>=0)this.send({action:'subtitleSource',index,src:`${SCHEME}://backup-${token}/subtitles/${subtitleId}.vtt`});
     if(rate!==1)this.send({action:'speed',index,rate});
     if(paused)this.send({action:'pause',index,paused:true});

@@ -24,7 +24,7 @@ import org.videolan.libvlc.util.VLCVideoLayout;
  * Backup engine built into BM Player (libVLC, plays almost every format). PlayerActivity hands over here
  * by itself when the main player can't open or keep a stream going; customers install nothing extra.
  */
-public class BackupPlayerActivity extends Activity {
+public class BackupPlayerActivity extends Activity implements FilmPicture.Target {
     /** Corner VPN light on the backup player too, matching the Media3 player. */
     @Override protected void onResume() { super.onResume(); BoxVpn.badge(this); getWindow().getDecorView().postDelayed(() -> BoxVpn.badge(this), 1500); }
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(PhoneScale.wrap(b)); }
@@ -218,11 +218,11 @@ public class BackupPlayerActivity extends Activity {
         if (radioStream()) RadioChannel.installArt(this, layout);
         if (radioStream()) RadioChannel.installStationName(this, root, getIntent().getStringExtra("content_name"));
         // Every kind keeps the whole picture; movies and episodes also refit after a screen-size change.
-            mp.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);
+            mp.setVideoScale(filmScale());
             layout.addOnLayoutChangeListener((v, l, t, r, btm, ol, ot, or, ob) -> {
                 if (mp != null && (r - l != or - ol || btm - t != ob - ot)) {
                     mp.getVLCVout().setWindowSize(r - l, btm - t);
-                    mp.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);
+                    mp.setVideoScale(filmScale());
                 }
             });
         mp.setEventListener(ev -> {
@@ -274,6 +274,13 @@ public class BackupPlayerActivity extends Activity {
     }
 
     private String kind() { return PlayerActionControls.kind(this); }
+    /** Films/episodes follow the Picture button (Stretch by default); everything else keeps the whole picture. */
+    private MediaPlayer.ScaleType filmScale() {
+        if (!PlayerControls.canSkip(kind())) return MediaPlayer.ScaleType.SURFACE_BEST_FIT;
+        String m = FilmPicture.current(this);
+        return "zoom".equals(m) ? MediaPlayer.ScaleType.SURFACE_FIT_SCREEN : "fit".equals(m) ? MediaPlayer.ScaleType.SURFACE_BEST_FIT : MediaPlayer.ScaleType.SURFACE_FILL;
+    }
+    @Override public void applyPicture() { if (mp != null) try { mp.setVideoScale(filmScale()); } catch (Exception ignored) {} }
 
     // ---------- catch up: timeshift recordings can't be seeked in place, so every move reopens the address ----------
     private long cuSegStart, cuEnd; private int cuRetries;

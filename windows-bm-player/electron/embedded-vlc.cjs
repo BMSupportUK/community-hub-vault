@@ -22,7 +22,7 @@ class EmbeddedVlc {
   // Clicks on a picture land in VLC's own window, never the page, so the main process reads them natively to move the sound.
   try{this.keyState=this.user.func('__stdcall','GetAsyncKeyState','short',['int']);this.cursor=this.user.func('__stdcall','GetCursorPos','bool',['void *']);this.winRect=this.user.func('__stdcall','GetWindowRect','bool',['void *','void *']);this.visible=this.user.func('__stdcall','IsWindowVisible','bool',['void *']);}catch{}
   this.dll=this.k.load(path.join(root,'libvlc.dll'));
-  const api={new:['void *',['int','const char **']],release:['void',['void *']],media_new_location:['void *',['void *','str']],media_add_option:['void',['void *','str']],media_release:['void',['void *']],media_player_new:['void *',['void *']],media_player_release:['void',['void *']],media_player_set_media:['void',['void *','void *']],media_player_set_hwnd:['void',['void *','void *']],media_player_play:['int',['void *']],media_player_stop:['void',['void *']],media_player_set_pause:['void',['void *','int']],media_player_get_state:['int',['void *']],media_player_get_time:['int64',['void *']],media_player_get_length:['int64',['void *']],media_player_set_time:['void',['void *','int64']],media_player_is_seekable:['int',['void *']],audio_set_volume:['int',['void *','int']],audio_set_mute:['void',['void *','int']],audio_get_mute:['int',['void *']],audio_get_volume:['int',['void *']],media_player_set_rate:['int',['void *','float']],audio_get_track:['int',['void *']],audio_set_track:['int',['void *','int']],audio_output_set:['int',['void *','str']],audio_get_track_description:['void *',['void *']],video_get_spu:['int',['void *']],video_take_snapshot:['int',['void *','uint','str','uint','uint']],video_get_size:['int',['void *','uint','_Out_ uint *','_Out_ uint *']],video_set_mouse_input:['void',['void *','uint']],video_set_key_input:['void',['void *','uint']],video_get_spu_count:['int',['void *']],video_set_spu:['int',['void *','int']],video_get_spu_description:['void *',['void *']],track_description_list_release:['void',['void *']]};
+  const api={new:['void *',['int','const char **']],release:['void',['void *']],media_new_location:['void *',['void *','str']],media_add_option:['void',['void *','str']],media_release:['void',['void *']],media_player_new:['void *',['void *']],media_player_release:['void',['void *']],media_player_set_media:['void',['void *','void *']],media_player_set_hwnd:['void',['void *','void *']],media_player_play:['int',['void *']],media_player_stop:['void',['void *']],media_player_set_pause:['void',['void *','int']],media_player_get_state:['int',['void *']],media_player_get_time:['int64',['void *']],media_player_get_length:['int64',['void *']],media_player_set_time:['void',['void *','int64']],media_player_is_seekable:['int',['void *']],audio_set_volume:['int',['void *','int']],audio_set_mute:['void',['void *','int']],audio_get_mute:['int',['void *']],audio_get_volume:['int',['void *']],media_player_set_rate:['int',['void *','float']],audio_get_track:['int',['void *']],audio_set_track:['int',['void *','int']],audio_output_set:['int',['void *','str']],audio_get_track_description:['void *',['void *']],video_get_spu:['int',['void *']],video_set_aspect_ratio:['void',['void *','str']],video_set_crop_geometry:['void',['void *','str']],video_take_snapshot:['int',['void *','uint','str','uint','uint']],video_get_size:['int',['void *','uint','_Out_ uint *','_Out_ uint *']],video_set_mouse_input:['void',['void *','uint']],video_set_key_input:['void',['void *','uint']],video_get_spu_count:['int',['void *']],video_set_spu:['int',['void *','int']],video_get_spu_description:['void *',['void *']],track_description_list_release:['void',['void *']]};
   this.api=Object.fromEntries(Object.entries(api).map(([name,[ret,args]])=>[name,this.dll.func('libvlc_'+name,ret,args)]));
   this.api.media_player_get_media=this.dll.func('libvlc_media_player_get_media','void *',['void *']);
   this.api.media_get_stats=this.dll.func('libvlc_media_get_stats','int',['void *','void *']);
@@ -45,7 +45,7 @@ class EmbeddedVlc {
  }
  play(index,url,opts={}){
   this.cancelHandoff(index);
-  const s=this.surface(index);s.fill=!!opts.fill;this.api.media_player_stop(s.player);
+  const s=this.surface(index);s.fill=!!opts.fill;s.picture=opts.picture??null;s.shape=null;this.api.media_player_stop(s.player);
   if(opts.kind==='catchup')this.hush(s);
   this.load(s,url,opts);
  }
@@ -124,10 +124,14 @@ class EmbeddedVlc {
    shown.add(row.index);
    const box=require('../playback-core.cjs').paneBox(row,width,height);
    if(!box){this.show(s.hwnd,0);continue;} // hide but keep the last real size
-   this.move(s.hwnd,null,box.x,box.y,box.w,box.h,0x0010|0x0040);this.show(s.hwnd,s.holding?0:5); // held: the page's still shows instead
+   this.move(s.hwnd,null,box.x,box.y,box.w,box.h,0x0010|0x0040);this.shape(s,box.w,box.h);this.show(s.hwnd,s.holding?0:5); // held: the page's still shows instead
   }
   for(const [index,s]of this.surfaces)if(!shown.has(index))this.show(s.hwnd,0);
  }
+ /** Films/episodes: Stretch sets the pane's own aspect (fills, nothing cut), Zoom crops to it, Fit leaves VLC's whole picture. Applied once per change. */
+ shape(s,w,h){if(w<16||h<16)return;const key=s.picture?s.picture+':'+w+':'+h:'none';if(s.shape===key)return;s.shape=key;
+  try{const r=w+':'+h;this.api.video_set_aspect_ratio(s.player,s.picture==='stretch'?r:null);this.api.video_set_crop_geometry(s.player,s.picture==='zoom'?r:null);}catch{}}
+ setPicture(index,mode){const s=this.surfaces.get(index);if(!s)return;s.picture=mode;s.shape=null;if(this.lastRows)this.layout(this.lastRows);}
  /** Index of the visible screen just clicked with the left mouse button, or null. */
  clickedPane(){if(!this.keyState||this.surfaces.size<2)return null;try{
   // Low bit = pressed since the last poll, so a quick click between 60ms polls is never missed.

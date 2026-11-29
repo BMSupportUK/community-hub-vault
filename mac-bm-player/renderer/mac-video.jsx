@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import Hls from 'hls.js';
 import mpegts from 'mpegts.js';
+import controls from '../../windows-bm-player/player-controls.cjs';
 
 // Windows plays through its own libVLC surfaces; this <video> only shows when the backup engine takes over.
 const HIDE_IDLE = typeof window !== 'undefined' && window.bm?.platform === 'windows';
@@ -83,8 +84,8 @@ function start(index) {
   if (cmd.resume > 0) video.addEventListener('loadedmetadata', () => { try { video.currentTime = cmd.resume; } catch {} }, { once: true });
   easeWire(index, video);
   try { video.playbackRate = userRates.get(index) || 1; } catch {}
-  // Keep every edge of the original picture, including when the backup engine takes over.
-  video.style.objectFit = 'contain';
+  // Films/episodes follow the Picture button (Stretch by default); other kinds keep every edge of the picture.
+  video.style.objectFit = controls.objectFit(cmd.picture);
   video.style.transform = '';
   video.play().catch(() => {});
 }
@@ -103,6 +104,7 @@ function apply(data) {
     if (p instanceof Hls) { p.subtitleDisplay = data.on; p.subtitleTrack = data.on && p.subtitleTracks.length ? 0 : -1; }
     [...video.textTracks].forEach((x, i) => { x.mode = data.on && i === 0 ? 'showing' : 'disabled'; });
   }
+  else if (data.action === 'picture') { const c = commands.get(index); if (c) c.picture = data.mode; video.style.objectFit = controls.objectFit(data.mode); }
   else if (data.action === 'speed') { userRates.set(index, data.rate); video.playbackRate = data.rate; }
   else if (data.action === 'audioTrack') { const p=players.get(index);if(p instanceof Hls)p.audioTrack=data.id;else if(video.audioTracks)[...video.audioTracks].forEach((t,i)=>{t.enabled=i===data.id;}); }
   else if (data.action === 'subtitleTrack') { const p=players.get(index);if(p instanceof Hls){p.subtitleDisplay=data.id>=0;p.subtitleTrack=data.id;}[...video.textTracks].forEach((t,i)=>{t.mode=i===data.id?'showing':'disabled';}); }

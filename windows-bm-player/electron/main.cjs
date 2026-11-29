@@ -1,3 +1,4 @@
+const controls=require('../player-controls.cjs');
 const {app,BrowserWindow,ipcMain,safeStorage,shell,dialog,powerSaveBlocker,powerMonitor,protocol,session:electronSession,systemPreferences}=require('electron');
 const MAC=process.platform==='darwin';
 const PLATFORM=MAC?{id:'mac',name:'Mac',device:'Mac BM Player'}:{id:'windows',name:'Windows',device:'Windows BM Player'};
@@ -220,7 +221,7 @@ async function play({item,resume=false,screens=1,subtitles=null,eventKey=null,ta
  if(!engine)engine=createEngine(win);
  const index=sessions.length,watched=store.progress?.[key(item)];
  const startAt=resume&&watched&&core.resume(watched.position,watched.duration)?watched.position:0;
- try{engine.play(index,urls[0],{kind:item.kind,name:item.name,multi:screens>1,steady:recovery.cushioned(recoveryName),buffer:item.kind==='live'?recovery.liveBufferMs(store.settings?.buffer,recoveryName):recovery.bufferMs(store.settings?.buffer),live:item.kind!=='catchup',subtitles:['film','episode'].includes(item.kind)?subtitles!==false:null,resume:startAt});}
+ try{engine.play(index,urls[0],{kind:item.kind,name:item.name,multi:screens>1,steady:recovery.cushioned(recoveryName),buffer:item.kind==='live'?recovery.liveBufferMs(store.settings?.buffer,recoveryName):recovery.bufferMs(store.settings?.buffer),live:item.kind!=='catchup',subtitles:['film','episode'].includes(item.kind)?subtitles!==false:null,picture:store.settings?.filmPicture,resume:startAt});}
  catch{let ok=false;try{ok=engine.useBackup(index,urls[0],{steady:recovery.cushioned(recoveryName),buffer:item.kind==='live'?recovery.liveBufferMs(store.settings?.buffer,recoveryName):recovery.bufferMs(store.settings?.buffer),resume:item.kind==='live'?0:startAt,live:item.kind==='live'});}catch{}if(!ok){engine.stop(index);throw new Error('In-app playback could not start. Reinstall BM Player using the '+PLATFORM.name+' download and try again.');}}
  const onBackup=engine.usingBackup(index);
  const session={link:channelLink.createLink(),index,item,event,recoveryName,radio:item.kind==='live'&&isRadio(item),catchupBase:catchupMinutes*60,position:0,duration:0,since:Date.now(),urls,urlIndex:0,paused:false,backup:onBackup,subCheck:!onBackup&&['film','episode'].includes(item.kind)&&subtitles!==false};sessions.push(session);
@@ -360,6 +361,7 @@ else{
   register('control',value=>{
    const index=Number(value?.index),session=sessions.find(s=>s.index===index);if(!session||!engine)return false;
    if(value.action==='tracks')return engine.tracks(index);
+   if(value.action==='picture'){const mode=controls.picture(value.mode||store.settings?.filmPicture);if(value.mode){store.settings={...(store.settings||{}),filmPicture:mode};save();engine.setPicture?.(index,mode);}return mode;}
    if(value.action==='speed'&&[.5,.75,1,1.25,1.5,2].includes(value.rate))engine.speed(index,value.rate);
    else if(value.action==='audioTrack'&&Number.isInteger(value.id)){engine.setAudioTrack(index,value.id);return engine.tracks(index);}
    else if(value.action==='subtitleTrack'&&Number.isInteger(value.id)){engine.setSubtitleTrack(index,value.id);return engine.tracks(index);}
