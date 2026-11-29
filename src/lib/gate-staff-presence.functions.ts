@@ -17,10 +17,10 @@ export const getGateStaffPresence = createServerFn({ method: "GET" }).middleware
     const { data: roleRows } = await supabaseAdmin
       .from("user_roles")
       .select("user_id,role")
-      .in("role", ["admin", "management"]);
+      .in("role", ["admin", "management", "staff", "moderator"]);
     if (!roleRows || roleRows.length === 0) return [];
 
-    const rank: Record<string, number> = { admin: 0, management: 1 };
+    const rank: Record<string, number> = { admin: 0, management: 1, staff: 2, moderator: 3 };
     const bestRole = new Map<string, string>();
     for (const r of roleRows) {
       const cur = bestRole.get(r.user_id);
@@ -33,8 +33,13 @@ export const getGateStaffPresence = createServerFn({ method: "GET" }).middleware
         .from("profiles")
         .select("id,username,display_name,avatar_url,last_seen_at")
         .in("id", ids),
-      // Shift status stays private; only "online" is shared.
-      Promise.resolve({ data: [] as { user_id: string }[] }),
+      // Clocked-in staff count as online; only the online flag reaches applicants.
+      supabaseAdmin
+        .from("shifts")
+        .select("user_id")
+        .in("user_id", ids)
+        .is("clock_out", null)
+        .gte("clock_in", new Date(Date.now() - 16 * 60 * 60 * 1000).toISOString()),
     ]);
 
     const onShift = new Set((shifts ?? []).map((s) => s.user_id));
@@ -50,8 +55,8 @@ export const getGateStaffPresence = createServerFn({ method: "GET" }).middleware
     }));
 
     entries.sort((a, b) => {
-      const oa = a.online ? 0 : 1;
-      const ob = b.online ? 0 : 1;
+      const oa = a.online || a.on_shift ? 0 : 1;
+      const ob = b.online || b.on_shift ? 0 : 1;
       if (oa !== ob) return oa - ob;
       const ra = rank[a.role] ?? 9;
       const rb = rank[b.role] ?? 9;
