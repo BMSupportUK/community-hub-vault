@@ -8,6 +8,15 @@ function centerIceNumber(channel: string): number | null {
   const hit = /^(?:US\s*:\s*)?NHL\s+(?:(?:Center|Centre)\s+Ice\s+)?(\d{1,3})$/i.exec(label);
   return hit ? Number(hit[1]) : null;
 }
+/** Today's Live Events feeds ("08 | Live Golf 01:00") are listed in the Sports Guide as "Channel 08". */
+function dailyNumber(channel: string): number | null {
+  const hit = /^\s*(\d{1,4})\s*\|/.exec(channel);
+  return hit ? Number(hit[1]) : null;
+}
+function guideChannelNumber(label: string): number | null {
+  const hit = /^\s*channel\s+(\d{1,4})\s*$/i.exec(label);
+  return hit ? Number(hit[1]) : null;
+}
 /** Sports Pass / event-only feeds only ever carry listed games (no provider programmes worth keeping). */
 export function eventOnlyFeed(channel: string): boolean {
   const n = channel.normalize('NFKD');
@@ -20,10 +29,12 @@ export function eventOnlyFeed(channel: string): boolean {
 export function sportsFixtureEpg(channel: string, events: FixtureEpgEvent[], now = Date.now()) {
   const key = channel.trim().toLowerCase();
   const number = centerIceNumber(channel);
+  const daily = dailyNumber(channel);
   const fixtures = events.map(e => {
     const exact = e.channels.some(c => c.trim().toLowerCase() === key);
     const sameFeed = number !== null && e.channels.some(c => centerIceNumber(c) === number);
-    return exact || sameFeed ? { ...e, channels: [channel] } : e;
+    const sameDaily = daily !== null && e.channels.some(c => guideChannelNumber(c) === daily);
+    return exact || sameFeed || sameDaily ? { ...e, channels: [channel] } : e;
   });
   if (!fixtures.some(e => e.channels.some(c => c.trim().toLowerCase() === key))) {
     // Event-only feeds with no game today still get a guide row instead of a blank one.

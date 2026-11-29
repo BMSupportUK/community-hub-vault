@@ -4981,10 +4981,12 @@ public class MainActivity extends Activity {
                 for (int i = 0; i < ca.length(); i++) { JSONObject o = ca.getJSONObject(i); if (!hideAdult(o.optString("category_name")) && RadioChannel.inTvGuide("", o.optString("category_name"))) rows.add(new String[]{o.optString("category_id"), o.optString("category_name")}); }
                 String[] start = CategoryOrder.liveDefault(CategoryOrder.liveNavigation(rows), null);
                 if (start == null) return;
-                int n = 0;
+                int n = 0, events = 0;
                 for (Item it : liveList()) {
-                    if (!start[0].equals(it.category) || !RadioChannel.inTvGuide(it.name, start[1])) continue;
-                    if (n++ >= 40) break;
+                    // Today's Live Events rows are warmed too, so that category opens with its events already placed.
+                    boolean event = EventChannel.feed(it.name);
+                    if (event) { if (events++ >= 80) continue; }
+                    else { if (!start[0].equals(it.category) || !RadioChannel.inTvGuide(it.name, start[1])) continue; if (n++ >= 40) continue; }
                     guideIo.execute(() -> {
                         long now = System.currentTimeMillis() / 1000;
                         List<GuideGridView.Prog> got = null; boolean full = false;

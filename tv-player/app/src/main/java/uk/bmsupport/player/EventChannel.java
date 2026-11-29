@@ -30,6 +30,8 @@ final class EventChannel {
   return rest.replaceAll("[^\\p{L}\\p{N}]+","").isEmpty();
  }
  /** Today's Live Events channels show only their number wherever channels are listed (Live TV list, guide, drawer); the event title is shown as the programme at its start time. */
+ /** True for a Today's Live Events feed ("08 | ..."). */
+ static boolean feed(String name){return name!=null&&FEED.matcher(name).matches();}
  static String shown(String name){return name!=null&&FEED.matcher(name).matches()?guideLabel(name,0):name;}
  /** Programme titles on Today's Live Events channels drop start times and dates; other channels are untouched. */
  static String progTitle(String channel,String t){return channel!=null&&t!=null&&FEED.matcher(channel).matches()?title(t):t;}

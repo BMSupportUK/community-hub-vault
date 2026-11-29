@@ -45,3 +45,16 @@ test("every sports pass with no game today shows No Event Scheduled, ordinary ch
   for (const c of ["Rugby Pass 03", "Coupang Play 16 |", "Peacock 4 | (Events Only)", "ᴰᴬᶻᴺ ¹ 12 (CA | Main)", "NBA League Pass 05 |"]) expect((epg2(c, [], now) as any).source).toBe("sports");
   expect((epg2("Sky Sports Mix | FHD |", [], now) as any).source).toBe("none");
 });
+
+test("Today's Live Events feed takes its event from the Sports Guide \"Channel NN\" slot", () => {
+  const now = Date.UTC(2026, 10, 29, 0, 0);
+  const start = Date.UTC(2026, 10, 29, 1, 0);
+  const r = sportsFixtureEpg("02 | Live Golf 01:00", [
+    { title: "Live Golf", start, channels: ["Channel 02"] },
+    { title: "MMA Mexico 10", start, channels: ["Channel 26"] },
+  ], now);
+  expect(r.source).toBe("sports");
+  const real = (r.epg_listings ?? []).filter((l: { title: string }) => !/no event/i.test(Buffer.from(l.title, "base64").toString()));
+  expect(real).toHaveLength(1);
+  expect(real[0].start_timestamp).toBe(start / 1000);
+});
