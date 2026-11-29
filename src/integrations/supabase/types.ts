@@ -6643,6 +6643,7 @@ export type Database = {
           content_id: string
           content_name: string
           created_at: string
+          detail: string | null
           device_id: string
           id: string
           occurred_at: string
@@ -6654,6 +6655,7 @@ export type Database = {
           content_id?: string
           content_name?: string
           created_at?: string
+          detail?: string | null
           device_id: string
           id?: string
           occurred_at?: string
@@ -6665,6 +6667,7 @@ export type Database = {
           content_id?: string
           content_name?: string
           created_at?: string
+          detail?: string | null
           device_id?: string
           id?: string
           occurred_at?: string

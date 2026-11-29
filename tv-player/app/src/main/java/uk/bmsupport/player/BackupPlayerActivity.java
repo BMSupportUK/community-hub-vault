@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import org.videolan.libvlc.interfaces.IMedia;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -538,7 +539,33 @@ public class BackupPlayerActivity extends Activity {
         mp.setMedia(m);
         m.release();
         mp.play();
+        if (isLive()) { probeReopen = opens++ > 0; ui.removeCallbacks(probe); ui.postDelayed(probe, 12_000); }
     }
+
+    private int opens; private boolean probeReopen;
+    /** Records what the stream looks like 12s after each open/reconnect, to tell the provider's Offline screen apart. */
+    private final Runnable probe = () -> {
+        if (mp == null || isFinishing()) return;
+        try {
+            StringBuilder d = new StringBuilder(probeReopen ? "reconnect" : "open");
+            IMedia.VideoTrack v = mp.getCurrentVideoTrack();
+            if (v != null) d.append(" ").append(v.width).append("x").append(v.height)
+                    .append(" fps=").append(v.frameRateDen > 0 ? Math.round(10.0 * v.frameRateNum / v.frameRateDen) / 10.0 : 0)
+                    .append(" codec=").append(v.codec);
+            else d.append(" novideo");
+            d.append(" audio=").append(Math.max(0, mp.getAudioTracksCount() - 1)).append(" kbps=").append(link.kbps());
+            IMedia media = mp.getMedia();
+            if (media != null) {
+                IMedia.Stats st = media.getStats();
+                media.release();
+                if (st != null) d.append(" pics=").append(st.displayedPictures).append(" abuf=").append(st.decodedAudio).append(" read=").append(st.readBytes / 1024).append("k");
+            }
+            d.append(" url=").append(at);
+            BufferReporter.feedSwitch(this, getIntent().getStringExtra("content_id"), getIntent().getStringExtra("content_name"),
+                    getIntent().getStringExtra("report_category"), "stream_probe", false, d.toString());
+            BufferReporter.flush(this);
+        } catch (RuntimeException ignored) {}
+    };
 
     private final LiveRideThrough ride = new LiveRideThrough();
     private String wantedAudio;

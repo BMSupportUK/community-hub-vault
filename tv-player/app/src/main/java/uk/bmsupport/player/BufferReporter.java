@@ -70,11 +70,13 @@ final class BufferReporter {
             return true;
         }
     }
-    static void feedSwitch(Context c, String id, String name, String category, String type, boolean stalled) {
+    static void feedSwitch(Context c, String id, String name, String category, String type, boolean stalled) { feedSwitch(c, id, name, category, type, stalled, null); }
+    static void feedSwitch(Context c, String id, String name, String category, String type, boolean stalled, String detail) {
         long now = System.currentTimeMillis();
         if (!countSwitch(type + "|" + (id == null || id.isEmpty() ? name : id), now)) return;
         try {
             JSONObject e = new JSONObject().put("type", type).put("content_id", id == null ? "" : id).put("name", name == null ? "" : name).put("stalled", stalled).put("at", now);
+            if (detail != null) e.put("detail", detail.substring(0, Math.min(300, detail.length())));
             if (category != null && !category.isEmpty()) e.put("category", category.substring(0, Math.min(200, category.length())));
             int size;
             synchronized (switches) { if (switches.size() >= 50) switches.remove(0); switches.add(e); size = switches.size(); }

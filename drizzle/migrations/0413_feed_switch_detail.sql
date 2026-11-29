@@ -1,0 +1,1 @@
+ALTER TABLE public.player_feed_switches ADD COLUMN IF NOT EXISTS detail text;

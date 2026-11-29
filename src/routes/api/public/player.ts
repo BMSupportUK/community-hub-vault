@@ -814,7 +814,7 @@ export const Route = createFileRoute("/api/public/player")({
           const now = Date.now();
           const rows = dedupeSwitches(body.switches).map((x) => ({
             device_id: device.id, content_id: x.content_id, content_name: x.name, category: x.category ?? null,
-            switch_type: x.type, stalled: x.stalled ?? false, occurred_at: new Date(eventTime(x.at, now)).toISOString(),
+            switch_type: x.type, stalled: x.stalled ?? false, detail: x.detail ?? null, occurred_at: new Date(eventTime(x.at, now)).toISOString(),
           }));
           const { error } = await supabaseAdmin.from("player_feed_switches").insert(rows);
           if (error) return json({ error: "Could not record" }, 503);

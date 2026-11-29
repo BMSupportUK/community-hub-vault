@@ -54,13 +54,14 @@ export function shouldAlert(distinctDevices: number): boolean {
 }
 
 /** One feed switch (picture/sound/timing/frame-rate change or provider restart) seen on a live channel. */
-export const SWITCH_TYPES = ["picture", "sound", "timing", "frame_rate", "provider_restart"] as const;
+export const SWITCH_TYPES = ["picture", "sound", "timing", "frame_rate", "provider_restart", "stream_probe"] as const;
 export const FeedSwitch = z.object({
   type: z.enum(SWITCH_TYPES),
   content_id: z.string().trim().max(200).catch(""),
   name: z.string().trim().max(200).catch(""),
   category: z.string().trim().max(200).optional().catch(undefined),
   stalled: z.boolean().optional().catch(false),
+  detail: z.string().trim().max(300).optional().catch(undefined),
   at: z.number().int().positive(),
 });
 export const FeedSwitchBatch = z.array(FeedSwitch).min(1).max(50);
