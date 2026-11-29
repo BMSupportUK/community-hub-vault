@@ -269,6 +269,7 @@ public class BackupPlayerActivity extends Activity {
         // The carried guide preview only holds 1.5s of picture; 4K/UHD needs the full live buffer or the picture freezes while sound carries on.
         if (catchup()) startHush(); // first open too: no sound over the black screen before the picture
         if (carried == null || (isLive() && StreamRecovery.isHeavyName(recoveryName()))) open(); else if (!hushing) applyBoost();
+        if (carried != null && isLive() && !catchup()) { opens = 1; probeReopen = false; ui.postDelayed(probe, 12_000); }
         if (catchup()) showSkipToListed(root);
         ui.post(feedTick);
         ui.postDelayed(reportTick, 60000);
