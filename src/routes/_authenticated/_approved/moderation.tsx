@@ -1,6 +1,7 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Shield, Check, X, Send, ChevronDown, ChevronRight, MessageSquare, FileText, CheckCheck, AlertCircle, Loader2, Ban } from "lucide-react";
+import { Shield, Check, X, Send, ChevronDown, ChevronRight, MessageSquare, FileText, CheckCheck, AlertCircle, Loader2, Ban, Paperclip } from "lucide-react";
+import { gateScreenshotMessage, screenshotExtension } from "@/lib/gate-screenshot";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { banUserFromGate } from "@/lib/blacklist.functions";
@@ -278,10 +279,30 @@ function ModerationPage() {
     }
   };
 
+  const [shot, setShot] = useState<File | null>(null);
+  const [shotBusy, setShotBusy] = useState(false);
+  const shotInput = useRef<HTMLInputElement>(null);
+  const pickShot = (f?: File | null) => {
+    if (!f) return;
+    if (!screenshotExtension(f.type)) { toast.error("Screenshots must be PNG, JPEG or WebP."); return; }
+    if (f.size > 10 * 1024 * 1024) { toast.error("Screenshots must be 10 MB or smaller."); return; }
+    setShot(f);
+  };
   const sendReply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reply.trim() || !expandedId || !user) return;
-    const content = reply.trim();
+    if ((!reply.trim() && !shot) || !expandedId || !user || shotBusy) return;
+    let content = reply.trim();
+    if (shot) {
+      const ext = screenshotExtension(shot.type);
+      if (!ext) return;
+      setShotBusy(true);
+      const path = `${expandedId}/${user.id}/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("gate-screenshots").upload(path, shot, { contentType: shot.type, upsert: false });
+      setShotBusy(false);
+      if (upErr) { toast.error(`Screenshot upload failed: ${upErr.message}`); return; }
+      content = gateScreenshotMessage(content, path);
+      setShot(null);
+    }
     setReply("");
     const tempId = `temp-${crypto.randomUUID()}`;
     const optimistic: ThreadMsg = {
@@ -520,6 +541,8 @@ function ModerationPage() {
                           <>
                             <form onSubmit={sendReply} className="mt-3 relative flex items-center gap-2 bg-surface-2 border border-border rounded-lg px-3">
                               {mention.dropdown}
+                              <input ref={shotInput} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Choose screenshot" onChange={(e) => { pickShot(e.target.files?.[0]); e.target.value = ""; }} />
+                              <button type="button" aria-label="Attach screenshot" title="Attach screenshot" disabled={shotBusy} onClick={() => shotInput.current?.click()} className="text-primary hover:text-primary-glow disabled:opacity-30"><Paperclip className="size-4" /></button>
                               <textarea
                                 ref={replyRef}
                                 value={reply}
@@ -531,12 +554,14 @@ function ModerationPage() {
                                     sendReply(e as unknown as React.FormEvent);
                                   }
                                 }}
+                                onPaste={(e) => { const f = Array.from(e.clipboardData.files).find((x) => x.type.startsWith("image/")); if (f) { e.preventDefault(); pickShot(f); } }}
                                 rows={1}
                                 placeholder="Reply to applicant… use @ to mention"
                                 maxLength={1000}
                                 className="flex-1 py-2.5 bg-transparent outline-none text-sm resize-none max-h-24"
                               />
-                              <button type="submit" disabled={!reply.trim()} className="text-primary hover:text-primary-glow disabled:opacity-30">
+                              {shot && <span className="max-w-28 truncate text-xs text-muted-foreground" title={shot.name}>{shot.name}<button type="button" aria-label="Remove screenshot" className="ml-1" onClick={() => setShot(null)}>×</button></span>}
+                              <button type="submit" disabled={(!reply.trim() && !shot) || shotBusy} className="text-primary hover:text-primary-glow disabled:opacity-30">
                                 <Send className="size-4" />
                               </button>
                             </form>
