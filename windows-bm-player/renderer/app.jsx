@@ -108,6 +108,14 @@ async function keepCatalogues(){const user=stateRef.current?.user;for(const k of
  const [feed,setFeed]=useState({});const [stills,setStills]=useState({});
  useEffect(()=>{if(!state?.signedIn){setVpn(null);setVpnOpen(false);return;}bm.vpnState().then(setVpn).catch(()=>{});},[state?.signedIn]);
  const [isFs,setIsFs]=React.useState(!!document.fullscreenElement);const toggleFs=React.useCallback(()=>{bm.fullscreen?.('toggle').then(v=>setIsFs(!!v)).catch(()=>{});},[]);React.useEffect(()=>{const f=()=>bm.fullscreen?.('query').then(v=>setIsFs(!!v)).catch(()=>{});window.addEventListener('resize',f);return()=>window.removeEventListener('resize',f);},[]);React.useEffect(()=>{if(!playingView)return;const k=e=>{if(e.key==='Escape'&&isFs){bm.fullscreen?.('off').then(v=>setIsFs(!!v));return;}if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||'')){e.preventDefault();toggleFs();}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);},[playingView,toggleFs,isFs]);
+ const movieFullscreen=useRef(false);
+ useEffect(()=>{
+  if(!playingView){if(movieFullscreen.current){movieFullscreen.current=false;bm.fullscreen('off').then(v=>setIsFs(!!v)).catch(()=>{});}return;}
+  if(!playerControls.canSkip(state?.playing?.[0]?.item?.kind))return;
+  let active=true;
+  bm.fullscreen('query').then(async current=>{if(!active)return;if(current){setIsFs(true);return;}movieFullscreen.current=true;const full=await bm.fullscreen('on');if(active)setIsFs(!!full);else if(full){movieFullscreen.current=false;await bm.fullscreen('off');}}).catch(()=>{});
+  return()=>{active=false;};
+ },[playingView,state?.playing?.[0]?.item?.kind]);
  const controlsShown=usePlayerControls(playingView,!!modal||vpnOpen||inactive>0||!!progress,isFs);
  function toast(message){setNotice(safeText(message,'Something went wrong. Try again.'));setTimeout(()=>setNotice(''),7000);}
  async function act(fn){try{return await fn();}catch(error){toast(error.message);return null;}}

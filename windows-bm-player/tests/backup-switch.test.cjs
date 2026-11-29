@@ -27,15 +27,14 @@ test('backup converts to H.264/AAC and starts films at their place',()=>{
  expect(parseDuration('  Duration: 01:02:03.50, start')).toBe(3723.5);
 });
 
-test('films and episodes ask both players to fill the screen', () => {
-  const { BackupSwitch } = require('../backup-switch.cjs');
+for (const kind of ['film', 'episode']) test(kind + ' keeps the complete picture in main, backup and reconnect playback', () => {
   const seen = [];
-  const p = { play: (i, u, o) => seen.push(['main', o.fill]), stop() {} };
+  const p = { play: (i, u, o) => seen.push(['main', o.fill]), reopenHeld: (i, u, o) => seen.push(['reopen', o.fill]), stop() {} };
   const b = { playBackup: (i, u, o) => seen.push(['backup', o.fill]), stop() {}, backupReady: () => true };
   const s = new BackupSwitch(p, b);
-  s.setFill(0, true); s.play(0, 'x'); s.useBackup(0, 'x');
-  s.stop(0); s.play(0, 'x');
-  expect(seen).toEqual([['main', true], ['backup', true], ['main', false]]);
+  s.play(0, 'x', {kind, fill: true}); s.reopenHeld(0, 'x', {kind, fill: true});
+  s.useBackup(0, 'x', {kind, fill: true}); s.play(0, 'x', {kind, fill: true});
+  expect(seen).toEqual([['main', false], ['reopen', false], ['backup', false], ['backup', false]]);
 });
 
 test('catch up skip reaches the main player\'s one-connection hold, and the backup engine just reopens',()=>{

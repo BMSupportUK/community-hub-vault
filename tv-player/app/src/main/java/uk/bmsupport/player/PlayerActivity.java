@@ -435,24 +435,6 @@ public class PlayerActivity extends Activity {
         return screen && decoder;
     }
 
-    private float barShare = 1f; private int barSame = 0; private float barSeen = 1f;
-    /** Every 2s: if the picture has black bars baked in top and bottom, scale it up until they are off screen (like a TV's zoom). */
-    private final Runnable barWatch = new Runnable() { @Override public void run() {
-        try {
-            android.view.View sv = view == null ? null : view.getVideoSurfaceView();
-            if (sv instanceof android.view.TextureView && player != null && player.isPlaying()) {
-                Bitmap bm = ((android.view.TextureView) sv).getBitmap(96, 54);
-                if (bm != null) {
-                    float share = LetterboxCrop.contentShare(bm); bm.recycle();
-                    if (Math.abs(share - barSeen) < 0.03f) barSame++; else { barSame = 0; barSeen = share; }
-                    // Only change after the same reading 3 times running, and only zoom further in, so dark scenes never make it jump.
-                    if (barSame >= 2 && share < barShare - 0.02f) { barShare = share; float sc = 1f / share; sv.setScaleX(sc); sv.setScaleY(sc); }
-                }
-            }
-        } catch (Exception ignored) {}
-        ui.postDelayed(this, 2000);
-    } };
-
     /** Re-opened straight into playback after being away: close it so the main screen asks the PIN first. */
     @Override protected void onStart() {
         BoxVpn.badge(this);
@@ -475,7 +457,7 @@ public class PlayerActivity extends Activity {
         final boolean stage = this instanceof PlayerStageActivity;
         // A see-through window can't fix its orientation on Android 8.0; the guide beneath is already sideways.
         if (stage && android.os.Build.VERSION.SDK_INT != 26) setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-        // Films and episodes draw to a TextureView so baked-in black bars can be measured and zoomed past.
+        // Films and episodes keep the complete picture on a TextureView, without black-bar zoom.
         // Stage: the guide's own picture is already full screen underneath; this view only adds the controls.
         view = stage ? (PlayerView) getLayoutInflater().inflate(R.layout.bm_player_stage, root, false)
                 : PlayerControls.canSkip(kind()) ? (PlayerView) getLayoutInflater().inflate(R.layout.bm_player_texture, root, false) : new PlayerView(this);
@@ -485,7 +467,7 @@ public class PlayerActivity extends Activity {
         boolean jumps = PlayerControls.canSkip(kind()) || getIntent().hasExtra("catchup_prefix");
         view.setShowFastForwardButton(jumps);
         view.setShowRewindButton(jumps);
-        root.addView(view);
+        root.addView(view, new FrameLayout.LayoutParams(-1, -1));
         if (radioStream()) RadioChannel.installArt(this, root);
         if (radioStream()) RadioChannel.installStationName(this, root, getIntent().getStringExtra("content_name"));
         TextView banner = new TextView(this);
@@ -1381,5 +1363,5 @@ public class PlayerActivity extends Activity {
         if ("live".equals(kind()) && !everReady && !handedOver && !blackSent && isFinishing()
                 && android.os.SystemClock.elapsedRealtime() - openedAt >= ChannelHealth.GIVE_UP_MS)
             ChannelHealth.report(this, getIntent().getStringExtra("content_name"), "failed");
-        ui.removeCallbacks(returnOriginal); ui.removeCallbacks(uncover); ui.removeCallbacks(reopenStream); ui.removeCallbacks(freezeWatch); ui.removeCallbacks(stallWatch); ui.removeCallbacks(qualityRaise); ui.removeCallbacks(antiFreeze); BufferReporter.flush(this); saveProgress(false); ProgressSync.push(this, true); ui.removeCallbacks(saveTick); ui.removeCallbacks(hideControls); ui.removeCallbacks(barWatch); super.onDestroy(); if (player != null) { player.release(); player = null; } }
+        ui.removeCallbacks(returnOriginal); ui.removeCallbacks(uncover); ui.removeCallbacks(reopenStream); ui.removeCallbacks(freezeWatch); ui.removeCallbacks(stallWatch); ui.removeCallbacks(qualityRaise); ui.removeCallbacks(antiFreeze); BufferReporter.flush(this); saveProgress(false); ProgressSync.push(this, true); ui.removeCallbacks(saveTick); ui.removeCallbacks(hideControls); super.onDestroy(); if (player != null) { player.release(); player = null; } }
 }

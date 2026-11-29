@@ -217,11 +217,7 @@ public class BackupPlayerActivity extends Activity {
         } else mp.attachViews(layout, null, false, false);
         if (radioStream()) RadioChannel.installArt(this, layout);
         if (radioStream()) RadioChannel.installStationName(this, root, getIntent().getStringExtra("content_name"));
-        // Films and series show the whole picture (best fit, like the main player); zoom cropped wide films.
-        if (PlayerControls.canSkip(getIntent().getStringExtra("content_kind"))) mp.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);
-        else {
-            // Live/catch up: always show the whole picture. A preview surface carried to full screen keeps its small
-            // size until told otherwise, which cut the picture off on phones, so refit whenever the screen size changes.
+        // Every kind keeps the whole picture; movies and episodes also refit after a screen-size change.
             mp.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);
             layout.addOnLayoutChangeListener((v, l, t, r, btm, ol, ot, or, ob) -> {
                 if (mp != null && (r - l != or - ol || btm - t != ob - ot)) {
@@ -229,7 +225,6 @@ public class BackupPlayerActivity extends Activity {
                     mp.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);
                 }
             });
-        }
         mp.setEventListener(ev -> {
             switch (ev.type) {
                 case MediaPlayer.Event.Playing:
