@@ -2906,6 +2906,13 @@
       "when": 1795958573384,
       "tag": "0414_allow_stream_probe_switch",
       "breakpoints": true
+    },
+    {
+      "idx": 415,
+      "version": "7",
+      "when": 1795972085043,
+      "tag": "0415_private_gate_screenshots",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Send, Ban, X, LogOut, ShieldCheck, FileText, MessageSquarePlus, Check, CheckCheck, AlertCircle, Loader2 } from "lucide-react";
+import { Send, Ban, X, LogOut, ShieldCheck, FileText, MessageSquarePlus, Check, CheckCheck, AlertCircle, Loader2, Paperclip } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
@@ -12,13 +12,15 @@ import { phoneToneSrc } from "@/lib/phone-alert-sounds";
 const mentionAudio = phoneToneSrc("mention")!;
 const ticketAudio = phoneToneSrc("ticket")!;
 import { playSound } from "@/lib/sound";
-import { MentionText } from "@/components/app/mentions";
 import { GateStaffPresence } from "@/components/app/GateStaffPresence";
 import { BmSplash } from "@/components/app/BmSplash";
 import { useVisitorVpnStatus } from "@/hooks/use-visitor-vpn";
 import { MapPin } from "lucide-react";
 import { recordMyGpsLocation } from "@/lib/gps-capture.functions";
 import { getLocationPermission, readPosition } from "@/lib/location-permission";
+import { Button } from "@/components/ui/button";
+import { GateMessageContent } from "@/components/app/GateMessageContent";
+import { gateScreenshotMessage, screenshotExtension } from "@/lib/gate-screenshot";
 
 export const Route = createFileRoute("/_authenticated/gate")({
   head: () => ({
@@ -58,6 +60,22 @@ function GatePage() {
   const [reason, setReason] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
+  const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const screenshotInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!screenshot) { setScreenshotPreview(null); return; }
+    const url = URL.createObjectURL(screenshot);
+    setScreenshotPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [screenshot]);
+  const selectScreenshot = (file: File | undefined) => {
+    if (!file) return;
+    if (!screenshotExtension(file.type)) return toast.error("Choose a PNG, JPEG or WebP screenshot.");
+    if (file.size > 10 * 1024 * 1024) return toast.error("Please choose a screenshot smaller than 10 MB.");
+    setScreenshot(file);
+  };
   const [chatOpen, setChatOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [reasonDraft, setReasonDraft] = useState("");
@@ -392,8 +410,19 @@ function GatePage() {
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!text.trim() || !appId || !user) return;
-    const content = text.trim(); setText("");
+    if ((!text.trim() && !screenshot) || !appId || !user || sending || status !== "pending") return;
+    setSending(true);
+    let path: string | null = null;
+    try {
+    let content = text.trim();
+    if (screenshot) {
+      const ext = screenshotExtension(screenshot.type);
+      if (!ext) return;
+      path = `${appId}/${user.id}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from("gate-screenshots").upload(path, screenshot, { contentType: screenshot.type, upsert: false });
+      if (error) { toast.error(`Screenshot upload failed: ${error.message}`); return; }
+      content = gateScreenshotMessage(content, path);
+    }
     const tempId = `temp-${crypto.randomUUID()}`;
     const optimistic: Msg = {
       id: tempId,
@@ -410,15 +439,23 @@ function GatePage() {
       .single();
     if (error || !inserted) {
       setMsgs((m) => m.map((x) => (x.id === tempId ? { ...x, status: "failed" } : x)));
+      if (path) await supabase.storage.from("gate-screenshots").remove([path]);
       toast.error(error?.message ?? "Send failed");
       return;
     }
+    setText("");
+    setScreenshot(null);
     const msg: Msg = { ...(inserted as Msg), status: "sent" };
     setMsgs((m) => {
       const withoutTemp = m.filter((x) => x.id !== tempId);
       return withoutTemp.some((x) => x.id === msg.id) ? withoutTemp : [...withoutTemp, msg];
     });
     await channelRef.current?.send({ type: "broadcast", event: "message", payload: msg });
+    } catch {
+      toast.error("Message could not be sent. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   const notifyTyping = () => {
@@ -922,7 +959,7 @@ function GatePage() {
                       mine ? "bg-red-600 text-white rounded-br-sm" : "bg-white/5 text-white/90 rounded-bl-sm border border-white/10"
                     }`}>
                       {!mine && <div className="text-[10px] text-red-300 font-medium mb-0.5">{senderNames[m.sender_id] ?? "Owner"}</div>}
-                      <MentionText content={m.content} className="block" />
+                      <GateMessageContent content={m.content} />
                       <div className={`text-[10px] mt-0.5 flex items-center gap-1 ${mine ? "justify-end text-white/60" : "text-white/40"}`}>
                         <span>{new Date(m.created_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
                         {mine && m.status === "sending" && <Loader2 className="size-3 animate-spin" aria-label="Sending" />}
@@ -950,17 +987,26 @@ function GatePage() {
 
             {status === "pending" ? (
               <form onSubmit={send} className="p-3 border-t border-white/10">
+                {screenshot && <div className="mb-2 flex items-center gap-2 rounded-md border border-border bg-muted p-2 text-foreground">
+                  {screenshotPreview && <img src={screenshotPreview} alt="Screenshot to share" className="h-16 w-20 rounded object-contain" />}
+                  <span className="min-w-0 flex-1 truncate text-xs">{screenshot.name}</span>
+                  <Button type="button" variant="ghost" size="icon" aria-label="Remove screenshot" title="Remove screenshot" disabled={sending} onClick={() => setScreenshot(null)}><X /></Button>
+                </div>}
+                <input ref={screenshotInput} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Choose screenshot" onChange={(e) => { selectScreenshot(e.target.files?.[0]); e.target.value = ""; }} />
                 <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-3">
+                  <Button type="button" variant="ghost" size="icon" className="shrink-0 text-primary" disabled={sending || !appId} aria-label="Attach screenshot" title="Attach screenshot" onClick={() => screenshotInput.current?.click()}><Paperclip /></Button>
                   <input
                     value={text}
+                    disabled={sending}
+                    onPaste={(e) => { const file = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/")); if (file && !sending) { e.preventDefault(); selectScreenshot(file); } }}
                     onChange={(e) => { setText(e.target.value); if (e.target.value) notifyTyping(); }}
                     placeholder="Message support…"
-                    className="flex-1 h-11 bg-transparent outline-none text-sm text-white placeholder:text-white/40"
+                    className="min-w-0 flex-1 h-11 bg-transparent outline-none text-sm text-white placeholder:text-white/40"
                     autoFocus
                   />
-                  <button className="text-red-400 hover:text-red-300 disabled:opacity-30" disabled={!text.trim()}>
-                    <Send className="size-4" />
-                  </button>
+                  <Button type="submit" variant="ghost" size="icon" className="shrink-0 text-primary" aria-label="Send message" title="Send message" disabled={sending || !appId || (!text.trim() && !screenshot)}>
+                    {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+                  </Button>
                 </div>
               </form>
             ) : (

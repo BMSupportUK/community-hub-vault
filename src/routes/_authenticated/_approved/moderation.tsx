@@ -12,9 +12,18 @@ import { toast } from "sonner";
 import { isAdminUnlocked } from "@/lib/admin-unlock";
 import { SignupInfoDialog } from "@/components/app/SignupInfoDialog";
 import { VpnBadge } from "@/lib/vpn-flags";
-import { MentionText, STAFF_ROLE_TAGS, useMentionAutocomplete } from "@/components/app/mentions";
+import { STAFF_ROLE_TAGS, useMentionAutocomplete } from "@/components/app/mentions";
+import { GateMessageContent } from "@/components/app/GateMessageContent";
 
 export const Route = createFileRoute("/_authenticated/_approved/moderation")({
+  head: () => ({ meta: [
+    { title: "Access Requests | BM Support" },
+    { name: "description", content: "Review BM Support account access requests and applicant conversations." },
+    { property: "og:title", content: "Access Requests | BM Support" },
+    { property: "og:description", content: "Review BM Support account access requests and applicant conversations." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ModerationPage,
 });
 
@@ -481,7 +490,7 @@ function ModerationPage() {
                                       {senderNames[m.sender_id] ?? (fromApplicant ? "Applicant" : "Staff")}
                                     </div>
                                   )}
-                                  <MentionText content={m.content} className="block" />
+                                  <GateMessageContent content={m.content} />
                                   <div className={`text-[10px] mt-0.5 flex items-center gap-1 ${mine ? "justify-end text-primary-foreground/70" : "text-muted-foreground"}`}>
                                     <span>{new Date(m.created_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
                                     {mine && m.status === "sending" && <Loader2 className="size-3 animate-spin" aria-label="Sending" />}

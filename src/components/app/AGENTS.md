@@ -20,3 +20,4 @@
 - Staff display role refreshes retain the last successful map until replacement succeeds; one ref-counted focus listener prevents app-return colour/order flicker.
 - Order staff-help tickets start pending remote setup; their existing ticket layout notifies staff after confirmation, while self-install links retain paid-order guide access.
 - Accounts with multiple saved logins expose the shared profile chooser and switch pill; selection uses the existing authenticated profile scope so each login retains separate details and returning to staff requires password verification.
+- Gate screenshots use a shared message renderer and private application/user-scoped storage, with references inside encrypted gate messages; this preserves existing gate reads and realtime payloads without exposing public image links.
