@@ -26,8 +26,8 @@ function dateOnly(name){
 function channelLabel(name,row){const e=eventChannel(name);return e?(e.title?e.number+'  '+e.title:e.number):(row+1)+'  '+channelName(name);}
 // TV guide side column: Today's Live Events channels show only their number; the event title sits in the guide box at its start time.
 function guideLabel(name,row){const e=eventChannel(name);return e?e.number:channelLabel(name,row);}
-// Today's Live Events channels read "number  title" wherever they are listed; other channels keep their name.
-function shownName(name){return eventChannel(name)?channelLabel(name,0):name;}
+// Today's Live Events channels show only their number wherever channels are listed; the event title is the programme at its start time.
+function shownName(name){return eventChannel(name)?guideLabel(name,0):name;}
 // Programme titles on Today's Live Events channels drop start times and dates; other channels are untouched.
 function progTitle(channel,title){return eventChannel(channel)?eventTitle(title):title;}
 function eventProgramme(name,now=Date.now()){

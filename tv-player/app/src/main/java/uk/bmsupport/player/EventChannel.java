@@ -29,13 +29,13 @@ final class EventChannel {
   String rest=DAY_FILLER.matcher(DAY_WORD.matcher(DAY_NUM.matcher(s).replaceAll(" ")).replaceAll(" ")).replaceAll(" ");
   return rest.replaceAll("[^\\p{L}\\p{N}]+","").isEmpty();
  }
- /** Today's Live Events channels show "number  title" everywhere they are listed; other channels keep their name. */
- static String shown(String name){return name!=null&&FEED.matcher(name).matches()?label(name,0):name;}
+ /** Today's Live Events channels show only their number wherever channels are listed (Live TV list, guide, drawer); the event title is shown as the programme at its start time. */
+ static String shown(String name){return name!=null&&FEED.matcher(name).matches()?guideLabel(name,0):name;}
  /** Programme titles on Today's Live Events channels drop start times and dates; other channels are untouched. */
  static String progTitle(String channel,String t){return channel!=null&&t!=null&&FEED.matcher(channel).matches()?title(t):t;}
  /** TV guide side column: Today's Live Events channels show only their number; the event title sits in the guide box at its start time. */
  static String guideLabel(String name,int row){Matcher m=FEED.matcher(name);return m.matches()?m.group(1):label(name,row);}
- static String listName(String name){String l=label(name,0);return FEED.matcher(name).matches()?l:name(name);}
+ static String listName(String name){return FEED.matcher(name).matches()?guideLabel(name,0):name(name);}
  static String label(String name,int row){Matcher m=FEED.matcher(name);if(m.matches()){String t=title(TIME.matcher(m.group(2).trim()).replaceFirst(" ").trim());return t.isEmpty()?m.group(1):m.group(1)+"  "+t;}return (row+1)+"  "+name(name);}
  static GuideGridView.Prog programme(String name,long now){
   Matcher m=FEED.matcher(name);if(!m.matches())return null;
