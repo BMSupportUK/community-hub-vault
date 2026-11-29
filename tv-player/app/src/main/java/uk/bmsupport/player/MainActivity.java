@@ -2422,6 +2422,7 @@ public class MainActivity extends Activity {
     private final class MediaHero {
         final android.widget.FrameLayout view = new android.widget.FrameLayout(MainActivity.this);
         final android.widget.ImageView backdrop = new android.widget.ImageView(MainActivity.this);
+        final LinearLayout details = column();
         final TextView title = text("", 22, TEXT, true), meta = text("", 14, MUTED, false), people = text("", 14, TEXT, false), plot = text("", 14, TEXT, false);
         String showing = "";
         Runnable pending;
@@ -2429,7 +2430,7 @@ public class MainActivity extends Activity {
             backdrop.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); backdrop.setAlpha(0.35f);
             android.widget.FrameLayout.LayoutParams blp = new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             view.addView(backdrop, blp);
-            LinearLayout col = column(); col.setPadding(dp(4), dp(4), dp(4), dp(4));
+            LinearLayout col = details; col.setPadding(dp(4), dp(4), dp(4), dp(4));
             title.setSingleLine(true); title.setEllipsize(android.text.TextUtils.TruncateAt.END);
             meta.setSingleLine(true); people.setMaxLines(2); people.setEllipsize(android.text.TextUtils.TruncateAt.END);
             plot.setMaxLines(isPhone() ? 4 : 6); plot.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -2481,7 +2482,7 @@ public class MainActivity extends Activity {
             String description = i.optString("plot", i.optString("description", ""));
             plot.setText(it.kind.equals("film") && description.isEmpty() ? "No movie description available." : description);
             JSONArray bd = i.optJSONArray("backdrop_path");
-            if (bd != null && bd.length() > 0 && !bd.optString(0).isEmpty()) loadPoster(backdrop, bd.optString(0));
+            if (bd != null && bd.length() > 0 && !bd.optString(0).isEmpty()) loadPoster(backdrop, bd.optString(0), true);
         }
     }
 
@@ -2689,14 +2690,18 @@ public class MainActivity extends Activity {
         frame.setBackgroundColor(BG);
         MediaHero h = new MediaHero();
         h.view.removeView(h.backdrop);
+        h.backdrop.setAlpha(1f);
+        h.details.setBackgroundColor(Color.TRANSPARENT);
         frame.addView(h.backdrop, new android.widget.FrameLayout.LayoutParams(-1, -1));
         View shade = new View(this);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{BG, Color.argb(170, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.TRANSPARENT}));
+                new int[]{Color.argb(225, Color.red(BG), Color.green(BG), Color.blue(BG)),
+                        Color.argb(150, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.TRANSPARENT}));
         frame.addView(shade, new android.widget.FrameLayout.LayoutParams(-1, -1));
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout root = column(); root.setPadding(dp(28), dp(18), dp(28), dp(18));
+        root.setBackgroundColor(Color.TRANSPARENT);
         scroll.addView(root);
         frame.addView(scroll, new android.widget.FrameLayout.LayoutParams(-1, -1));
         Button close = button("← Movies", v -> returnToPosters.run());
@@ -6987,13 +6992,18 @@ public class MainActivity extends Activity {
     }
 
     private void loadPoster(android.widget.ImageView img, String url) {
-        if (url == null || url.isEmpty() || !url.startsWith("http")) { img.setTag(null); img.setImageDrawable(null); return; }
+        loadPoster(img, url, false);
+    }
+
+    private void loadPoster(android.widget.ImageView img, String url, boolean keepCurrent) {
+        if (url == null || url.isEmpty() || !url.startsWith("http")) { if (!keepCurrent) { img.setTag(null); img.setImageDrawable(null); } return; }
         // Same poster already on screen (the grid redraws a card when it is highlighted) – leave it alone.
         if (url.equals(img.getTag()) && img.getDrawable() != null) return;
         img.setTag(url);
         android.graphics.Bitmap c = posterCache.get(url);
         if (c != null) { img.setImageBitmap(c); return; }
-        img.setImageDrawable(null);
+        // A failed provider backdrop must not erase the movie poster already displayed.
+        if (!keepCurrent) img.setImageDrawable(null);
         Long failed = posterFailed.get(url);
         if (failed != null && System.currentTimeMillis() - failed < 60_000) return;
         List<android.widget.ImageView> waiting = posterWaiting.get(url);

@@ -175,4 +175,5 @@ select{color-scheme:dark}select option,select optgroup{background:var(--surface)
 
 .video-surface{position:relative}.video-still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--background)}
 
+.film-page .series-backdrop{opacity:1;object-position:center top}.film-page .artwork-pending{visibility:hidden}.film-page .series-shade{background:linear-gradient(90deg,var(--overlay) 0%,var(--scrim) 50%,transparent 85%),linear-gradient(0deg,var(--scrim) 0%,transparent 40%)}
 .film-page .series-info{width:65%;min-width:0;max-width:900px;overflow-wrap:anywhere}.film-plot{white-space:pre-wrap}.film-page .rating-actions{margin-top:20px}.film-page .series-info h1{overflow-wrap:anywhere}@media(max-width:700px){.film-page .series-info{width:100%}.film-page .series-scroll{padding:16px 18px 24px}.film-page .series-info h1{font-size:28px}}
