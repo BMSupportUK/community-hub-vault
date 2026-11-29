@@ -10,7 +10,11 @@ final class EventChannel {
  private static final Pattern FEED=Pattern.compile("^\\s*(\\d{1,4})\\s*\\|\\s*(.*)$");
  private static final Pattern TIME=Pattern.compile("(?:^|\\s)([01]?\\d|2[0-3]):([0-5]\\d)(?=\\s|$)");
  private static final Pattern DATE_TAIL=Pattern.compile("\\s*(?:[|·–-]\\s*)?\\(?\\[?(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?[, ]+)?(?:\\d{1,2}[/.-]\\d{1,2}(?:[/.-]\\d{2,4})?|\\d{1,2}\\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\\s+\\d{4})?)\\]?\\)?\\s*$",Pattern.CASE_INSENSITIVE);
- static String title(String text){return DATE_TAIL.matcher(text).replaceFirst("").trim();}
+ /** Today's Live Events show the title only: start times ("17:00", "12AM", "@ 19:30 UK", "(17:00 - 19:00)") are dropped from labels and guide boxes. Kept in step with event-channel.cjs eventTitle. */
+ private static final String T="(?:(?:[01]?\\d|2[0-3]):[0-5]\\d(?:\\s*[ap]\\.?m\\.?)?|(?:0?[1-9]|1[0-2])(?:[.:][0-5]\\d)?\\s*[ap]\\.?m\\.?)";
+ private static final Pattern TIME_ANY=Pattern.compile("(?:^|\\s|(?<=[|(\\[@]))(?:(?:ko|kick[- ]?off|starts?)\\s*:?\\s*)?[(\\[]?"+T+"(?:\\s*(?:[-–]|to)\\s*"+T+")?(?:\\s*(?:uk|gmt|bst|cet|et|est|pt))?[)\\]]?(?=$|[\\s|)\\]@,])",Pattern.CASE_INSENSITIVE);
+ private static String tidy(String s){return s.replaceAll("\\(\\s*\\)|\\[\\s*\\]"," ").replaceAll("\\s*@\\s*(?=$|[|·–-])"," ").replaceAll("^[\\s|·–@:,-]+|[\\s|·–@:,-]+$","").replaceAll("\\s{2,}"," ").trim();}
+ static String title(String text){if(text==null)return "";return tidy(DATE_TAIL.matcher(tidy(TIME_ANY.matcher(text).replaceAll(" "))).replaceFirst(""));}
  private static final Pattern DATE_ANY=Pattern.compile(DATE_TAIL.pattern().replaceFirst("^\\\\s\\*","").replaceFirst("\\\\s\\*\\$$",""),Pattern.CASE_INSENSITIVE);
  /** Channel list never shows a date in the name; identity/playback keep the original name. */
  static String name(String name){return DATE_ANY.matcher(name).replaceAll(" ").replaceAll("\\(\\s*\\)|\\[\\s*\\]"," ").replaceAll("\\s{2,}"," ").replaceAll("\\s*[|·–-]\\s*$","").trim();}

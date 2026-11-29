@@ -1,6 +1,10 @@
 // Presentation-only daily feeds: retain the original name/id for matching and playback.
 const DATE_TAIL=/\s*(?:[|·–-]\s*)?\(?\[?(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?[, ]+)?(?:\d{1,2}[\/.-]\d{1,2}(?:[\/.-]\d{2,4})?|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\s+\d{4})?)\]?\)?\s*$/i;
-function eventTitle(title){return String(title||'').replace(DATE_TAIL,'').trim();}
+// Today's Live Events show the title only: start times (e.g. "17:00", "12AM", "@ 19:30 UK", "(17:00 - 19:00)") are dropped from labels and guide boxes.
+const T="(?:(?:[01]?\\d|2[0-3]):[0-5]\\d(?:\\s*[ap]\\.?m\\.?)?|(?:0?[1-9]|1[0-2])(?:[.:][0-5]\\d)?\\s*[ap]\\.?m\\.?)";
+const TIME_ANY=new RegExp("(?:^|\\s|(?<=[|(\\[@]))(?:(?:ko|kick[- ]?off|starts?)\\s*:?\\s*)?[(\\[]?"+T+"(?:\\s*(?:[-–]|to)\\s*"+T+")?(?:\\s*(?:uk|gmt|bst|cet|et|est|pt))?[)\\]]?(?=$|[\\s|)\\]@,])","gi");
+const tidy=s=>s.replace(/\(\s*\)|\[\s*\]/g,' ').replace(/\s*@\s*(?=$|[|·–-])/g,' ').replace(/^[\s|·–@:,-]+|[\s|·–@:,-]+$/g,'').replace(/\s{2,}/g,' ').trim();
+function eventTitle(title){return tidy(tidy(String(title||'').replace(TIME_ANY,' ')).replace(DATE_TAIL,''));}
 function eventChannel(name){
  const match=/^\s*(\d{1,4})\s*\|\s*(.*)$/.exec(String(name||''));
  if(!match)return null;
@@ -44,4 +48,4 @@ function eventGuide(name,rows,now=Date.now()){
  if(at<to)out.push(gap(at,to));
  return out;
 }
-module.exports={dateOnly,channelName,eventChannel,channelLabel,eventProgramme,eventGuide};
+module.exports={eventTitle,dateOnly,channelName,eventChannel,channelLabel,eventProgramme,eventGuide};

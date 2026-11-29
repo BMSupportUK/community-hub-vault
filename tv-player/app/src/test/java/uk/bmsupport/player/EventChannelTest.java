@@ -24,4 +24,12 @@ public class EventChannelTest {
   for(String n:new String[]{"##### SATURDAY 28TH NOVEMBER #####","Saturday 28th November 2026","00 | Sat 28th Nov","--- 2026-11-28 ---","Todays Live Events - Saturday 28/11","*** Sunday 29th November - UK Time ***"})assertTrue(n,EventChannel.dateOnly(n));
   for(String n:new String[]{"08 | 09:30 FIA WEC","23 | WWE Crown Jewel | 17:00","12 | Toughman Contest | 12AM","19 | Manx ABC vs Merseyside 18:30 (Not guaranteed )","Super Sunday","NFL Sunday Ticket 08 |","Sky Sports Main Event"})assertFalse(n,EventChannel.dateOnly(n));
  }
+ @Test public void eventTimesNeverShownInListOrGuide(){
+  assertEquals("23  WWE Crown Jewel",EventChannel.label("23 | WWE Crown Jewel | 17:00",0));
+  assertEquals("12  Toughman Contest",EventChannel.label("12 | Toughman Contest | 12AM",0));
+  List<GuideGridView.Prog> rows=EventChannel.listings("05 | ",Collections.singletonList(new GuideGridView.Prog("Arsenal v Chelsea @ 19:30 UK",1795867200L,1795870800L)),1795867200L);
+  assertEquals("Arsenal v Chelsea",rows.get(1).title);
+  assertEquals("Live Racing",EventChannel.title("(17:00 - 19:00) Live Racing"));
+  assertEquals("UFC 300",EventChannel.title("UFC 300"));assertEquals("Wolves 2-1 Spurs",EventChannel.title("Wolves 2-1 Spurs"));
+ }
 }
