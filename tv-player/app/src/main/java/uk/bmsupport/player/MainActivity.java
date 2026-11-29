@@ -455,7 +455,7 @@ public class MainActivity extends Activity {
         self[0] = new VlcPreview(this, multiPanes[n], 1, streamUrls(it), RadioChannel.is(it.name, categoryName(it)), new VlcPreview.Listener() {
             private boolean current() { return multiCurrent(n, session) && multiSelections[n] == selection && multiVlc[n] == self[0]; }
             @Override public void playing() { if (current()) { label.setText(""); updateKeepScreenOn(); } }
-            @Override public void failed() { if (current()) label.setText(it.name + "\nCouldn't play – press OK to pick another"); }
+            @Override public void failed() { if (current()) label.setText(EventChannel.shown(it.name) + "\nCouldn't play – press OK to pick another"); }
         });
         multiVlc[n] = self[0];
         self[0].setMuted(n != multiAudioPane);
@@ -3748,7 +3748,7 @@ public class MainActivity extends Activity {
         t.setBackground(sel);
         t.setPadding(dp(10), dp(12), dp(10), dp(12));
         t.setMinimumHeight(dp(110));
-        TextView lb = text(it.name, 16, TEXT, true); lb.setGravity(Gravity.CENTER);
+        TextView lb = text(EventChannel.shown(it.name), 16, TEXT, true); lb.setGravity(Gravity.CENTER);
         lb.setMaxLines(2); lb.setEllipsize(android.text.TextUtils.TruncateAt.END);
         // Films/series show their provider poster, channels the provider's logo; the emoji is only a fallback.
         if (it.poster != null && it.poster.startsWith("http")) {
@@ -5534,7 +5534,7 @@ public class MainActivity extends Activity {
                         boxCat.setText(cn);
                         dateLbl.setText(new java.text.SimpleDateFormat("EEE, d MMM, " + ("12".equals(prefs.getString("time_format", "24")) ? "h:mm a" : "HH:mm"), java.util.Locale.UK).format(new java.util.Date()));
                     } else
-                    progTime.setText(ch.name + "  ·  " + clock(p.st) + (p.en > 0 ? " – " + clock(p.en) : "")
+                    progTime.setText(EventChannel.shown(ch.name) + "  ·  " + clock(p.st) + (p.en > 0 ? " – " + clock(p.en) : "")
                             + (on ? "   ·  On now – OK to watch" : MainActivity.this.hasReminder(ch.id, p.st) ? "   ·  ⏰ Reminder set – OK to remove" : "   ·  OK to set a reminder"));
                 }
                 if (live) return; // Live TV never starts a preview on highlight.
