@@ -31,3 +31,4 @@
 - Stuck video chip guard: every Live TV preview channel change drops the stage SurfaceView for a fresh one; a preview whose rendered-frame count stops for 3s while READY restarts itself (max 3 per channel) and a frozen preview is never carried to full screen.
 - Live-connection, VPN-check and home-screen theme rules live in `tv-player/app/src/main/AGENTS.md`.
 - Announcement-icon gating and Private DNS rules also live in `tv-player/app/src/main/AGENTS.md`.
+- Today's Live Events ("NN | ..." channels) show "number  title" with no start time or date wherever a channel or its programme is named (guide, lists, preview, Now/Up next, multi-screen, voice results, reminders): Android EventChannel.shown/progTitle, desktop event-channel.cjs shownName/progTitle, kept in step.

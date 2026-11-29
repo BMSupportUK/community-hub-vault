@@ -32,4 +32,8 @@ public class EventChannelTest {
   assertEquals("Live Racing",EventChannel.title("(17:00 - 19:00) Live Racing"));
   assertEquals("UFC 300",EventChannel.title("UFC 300"));assertEquals("Wolves 2-1 Spurs",EventChannel.title("Wolves 2-1 Spurs"));
  }
+ @Test public void eventNamesShownWithoutTimesEverywhere(){
+  assertEquals("08  FIA WEC",EventChannel.shown("08 | 09:30 FIA WEC"));assertEquals("Sky Sports F1",EventChannel.shown("Sky Sports F1"));
+  assertEquals("FIA WEC",EventChannel.progTitle("08 | 09:30 FIA WEC","09:30 FIA WEC"));assertEquals("News 18:00",EventChannel.progTitle("BBC One","News 18:00"));
+ }
 }

@@ -24,6 +24,10 @@ function dateOnly(name){
  return s.replace(DAY_NUM,' ').replace(DAY_WORD,' ').replace(DAY_FILLER,' ').replace(/[^\p{L}\p{N}]+/gu,'')==='';
 }
 function channelLabel(name,row){const e=eventChannel(name);return e?(e.title?e.number+'  '+e.title:e.number):(row+1)+'  '+channelName(name);}
+// Today's Live Events channels read "number  title" wherever they are listed; other channels keep their name.
+function shownName(name){return eventChannel(name)?channelLabel(name,0):name;}
+// Programme titles on Today's Live Events channels drop start times and dates; other channels are untouched.
+function progTitle(channel,title){return eventChannel(channel)?eventTitle(title):title;}
 function eventProgramme(name,now=Date.now()){
  const e=eventChannel(name);if(!e||!e.title||e.hour===null)return null;
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).map(p=>[p.type,p.value]));
@@ -48,4 +52,4 @@ function eventGuide(name,rows,now=Date.now()){
  if(at<to)out.push(gap(at,to));
  return out;
 }
-module.exports={eventTitle,dateOnly,channelName,eventChannel,channelLabel,eventProgramme,eventGuide};
+module.exports={shownName,progTitle,eventTitle,dateOnly,channelName,eventChannel,channelLabel,eventProgramme,eventGuide};

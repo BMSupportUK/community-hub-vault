@@ -36,3 +36,6 @@ test('event times never shown in the list or guide boxes',()=>{const {eventTitle
  expect(channelLabel('23 | WWE Crown Jewel | 17:00',0)).toBe('23  WWE Crown Jewel');expect(channelLabel('12 | Toughman Contest | 12AM',0)).toBe('12  Toughman Contest');
  const now=Date.parse('2026-11-28T12:00:00Z');expect(eventGuide('05 | ',[{id:'a',title:'Arsenal v Chelsea @ 19:30 UK',start:now,end:now+3600000}],now).find(p=>p.id==='a').title).toBe('Arsenal v Chelsea');
  expect(eventTitle('(17:00 - 19:00) Live Racing')).toBe('Live Racing');expect(eventTitle('UFC 300')).toBe('UFC 300');expect(eventTitle('Wolves 2-1 Spurs')).toBe('Wolves 2-1 Spurs');});
+test('event names read number and title everywhere, other channels unchanged',()=>{const {shownName,progTitle}=require('../event-channel.cjs');
+ expect(shownName('08 | 09:30 FIA WEC')).toBe('08  FIA WEC');expect(shownName('Sky Sports F1')).toBe('Sky Sports F1');
+ expect(progTitle('08 | 09:30 FIA WEC','09:30 FIA WEC')).toBe('FIA WEC');expect(progTitle('BBC One','News 18:00')).toBe('News 18:00');});

@@ -6,7 +6,7 @@ import {isRadio} from '../radio-channel.cjs';
 import {ChannelName} from './channel-name';
 import {ChannelLogo} from './channel-logo';
 import guideAxis from '../guide-axis.cjs';
-import {channelLabel,eventGuide,dateOnly} from '../event-channel.cjs';
+import {channelLabel,eventGuide,dateOnly,shownName} from '../event-channel.cjs';
 
 // Live TV laid out like the Android/Amazon BM Player: preview top-left, programme info beside it with
 // Search TV / Voice search top right, a slim date row (◀ 24h / Now / 24h ▶ / Category pill) and the guide grid below.
@@ -86,7 +86,7 @@ export function LiveGuide({radioMode=false,onFull,maxScreens=1,onMulti,channels:
      <button className="pill" onClick={()=>{setSearchOpen(o=>!o);if(searchOpen)onQuery('');}}>🔍 {radioMode?'Search radio':'Search TV'}</button>
      <VoiceButton onText={radioMode?onQuery:onVoice} onError={toast}/>
     </div>
-    <h2 className="lg-title">{shownProg?.title||shownCh?.name||(radioMode?'Choose a radio station':'Click a channel to preview')}</h2>
+    <h2 className="lg-title">{shownProg?.title||shownName(shownCh?.name)||(radioMode?'Choose a radio station':'Click a channel to preview')}</h2>
     {shownProg&&<div className="lg-time">{clock(shownProg.start)} – {clock(shownProg.end)}{left&&<>  ·  {left}</>}</div>}
     {live&&<div className="lg-bar"><i style={{width:Math.min(100,Math.round((now-shownProg.start)/(shownProg.end-shownProg.start)*100))+'%'}}/></div>}
     {shownProg?.desc&&<p className="lg-desc">{shownProg.desc}</p>}
@@ -104,7 +104,7 @@ export function LiveGuide({radioMode=false,onFull,maxScreens=1,onMulti,channels:
    <span className="lg-step"><button className="mini" aria-label="Earlier" onClick={()=>setStart(s=>s-SLOT)}>◀</button><button className="mini" aria-label="Later" onClick={()=>setStart(s=>s+SLOT)}>▶</button></span>
   </div>}
   {radioMode?<div className="lg-radio-list" ref={grid}>
-   {channels.map(ch=><button key={ch.id} className={selected?.id===ch.id?'selected':''} onFocus={()=>setFocus({channel:ch,programme:null})} onClick={()=>pick(ch,null)}><ChannelLogo channel={ch}/><span>{ch.name}</span></button>)}
+   {channels.map(ch=><button key={ch.id} className={selected?.id===ch.id?'selected':''} onFocus={()=>setFocus({channel:ch,programme:null})} onClick={()=>pick(ch,null)}><ChannelLogo channel={ch}/><span>{shownName(ch.name)}</span></button>)}
    {!channels.length&&<p className="empty">No radio stations found.</p>}
   </div>:<div className="lg-grid" ref={grid}>
    <div className="lg-row lg-head" style={{width:axis.width+240}}><div className="lg-ch"></div><div className="lg-times">{axis.times.slice(0,-1).map(t=><span key={t} style={{left:axis.x(t)}}>{clock(t)}</span>)}</div></div>

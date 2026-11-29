@@ -156,7 +156,7 @@ public class MainActivity extends Activity {
         Item(String kind, String id, String name, String ext, String category) {
             this.kind = kind; this.id = id; this.name = name; this.ext = ext; this.category = category;
         }
-        @Override public String toString() { return name; }
+        @Override public String toString() { return "live".equals(kind) ? EventChannel.shown(name) : name; }
         Item copyAs(String cat) {
             Item c = new Item(kind, id, name, ext, cat);
             c.poster = poster; c.seriesId = seriesId; c.url = url; c.added = added; c.rating = rating; c.pos = pos; c.archiveDays = archiveDays;
@@ -485,7 +485,7 @@ public class MainActivity extends Activity {
 
     /** Channel name with "Now: title" underneath, filled in quietly as rows come into view. */
     private View multiRow(Item it) {
-        TextView t = text(it.name + "\n" + multiNowLine(it.id), 17, TEXT, false);
+        TextView t = text(EventChannel.shown(it.name) + "\n" + multiNowLine(it.id), 17, TEXT, false);
         t.setMaxLines(2); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setTag(it.id);
         java.util.Set<TextView> rows = multiViews.get(it.id);
@@ -496,13 +496,13 @@ public class MainActivity extends Activity {
             try {
                 long now = System.currentTimeMillis() / 1000;
                 List<GuideGridView.Prog> ps = GuideListings.parse(new JSONObject(Net.get(api("get_short_epg") + "&stream_id=" + it.id + "&limit=2")).optJSONArray("epg_listings"), now);
-                for (GuideGridView.Prog p : ps) if (p.st <= now && p.en > now) { line = p.title + "  " + clock(p.st) + "–" + clock(p.en); break; }
+                for (GuideGridView.Prog p : ps) if (p.st <= now && p.en > now) { line = EventChannel.progTitle(it.name, p.title) + "  " + clock(p.st) + "–" + clock(p.en); break; }
             } catch (Exception ignored) {}
             multiNow.put(it.id, line);
             final String l2 = line;
             ui.post(() -> {
                 java.util.Set<TextView> vs = multiViews.get(it.id);
-                if (vs != null) for (TextView v : new ArrayList<>(vs)) if (v != null && it.id.equals(v.getTag())) v.setText(it.name + "\n" + (l2.isEmpty() ? "No listing" : "Now: " + l2));
+                if (vs != null) for (TextView v : new ArrayList<>(vs)) if (v != null && it.id.equals(v.getTag())) v.setText(EventChannel.shown(it.name) + "\n" + (l2.isEmpty() ? "No listing" : "Now: " + l2));
             });
         });
         return t;
@@ -522,7 +522,7 @@ public class MainActivity extends Activity {
         if (ch == null || up.isEmpty()) { Toast.makeText(this, "Highlight a channel with upcoming programmes in its TV guide first", Toast.LENGTH_LONG).show(); return; }
         String[] labels = new String[up.size()];
         for (int i = 0; i < up.size(); i++) labels[i] = clock((long) up.get(i)[1]) + "   " + up.get(i)[0] + (hasReminder(ch.id, (long) up.get(i)[1]) ? "   ⏰ set" : "");
-        new AlertDialog.Builder(this).setTitle("Remind me – " + ch.name).setItems(labels, (d, w) -> {
+        new AlertDialog.Builder(this).setTitle("Remind me – " + EventChannel.shown(ch.name)).setItems(labels, (d, w) -> {
             long st = (long) up.get(w)[1];
             String title = (String) up.get(w)[0];
             if (hasReminder(ch.id, st)) confirmRemoveReminder(ch, title, st, null);
@@ -2573,17 +2573,17 @@ public class MainActivity extends Activity {
                 new JSONObject().put("action", "guide").put("device_token", prefs.getString("token", "")).put("channel", it.name).toString())));
     }
     private void loadEpg(Item it, TextView out, TextView box) {
-        if (box != null) box.setText("TV guide for " + it.name + "…");
+        if (box != null) box.setText("TV guide for " + EventChannel.shown(it.name) + "…");
         io.execute(() -> {
             try {
                 JSONArray l = fixtureListings(it);
                 if (l == null) l = new JSONObject(Net.get(api("get_short_epg") + "&stream_id=" + it.id + "&limit=6")).optJSONArray("epg_listings");
-                StringBuilder head = new StringBuilder(it.name), guide = new StringBuilder();
+                StringBuilder head = new StringBuilder(EventChannel.shown(it.name)), guide = new StringBuilder();
                 List<Object[]> progs = new ArrayList<>();
                 long nowSec = System.currentTimeMillis() / 1000;
                 if (l != null) for (int i = 0; i < l.length(); i++) {
                     JSONObject e = l.getJSONObject(i);
-                    String t = new String(Base64.decode(e.optString("title"), Base64.DEFAULT), "UTF-8");
+                    String t = EventChannel.progTitle(it.name, new String(Base64.decode(e.optString("title"), Base64.DEFAULT), "UTF-8"));
                     long st = e.optLong("start_timestamp", 0), en = e.optLong("stop_timestamp", 0);
                     if (st > 0) progs.add(new Object[]{t, st});
                     String times = st > 0 ? clock(st) + (en > 0 ? " – " + clock(en) : "") : e.optString("start", "");
@@ -2601,7 +2601,7 @@ public class MainActivity extends Activity {
                 String g = guide.length() == 0 ? "No TV guide for this channel." : guide.toString();
                 ui.post(() -> { out.setText(head.toString()); if (box != null) box.setText(g); epgItem = it; epgProgs = progs; });
             } catch (Exception ignored) {
-                ui.post(() -> { out.setText(it.name); if (box != null) box.setText("No TV guide for this channel."); });
+                ui.post(() -> { out.setText(EventChannel.shown(it.name)); if (box != null) box.setText("No TV guide for this channel."); });
             }
         });
     }
@@ -2665,7 +2665,7 @@ public class MainActivity extends Activity {
     private View channelDetails(Item it) {
         LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(16), dp(12), dp(16), dp(4));
-        TextView name = new TextView(this); name.setText(it.name); name.setTextColor(Color.WHITE);
+        TextView name = new TextView(this); name.setText(EventChannel.shown(it.name)); name.setTextColor(Color.WHITE);
         name.setTextSize(20); name.setTypeface(null, android.graphics.Typeface.BOLD); name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         TextView guide = new TextView(this); guide.setTextColor(Color.LTGRAY); guide.setTextSize(15);
@@ -5512,7 +5512,7 @@ public class MainActivity extends Activity {
             @Override public void onHighlight(int r, GuideGridView.Prog p) {
                 if (r < 0 || r >= shownCh.size()) return;
                 Item ch = shownCh.get(r);
-                if (p == null) { progTitle.setText(ch.name); progTime.setText(grid.loaded(r) ? "No guide information for this time" : "Loading programmes…"); }
+                if (p == null) { progTitle.setText(EventChannel.shown(ch.name)); progTime.setText(grid.loaded(r) ? "No guide information for this time" : "Loading programmes…"); }
                 else {
                     long now = System.currentTimeMillis() / 1000;
                     boolean on = p.st <= now;
@@ -5623,13 +5623,13 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(52), dp(40)); lp.rightMargin = dp(10);
                 r.addView(logo, lp);
                 LinearLayout col = column();
-                TextView name = text(ch.name, 16, playing ? ACCENT : TEXT, true); name.setSingleLine(true); name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                TextView name = text(EventChannel.shown(ch.name), 16, playing ? ACCENT : TEXT, true); name.setSingleLine(true); name.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 col.addView(name);
                 List<GuideGridView.Prog> l = guideCache.get(ch.id);
                 if (l == null) grid.need(i);
                 long t = System.currentTimeMillis() / 1000;
                 GuideGridView.Prog[] nn = PhoneLiveRow.nowNext(l, t);
-                TextView now = text(nn[0] != null ? "Now  " + nn[0].title : (l == null ? "Loading…" : "No guide information"), 14, TEXT, false);
+                TextView now = text(nn[0] != null ? "Now  " + EventChannel.progTitle(ch.name, nn[0].title) : (l == null ? "Loading…" : "No guide information"), 14, TEXT, false);
                 now.setSingleLine(true); now.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 col.addView(now);
                 int pct = PhoneLiveRow.percent(nn[0], t);
@@ -5641,7 +5641,7 @@ public class MainActivity extends Activity {
                     col.addView(bar, bp);
                 }
                 if (nn[1] != null) {
-                    TextView nx = text("Next " + clock(nn[1].st) + "  " + nn[1].title, 13, MUTED, false);
+                    TextView nx = text("Next " + clock(nn[1].st) + "  " + EventChannel.progTitle(ch.name, nn[1].title), 13, MUTED, false);
                     nx.setSingleLine(true); nx.setEllipsize(android.text.TextUtils.TruncateAt.END);
                     col.addView(nx);
                 }

@@ -1307,7 +1307,7 @@ public class PlayerActivity extends Activity {
             java.util.List<String> names = new java.util.ArrayList<>();
             int sel = 0;
             for (int i = 0; i < shown[0].size(); i++) {
-                names.add(shown[0].get(i).name);
+                names.add(EventChannel.listName(shown[0].get(i).name));
                 if (currentId != null && currentId.equals(shown[0].get(i).id)) sel = i;
             }
             drawer.showChannels(names, sel);
