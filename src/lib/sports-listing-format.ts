@@ -480,6 +480,8 @@ const BROADCAST_REGION_ROW_RE =
 
 export function isLikelyChannelLabel(value: string): boolean {
   const text = value.replace(/\s+/g, " ").trim();
+  // "Nov 30" / "30 Nov" is a date in an event name, never a channel.
+  if (/^(?:\d{1,2}\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(?:\s+\d{1,2})?$/i.test(text)) return false;
   // Saved guides join several channels with " | ". Judge each part on its own
   // so a long channel list (e.g. five UFC broadcasters) is never mistaken for
   // an event title just because the joined line passes the length limit.
@@ -525,7 +527,10 @@ function splitTitleAndInlineChannels(rest: string): { title: string; channels: s
   if (!clean) return { title: "Event", channels: [] };
 
   const pipeParts = clean.split(/\s*(?:\||·|•)\s*/).filter(Boolean);
-  if (pipeParts.length > 1) {
+  // "4K • Everton v Liverpool" / "Dubai • Day 2 (Session 1)": a bullet that
+  // isn't followed by channel names is part of the event name.
+  const bulletOnly = !/[|·]/.test(clean);
+  if (pipeParts.length > 1 && !(bulletOnly && !pipeParts.slice(1).every((p) => isLikelyChannelLabel(p)))) {
     const [first, ...remaining] = pipeParts;
     const title = first?.trim() || "Event";
     return { title, channels: unique(remaining.flatMap(splitChannelLine)) };
