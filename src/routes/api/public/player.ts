@@ -932,7 +932,7 @@ export const Route = createFileRoute("/api/public/player")({
           const { providerGuideFallback } = await import('@/lib/provider-epg-policy');
           const { isOfficialSportsChannel } = await import('@/lib/sports-programme-end');
           const { needsSportsEvents } = await import('@/lib/real-epg');
-          if (!needsSportsEvents(body.channel, isOfficialSportsChannel(body.channel), false)) return json(providerGuideFallback());
+          if (!/^\s*\d{1,4}\s*\|/.test(body.channel) && !needsSportsEvents(body.channel, isOfficialSportsChannel(body.channel), false)) return json(providerGuideFallback());
           const { buildSportsFixtures } = await import('@/lib/player-sports-feed.server');
           const { sportsFixtureEpg } = await import('@/lib/sports-fixture-epg');
           const feed = await buildSportsFixtures();
