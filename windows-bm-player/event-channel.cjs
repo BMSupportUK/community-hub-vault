@@ -24,6 +24,8 @@ function dateOnly(name){
  return s.replace(DAY_NUM,' ').replace(DAY_WORD,' ').replace(DAY_FILLER,' ').replace(/[^\p{L}\p{N}]+/gu,'')==='';
 }
 function channelLabel(name,row){const e=eventChannel(name);return e?(e.title?e.number+'  '+e.title:e.number):(row+1)+'  '+channelName(name);}
+// TV guide side column: Today's Live Events channels show only their number; the event title sits in the guide box at its start time.
+function guideLabel(name,row){const e=eventChannel(name);return e?e.number:channelLabel(name,row);}
 // Today's Live Events channels read "number  title" wherever they are listed; other channels keep their name.
 function shownName(name){return eventChannel(name)?channelLabel(name,0):name;}
 // Programme titles on Today's Live Events channels drop start times and dates; other channels are untouched.
@@ -52,4 +54,4 @@ function eventGuide(name,rows,now=Date.now()){
  if(at<to)out.push(gap(at,to));
  return out;
 }
-module.exports={shownName,progTitle,eventTitle,dateOnly,channelName,eventChannel,channelLabel,eventProgramme,eventGuide};
+module.exports={guideLabel,shownName,progTitle,eventTitle,dateOnly,channelName,eventChannel,channelLabel,eventProgramme,eventGuide};
