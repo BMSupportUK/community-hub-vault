@@ -4278,7 +4278,7 @@ public class MainActivity extends Activity {
     private void prepareSection(String kind) {
         try {
             String catA = kind.equals("live") ? "get_live_categories" : kind.equals("film") ? "get_vod_categories" : "get_series_categories";
-            if (kind.equals("live")) { liveList(); sectionData(kind, catA, listActionFor(kind)); ui.post(this::warmGuide); }
+            if (kind.equals("live")) { liveList(); sectionData(kind, catA, listActionFor(kind)); warmGuide(); }
             else sectionData(kind, catA, listActionFor(kind));
         } catch (Throwable ignored) {}
     }
@@ -4968,44 +4968,56 @@ public class MainActivity extends Activity {
     }
     /** Startup: programmes for the channels the guide opens on are fetched straight after the Live TV list,
      *  so the first guide visit shows them instead of "Loading programmes…". */
-    private static boolean guideWarmed;
+    /** Startup/refresh: runs on the playlist queue and only returns once the opening category's programmes
+     *  (and every Today's Live Events channel) are in the cache, so the update pop-up closes with the guide ready. */
     private void warmGuide() {
-        if (guideWarmed || guideIo.isShutdown() || DeviceLock.locked()) return;
-        guideWarmed = true;
-        restoreGuide();
+        if (guideIo.isShutdown() || DeviceLock.locked()) return;
+        java.util.concurrent.CountDownLatch restored = new java.util.concurrent.CountDownLatch(1);
+        ui.post(() -> { try { restoreGuide(); } finally { restored.countDown(); } });
+        try { restored.await(5, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { return; }
         final long win = guideWindowSecs();
-        guideIo.execute(() -> {
-            try {
-                JSONArray ca = orderedCategories("live", new JSONArray(cachedGet("live", "get_live_categories", "")));
-                List<String[]> rows = new ArrayList<>();
-                for (int i = 0; i < ca.length(); i++) { JSONObject o = ca.getJSONObject(i); if (!hideAdult(o.optString("category_name")) && RadioChannel.inTvGuide("", o.optString("category_name"))) rows.add(new String[]{o.optString("category_id"), o.optString("category_name")}); }
-                String[] start = CategoryOrder.liveDefault(CategoryOrder.liveNavigation(rows), null);
-                if (start == null) return;
-                int n = 0, events = 0;
-                for (Item it : liveList()) {
-                    // Today's Live Events rows are warmed too, so that category opens with its events already placed.
-                    boolean event = EventChannel.feed(it.name);
-                    if (event) { if (events++ >= 80) continue; }
-                    else { if (!start[0].equals(it.category) || !RadioChannel.inTvGuide(it.name, start[1])) continue; if (n++ >= 40) continue; }
-                    guideIo.execute(() -> {
-                        long now = System.currentTimeMillis() / 1000;
-                        List<GuideGridView.Prog> got = null; boolean full = false;
-                        JSONArray fixtures = fixtureListings(it);
-                        if (fixtures != null) { got = GuideListings.parse(fixtures, now); full = true; }
-                        else try { got = GuideListings.parse(new JSONObject(Net.get(api("get_short_epg") + "&stream_id=" + it.id + "&limit=30")).optJSONArray("epg_listings"), now); } catch (Exception ignored) {}
-                        if (got == null) return;
-                        final List<GuideGridView.Prog> res = EventChannel.listings(it.name, got, now); final boolean gotFull = full || res != got;
-                        ui.post(() -> {
-                            if (guideFetchedAt.containsKey(it.id)) return; // the open guide already fetched it
-                            long t = System.currentTimeMillis() / 1000;
-                            guideFetchedAt.put(it.id, t); guideCoveredTo.put(it.id, t + win);
-                            if (gotFull) guideFullFetched.add(it.id);
-                            guideCache.put(it.id, res);
-                        });
+        try {
+            JSONArray ca = orderedCategories("live", new JSONArray(cachedGet("live", "get_live_categories", "")));
+            List<String[]> rows = new ArrayList<>();
+            for (int i = 0; i < ca.length(); i++) { JSONObject o = ca.getJSONObject(i); if (!hideAdult(o.optString("category_name")) && RadioChannel.inTvGuide("", o.optString("category_name"))) rows.add(new String[]{o.optString("category_id"), o.optString("category_name")}); }
+            String[] start = CategoryOrder.liveDefault(CategoryOrder.liveNavigation(rows), liveCatId);
+            if (start == null) return;
+            List<Item> todo = new ArrayList<>();
+            int n = 0, events = 0;
+            for (Item it : liveList()) {
+                if (EventChannel.dateOnly(it.name)) continue;
+                // Today's Live Events rows are warmed too, so that category opens with its events already placed.
+                if (EventChannel.feed(it.name)) { if (events++ < 80) todo.add(it); continue; }
+                if (!start[0].equals(it.category) || !RadioChannel.inTvGuide(it.name, start[1])) continue;
+                if (n++ < 150) todo.add(it);
+            }
+            if (todo.isEmpty()) return;
+            plSet("Preparing the TV guide…");
+            java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(todo.size());
+            for (Item it : todo) guideIo.execute(() -> {
+                try {
+                    long now = System.currentTimeMillis() / 1000;
+                    List<GuideGridView.Prog> got = null; boolean full = false;
+                    JSONArray fixtures = fixtureListings(it);
+                    if (fixtures != null) { got = GuideListings.parse(fixtures, now); full = true; }
+                    else try { got = GuideListings.parse(new JSONObject(Net.get(api("get_short_epg") + "&stream_id=" + it.id + "&limit=30")).optJSONArray("epg_listings"), now); } catch (Exception ignored) {}
+                    if (got == null) return;
+                    final List<GuideGridView.Prog> res = EventChannel.listings(it.name, got, now); final boolean gotFull = full || res != got;
+                    ui.post(() -> {
+                        long t = System.currentTimeMillis() / 1000;
+                        Long at = guideFetchedAt.get(it.id);
+                        if (at != null && t - at < 30) return; // the open guide fetched it moments ago
+                        guideFetchedAt.put(it.id, t); guideCoveredTo.put(it.id, t + win);
+                        if (gotFull) guideFullFetched.add(it.id);
+                        guideCache.put(it.id, res);
                     });
-                }
-            } catch (Throwable ignored) {}
-        });
+                } catch (Throwable ignored) {
+                } finally { done.countDown(); }
+            });
+            // Never hold the pop-up forever on a slow provider; rows still missing load when seen.
+            done.await(60, java.util.concurrent.TimeUnit.SECONDS);
+            ui.post(this::saveGuide);
+        } catch (Throwable ignored) {}
     }
     private long guideWindowSecs() { return getResources().getConfiguration().smallestScreenWidthDp < 600 ? 10800 : 7200; }
 
