@@ -70,6 +70,18 @@ function soundLost(session, status, now) {
   if (now - session.muteAt >= SILENT_MS && (session.silentReopens || 0) < MAX_SILENT_REOPENS) { session.silentReopens = (session.silentReopens || 0) + 1; session.muteAt = now; session.muteAudio = undefined; return true; }
   return false;
 }
+const OFFLINE_AFTER_MS = 12000, OFFLINE_REOPEN_MS = 60000;
+/** Provider Offline screen = a silent picture (no sound track, nothing decoded); real live channels always carry sound.
+ *  Returns 'offline' when first seen, 'reopen' every minute while it stays, 'back' once sound returns (same as Android OfflineSlate). */
+function offlineSlate(session, status, now) {
+  if (session.item?.kind !== 'live' || session.catchup || session.item?.radio || status.state !== 3) { session.silentSince = null; return null; }
+  const silent = Number(status.videoFrames) > 0 && status.hasAudio === false && !(Number(status.audioBuffers) > 0);
+  if (!silent) { session.silentSince = null; if (session.offline) { session.offline = false; return 'back'; } return null; }
+  if (session.silentSince == null) { session.silentSince = now; return null; }
+  if (!session.offline) { if (now - session.silentSince < OFFLINE_AFTER_MS) return null; session.offline = true; session.offlineReopenAt = now; return 'offline'; }
+  if (now - session.offlineReopenAt >= OFFLINE_REOPEN_MS) { session.offlineReopenAt = now; return 'reopen'; }
+  return null;
+}
 /** Remembered working format (ts/m3u8) goes first. */
 // Sky channels start on HLS: it copes with the provider's advert switches far better than MPEG-TS.
 function startFormat(pref, name) { return pref || (/\bsky\b/i.test(String(name || '')) ? 'm3u8' : null); }
@@ -180,4 +192,4 @@ function tick(session, state, now, live) {
   return out;
 }
 
-module.exports = { soundLost, SILENT_MS, MAX_SILENT_REOPENS, isDazn, isCoupang, isHeavyName, heavyFormat, isHeavy, rememberHeavy, loadHeavy, heavyList, HEAVY_MAX, cushioned, providerTag, profile, advertJump, feedChange, noteSwitch, SWITCH_DEDUPE_MS, ADVERT_WINDOW_MS, ADVERT_GRACE_MS, inAdvertGrace, startFormat, FREEZE_MS, STABLE_RAISE_MS, LIVE_BUFFER_MS, liveBufferMs, frozen, preferFormat, otherFormat, DEFAULT_BUFFER_MS, MAX_TRIES, STALL_RECONNECT_MS, BATCH, bufferMs, backoffMs, giveUp, recentStalls, isHdName, tick };
+module.exports = { offlineSlate, OFFLINE_AFTER_MS, OFFLINE_REOPEN_MS, soundLost, SILENT_MS, MAX_SILENT_REOPENS, isDazn, isCoupang, isHeavyName, heavyFormat, isHeavy, rememberHeavy, loadHeavy, heavyList, HEAVY_MAX, cushioned, providerTag, profile, advertJump, feedChange, noteSwitch, SWITCH_DEDUPE_MS, ADVERT_WINDOW_MS, ADVERT_GRACE_MS, inAdvertGrace, startFormat, FREEZE_MS, STABLE_RAISE_MS, LIVE_BUFFER_MS, liveBufferMs, frozen, preferFormat, otherFormat, DEFAULT_BUFFER_MS, MAX_TRIES, STALL_RECONNECT_MS, BATCH, bufferMs, backoffMs, giveUp, recentStalls, isHdName, tick };

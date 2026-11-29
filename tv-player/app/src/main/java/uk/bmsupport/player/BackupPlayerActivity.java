@@ -101,6 +101,7 @@ public class BackupPlayerActivity extends Activity {
                 ? "Reconnecting" + (name == null ? "" : " to " + name) + "…\n" + BufferBlame.label(BufferBlame.current(this, "network_drop"))
                 : FeedStatus.BUFFERING + "\n" + BufferBlame.label(BufferBlame.current(this, "network_drop")));
         feedNote.setVisibility(stalled || retryQueued || reconnect.active() ? TextView.VISIBLE : TextView.GONE);
+        if (offline && !stalled && !retryQueued && !reconnect.active()) { feedNote.setText(OfflineSlate.NOTE); feedNote.setVisibility(TextView.VISIBLE); }
     }
 
     /** Pings the channel's own server every 15s off the main thread and refreshes the connection pill. */
@@ -269,7 +270,7 @@ public class BackupPlayerActivity extends Activity {
         // The carried guide preview only holds 1.5s of picture; 4K/UHD needs the full live buffer or the picture freezes while sound carries on.
         if (catchup()) startHush(); // first open too: no sound over the black screen before the picture
         if (carried == null || (isLive() && StreamRecovery.isHeavyName(recoveryName()))) open(); else if (!hushing) applyBoost();
-        if (carried != null && isLive() && !catchup()) { opens = 1; probeReopen = false; ui.postDelayed(probe, 12_000); }
+        if (carried != null && isLive() && !catchup()) { opens = 1; probeReopen = false; ui.postDelayed(probe, 12_000); if (!radioStream()) ui.postDelayed(offlineCheck, OfflineSlate.CHECK_AFTER_MS); }
         if (catchup()) showSkipToListed(root);
         ui.post(feedTick);
         ui.postDelayed(reportTick, 60000);
@@ -540,7 +541,30 @@ public class BackupPlayerActivity extends Activity {
         m.release();
         mp.play();
         if (isLive()) { probeReopen = opens++ > 0; ui.removeCallbacks(probe); ui.postDelayed(probe, 12_000); }
+        if (isLive() && !catchup() && !radioStream()) { ui.removeCallbacks(offlineCheck); ui.postDelayed(offlineCheck, OfflineSlate.CHECK_AFTER_MS); }
     }
+
+    /** Provider Offline screen: a silent picture. Keep the channel open and reopen it every minute until real sound returns. */
+    private boolean offline;
+    private final Runnable offlineReopen = () -> { if (mp != null && !isFinishing() && offline) open(); };
+    private final Runnable offlineCheck = () -> {
+        if (mp == null || isFinishing()) return;
+        try {
+            IMedia.VideoTrack v = mp.getCurrentVideoTrack();
+            long abuf = 0; IMedia media = mp.getMedia();
+            if (media != null) { IMedia.Stats st = media.getStats(); media.release(); if (st != null) abuf = st.decodedAudio; }
+            boolean now = OfflineSlate.looks(v != null, mp.getAudioTracksCount() - 1, abuf);
+            if (now) {
+                if (!offline) BufferReporter.feedSwitch(this, getIntent().getStringExtra("content_id"), getIntent().getStringExtra("content_name"),
+                        getIntent().getStringExtra("report_category"), "stream_probe", false, "offline_screen");
+                offline = true;
+                feedNote.setText(OfflineSlate.NOTE); feedNote.setVisibility(TextView.VISIBLE);
+                ui.removeCallbacks(offlineReopen); ui.postDelayed(offlineReopen, OfflineSlate.REOPEN_EVERY_MS);
+            } else if (offline) {
+                offline = false; ui.removeCallbacks(offlineReopen); updateFeedNote();
+            }
+        } catch (RuntimeException ignored) {}
+    };
 
     private int opens; private boolean probeReopen;
     /** Records what the stream looks like 12s after each open/reconnect, to tell the provider's Offline screen apart. */
