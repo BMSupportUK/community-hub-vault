@@ -4274,11 +4274,60 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Live TV channels grouped by category, filtered and sorted once per saved list / category order / adult state. */
+    private static final class GuideIndex {
+        String key; List<Item> live; List<String[]> rows; java.util.Map<String, String> names;
+        java.util.Map<String, List<Item>> byCat; List<Item> all; List<LiveDrawerData.Channel> drawer;
+    }
+    private static volatile GuideIndex guideIndexReady;
+    private GuideIndex guideIndex() throws Exception {
+        JSONArray ca = orderedCategories("live", new JSONArray(cachedGet("live", "get_live_categories", "")));
+        List<Item> live = liveList();
+        List<String[]> rows = new ArrayList<>();
+        java.util.Set<String> adultIds = new java.util.HashSet<>();
+        StringBuilder sig = new StringBuilder().append(System.identityHashCode(live)).append('|');
+        for (int i = 0; i < ca.length(); i++) {
+            JSONObject o = ca.getJSONObject(i);
+            if (hideAdult(o.optString("category_name"))) { adultIds.add(o.optString("category_id")); continue; }
+            if (!RadioChannel.inTvGuide("", o.optString("category_name"))) continue;
+            rows.add(new String[]{o.optString("category_id"), o.optString("category_name")});
+            sig.append(o.optString("category_id")).append(',');
+        }
+        String key = sig.toString();
+        GuideIndex have = guideIndexReady;
+        if (have != null && key.equals(have.key)) return have;
+        GuideIndex gi = new GuideIndex();
+        gi.key = key; gi.live = live; gi.rows = CategoryOrder.liveNavigation(rows);
+        gi.names = new java.util.HashMap<>();
+        for (String[] r : gi.rows) gi.names.put(r[0], r[1]);
+        gi.byCat = new java.util.HashMap<>(); gi.all = new ArrayList<>(); gi.drawer = new ArrayList<>();
+        for (Item it : live) {
+            if (adultIds.contains(it.category)) continue;
+            String catName = gi.names.get(it.category);
+            if (!RadioChannel.inTvGuide(it.name, catName)) continue;
+            gi.drawer.add(new LiveDrawerData.Channel(it.id, it.name, it.category, catName, null));
+            if (catName == null) continue;
+            gi.all.add(it);
+            gi.byCat.computeIfAbsent(it.category, k -> new ArrayList<>()).add(it);
+        }
+        // Stable sort: Womens Football rows sit above FA Player ones; everything else keeps provider order.
+        java.util.Comparator<Item> order = (a, b) -> ChannelListOrder.compare(a.name, b.name);
+        java.util.Collections.sort(gi.all, order);
+        for (List<Item> l : gi.byCat.values()) java.util.Collections.sort(l, order);
+        guideIndexReady = gi;
+        return gi;
+    }
+    private java.util.Set<String> savedIds(String key) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        JSONArray a = saved(key);
+        for (int i = 0; i < a.length(); i++) { JSONObject o = a.optJSONObject(i); if (o != null) out.add(o.optString("kind") + ":" + o.optString("id")); }
+        return out;
+    }
     /** Startup: read the list and build exactly what the section screen shows, so the first open needs no work. */
     private void prepareSection(String kind) {
         try {
             String catA = kind.equals("live") ? "get_live_categories" : kind.equals("film") ? "get_vod_categories" : "get_series_categories";
-            if (kind.equals("live")) { liveList(); sectionData(kind, catA, listActionFor(kind)); warmGuide(); }
+            if (kind.equals("live")) { liveList(); sectionData(kind, catA, listActionFor(kind)); guideIndex(); warmGuide(); }
             else sectionData(kind, catA, listActionFor(kind));
         } catch (Throwable ignored) {}
     }
@@ -4977,20 +5026,15 @@ public class MainActivity extends Activity {
         try { restored.await(5, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { return; }
         final long win = guideWindowSecs();
         try {
-            JSONArray ca = orderedCategories("live", new JSONArray(cachedGet("live", "get_live_categories", "")));
-            List<String[]> rows = new ArrayList<>();
-            for (int i = 0; i < ca.length(); i++) { JSONObject o = ca.getJSONObject(i); if (!hideAdult(o.optString("category_name")) && RadioChannel.inTvGuide("", o.optString("category_name"))) rows.add(new String[]{o.optString("category_id"), o.optString("category_name")}); }
-            String[] start = CategoryOrder.liveDefault(CategoryOrder.liveNavigation(rows), liveCatId);
+            GuideIndex gi = guideIndex();
+            String[] start = CategoryOrder.liveDefault(gi.rows, liveCatId);
             if (start == null) return;
+            // Same order the guide shows, so the rows on screen first are the ones warmed first.
             List<Item> todo = new ArrayList<>();
-            int n = 0, events = 0;
-            for (Item it : liveList()) {
-                if (EventChannel.dateOnly(it.name)) continue;
-                // Today's Live Events rows are warmed too, so that category opens with its events already placed.
-                if (EventChannel.feed(it.name)) { if (events++ < 80) todo.add(it); continue; }
-                if (!start[0].equals(it.category) || !RadioChannel.inTvGuide(it.name, start[1])) continue;
-                if (n++ < 150) todo.add(it);
-            }
+            List<Item> opening = gi.byCat.get(start[0]);
+            if (opening != null) todo.addAll(opening.subList(0, Math.min(150, opening.size())));
+            int events = 0;
+            for (Item it : gi.all) if (EventChannel.feed(it.name) && !todo.contains(it) && events++ < 80) todo.add(it);
             if (todo.isEmpty()) return;
             plSet("Preparing the TV guide…");
             java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(todo.size());
@@ -5420,11 +5464,14 @@ public class MainActivity extends Activity {
             if (cat[0].equals(appliedCategory[0])) return;
             appliedCategory[0] = cat[0];
             shownCh.clear(); requested.clear(); gen[0]++;
-            java.util.Set<String> allowed = new java.util.HashSet<>(); for (String[] c : catRows) allowed.add(c[0]);
             boolean favTab = PhoneLiveRow.FAVOURITES.equals(cat[0]);
-            for (Item it : liveChannels) if (allowed.contains(it.category) && !EventChannel.dateOnly(it.name) && RadioChannel.inTvGuide(it.name, guideCategoryNames.get(it.category)) && (favTab ? isSaved("fav", it) : (cat[0].equals("*") || cat[0].equals(it.category)))) shownCh.add(it);
-            // Stable sort: Womens Football rows sit above FA Player ones; everything else keeps provider order.
-            java.util.Collections.sort(shownCh, (a, b) -> ChannelListOrder.compare(a.name, b.name));
+            // Channels come pre-grouped and pre-sorted from the guide index: no per-channel work on screen.
+            GuideIndex gi = guideIndexReady;
+            if (gi != null) {
+                if (favTab) { java.util.Set<String> fav = savedIds("fav"); for (Item it : gi.all) if (fav.contains(it.kind + ":" + it.id)) shownCh.add(it); }
+                else if (cat[0].equals("*")) shownCh.addAll(gi.all);
+                else { List<Item> l = gi.byCat.get(cat[0]); if (l != null) shownCh.addAll(l); }
+            }
             catBtn.setText((live ? "☰ Categories: " : "Category: ") + cat[1]);
             if (boxLive && boxCatPill != null) boxCatPill.setText("Category: " + cat[1]);
             selectedCategory.setText("Category: " + cat[1]);
@@ -5588,23 +5635,15 @@ public class MainActivity extends Activity {
         });
         openIo.execute(() -> {
             try {
-                JSONArray ca = orderedCategories("live", new JSONArray(cachedGet("live", "get_live_categories", "")));
-                liveChannels = liveList(); // cached per saved list, so a refreshed list is picked up
-                List<String[]> rows = new ArrayList<>();
-                java.util.Set<String> adultIds = new java.util.HashSet<>();
-                for (int i = 0; i < ca.length(); i++) { JSONObject o = ca.getJSONObject(i); if (hideAdult(o.optString("category_name"))) { adultIds.add(o.optString("category_id")); continue; } if (!RadioChannel.inTvGuide("", o.optString("category_name"))) continue; rows.add(new String[]{o.optString("category_id"), o.optString("category_name")}); }
-                List<String[]> liveRows = CategoryOrder.liveNavigation(rows);
+                // Built once per saved list (startup prepares it), so opening Live TV never re-scans every channel.
+                GuideIndex gi = guideIndex();
+                liveChannels = gi.live;
+                LiveDrawerData.set(gi.rows, gi.drawer);
                 ui.post(() -> {
                     if (!"tvguide".equals(screen)) return;
-                    catRows.clear(); catRows.addAll(liveRows);
-                    // The full-screen player's Left drawer shows these same categories and channels.
-                    List<LiveDrawerData.Channel> drawerChannels = new ArrayList<>();
-                    java.util.Map<String, String> catNames = new java.util.HashMap<>();
-                    for (String[] r : liveRows) catNames.put(r[0], r[1]);
-                    guideCategoryNames.clear(); guideCategoryNames.putAll(catNames);
-                    for (Item it : liveChannels) if (!adultIds.contains(it.category) && RadioChannel.inTvGuide(it.name, catNames.get(it.category))) drawerChannels.add(new LiveDrawerData.Channel(it.id, it.name, it.category, catNames.get(it.category), null));
-                    LiveDrawerData.set(liveRows, drawerChannels);
-                    String[] start = CategoryOrder.liveDefault(liveRows, startCat);
+                    catRows.clear(); catRows.addAll(gi.rows);
+                    guideCategoryNames.clear(); guideCategoryNames.putAll(gi.names);
+                    String[] start = CategoryOrder.liveDefault(gi.rows, startCat);
                     if (start == null) { progTitle.setText("No Live TV categories available"); return; }
                     applyCat.accept(start);
                 });

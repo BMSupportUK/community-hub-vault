@@ -37,7 +37,7 @@ final class LiveDrawerData {
 
     static synchronized List<Channel> channelsIn(String categoryId) {
         List<Channel> out = new ArrayList<>();
-        for (Channel c : channels) if ("*".equals(categoryId) || categoryId.equals(c.categoryId)) if (!EventChannel.dateOnly(c.name)) out.add(c);
+        for (Channel c : channels) if ("*".equals(categoryId) || categoryId.equals(c.categoryId)) out.add(c); // date-only rows never reach the list (parsedList drops them)
         return out;
     }
 
