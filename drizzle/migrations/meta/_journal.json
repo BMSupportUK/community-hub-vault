@@ -2941,6 +2941,13 @@
       "when": 1796069892187,
       "tag": "0419_numbered_vpn_connections",
       "breakpoints": true
+    },
+    {
+      "idx": 420,
+      "version": "7",
+      "when": 1796070412272,
+      "tag": "0420_enforce_vpn_device_assignment_allowance",
+      "breakpoints": true
     }
   ]
 }

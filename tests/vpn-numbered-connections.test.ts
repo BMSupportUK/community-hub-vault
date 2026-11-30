@@ -22,6 +22,7 @@ beforeAll(async () => {
     CREATE TABLE vpn_subscriptions(user_id uuid,credential_id uuid,active boolean,slots integer,source text,paid_until timestamptz);
     CREATE FUNCTION vpn_credential_expiry(uuid) RETURNS TABLE(owner_id uuid,expiry_at timestamptz) LANGUAGE sql AS $$ SELECT '${owner}'::uuid,now()+interval '100 days' $$;`);
   await db.exec(readFileSync(new URL("../drizzle/migrations/0419_numbered_vpn_connections.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../drizzle/migrations/0420_enforce_vpn_device_assignment_allowance.sql", import.meta.url), "utf8"));
 });
 beforeEach(async () => {
   await db.exec(`BEGIN;
@@ -39,6 +40,27 @@ async function assign(target: string, number: number, source: string | null = nu
   if (!row) throw new Error("Missing assignment result");
   return row.result;
 }
+test("Single has exactly one VPN assignment and moving it removes the old device", async () => {
+  await db.exec("UPDATE vpn_subscriptions SET slots=1");
+  expect((await assign(b,2)).error).toBe("That VPN connection is not in your paid allowance.");
+  expect((await assign(b,1)).error).toBe("The VPN assignment changed. Refresh your devices and try again.");
+  expect(await assign(b,1,a)).toEqual({ok:true,connection_number:1});
+  const rows = await db.query("SELECT connection_number,device_id FROM vpn_connections WHERE device_id IS NOT NULL ORDER BY connection_number");
+  expect(rows.rows).toEqual([{connection_number:1,device_id:b}]);
+});
+test("Single device labels exclude old surplus assignments", () => {
+  expect(numberedVpnConnections(1,[
+    {connection_number:1,device_id:a,account_id:account},
+    {connection_number:2,device_id:b,account_id:null},
+    {connection_number:3,device_id:c,account_id:null},
+  ],[{id:a,name:"Phone"},{id:b,name:"Fire TV"},{id:c,name:"Android TV"}],[{id:account,enabled:false,status:"on"}])).toEqual([
+    {number:1,deviceId:a,name:"Phone",status:"off"},
+  ]);
+});
+test("Single cannot revive a second saved provider login on another device", async () => {
+  await db.exec("UPDATE vpn_subscriptions SET slots=1");
+  await expect(db.exec(`INSERT INTO vpn_accounts(id,user_id,device_id) VALUES('99999999-9999-4999-8999-999999999999','${owner}','${b}')`)).rejects.toThrow("All purchased VPN connections are assigned");
+});
 test("Multi Room assigns two paid numbered connections to separate linked devices, not three", async () => {
   expect(await assign(b,2)).toEqual({ok:true,connection_number:2});
   expect((await assign(c,3)).error).toBe("That VPN connection is not in your paid allowance.");

@@ -487,6 +487,12 @@ export const Route = createFileRoute("/api/public/player")({
         }
 
         if (body.action === "vpn_command") {
+          if (body.command !== "off") {
+            if (!device.user_id) return json({ ok: false, error: "Link this device first." });
+            const { vpnDeviceAssignments } = await import("@/lib/vpnresellers.server");
+            const assignments = await vpnDeviceAssignments(device.user_id);
+            if (!assignments.connections.some(c => c.deviceId === device.id)) return json({ ok: false, error: "Your VPN is assigned to another device. Move it here first." });
+          }
           // The box's own Settings › VPN: on/off, best server, or a picked server.
           const now = new Date().toISOString();
           let patch: Record<string, unknown> = { updated_at: now };
