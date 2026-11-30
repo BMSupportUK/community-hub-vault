@@ -39,12 +39,12 @@ export const vpnShopStart = createServerFn({ method: "POST" })
 /** Add a free VPN to, or remove a VPN from, one of the caller's own linked devices. */
 export const vpnShopMove = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ deviceId: z.string().uuid(), action: z.enum(["add", "remove", "switch"]), sourceDeviceId: z.string().uuid().optional() }).parse(d))
+  .inputValidator((d) => z.object({ deviceId: z.string().uuid(), action: z.enum(["add", "remove", "switch"]), sourceDeviceId: z.string().uuid().optional(), connectionNumber: z.number().int().positive().optional() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: dev } = await supabaseAdmin.from("player_devices").select("id, user_id").eq("id", data.deviceId).maybeSingle();
     if (!dev || dev.user_id !== context.userId) return { error: "That device isn't linked to your account." };
     const { vpnTransfer, vpnRelease } = await import("./vpnresellers.server");
-    const r = data.action === "remove" ? await vpnRelease(context.userId, data.deviceId) : await vpnTransfer(context.userId, data.deviceId, data.sourceDeviceId);
+    const r = data.action === "remove" ? await vpnRelease(context.userId, data.deviceId) : await vpnTransfer(context.userId, data.deviceId, data.sourceDeviceId, data.connectionNumber);
     return "error" in r ? { error: r.error as string } : { ok: true as const };
   });

@@ -1,5 +1,6 @@
 // VPNresellers (reseller VPN accounts) through the connector gateway. Server only.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { numberedVpnConnections } from "./vpn-connections";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/udc_vpnresellers_3";
 
@@ -121,33 +122,27 @@ export async function boxVpn(device: { id: string; user_id: string | null; geo_c
     return { vpn: null, offer: "buy" };
   }
   if (!acc) {
-    // One VPN connection per account: if another linked device holds it, the customer moves it from the website.
-    // One connection per VPN bought (Multi Room 2, Triple Room 3): every one in use on other devices → move one from the website.
-    const [held, slots] = await Promise.all([vpnHolders(device.user_id), vpnSlots(device.user_id)]);
-    if (held.length >= slots) return { vpn: null, offer: "elsewhere" };
-    const { data: freeRow } = await supabaseAdmin.from("vpn_accounts").select(SEL).eq("user_id", device.user_id).is("device_id", null).order("updated_at", { ascending: false }).limit(1).maybeSingle();
-    if (freeRow) { await supabaseAdmin.from("vpn_accounts").update({ device_id: device.id, enabled: false }).eq("id", freeRow.id); acc = { ...freeRow, enabled: false }; }
+    // Reserve a paid numbered connection atomically, including not-yet-provisioned slots.
+    const assigned = await vpnTransfer(device.user_id, device.id);
+    if ("error" in assigned) return { vpn: null, offer: "elsewhere" };
+    const { data: assignedAccount } = await supabaseAdmin.from("vpn_accounts").select(SEL).eq("user_id", device.user_id).eq("device_id", device.id).maybeSingle();
+    acc = assignedAccount;
   }
   if (!acc) {
-    // An admin-allocated login for this subscriber not yet on a box is used first.
-    const { data: spare } = await supabaseAdmin.from("vpn_accounts").select(SEL).eq("credential_id", credentialId).is("device_id", null).limit(1).maybeSingle();
-    if (spare) {
-      await supabaseAdmin.from("vpn_accounts").update({ device_id: device.id }).eq("id", spare.id);
-      acc = spare;
-    } else {
       const login = newVpnLogin();
       const made = await createFixedVpnAccount(login, ent.until);
       const { lockVpnCreds } = await import("./box-vpn.server");
       const { data: row, error } = await supabaseAdmin.from("vpn_accounts").insert({
         credential_id: credentialId, user_id: device.user_id, device_id: device.id, vpnr_account_id: made.data.id,
-        username: login.username, cred_cipher: await lockVpnCreds(login.username, login.password), source: "auto",
+        username: login.username, cred_cipher: await lockVpnCreds(login.username, login.password), source: "auto", enabled: false, status: "off",
       }).select(SEL).single();
       if (error || !row) throw new Error("Could not save the VPN login");
       acc = row;
-    }
   }
+  const { data: connection } = await supabaseAdmin.from("vpn_connections").select("connection_number").eq("user_id", device.user_id).eq("device_id", device.id).maybeSingle();
+  if (!connection || connection.connection_number > await vpnSlots(device.user_id)) return { vpn: null, offer: "elsewhere" };
   const a = await syncRemote(acc as Account, ent.until);
-  if (!a.enabled) return { vpn: { enabled: false, until: ent.until } };
+  if (!a.enabled) return { vpn: { enabled: false, until: ent.until, connection_number: connection.connection_number } };
   let serverId = a.server_id, serverName = a.server_name;
   if (!serverId) {
     const { data: used } = await supabaseAdmin.from("vpn_accounts").select("server_id").eq("enabled", true).not("server_id", "is", null);
@@ -165,32 +160,35 @@ export async function boxVpn(device: { id: string; user_id: string | null; geo_c
     cfg = { at: Date.now(), config: r.data.content };
     configCache.set(key, cfg);
   }
-  return { vpn: { enabled: true, server: serverName, server_id: serverId, until: ent.until, config: cfg.config } };
+  return { vpn: { enabled: true, server: serverName, server_id: serverId, until: ent.until, config: cfg.config, connection_number: connection.connection_number } };
 }
 
 /** Devices on this account currently holding one of its VPN connections. */
 export async function vpnHolders(userId: string): Promise<string[]> {
-  const { data } = await supabaseAdmin.from("vpn_accounts").select("device_id").eq("user_id", userId).not("device_id", "is", null);
+  const { data } = await supabaseAdmin.from("vpn_connections").select("device_id").eq("user_id", userId).not("device_id", "is", null);
   return (data ?? []).map((r) => r.device_id as string);
 }
 
 /** Safe owner-wide assignment labels; never return provider credentials or configuration. */
 export async function vpnDeviceAssignments(userId: string) {
-  const [{ data: devices, error }, { data: accounts, error: accountError }, slots] = await Promise.all([
+  const [{ data: devices, error }, { data: accounts, error: accountError }, { data: rows, error: connectionError }, slots] = await Promise.all([
     supabaseAdmin.from("player_devices").select("id, name, nickname, room_name, credential_id").eq("user_id", userId).not("credential_id", "is", null),
-    supabaseAdmin.from("vpn_accounts").select("device_id, enabled, status").eq("user_id", userId).not("device_id", "is", null),
+    supabaseAdmin.from("vpn_accounts").select("id, enabled, status").eq("user_id", userId),
+    supabaseAdmin.from("vpn_connections").select("connection_number, device_id, account_id").eq("user_id", userId),
     vpnSlots(userId),
   ]);
-  if (error || accountError) throw new Error("Couldn't load your VPN devices.");
-  return { slots, devices: (devices ?? []).map(d => {
-    const account = slots > 0 ? accounts?.find(a => a.device_id === d.id) : null;
-    return { id: d.id, name: d.room_name ? `${d.room_name} · ${d.nickname || d.name || "BM Player"}` : d.nickname || d.name || "BM Player", assigned: Boolean(account), status: account ? (account.enabled ? account.status : "off") : null };
+  if (error || accountError || connectionError) throw new Error("Couldn't load your VPN devices.");
+  const labels = (devices ?? []).map(d => ({ id: d.id, name: d.room_name ? `${d.room_name} · ${d.nickname || d.name || "BM Player"}` : d.nickname || d.name || "BM Player" }));
+  const connections = numberedVpnConnections(slots, rows ?? [], labels, accounts ?? []);
+  return { slots, connections, devices: labels.map(d => {
+    const connection = connections.find(c => c.deviceId === d.id);
+    return { ...d, assigned: Boolean(connection), connectionNumber: connection?.number ?? null, status: connection?.status ?? null };
   }) };
 }
 
 /** The database moves one existing purchased connection atomically, keeping its expiry. */
-export async function vpnTransfer(userId: string, target: string, source?: string) {
-  const { data, error } = await supabaseAdmin.rpc("transfer_player_vpn", { p_owner: userId, p_target: target, ...(source ? { p_source: source } : {}) });
+export async function vpnTransfer(userId: string, target: string, source?: string, connectionNumber?: number) {
+  const { data, error } = await supabaseAdmin.rpc("assign_numbered_player_vpn", { p_owner: userId, p_target: target, ...(source ? { p_source: source } : {}), ...(connectionNumber !== undefined ? { p_number: connectionNumber } : {}) });
   if (error) return { error: "Couldn't switch the VPN. Refresh your devices and try again." };
   const result = data as { ok?: boolean; error?: string } | null;
   return result?.ok ? { ok: true as const } : { error: result?.error ?? "Couldn't switch the VPN." };
@@ -217,18 +215,12 @@ export async function vpnRooms(userId: string): Promise<number> {
 /** Take the VPN off a device so its connection can be used on another linked device. */
 export async function vpnRelease(userId: string, deviceId: string) {
   const { error } = await supabaseAdmin.from("vpn_accounts").update({ device_id: null, enabled: false, server_id: null, server_name: null, status: "off", status_detail: null, updated_at: new Date().toISOString() } as never).eq("user_id", userId).eq("device_id", deviceId);
-  return error ? { error: "Couldn't remove the VPN. Try again shortly." } : { ok: true as const };
+  if (error) return { error: "Couldn't remove the VPN. Try again shortly." };
+  const { error: reservationError } = await supabaseAdmin.from("vpn_connections").update({ device_id: null }).eq("user_id", userId).eq("device_id", deviceId);
+  return reservationError ? { error: "Couldn't remove the VPN. Try again shortly." } : { ok: true as const };
 }
 
 /** Put a free VPN connection on this device. Arrives switched off; the customer turns it on in BM Player. */
 export async function vpnAssign(userId: string, deviceId: string) {
-  const [held, slots] = await Promise.all([vpnHolders(userId), vpnSlots(userId)]);
-  if (held.includes(deviceId)) return { ok: true as const };
-  if (held.length >= slots) return { error: "All your VPNs are in use. Remove one from another device first." };
-  const { data: free } = await supabaseAdmin.from("vpn_accounts").select("id").eq("user_id", userId).is("device_id", null).limit(1).maybeSingle();
-  if (free) {
-    const { error } = await supabaseAdmin.from("vpn_accounts").update({ device_id: deviceId, enabled: false, updated_at: new Date().toISOString() } as never).eq("id", free.id);
-    if (error) return { error: "Couldn't add the VPN. Try again shortly." };
-  }
-  return { ok: true as const };
+  return vpnTransfer(userId, deviceId);
 }

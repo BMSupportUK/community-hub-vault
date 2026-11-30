@@ -13,11 +13,10 @@ function GetVpn({onReady,compact}){
  useEffect(()=>{if(q?.ok&&!link)start();},[q]);
  if(err)return <span className="muted" role="alert">{err}</span>;
  if(devices?.slots){
-  const holders=devices.devices.filter(d=>d.assigned&&d.id!==devices.current);
-  async function move(source){setMoving(true);try{const s=await bm.vpnCommand({command:'transfer',...(source?{source_device_id:source}:{})});onReady(s);}catch(e){setErr(e?.message||'Could not switch the VPN.');}finally{setMoving(false);}}
-  return <><p className="muted">Your purchased VPN can be switched to this BM Player. The selected device loses its VPN assignment; your purchase and expiry stay the same.</p><div className="setting-actions">
-   {holders.map(d=><button key={d.id} disabled={moving} onClick={()=>move(d.id)}>Move from {d.name} ({d.status==='on'?'On':'Off'}) and switch on here</button>)}
-   {devices.slots>holders.length&&<button disabled={moving} onClick={()=>move()}>Use an unassigned VPN and switch on here</button>}
+  const connections=devices.connections||[];
+  async function move(connection){setMoving(true);try{const s=await bm.vpnCommand({command:'transfer',connection_number:connection.number,...(connection.deviceId?{source_device_id:connection.deviceId}:{})});onReady(s);}catch(e){setErr(e?.message||'Could not switch the VPN.');}finally{setMoving(false);}}
+  return <><p className="muted">{devices.slots} purchased VPN connection{devices.slots===1?'':'s'}</p><div className="setting-actions">
+   {connections.map(c=><button key={c.number} disabled={moving||c.deviceId===devices.current} onClick={()=>move(c)}>VPN connection {c.number} · {c.deviceId===devices.current?'Assigned here':c.deviceId?`Move from ${c.name} (${c.status==='on'?'On':'Off'}) and switch on here`:'Unassigned · Assign and switch on here'}</button>)}
    <button disabled={moving} onClick={()=>bm.vpnCommand({command:'devices'}).then(setDevices).catch(()=>{})}>Refresh devices</button>
   </div>{moving&&<p role="status">Switching VPN…</p>}</>;
  }
@@ -34,7 +33,7 @@ export function GetVpnPill({vpn,signedIn,onReady}){
  if(!signedIn||vpn?.present)return null;
  return <><button className="pill vpn-get" onClick={()=>setOpen(true)}>{vpn?.offer==='elsewhere'?'🔐 Switch VPN':'🔐 Get VPN'}</button>{open&&<div className="modal-backdrop"><section className="modal vpn-buy" role="dialog" aria-modal="true" aria-label={vpn?.offer==='elsewhere'?'Switch VPN':'Get VPN'}><button className="close" aria-label="Close" onClick={()=>setOpen(false)}>×</button><h2>🔐 {vpn?.offer==='elsewhere'?'Switch VPN':'Get VPN'}</h2><div className="vpn-buy-body"><GetVpn onReady={s=>{setOpen(false);onReady(s);}}/></div></section></div>}</>;
 }
-export function VpnSetting({vpn,onLocation,onCommand,onReady=()=>{}}){return <div className="setting"><h3>VPN</h3>{!vpn?.present&&<GetVpn onReady={onReady}/>}{vpn?.present&&<span className="muted">{vpn.server||'Choose a location'}</span>}{vpn?.present&&<><span className={'vpn-indicator '+vpn.status}>● {vpn.status==='on'?'Connected':vpn.status==='connecting'?'Connecting…':vpn.status==='failed'?'Connection lost':'Off'}</span><div className="setting-actions"><button onClick={()=>onCommand({command:vpn.status==='off'?'on':'off'})}>{vpn.status==='off'?'Switch on':'Switch off'}</button><button onClick={onLocation}>🌐 Location</button></div></>}</div>;}
+export function VpnSetting({vpn,onLocation,onCommand,onReady=()=>{}}){return <div className="setting"><h3>VPN{vpn?.connectionNumber?` connection ${vpn.connectionNumber}`:''}</h3>{!vpn?.present&&<GetVpn onReady={onReady}/>}{vpn?.present&&<span className="muted">{vpn.server||'Choose a location'}</span>}{vpn?.present&&<><span className={'vpn-indicator '+vpn.status}>● {vpn.status==='on'?'Connected':vpn.status==='connecting'?'Connecting…':vpn.status==='failed'?'Connection lost':'Off'}</span><div className="setting-actions"><button onClick={()=>onCommand({command:vpn.status==='off'?'on':'off'})}>{vpn.status==='off'?'Switch on':'Switch off'}</button><button onClick={onLocation}>🌐 Location</button></div></>}</div>;}
 export function VpnLocations({bm,vpn,onClose,onCommand}){
  const [rows,setRows]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{let current=true;bm.vpnServers().then(r=>{if(current)setRows(r);}).catch(()=>{if(current)setError('Could not load VPN locations.');});return()=>{current=false;};},[bm]);

@@ -10,13 +10,13 @@ const { vpnTransfer } = await import("../src/lib/vpnresellers.server");
 test("moving a purchased VPN binds the verified owner, destination and selected source", async () => {
   calls.length = 0; answer = { data: { ok: true }, error: null };
   expect(await vpnTransfer("owner", "destination", "current-holder")).toEqual({ ok: true });
-  expect(calls).toEqual([{ name: "transfer_player_vpn", args: { p_owner: "owner", p_target: "destination", p_source: "current-holder" } }]);
+  expect(calls).toEqual([{ name: "assign_numbered_player_vpn", args: { p_owner: "owner", p_target: "destination", p_source: "current-holder" } }]);
 });
 
 test("an unassigned purchased connection does not invent a source device", async () => {
   calls.length = 0; answer = { data: { ok: true }, error: null };
   await vpnTransfer("owner", "destination");
-  expect(calls).toEqual([{ name: "transfer_player_vpn", args: { p_owner: "owner", p_target: "destination" } }]);
+  expect(calls).toEqual([{ name: "assign_numbered_player_vpn", args: { p_owner: "owner", p_target: "destination" } }]);
 });
 
 test("rejected ownership or expired purchase never reports a successful transfer", async () => {
@@ -30,4 +30,10 @@ test("a database transfer failure never reports success or leaks private errors"
   answer = { data: null, error: new Error("private detail") };
   const result = await vpnTransfer("owner", "destination", "source");
   expect(result).toEqual({ error: "Couldn't switch the VPN. Refresh your devices and try again." });
+});
+
+test("the chosen VPN connection number reaches the atomic assignment unchanged", async () => {
+  calls.length = 0; answer = { data: { ok: true }, error: null };
+  await vpnTransfer("owner", "destination", undefined, 3);
+  expect(calls).toEqual([{ name: "assign_numbered_player_vpn", args: { p_owner: "owner", p_target: "destination", p_number: 3 } }]);
 });

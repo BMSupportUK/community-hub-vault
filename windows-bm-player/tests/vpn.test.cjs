@@ -57,3 +57,21 @@ test('a malformed source never reaches the website',async()=>{
  let calls=0;const vpn=createVpn({site:async()=>{calls++;},native:{}});
  await assert.rejects(vpn.command({command:'transfer',source_device_id:'other;private'}),/Choose a linked/);assert.equal(calls,0);
 });
+test('a chosen numbered connection reaches the website before the explicit on command',async()=>{
+ const calls=[];const vpn=createVpn({site:async r=>{calls.push(r);return r.action==='vpn'?{vpn:{enabled:false,connection_number:3}}:{ok:true};},native:{off:async()=>{}}});
+ const state=await vpn.command({command:'transfer',connection_number:3});
+ assert.deepEqual(calls.slice(0,2),[{action:'vpn_transfer',connection_number:3},{action:'vpn_command',command:'on'}]);
+ assert.equal(state.connectionNumber,3);
+});
+test('numbered connection chooser preserves separate assignments but strips private account fields',async()=>{
+ const vpn=createVpn({site:async()=>({slots:2,connections:[{number:1,deviceId:'a',name:'Living room',status:'on',password:'PRIVATE'},{number:2,deviceId:null,name:null,status:'off',account_id:'PRIVATE'}]})});
+ const result=await vpn.command({command:'devices'});
+ assert.deepEqual(result.connections,[{number:1,deviceId:'a',name:'Living room',status:'on'},{number:2,deviceId:null,name:null,status:'off'}]);
+ assert.ok(!JSON.stringify(result).includes('PRIVATE'));
+});
+test('invalid connection numbers never reach the website',async()=>{
+ let calls=0;const vpn=createVpn({site:async()=>{calls++;},native:{}});
+ await assert.rejects(vpn.command({command:'transfer',connection_number:0}),/connection number/);
+ await assert.rejects(vpn.command({command:'transfer',connection_number:1.5}),/connection number/);
+ assert.equal(calls,0);
+});

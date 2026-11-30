@@ -63,7 +63,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("unlink"), device_token: Token }),
   z.object({ action: z.literal("vpn"), device_token: Token }),
   z.object({ action: z.literal("vpn_devices"), device_token: Token }),
-  z.object({ action: z.literal("vpn_transfer"), device_token: Token, source_device_id: z.string().uuid().optional() }),
+  z.object({ action: z.literal("vpn_transfer"), device_token: Token, source_device_id: z.string().uuid().optional(), connection_number: z.number().int().positive().optional() }),
   z.object({ action: z.literal("vpn_command"), device_token: Token, command: z.enum(["best", "on", "off", "server"]), server_id: z.number().int().positive().optional(), pings: z.record(z.string().regex(/^\d{1,6}$/), z.number().int().min(1).max(10000)).optional() }),
   z.object({ action: z.literal("vpn_servers"), device_token: Token }),
   z.object({ action: z.literal("vpn_quote"), device_token: Token }),
@@ -461,7 +461,7 @@ export const Route = createFileRoute("/api/public/player")({
           const { vpnDeviceAssignments, vpnTransfer } = await import("@/lib/vpnresellers.server");
           if (body.action === "vpn_devices") return json({ ...(await vpnDeviceAssignments(device.user_id)), current: device.id });
           // Destination and purchase owner come only from the verified device token.
-          return json(await vpnTransfer(device.user_id, device.id, body.source_device_id));
+          return json(await vpnTransfer(device.user_id, device.id, body.source_device_id, body.connection_number));
         }
 
         if (body.action === "vpn_quote") {

@@ -9849,6 +9849,49 @@ export type Database = {
         }
         Relationships: []
       }
+      vpn_connections: {
+        Row: {
+          account_id: string | null
+          connection_number: number
+          device_id: string | null
+          user_id: string
+        }
+        Insert: {
+          account_id?: string | null
+          connection_number: number
+          device_id?: string | null
+          user_id: string
+        }
+        Update: {
+          account_id?: string | null
+          connection_number?: number
+          device_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vpn_connections_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: true
+            referencedRelation: "vpn_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vpn_connections_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: true
+            referencedRelation: "player_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vpn_connections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vpn_providers: {
         Row: {
           auth_kind: string
@@ -10816,6 +10859,15 @@ export type Database = {
       archive_old_closed_tickets: { Args: never; Returns: number }
       arm_epg_retry: { Args: never; Returns: undefined }
       assign_customer_number: { Args: { _user_id: string }; Returns: number }
+      assign_numbered_player_vpn: {
+        Args: {
+          p_number?: number
+          p_owner: string
+          p_source?: string
+          p_target: string
+        }
+        Returns: Json
+      }
       assign_pending_tickets: { Args: never; Returns: number }
       bm_inbox_action: {
         Args: { _action: string; _body?: string; _target: string }

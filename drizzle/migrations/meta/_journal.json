@@ -2934,6 +2934,13 @@
       "when": 1796069217845,
       "tag": "0418_atomic_vpn_device_transfer",
       "breakpoints": true
+    },
+    {
+      "idx": 419,
+      "version": "7",
+      "when": 1796069892187,
+      "tag": "0419_numbered_vpn_connections",
+      "breakpoints": true
     }
   ]
 }

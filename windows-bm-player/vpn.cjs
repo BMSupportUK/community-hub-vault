@@ -10,7 +10,7 @@ function createVpn({site,native,changed=()=>{},pinger=null}){
  async function sync(){
   const r=await site({action:'vpn'}),v=r?.vpn;
   if(!v){await stop();return emit({present:false,offer:r?.offer||'',server:'',until:null});}
-  emit({present:true,offer:'',server:String(v.server||'').slice(0,120),until:v.until||null});
+  emit({present:true,offer:'',server:String(v.server||'').slice(0,120),until:v.until||null,connectionNumber:Number(v.connection_number)||null});
   if(!v.enabled){await stop();return snapshot();}
   if(!native)return emit({status:'unavailable'});
   emit({status:'connecting'});
@@ -39,13 +39,14 @@ function createVpn({site,native,changed=()=>{},pinger=null}){
    const command=value?.command,id=value?.server_id;
    if(command==='devices'){
     const r=await site({action:'vpn_devices'});if(r?.error)throw new Error(r.error);
-    return {current:String(r?.current||''),slots:Number(r?.slots)||0,devices:(r?.devices||[]).map(d=>({id:String(d.id),name:String(d.name||'BM Player').slice(0,160),assigned:d.assigned===true,status:String(d.status||'off')}))};
+    return {current:String(r?.current||''),slots:Number(r?.slots)||0,connections:(r?.connections||[]).map(c=>({number:Number(c.number),deviceId:c.deviceId?String(c.deviceId):null,name:c.name?String(c.name).slice(0,160):null,status:String(c.status||'off')})),devices:(r?.devices||[]).map(d=>({id:String(d.id),name:String(d.name||'BM Player').slice(0,160),assigned:d.assigned===true,connectionNumber:Number(d.connectionNumber)||null,status:String(d.status||'off')}))};
    }
    if(command==='transfer'){
-    const source=value?.source_device_id;
+    const source=value?.source_device_id,number=value?.connection_number;
+    if(number!==undefined&&(!Number.isInteger(number)||number<1))throw new Error('Choose a VPN connection number.');
     if(source!==undefined&&!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(source))throw new Error('Choose a linked device.');
     if(!native)throw new Error('Built-in VPN is not available in this desktop release yet.');
-    const r=await site({action:'vpn_transfer',...(source?{source_device_id:source}:{})});
+    const r=await site({action:'vpn_transfer',...(source?{source_device_id:source}:{}),...(number!==undefined?{connection_number:number}:{})});
     if(!r?.ok)throw new Error(String(r?.error||'Could not switch the VPN.'));
     const on=await site({action:'vpn_command',command:'on'});
     if(!on?.ok)throw new Error('VPN moved here. Press Switch on to connect.');
