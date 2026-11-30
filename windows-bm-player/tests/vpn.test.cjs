@@ -88,4 +88,9 @@ test('Single chooser cannot expose three old saved connections',async()=>{
  const vpn=createVpn({site:async()=>({slots:1,connections:[{number:1,deviceId:'tv'},{number:2,deviceId:'phone'},{number:3,deviceId:'fire'}]})});
  const choices=await vpn.command({command:'devices'});
  assert.equal(choices.connections.length,1);assert.equal(choices.connections[0].deviceId,'tv');
+});test('changing server while connected drops the old tunnel, then connects to the new server',async()=>{
+ let server='London #3';const order=[];const vpn=createVpn({site:async r=>{if(r.action==='vpn_command'){order.push('command');server='Paris #1';return {ok:true};}return r.action==='vpn'?{vpn:{enabled:true,server,config:'[Interface]\n'+server}}:{ok:true};},native:{connect:async c=>{order.push('connect:'+c.split('\n')[1]);},connected:async()=>true,disconnect:async()=>{},off:async()=>{order.push('off');}}});
+ await vpn.sync();order.length=0;
+ const s=await vpn.command({command:'server',server_id:7});
+ assert.deepEqual(order,['off','command','connect:Paris #1']);assert.equal(s.status,'on');assert.equal(s.server,'Paris #1');
 });

@@ -60,6 +60,8 @@ function createVpn({site,native,changed=()=>{},pinger=null}){
    // Off and server changes must remain possible even when the old tunnel is broken.
    const entitlement=await site({action:'vpn'});
    if(!entitlement?.vpn)throw new Error('VPN is not on your package.');
+   // Changing server while connected: drop the old tunnel first (like the box) so the new one can start cleanly.
+   if((command==='server'||command==='best')&&state.status==='on'&&native){await stop().catch(()=>{});emit({status:'connecting'});}
    let pings={};if(pinger&&(command==='best'||command==='on')){try{const list=await site({action:'vpn_servers'});const got=await pinger((list?.servers||[]).filter(s=>Number.isInteger(s.id)&&s.id>0));for(const [k,v] of Object.entries(got||{}))if(/^\d{1,6}$/.test(k)&&Number.isInteger(v)&&v>0&&v<=10000)pings[k]=v;}catch{}}
    const r=await site({action:'vpn_command',...(command==='server'?{server_id:id}:{command}),...(Object.keys(pings).length?{pings}:{})});
    if(!r.ok)throw new Error('Could not change the VPN.');

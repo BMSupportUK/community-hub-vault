@@ -1,7 +1,8 @@
 import React,{useEffect,useState} from 'react';
 import qrcode from 'qrcode-generator';
 const bm=window.bm;
-export function VpnBadge({vpn,onLocation}){return vpn?.present?<button className={'vpn-indicator '+vpn.status} onClick={onLocation} aria-label="Change VPN location" title="Change VPN location">● VPN {vpn.status==='on'?'on':vpn.status==='connecting'?'connecting':vpn.status==='failed'?'connection lost':'off'}</button>:null;}
+// Off: one press connects to the best server (same as Android/Amazon); on: opens the location list.
+export function VpnBadge({vpn,onLocation,onSwitchOn}){const off=vpn?.status==='off'||vpn?.status==='failed';return vpn?.present?<button className={'vpn-indicator '+vpn.status} onClick={off&&onSwitchOn?onSwitchOn:onLocation} aria-label="Change VPN location" title="Change VPN location">● VPN {vpn.status==='on'?'on':vpn.status==='connecting'?'connecting':vpn.status==='failed'?'connection lost':'off'}</button>:null;}
 const pounds=p=>'£'+(p/100).toFixed(2);
 function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true});}
 // Same as the box: price and dates, a QR code to scan and pay on a phone, or open the pay page on this computer.
