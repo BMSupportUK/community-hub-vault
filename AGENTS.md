@@ -3,12 +3,13 @@
 - Android Live TV drawer and touch-guide navigation stay in native player classes, with phone gesture-safe insets on the guide frame; keep interaction tests beside existing Android tests so TV remotes and phone gestures are checked together.
 - Authorization, screen-password unlock, account switching and order/Enabler rules live in `src/lib/AGENTS.md`.
 - Public sports guides expose only validated dates, times, event names; cards flag local times on a different UK day.
-- Advert slots cycle only BM Support's own affiliate banners in random equal-time order, tracking views and clicks per banner; Member Home and the public landing are separate zones; Fan Zone adds Forum-enabled BM banners to its own.
+- Advert slots cycle only BM Support's own affiliate banners in random equal-time order, tracking views and clicks per banner; Member Home and the public landing are separate zones; 
 - Portal homes share one layout: hero image fills the left column; sidebar shows "Hey" + nameplate + role badge, welcome text, then Working Status (staff) or subscription box (members). Both portal headers show the status pills (clock, account number, lock, 2FA, VPN) on the right side.
 - Portal Home headers hold alerts; bottom destinations share that header. Rail/editor share scoped saved ordering helpers; status by "Hey", pages in rail, phones use floating menu.
 - Back-to-top ignores dialogs/inner panes. Bound Ticket/Talk viewports; mobile ticket headers cap+scroll to keep messages/composers.
 - Shared portal headers must wrap the route outlet in a remaining-height flex row; nested page layouts can return sibling columns and must not inherit the header's column direction. A page that renders its own bar must pick the bar of the portal its viewer belongs to, so staff never land on the customer bar.
 - Gmail forwarding confirmations: captured by the email receiver, shown only to admins on Bank Transfer.
+- Fan Zone/forum/MFC games removed (data deleted); fan-zone-nav helpers are no-ops. Talk is staff-only (non-staff redirected).
 - Talk lists all staff; cards use atomic snapshots and stable status slots. Unread counts use a single-flight room-targeted refresh queue to avoid burst delays.
 - Ticket staff scope shares one DB predicate across reads, updates and replies: include Orders support, exclude owner-management and order-linked sales to keep list/thread access aligned.
 - Talk presence: channel exit broadcasts leave/untracks next task; sign-out removes the shared channel without respawn (no stale online users).
@@ -27,7 +28,6 @@
 - Video help uses P2P WebRTC and a fixed-size customer canvas; rotation must not reshape or rebuild the encoder (causes black video).
 - Gender-matched customer defaults never replace custom picks; staff/Fan Zone-only excluded.
 - BM inbox stays separate from Fan Zone/Talk: participant-only tables, authenticated RPCs, admin/management-only report snapshots.
-- Seasonal Talk/inbox: one date helper/overlay.
 - Dashboard access, header button label and header tab gates come from `src/lib/admin-panel-access.ts`; a header-tabbed page has no tool card.
 <!-- LOVABLE:BEGIN -->
 - Members and role management renders beneath subscriptions in the Customers dashboard tab; legacy member-management URLs redirect there to keep one destination while retaining the existing security gate.

@@ -290,5 +290,5 @@
 - [x] Referral credit for referrer (new customer first order only), Referrals page with reward table
 - [x] Removed trailing dates from Today’s Live Events EPG titles and added No Event Scheduled in empty slots on Android/Amazon and shared Windows/Mac, including startup/restored guide reads. 247 desktop tests and 11 native helper tests pass (native programme model stub, no Android SDK); controlled desktop guide checks pass at 1280×720 and 740×360. Player installers not rebuilt/released; physical-player checks unavailable.
 
-- [ ] Unschedule Boro forum cron jobs (team-sheet, match-events, match-thread); hold scores/fixtures/reminders, which predictions still needs
-- [ ] Delete MFC fantasy manager and score predictions completely (pages, data, timed jobs)
+- [x] Unschedule Boro forum cron jobs (team-sheet, match-events, match-thread); hold scores/fixtures/reminders, which predictions still needs
+- [x] Delete MFC fantasy manager and score predictions completely (pages, data, timed jobs)
