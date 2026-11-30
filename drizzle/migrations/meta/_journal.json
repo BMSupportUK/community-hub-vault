@@ -2948,6 +2948,20 @@
       "when": 1796070412272,
       "tag": "0420_enforce_vpn_device_assignment_allowance",
       "breakpoints": true
+    },
+    {
+      "idx": 421,
+      "version": "7",
+      "when": 1796074487123,
+      "tag": "0421_single_vpn_switch_without_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 422,
+      "version": "7",
+      "when": 1796074531695,
+      "tag": "0422_revert_single_vpn_auto_move",
+      "breakpoints": true
     }
   ]
 }

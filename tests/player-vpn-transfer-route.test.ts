@@ -12,7 +12,7 @@ mock.module("@/integrations/supabase/client.server", () => ({
   },
 }));
 mock.module("@/lib/vpnresellers.server", () => ({
-  vpnTransfer: async (...args: unknown[]) => { calls.push(args); return { ok: true }; },
+  vpnSwitchHere: async (...args: unknown[]) => { calls.push(args); return { ok: true }; },
 }));
 const { Route } = await import("../src/routes/api/public/player");
 const options = Route.options as unknown as {

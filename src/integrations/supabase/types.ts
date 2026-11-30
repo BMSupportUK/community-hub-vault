@@ -12170,6 +12170,15 @@ export type Database = {
         }
         Returns: Json
       }
+      switch_player_vpn_here: {
+        Args: {
+          p_number?: number
+          p_owner: string
+          p_source?: string
+          p_target: string
+        }
+        Returns: Json
+      }
       sync_subscriber_roles_from_credentials: { Args: never; Returns: number }
       talk_channel_member_directory: {
         Args: never

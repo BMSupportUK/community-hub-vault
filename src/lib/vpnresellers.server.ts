@@ -194,6 +194,14 @@ export async function vpnTransfer(userId: string, target: string, source?: strin
   return result?.ok ? { ok: true as const } : { error: result?.error ?? "Couldn't switch the VPN." };
 }
 
+/** Customer pressed "Switch VPN here": Single moves its one VPN from whichever linked device holds it. */
+export async function vpnSwitchHere(userId: string, target: string, source?: string, connectionNumber?: number) {
+  const { data, error } = await supabaseAdmin.rpc("switch_player_vpn_here", { p_owner: userId, p_target: target, ...(source ? { p_source: source } : {}), ...(connectionNumber !== undefined ? { p_number: connectionNumber } : {}) });
+  if (error) return { error: "Couldn't switch the VPN. Refresh your devices and try again." };
+  const result = data as { ok?: boolean; error?: string } | null;
+  return result?.ok ? { ok: true as const } : { error: result?.error ?? "Couldn't switch the VPN." };
+}
+
 /** VPN connections paid for on this account right now (one per VPN bought; admin/order VPNs count as 1). */
 export async function vpnSlots(userId: string): Promise<number> {
   const { data: subs } = await supabaseAdmin.from("vpn_subscriptions").select("credential_id, slots").eq("user_id", userId).eq("active", true);

@@ -44,7 +44,7 @@ export const vpnShopMove = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: dev } = await supabaseAdmin.from("player_devices").select("id, user_id").eq("id", data.deviceId).maybeSingle();
     if (!dev || dev.user_id !== context.userId) return { error: "That device isn't linked to your account." };
-    const { vpnTransfer, vpnRelease } = await import("./vpnresellers.server");
-    const r = data.action === "remove" ? await vpnRelease(context.userId, data.deviceId) : await vpnTransfer(context.userId, data.deviceId, data.sourceDeviceId, data.connectionNumber);
+    const { vpnSwitchHere, vpnRelease } = await import("./vpnresellers.server");
+    const r = data.action === "remove" ? await vpnRelease(context.userId, data.deviceId) : await vpnSwitchHere(context.userId, data.deviceId, data.sourceDeviceId, data.connectionNumber);
     return "error" in r ? { error: r.error as string } : { ok: true as const };
   });
