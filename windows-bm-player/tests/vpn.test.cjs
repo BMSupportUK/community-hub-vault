@@ -75,3 +75,17 @@ test('invalid connection numbers never reach the website',async()=>{
  await assert.rejects(vpn.command({command:'transfer',connection_number:1.5}),/connection number/);
  assert.equal(calls,0);
 });
+test('Single switches its existing VPN using older website device replies, without repurchase',async()=>{
+ const source='11111111-1111-4111-8111-111111111111',calls=[];
+ const vpn=createVpn({native:{off:async()=>{}},site:async r=>{calls.push(r);if(r.action==='vpn_devices')return{slots:1,devices:[{id:source,name:'Android TV',assigned:true,status:'off'}]};return r.action==='vpn'?{vpn:{enabled:false,connection_number:1}}:{ok:true};}});
+ const choices=await vpn.command({command:'devices'});
+ assert.deepEqual(choices.connections,[{number:1,deviceId:source,name:'Android TV',status:'off'}]);
+ await vpn.command({command:'transfer',connection_number:choices.connections[0].number,source_device_id:choices.connections[0].deviceId});
+ assert.deepEqual(calls[1],{action:'vpn_transfer',connection_number:1,source_device_id:source});
+ assert.equal(calls.some(c=>c.action==='vpn_buy'),false);
+});
+test('Single chooser cannot expose three old saved connections',async()=>{
+ const vpn=createVpn({site:async()=>({slots:1,connections:[{number:1,deviceId:'tv'},{number:2,deviceId:'phone'},{number:3,deviceId:'fire'}]})});
+ const choices=await vpn.command({command:'devices'});
+ assert.equal(choices.connections.length,1);assert.equal(choices.connections[0].deviceId,'tv');
+});

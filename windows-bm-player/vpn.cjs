@@ -39,7 +39,10 @@ function createVpn({site,native,changed=()=>{},pinger=null}){
    const command=value?.command,id=value?.server_id;
    if(command==='devices'){
     const r=await site({action:'vpn_devices'});if(r?.error)throw new Error(r.error);
-    return {current:String(r?.current||''),slots:Number(r?.slots)||0,connections:(r?.connections||[]).map(c=>({number:Number(c.number),deviceId:c.deviceId?String(c.deviceId):null,name:c.name?String(c.name).slice(0,160):null,status:String(c.status||'off')})),devices:(r?.devices||[]).map(d=>({id:String(d.id),name:String(d.name||'BM Player').slice(0,160),assigned:d.assigned===true,connectionNumber:Number(d.connectionNumber)||null,status:String(d.status||'off')}))};
+    const slots=Math.max(0,Math.floor(Number(r?.slots)||0)),devices=(r?.devices||[]).map(d=>({id:String(d.id),name:String(d.name||'BM Player').slice(0,160),assigned:d.assigned===true,connectionNumber:Number(d.connectionNumber)||null,status:String(d.status||'off')}));
+    const assigned=devices.filter(d=>d.assigned);
+    const connections=Array.from({length:slots},(_,i)=>{const number=i+1,c=Array.isArray(r?.connections)?r.connections.find(c=>Number(c.number)===number):null,legacy=!Array.isArray(r?.connections)?assigned[i]:null;return {number,deviceId:c?.deviceId?String(c.deviceId):legacy?.id||null,name:c?.name?String(c.name).slice(0,160):legacy?.name||null,status:String(c?.status||legacy?.status||'off')};});
+    return {current:String(r?.current||''),slots,connections,devices};
    }
    if(command==='transfer'){
     const source=value?.source_device_id,number=value?.connection_number;

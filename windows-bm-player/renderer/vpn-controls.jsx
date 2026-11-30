@@ -7,18 +7,19 @@ function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.cre
 // Same as the box: price and dates, a QR code to scan and pay on a phone, or open the pay page on this computer.
 function GetVpn({onReady,compact}){
  const [q,setQ]=useState(null),[link,setLink]=useState(''),[waiting,setWaiting]=useState(false),[err,setErr]=useState('');
- const [devices,setDevices]=useState(null),[moving,setMoving]=useState(false);
+ const [devices,setDevices]=useState(null),[moving,setMoving]=useState(false),[selected,setSelected]=useState(null);
  useEffect(()=>{bm.vpnCommand({command:'devices'}).then(d=>{setDevices(d);if(!d?.slots)return bm.vpnQuote().then(setQ);}).catch(()=>setErr('Couldn\'t reach BM Support.'));},[]);
  useEffect(()=>{if(!waiting)return;const t=setInterval(()=>{bm.vpnRefresh().then(s=>{if(s?.present){setWaiting(false);onReady(s);}}).catch(()=>{});},5000);return()=>clearInterval(t);},[waiting]);
  useEffect(()=>{if(q?.ok&&!link)start();},[q]);
- if(err)return <span className="muted" role="alert">{err}</span>;
+ if(err&&!devices?.slots)return <span className="muted" role="alert">{err}</span>;
  if(devices?.slots){
   const connections=devices.connections||[];
-  async function move(connection){setMoving(true);try{const s=await bm.vpnCommand({command:'transfer',connection_number:connection.number,...(connection.deviceId?{source_device_id:connection.deviceId}:{})});onReady(s);}catch(e){setErr(e?.message||'Could not switch the VPN.');}finally{setMoving(false);}}
-  return <><p className="muted">{devices.slots} purchased VPN connection{devices.slots===1?'':'s'}</p><div className="setting-actions">
-   {connections.map(c=><button key={c.number} disabled={moving||c.deviceId===devices.current} onClick={()=>move(c)}>VPN connection {c.number} · {c.deviceId===devices.current?'Assigned here':c.deviceId?`Move from ${c.name} (${c.status==='on'?'On':'Off'}) and switch on here`:'Unassigned · Assign and switch on here'}</button>)}
-   <button disabled={moving} onClick={()=>bm.vpnCommand({command:'devices'}).then(setDevices).catch(()=>{})}>Refresh devices</button>
-  </div>{moving&&<p role="status">Switching VPN…</p>}</>;
+  async function move(connection){setMoving(true);setErr('');try{const s=await bm.vpnCommand({command:'transfer',connection_number:connection.number,...(connection.deviceId?{source_device_id:connection.deviceId}:{})});onReady(s);}catch(e){setErr(e?.message||'Could not switch the VPN.');setSelected(null);}finally{setMoving(false);}}
+  const single=devices.slots===1,connection=connections[0];
+  return <><p className="muted">{single?(connection?.deviceId?`VPN on ${connection.name||'BM Player'} · ${connection.status==='on'?'On':'Off'}`:'Your purchased VPN'):`${devices.slots} purchased VPN connections`}</p>{err&&<p role="alert">{err}</p>}{selected?<><p>Move your existing VPN here and switch it off on the previous device? No new purchase; the expiry stays the same.</p><div className="setting-actions"><button disabled={moving} onClick={()=>move(selected)}>Switch VPN here</button><button disabled={moving} onClick={()=>setSelected(null)}>Cancel</button></div></>:<div className="setting-actions">
+   {single?(connection&&<button disabled={moving||connection.deviceId===devices.current} onClick={()=>setSelected(connection)}>{connection.deviceId===devices.current?'VPN on this device':'Switch VPN here'}</button>):connections.map(c=><button key={c.number} disabled={moving||c.deviceId===devices.current} onClick={()=>setSelected(c)}>VPN connection {c.number} · {c.deviceId===devices.current?'On this device':c.deviceId?`Move from ${c.name} (${c.status==='on'?'On':'Off'})`:'Switch on here'}</button>)}
+   <button disabled={moving} onClick={()=>{setErr('');bm.vpnCommand({command:'devices'}).then(setDevices).catch(()=>setErr('Could not refresh your devices.'));}}>Refresh devices</button>
+  </div>}{moving&&<p role="status">Switching VPN…</p>}</>;
  }
  if(!q)return <span className="muted">Checking price…</span>;
  if(!q.ok)return <span className="muted">{q.reason}</span>;

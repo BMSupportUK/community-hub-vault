@@ -18,19 +18,19 @@ final class VpnDeviceDialog {
                     a.runOnUiThread(() -> VpnBuyDialog.show(a, token, phone, after));
                     return;
                 }
-                JSONArray devices = data.optJSONArray("devices");
                 java.util.ArrayList<String> names = new java.util.ArrayList<>();
                 java.util.ArrayList<String> sources = new java.util.ArrayList<>();
                 java.util.ArrayList<Integer> numbers = new java.util.ArrayList<>();
-                JSONArray connections = data.optJSONArray("connections");
+                JSONArray connections = VpnDeviceChoices.connections(data);
+                boolean single = data.optInt("slots") == 1;
                 String currentLabel = "";
                 if (connections != null) for (int i = 0; i < connections.length(); i++) {
                     JSONObject c = connections.optJSONObject(i);
                     if (c == null) continue;
                     String deviceId = c.isNull("deviceId") ? "" : c.optString("deviceId");
-                    String label = "VPN connection " + c.optInt("number");
+                    String label = single ? "VPN" : "VPN connection " + c.optInt("number");
                     if (deviceId.equals(data.optString("current"))) { currentLabel = label; continue; }
-                    names.add(label + " · " + (deviceId.isEmpty() ? "Unassigned · Assign here" : "Move from " + c.optString("name", "BM Player") + " · " + ("on".equals(c.optString("status")) ? "On" : "Off")));
+                    names.add(label + " · " + (deviceId.isEmpty() ? "Switch on here" : "Move from " + c.optString("name", "BM Player") + " · " + ("on".equals(c.optString("status")) ? "On" : "Off")));
                     sources.add(deviceId.isEmpty() ? null : deviceId);
                     numbers.add(c.optInt("number"));
                 }
@@ -38,19 +38,27 @@ final class VpnDeviceDialog {
                 a.runOnUiThread(() -> {
                     if (a.isFinishing()) return;
                     if (!assignedLabel.isEmpty() || names.isEmpty()) {
-                        new AlertDialog.Builder(a).setTitle(assignedLabel.isEmpty() ? "VPN connections" : assignedLabel + " assigned here").setMessage("Switch your assigned VPN on from the home screen. Assign other purchased connections to your other linked devices from Link Device on the website.").setPositiveButton("OK", (d, w) -> { if (after != null) after.run(); }).show();
+                        new AlertDialog.Builder(a).setTitle(assignedLabel.isEmpty() ? "VPN connections" : assignedLabel + " on this device").setMessage("Switch your VPN on from the home screen.").setPositiveButton("OK", (d, w) -> { if (after != null) after.run(); }).show();
+                        return;
+                    }
+                    if (single) {
+                        confirmMove(a, token, sources.get(0), 1, true, after);
                         return;
                     }
                     new AlertDialog.Builder(a).setTitle("Switch VPN to this BM Player")
-                        .setItems(names.toArray(new String[0]), (d, which) -> new AlertDialog.Builder(a)
-                            .setTitle("VPN connection " + numbers.get(which) + " · Switch on here?")
-                            .setMessage("The selected VPN is removed from its current device. Your purchase and expiry stay the same.")
-                            .setPositiveButton("Assign and switch on", (confirm, button) -> move(a, token, sources.get(which), numbers.get(which), after))
-                            .setNegativeButton("Cancel", null).show())
+                        .setItems(names.toArray(new String[0]), (d, which) -> confirmMove(a, token, sources.get(which), numbers.get(which), false, after))
                         .setNegativeButton("Cancel", null).show();
                 });
             } catch (Exception e) { error(a, e.getMessage()); }
         }, "vpn-devices").start();
+    }
+
+    private static void confirmMove(Activity a, String token, String source, int number, boolean single, Runnable after) {
+        new AlertDialog.Builder(a)
+            .setTitle(single ? "Switch VPN here?" : "VPN connection " + number + " · Switch on here?")
+            .setMessage("Your existing VPN moves to this BM Player and switches off on the previous device. No new purchase; the expiry stays the same.")
+            .setPositiveButton("Switch VPN here", (confirm, button) -> move(a, token, source, number, after))
+            .setNegativeButton("Cancel", null).show();
     }
 
     private static JSONObject request(String token, String action, String source) throws Exception {
