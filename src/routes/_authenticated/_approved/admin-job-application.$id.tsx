@@ -42,7 +42,7 @@ function AdminApplication() {
   if (isPending) return <p role="status" className="p-8">Loading application…</p>;
   if (error || !data) return <p role="alert" className="p-8">{error?.message ?? "Application not found."}</p>;
   const a = data.application;
-  const back = data.zone === "bm" ? "/admin-jobs" : "/fan-zone-jobs-admin";
+  const back = data.zone === "bm" ? "/admin-jobs" : "/admin-jobs";
   const link = `${window.location.origin}/job-application/${a.access_token}`;
   return <JobApplicationSecure viewer="admin" messages={data.messages}
     app={{ ...a, vacancy_title: data.vacancy_title }}

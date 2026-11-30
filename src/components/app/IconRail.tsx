@@ -296,42 +296,19 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
     // Members and Staff directories open from the boxes at the bottom of the
     // Staff Portal home, so they stay out of the rail.
     { to: "/jobs", label: "BM Support jobs", icon: ClipboardList, show: true },
-    { to: "/forum", label: "Boro Fan Zone", icon: BoroBadgeIcon, show: true },
-  ];
-
-  const fanZoneItems: RailItem[] = [
-    // Switching back to BM Support lives on the Fan Zone header, not the rail.
-    { to: user ? "/forum" : "/fan-zone", label: "Boro Fan Zone", icon: BoroBadgeIcon, show: true },
-    { to: "/fan-zone/jobs", label: "Fan Zone jobs", icon: ClipboardList, show: true },
-    { to: "/fanzone/messages", label: "Inbox", icon: MessagesSquare, show: !!user },
-    { to: "/fanzone/friend-requests", label: "Friend requests", icon: UserPlus, show: !!user, badge: fanFriendRequests },
-
-    user?.id
-      ? { to: "/fanzone/u/$userId", label: "My Profile", icon: UserCircle2, show: true, params: { userId: user.id } }
-      : { to: "/fanzone/profile", label: "Fan Zone Profile", icon: UserCircle2, show: false },
-    { to: "/boro-fantasy", label: "Boro Fantasy", icon: FantasyBenchIcon, show: true },
-    // Any signed-in member (BM Support or Fan Zone) can read the sports guides.
-    { to: "/sports-guides", label: "Sports guides", icon: SportsGuideIcon, show: !!user, resetSportsGuides: true },
-    ...COMPETITIONS.map((c) => ({
-      to: c.to,
-      label: c.railLabel,
-      icon: c.key === "boro2026" ? PredictionsGoalIcon : Goal,
-      show: !finishedCompetitions.includes(c.key),
-    })),
-    { to: "/competition-winners", label: "Competition Winners", icon: Crown, show: true },
-    { to: "/login", label: "Sign in", icon: LogIn, show: !user },
-    { to: "/signup", label: "Join Fan Zone", icon: UserPlus, show: !user, search: { intent: "fan-zone" } },
+    { to: "/mfc-fantasy", label: "MFC Fantasy Manager", icon: FantasyBenchIcon, show: true },
+    { to: "/mfc-predictions", label: "MFC Score Predictions", icon: PredictionsGoalIcon, show: true },
   ];
 
 
-  const items = inFanZone ? fanZoneItems : supportItems;
+
+    const items = supportItems;
   // Each rail keeps its own saved order, namespaced so BM Support and the
   // Boro Fan Zone never overwrite each other's positions.
   const scope = inFanZone ? "fanzone" : "support";
   const orderKey = (to: string) => `${scope}:${to}`;
 
   const allowedByPerms = (to: string) => {
-    if (to === "/forum" || to === "/fan-zone") return true;
     // Fan Zone members list: gated by canSeeFanZoneMembers, not page permissions.
     if (to === "/admin-fan-zone" && inFanZone) return true;
     if (hasAny(["admin"])) return true;
@@ -360,7 +337,7 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
     { to: "/shop", label: "Shop", icon: ShoppingCart, show: true },
     { to: "/install-guides", label: "Download App & Install guides", icon: Wrench, show: true },
     { to: "/tickets", label: "Tickets", icon: Ticket, show: true },
-    { to: "/home/$channel", label: "Talk", icon: MessagesSquare, show: true, params: { channel: "welcome" }, badge: chatroomCount, badgeVariant: "online" },
+    // Talk is staff only; customers no longer have it.
     { to: "/portal/logins", label: "Service Credentials", icon: KeyIcon, show: true },
     { to: "/send-to-app", label: "Link Device", icon: Tv, show: true },
     { to: "/knowledge-base", label: "Knowledge Base", icon: BookOpen, show: true },

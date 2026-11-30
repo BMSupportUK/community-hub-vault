@@ -4,8 +4,8 @@ import { TEMPLATES } from '@/lib/email-templates/registry'
 import { sendAndLogEmail } from '@/lib/email-templates/send-and-log'
 import { canEmailList, EMAIL_LIST_COMPETITIONS } from '@/lib/email-lists'
 
-const PREDICTIONS_URL = 'https://bmsupport.uk/boro-predictions'
-const FANTASY_URL = 'https://bmsupport.uk/boro-fantasy'
+const PREDICTIONS_URL = 'https://bmsupport.uk/mfc-predictions'
+const FANTASY_URL = 'https://bmsupport.uk/mfc-fantasy'
 const PRED_TEMPLATE = 'boro-prediction-final-reminder'
 const FANTASY_TEMPLATE = 'fantasy-squad-final-reminder'
 

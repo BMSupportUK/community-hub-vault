@@ -61,7 +61,7 @@ export const template = {
     displayName: 'Alex',
     missingCount: 3,
     nextKickoffAt: 'Today, 17:00 BST',
-    predictionsUrl: 'https://bmsupport.uk/boro-predictions',
+    predictionsUrl: 'https://bmsupport.uk/mfc-predictions',
   },
 } satisfies TemplateEntry
 

@@ -380,7 +380,7 @@ export function UserAvatarMenu({ variant = "header" }: { variant?: "header" | "b
           ) : null}
           {inFanZone ? (
             <DropdownMenuItem asChild className="cursor-pointer">
-              <Link to="/fanzone/profile">
+              <Link to="/profile">
                 <Settings className="size-4 mr-2" />
                 Fan Zone profile &amp; settings
               </Link>
@@ -389,7 +389,7 @@ export function UserAvatarMenu({ variant = "header" }: { variant?: "header" | "b
           {inFanZone ? (
             user ? (
               <DropdownMenuItem asChild className="cursor-pointer">
-                <Link to="/fanzone/u/$userId" params={{ userId: user.id }}>
+                <Link to="/profile">
                   <UserCircle2 className="size-4 mr-2" />
                   View profile
                 </Link>
@@ -427,7 +427,7 @@ export function UserAvatarMenu({ variant = "header" }: { variant?: "header" | "b
           ) : null}
           {inFanZone ? (
             <DropdownMenuItem asChild className="cursor-pointer">
-              <Link to="/fan-zone-security"><ShieldCheck className="size-4 mr-2" />Security &amp; 2FA</Link>
+              <Link to="/account-security"><ShieldCheck className="size-4 mr-2" />Security &amp; 2FA</Link>
             </DropdownMenuItem>
           ) : staffPortalUser ? (
             <DropdownMenuItem asChild className="cursor-pointer">

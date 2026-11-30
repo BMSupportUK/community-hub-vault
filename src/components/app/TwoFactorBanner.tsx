@@ -13,7 +13,7 @@ export function TwoFactorBanner() {
 export function TwoFactorPill() {
   const { user } = useAuth();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const securityTo = isFanZonePath(path) ? "/fan-zone-security" : "/account-security";
+  const securityTo = isFanZonePath(path) ? "/account-security" : "/account-security";
   const [enabled, setEnabled] = useState<boolean | null>(null);
 
   useEffect(() => {

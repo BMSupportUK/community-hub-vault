@@ -2,7 +2,6 @@ import { createFileRoute, Outlet, useRouterState, Navigate } from "@tanstack/rea
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { isFanZonePath } from "@/lib/fan-zone-nav";
-import { FanZoneBanGate } from "@/components/app/FanZoneBanGate";
 import { isPageAllowed, pageKeyForPath, usePagePermissions } from "@/lib/page-access";
 import { playerPageAllowed } from "@/lib/player-sections";
 import { DemoRoleBanner } from "@/components/app/DemoRoleBanner";
@@ -65,12 +64,12 @@ function ApprovedLayout() {
 
   if (isFanZonePath(path)) {
     return (
-      <FanZoneBanGate>
+      <>
         <Outlet />
         <DeferUntilIdle>
           <ApprovedDeferredExtras />
         </DeferUntilIdle>
-      </FanZoneBanGate>
+      </>
     );
   }
 

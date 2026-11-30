@@ -11,7 +11,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { LandingHeader } from "@/components/LandingHeader";
-import { FanZonePublicHeader } from "./FanZonePublicHeader";
 import { IconRail } from "./IconRail";
 import { JobsMemberHeader } from "./JobsMemberHeader";
 import { applicationSchema, positionsLabel, positionsLeft, type JobZone, type JobVacancy } from "@/lib/jobs";
@@ -41,7 +40,7 @@ export function JobsBoard({ zone }: { zone: JobZone }) {
   const content = <div className="relative isolate min-h-dvh min-w-0 flex-1">
     <img src={interview} alt="A candidate meeting two interviewers in a welcoming workplace" width={1536} height={1024} className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-center" />
     <div className="pointer-events-none absolute inset-0 -z-10 bg-background/75" />
-    {isBoro ? <FanZonePublicHeader /> : user && !isFanZoneOnly ? <JobsMemberHeader /> : <LandingHeader />}
+    {isBoro ? <LandingHeader /> : user && !isFanZoneOnly ? <JobsMemberHeader /> : <LandingHeader />}
     {selected ? <main className="w-full px-4 py-6 sm:px-8 lg:px-12">
       <button onClick={() => setSelected(null)} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Back to all jobs</button>
       <section className="mt-5 rounded-xl border border-border bg-card/95 p-6 shadow-sm backdrop-blur-sm sm:p-8">
@@ -64,7 +63,7 @@ export function JobsBoard({ zone }: { zone: JobZone }) {
       </div>
     </main> : <main className="w-full">
       <section className="border-b border-border bg-card/80 px-4 py-10 backdrop-blur-sm sm:px-8 sm:py-14 lg:px-12">
-        <Link to={isBoro ? "/fan-zone" : "/"} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> {name}</Link>
+        <Link to={"/"} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> {name}</Link>
         <div className="mt-6 flex items-center gap-3 text-primary"><BriefcaseBusiness className="size-5" /><span className="text-xs font-semibold uppercase tracking-widest">{name} Careers</span></div>
         <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-5xl">Find your next role with {name}</h1>
         <p className="mt-4 max-w-2xl text-base text-muted-foreground">{isBoro ? "Help make our Boro community a welcoming place for every supporter." : "Be part of the team helping our customers get the support they need."}</p>

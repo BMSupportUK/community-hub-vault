@@ -14,7 +14,8 @@ const baseNavItems = [
   { to: "/packages", label: "Packages" },
   { to: "/faq", label: "FAQ" },
   { to: "/about", label: "About" },
-  { to: "/fan-zone", label: "Boro Fan Zone Forum" },
+  { to: "/mfc-fantasy", label: "MFC Fantasy Manager" },
+  { to: "/mfc-predictions", label: "MFC Score Predictions" },
   { to: "/contact", label: "Contact us" },
   { to: "/jobs", label: "Jobs" },
 ];

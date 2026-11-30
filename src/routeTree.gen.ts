@@ -17,9 +17,6 @@ import { Route as BoroFantasyRouteImport } from './routes/boro-fantasy'
 import { Route as BoroPredictionsRouteImport } from './routes/boro-predictions'
 import { Route as CompetitionWinnersRouteImport } from './routes/competition-winners'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as FanZoneRouteImport } from './routes/fan-zone'
-import { Route as FanzoneBanDemoRouteImport } from './routes/fanzone-ban-demo'
-import { Route as FanzoneMuteDemoRouteImport } from './routes/fanzone-mute-demo'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GetAndroidAppRouteImport } from './routes/get-android-app'
@@ -28,6 +25,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ManualAccountDemoRouteImport } from './routes/manual-account-demo'
 import { Route as ManualCredentialsRouteImport } from './routes/manual-credentials'
 import { Route as MfaChallengeRouteImport } from './routes/mfa-challenge'
+import { Route as MfcFantasyRouteImport } from './routes/mfc-fantasy'
+import { Route as MfcPredictionsRouteImport } from './routes/mfc-predictions'
 import { Route as PackagesRouteImport } from './routes/packages'
 import { Route as PredictionsRouteImport } from './routes/predictions'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
@@ -36,16 +35,12 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as R2faHelpTokenRouteImport } from './routes/2fa-help.$token'
 import { Route as AuthenticatedApprovedRouteImport } from './routes/_authenticated/_approved'
 import { Route as AuthenticatedBannedRouteImport } from './routes/_authenticated/banned'
-import { Route as AuthenticatedFanZonePendingRouteImport } from './routes/_authenticated/fan-zone-pending'
 import { Route as AuthenticatedGateRouteImport } from './routes/_authenticated/gate'
 import { Route as ATokenRouteImport } from './routes/a.$token'
 import { Route as CheckoutAccountTokenRouteImport } from './routes/checkout-account.$token'
 import { Route as CheckoutInstallTokenRouteImport } from './routes/checkout-install.$token'
 import { Route as DiCodeRouteImport } from './routes/di.$code'
 import { Route as DlWin24RouteImport } from './routes/dl/win24'
-import { Route as FanZoneIndexRouteImport } from './routes/fan-zone.index'
-import { Route as FanZoneBoardRouteImport } from './routes/fan-zone.$board'
-import { Route as FanZoneJobsRouteImport } from './routes/fan-zone.jobs'
 import { Route as GuidesIndexRouteImport } from './routes/guides.index'
 import { Route as GuidesIdRouteImport } from './routes/guides.$id'
 import { Route as JobApplicationTokenRouteImport } from './routes/job-application.$token'
@@ -71,12 +66,10 @@ import { Route as AuthenticatedApprovedAdminCheckoutTemplatesRouteImport } from 
 import { Route as AuthenticatedApprovedAdminCoverRequestsRouteImport } from './routes/_authenticated/_approved/admin-cover-requests'
 import { Route as AuthenticatedApprovedAdminCustomerConnectionsRouteImport } from './routes/_authenticated/_approved/admin-customer-connections'
 import { Route as AuthenticatedApprovedAdminDnsRouteImport } from './routes/_authenticated/_approved/admin-dns'
-import { Route as AuthenticatedApprovedAdminFanZoneRouteImport } from './routes/_authenticated/_approved/admin-fan-zone'
 import { Route as AuthenticatedApprovedAdminFantasyInjuriesRouteImport } from './routes/_authenticated/_approved/admin-fantasy-injuries'
 import { Route as AuthenticatedApprovedAdminFantasyMotmRouteImport } from './routes/_authenticated/_approved/admin-fantasy-motm'
 import { Route as AuthenticatedApprovedAdminFantasyScoringRouteImport } from './routes/_authenticated/_approved/admin-fantasy-scoring'
 import { Route as AuthenticatedApprovedAdminFantasySquadNumbersRouteImport } from './routes/_authenticated/_approved/admin-fantasy-squad-numbers'
-import { Route as AuthenticatedApprovedAdminForumRouteImport } from './routes/_authenticated/_approved/admin-forum'
 import { Route as AuthenticatedApprovedAdminHeroBoxesRouteImport } from './routes/_authenticated/_approved/admin-hero-boxes'
 import { Route as AuthenticatedApprovedAdminIncomingTransfersRouteImport } from './routes/_authenticated/_approved/admin-incoming-transfers'
 import { Route as AuthenticatedApprovedAdminJobsRouteImport } from './routes/_authenticated/_approved/admin-jobs'
@@ -90,7 +83,6 @@ import { Route as AuthenticatedApprovedAdminPredictionsRouteImport } from './rou
 import { Route as AuthenticatedApprovedAdminProfanityRouteImport } from './routes/_authenticated/_approved/admin-profanity'
 import { Route as AuthenticatedApprovedAdminProfitCostsRouteImport } from './routes/_authenticated/_approved/admin-profit-costs'
 import { Route as AuthenticatedApprovedAdminReferralsRouteImport } from './routes/_authenticated/_approved/admin-referrals'
-import { Route as AuthenticatedApprovedAdminReportsRouteImport } from './routes/_authenticated/_approved/admin-reports'
 import { Route as AuthenticatedApprovedAdminReviewsRouteImport } from './routes/_authenticated/_approved/admin-reviews'
 import { Route as AuthenticatedApprovedAdminRolesRouteImport } from './routes/_authenticated/_approved/admin-roles'
 import { Route as AuthenticatedApprovedAdminSecurePageRouteImport } from './routes/_authenticated/_approved/admin-secure-page'
@@ -101,13 +93,6 @@ import { Route as AuthenticatedApprovedAdminStaffRouteImport } from './routes/_a
 import { Route as AuthenticatedApprovedAdminStreamingDevicesRouteImport } from './routes/_authenticated/_approved/admin-streaming-devices'
 import { Route as AuthenticatedApprovedAdminTicketCategoriesRouteImport } from './routes/_authenticated/_approved/admin-ticket-categories'
 import { Route as AuthenticatedApprovedClockRouteImport } from './routes/_authenticated/_approved/clock'
-import { Route as AuthenticatedApprovedFanZoneAdminRouteImport } from './routes/_authenticated/_approved/fan-zone-admin'
-import { Route as AuthenticatedApprovedFanZoneAppealsRouteImport } from './routes/_authenticated/_approved/fan-zone-appeals'
-import { Route as AuthenticatedApprovedFanZoneJobsAdminRouteImport } from './routes/_authenticated/_approved/fan-zone-jobs-admin'
-import { Route as AuthenticatedApprovedFanZoneSanctionsRouteImport } from './routes/_authenticated/_approved/fan-zone-sanctions'
-import { Route as AuthenticatedApprovedFanZoneSecurityRouteImport } from './routes/_authenticated/_approved/fan-zone-security'
-import { Route as AuthenticatedApprovedFanZoneSoundsRouteImport } from './routes/_authenticated/_approved/fan-zone-sounds'
-import { Route as AuthenticatedApprovedForumRouteImport } from './routes/_authenticated/_approved/forum'
 import { Route as AuthenticatedApprovedHomeRouteImport } from './routes/_authenticated/_approved/home'
 import { Route as AuthenticatedApprovedInboxRouteImport } from './routes/_authenticated/_approved/inbox'
 import { Route as AuthenticatedApprovedInboxReportsRouteImport } from './routes/_authenticated/_approved/inbox-reports'
@@ -164,18 +149,8 @@ import { Route as ApiPublicTvInstallListRouteImport } from './routes/api/public/
 import { Route as ApiPublicTweetRouteImport } from './routes/api/public/tweet'
 import { Route as ApiPublicTweetImageRouteImport } from './routes/api/public/tweet-image'
 import { Route as ApiPublicWiseEmailRouteImport } from './routes/api/public/wise-email'
-import { Route as FanZoneBoardIndexRouteImport } from './routes/fan-zone.$board.index'
-import { Route as FanZoneBoardTopicRouteImport } from './routes/fan-zone.$board.$topic'
-import { Route as FanZoneUUserIdRouteImport } from './routes/fan-zone.u.$userId'
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as AuthenticatedApprovedAdminJobApplicationIdRouteImport } from './routes/_authenticated/_approved/admin-job-application.$id'
-import { Route as AuthenticatedApprovedFanzoneBlocksRouteImport } from './routes/_authenticated/_approved/fanzone.blocks'
-import { Route as AuthenticatedApprovedFanzoneFriendRequestsRouteImport } from './routes/_authenticated/_approved/fanzone.friend-requests'
-import { Route as AuthenticatedApprovedFanzoneMessagesRouteImport } from './routes/_authenticated/_approved/fanzone.messages'
-import { Route as AuthenticatedApprovedFanzoneNewPostsRouteImport } from './routes/_authenticated/_approved/fanzone.new-posts'
-import { Route as AuthenticatedApprovedFanzoneProfileRouteImport } from './routes/_authenticated/_approved/fanzone.profile'
-import { Route as AuthenticatedApprovedForumBoardRouteImport } from './routes/_authenticated/_approved/forum.$board'
-import { Route as AuthenticatedApprovedForumSearchRouteImport } from './routes/_authenticated/_approved/forum.search'
 import { Route as AuthenticatedApprovedHomeIndexRouteImport } from './routes/_authenticated/_approved/home.index'
 import { Route as AuthenticatedApprovedHomeChannelRouteImport } from './routes/_authenticated/_approved/home.$channel'
 import { Route as AuthenticatedApprovedPortalIndexRouteImport } from './routes/_authenticated/_approved/portal.index'
@@ -229,10 +204,6 @@ import { Route as ApiPublicTvInstallApkIdRouteImport } from './routes/api/public
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
-import { Route as AuthenticatedApprovedFanzoneMessagesThreadRouteImport } from './routes/_authenticated/_approved/fanzone.messages.$thread'
-import { Route as AuthenticatedApprovedFanzonePostsUserIdRouteImport } from './routes/_authenticated/_approved/fanzone.posts.$userId'
-import { Route as AuthenticatedApprovedFanzoneUUserIdRouteImport } from './routes/_authenticated/_approved/fanzone.u.$userId'
-import { Route as AuthenticatedApprovedForumBoardTopicRouteImport } from './routes/_authenticated/_approved/forum.$board.$topic'
 import { Route as AuthenticatedApprovedScreenShareOrderOrderIdRouteImport } from './routes/_authenticated/_approved/screen-share.order.$orderId'
 import { Route as AuthenticatedApprovedScreenShareTicketTicketIdRouteImport } from './routes/_authenticated/_approved/screen-share.ticket.$ticketId'
 import { Route as AuthenticatedApprovedSportsGuidesIdEditRouteImport } from './routes/_authenticated/_approved/sports-guides.$id.edit'
@@ -277,21 +248,6 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FanZoneRoute = FanZoneRouteImport.update({
-  id: '/fan-zone',
-  path: '/fan-zone',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FanzoneBanDemoRoute = FanzoneBanDemoRouteImport.update({
-  id: '/fanzone-ban-demo',
-  path: '/fanzone-ban-demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FanzoneMuteDemoRoute = FanzoneMuteDemoRouteImport.update({
-  id: '/fanzone-mute-demo',
-  path: '/fanzone-mute-demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
@@ -330,6 +286,16 @@ const ManualCredentialsRoute = ManualCredentialsRouteImport.update({
 const MfaChallengeRoute = MfaChallengeRouteImport.update({
   id: '/mfa-challenge',
   path: '/mfa-challenge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MfcFantasyRoute = MfcFantasyRouteImport.update({
+  id: '/mfc-fantasy',
+  path: '/mfc-fantasy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MfcPredictionsRoute = MfcPredictionsRouteImport.update({
+  id: '/mfc-predictions',
+  path: '/mfc-predictions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PackagesRoute = PackagesRouteImport.update({
@@ -371,12 +337,6 @@ const AuthenticatedBannedRoute = AuthenticatedBannedRouteImport.update({
   path: '/banned',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedFanZonePendingRoute =
-  AuthenticatedFanZonePendingRouteImport.update({
-    id: '/fan-zone-pending',
-    path: '/fan-zone-pending',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
 const AuthenticatedGateRoute = AuthenticatedGateRouteImport.update({
   id: '/gate',
   path: '/gate',
@@ -406,21 +366,6 @@ const DlWin24Route = DlWin24RouteImport.update({
   id: '/dl/win24',
   path: '/dl/win24',
   getParentRoute: () => rootRouteImport,
-} as any)
-const FanZoneIndexRoute = FanZoneIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => FanZoneRoute,
-} as any)
-const FanZoneBoardRoute = FanZoneBoardRouteImport.update({
-  id: '/$board',
-  path: '/$board',
-  getParentRoute: () => FanZoneRoute,
-} as any)
-const FanZoneJobsRoute = FanZoneJobsRouteImport.update({
-  id: '/jobs',
-  path: '/jobs',
-  getParentRoute: () => FanZoneRoute,
 } as any)
 const GuidesIndexRoute = GuidesIndexRouteImport.update({
   id: '/guides/',
@@ -563,12 +508,6 @@ const AuthenticatedApprovedAdminDnsRoute =
     path: '/admin-dns',
     getParentRoute: () => AuthenticatedApprovedRoute,
   } as any)
-const AuthenticatedApprovedAdminFanZoneRoute =
-  AuthenticatedApprovedAdminFanZoneRouteImport.update({
-    id: '/admin-fan-zone',
-    path: '/admin-fan-zone',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
 const AuthenticatedApprovedAdminFantasyInjuriesRoute =
   AuthenticatedApprovedAdminFantasyInjuriesRouteImport.update({
     id: '/admin-fantasy-injuries',
@@ -591,12 +530,6 @@ const AuthenticatedApprovedAdminFantasySquadNumbersRoute =
   AuthenticatedApprovedAdminFantasySquadNumbersRouteImport.update({
     id: '/admin-fantasy-squad-numbers',
     path: '/admin-fantasy-squad-numbers',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedAdminForumRoute =
-  AuthenticatedApprovedAdminForumRouteImport.update({
-    id: '/admin-forum',
-    path: '/admin-forum',
     getParentRoute: () => AuthenticatedApprovedRoute,
   } as any)
 const AuthenticatedApprovedAdminHeroBoxesRoute =
@@ -677,12 +610,6 @@ const AuthenticatedApprovedAdminReferralsRoute =
     path: '/admin-referrals',
     getParentRoute: () => AuthenticatedApprovedRoute,
   } as any)
-const AuthenticatedApprovedAdminReportsRoute =
-  AuthenticatedApprovedAdminReportsRouteImport.update({
-    id: '/admin-reports',
-    path: '/admin-reports',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
 const AuthenticatedApprovedAdminReviewsRoute =
   AuthenticatedApprovedAdminReviewsRouteImport.update({
     id: '/admin-reviews',
@@ -741,48 +668,6 @@ const AuthenticatedApprovedClockRoute =
   AuthenticatedApprovedClockRouteImport.update({
     id: '/clock',
     path: '/clock',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanZoneAdminRoute =
-  AuthenticatedApprovedFanZoneAdminRouteImport.update({
-    id: '/fan-zone-admin',
-    path: '/fan-zone-admin',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanZoneAppealsRoute =
-  AuthenticatedApprovedFanZoneAppealsRouteImport.update({
-    id: '/fan-zone-appeals',
-    path: '/fan-zone-appeals',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanZoneJobsAdminRoute =
-  AuthenticatedApprovedFanZoneJobsAdminRouteImport.update({
-    id: '/fan-zone-jobs-admin',
-    path: '/fan-zone-jobs-admin',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanZoneSanctionsRoute =
-  AuthenticatedApprovedFanZoneSanctionsRouteImport.update({
-    id: '/fan-zone-sanctions',
-    path: '/fan-zone-sanctions',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanZoneSecurityRoute =
-  AuthenticatedApprovedFanZoneSecurityRouteImport.update({
-    id: '/fan-zone-security',
-    path: '/fan-zone-security',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanZoneSoundsRoute =
-  AuthenticatedApprovedFanZoneSoundsRouteImport.update({
-    id: '/fan-zone-sounds',
-    path: '/fan-zone-sounds',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedForumRoute =
-  AuthenticatedApprovedForumRouteImport.update({
-    id: '/forum',
-    path: '/forum',
     getParentRoute: () => AuthenticatedApprovedRoute,
   } as any)
 const AuthenticatedApprovedHomeRoute =
@@ -1109,21 +994,6 @@ const ApiPublicWiseEmailRoute = ApiPublicWiseEmailRouteImport.update({
   path: '/api/public/wise-email',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FanZoneBoardIndexRoute = FanZoneBoardIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => FanZoneBoardRoute,
-} as any)
-const FanZoneBoardTopicRoute = FanZoneBoardTopicRouteImport.update({
-  id: '/$topic',
-  path: '/$topic',
-  getParentRoute: () => FanZoneBoardRoute,
-} as any)
-const FanZoneUUserIdRoute = FanZoneUUserIdRouteImport.update({
-  id: '/u/$userId',
-  path: '/u/$userId',
-  getParentRoute: () => FanZoneRoute,
-} as any)
 const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
   id: '/lovable/email/events',
   path: '/lovable/email/events',
@@ -1134,48 +1004,6 @@ const AuthenticatedApprovedAdminJobApplicationIdRoute =
     id: '/admin-job-application/$id',
     path: '/admin-job-application/$id',
     getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanzoneBlocksRoute =
-  AuthenticatedApprovedFanzoneBlocksRouteImport.update({
-    id: '/fanzone/blocks',
-    path: '/fanzone/blocks',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanzoneFriendRequestsRoute =
-  AuthenticatedApprovedFanzoneFriendRequestsRouteImport.update({
-    id: '/fanzone/friend-requests',
-    path: '/fanzone/friend-requests',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanzoneMessagesRoute =
-  AuthenticatedApprovedFanzoneMessagesRouteImport.update({
-    id: '/fanzone/messages',
-    path: '/fanzone/messages',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanzoneNewPostsRoute =
-  AuthenticatedApprovedFanzoneNewPostsRouteImport.update({
-    id: '/fanzone/new-posts',
-    path: '/fanzone/new-posts',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanzoneProfileRoute =
-  AuthenticatedApprovedFanzoneProfileRouteImport.update({
-    id: '/fanzone/profile',
-    path: '/fanzone/profile',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedForumBoardRoute =
-  AuthenticatedApprovedForumBoardRouteImport.update({
-    id: '/$board',
-    path: '/$board',
-    getParentRoute: () => AuthenticatedApprovedForumRoute,
-  } as any)
-const AuthenticatedApprovedForumSearchRoute =
-  AuthenticatedApprovedForumSearchRouteImport.update({
-    id: '/search',
-    path: '/search',
-    getParentRoute: () => AuthenticatedApprovedForumRoute,
   } as any)
 const AuthenticatedApprovedHomeIndexRoute =
   AuthenticatedApprovedHomeIndexRouteImport.update({
@@ -1487,30 +1315,6 @@ const LovableEmailTransactionalPreviewRoute =
     path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AuthenticatedApprovedFanzoneMessagesThreadRoute =
-  AuthenticatedApprovedFanzoneMessagesThreadRouteImport.update({
-    id: '/$thread',
-    path: '/$thread',
-    getParentRoute: () => AuthenticatedApprovedFanzoneMessagesRoute,
-  } as any)
-const AuthenticatedApprovedFanzonePostsUserIdRoute =
-  AuthenticatedApprovedFanzonePostsUserIdRouteImport.update({
-    id: '/fanzone/posts/$userId',
-    path: '/fanzone/posts/$userId',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedFanzoneUUserIdRoute =
-  AuthenticatedApprovedFanzoneUUserIdRouteImport.update({
-    id: '/fanzone/u/$userId',
-    path: '/fanzone/u/$userId',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedForumBoardTopicRoute =
-  AuthenticatedApprovedForumBoardTopicRouteImport.update({
-    id: '/$topic',
-    path: '/$topic',
-    getParentRoute: () => AuthenticatedApprovedForumBoardRoute,
-  } as any)
 const AuthenticatedApprovedScreenShareOrderOrderIdRoute =
   AuthenticatedApprovedScreenShareOrderOrderIdRouteImport.update({
     id: '/screen-share/order/$orderId',
@@ -1544,9 +1348,6 @@ export interface FileRoutesByFullPath {
   '/boro-predictions': typeof BoroPredictionsRoute
   '/competition-winners': typeof CompetitionWinnersRoute
   '/contact': typeof ContactRoute
-  '/fan-zone': typeof FanZoneRouteWithChildren
-  '/fanzone-ban-demo': typeof FanzoneBanDemoRoute
-  '/fanzone-mute-demo': typeof FanzoneMuteDemoRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/get-android-app': typeof GetAndroidAppRoute
@@ -1555,6 +1356,8 @@ export interface FileRoutesByFullPath {
   '/manual-account-demo': typeof ManualAccountDemoRoute
   '/manual-credentials': typeof ManualCredentialsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
+  '/mfc-fantasy': typeof MfcFantasyRoute
+  '/mfc-predictions': typeof MfcPredictionsRoute
   '/packages': typeof PackagesRoute
   '/predictions': typeof PredictionsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -1562,15 +1365,12 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/2fa-help/$token': typeof R2faHelpTokenRoute
   '/banned': typeof AuthenticatedBannedRoute
-  '/fan-zone-pending': typeof AuthenticatedFanZonePendingRoute
   '/gate': typeof AuthenticatedGateRoute
   '/a/$token': typeof ATokenRoute
   '/checkout-account/$token': typeof CheckoutAccountTokenRoute
   '/checkout-install/$token': typeof CheckoutInstallTokenRoute
   '/di/$code': typeof DiCodeRoute
   '/dl/win24': typeof DlWin24Route
-  '/fan-zone/$board': typeof FanZoneBoardRouteWithChildren
-  '/fan-zone/jobs': typeof FanZoneJobsRoute
   '/guides/$id': typeof GuidesIdRoute
   '/job-application/$token': typeof JobApplicationTokenRoute
   '/pay/$token': typeof PayTokenRoute
@@ -1579,7 +1379,6 @@ export interface FileRoutesByFullPath {
   '/portal/$code': typeof PortalCodeRoute
   '/video/$token': typeof VideoTokenRoute
   '/vpn-pay/$token': typeof VpnPayTokenRoute
-  '/fan-zone/': typeof FanZoneIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/account-security': typeof AuthenticatedApprovedAccountSecurityRoute
   '/admin': typeof AuthenticatedApprovedAdminRoute
@@ -1597,12 +1396,10 @@ export interface FileRoutesByFullPath {
   '/admin-cover-requests': typeof AuthenticatedApprovedAdminCoverRequestsRoute
   '/admin-customer-connections': typeof AuthenticatedApprovedAdminCustomerConnectionsRoute
   '/admin-dns': typeof AuthenticatedApprovedAdminDnsRoute
-  '/admin-fan-zone': typeof AuthenticatedApprovedAdminFanZoneRoute
   '/admin-fantasy-injuries': typeof AuthenticatedApprovedAdminFantasyInjuriesRoute
   '/admin-fantasy-motm': typeof AuthenticatedApprovedAdminFantasyMotmRoute
   '/admin-fantasy-scoring': typeof AuthenticatedApprovedAdminFantasyScoringRoute
   '/admin-fantasy-squad-numbers': typeof AuthenticatedApprovedAdminFantasySquadNumbersRoute
-  '/admin-forum': typeof AuthenticatedApprovedAdminForumRoute
   '/admin-hero-boxes': typeof AuthenticatedApprovedAdminHeroBoxesRoute
   '/admin-incoming-transfers': typeof AuthenticatedApprovedAdminIncomingTransfersRoute
   '/admin-jobs': typeof AuthenticatedApprovedAdminJobsRoute
@@ -1616,7 +1413,6 @@ export interface FileRoutesByFullPath {
   '/admin-profanity': typeof AuthenticatedApprovedAdminProfanityRoute
   '/admin-profit-costs': typeof AuthenticatedApprovedAdminProfitCostsRoute
   '/admin-referrals': typeof AuthenticatedApprovedAdminReferralsRoute
-  '/admin-reports': typeof AuthenticatedApprovedAdminReportsRoute
   '/admin-reviews': typeof AuthenticatedApprovedAdminReviewsRoute
   '/admin-roles': typeof AuthenticatedApprovedAdminRolesRoute
   '/admin-secure-page': typeof AuthenticatedApprovedAdminSecurePageRoute
@@ -1627,13 +1423,6 @@ export interface FileRoutesByFullPath {
   '/admin-streaming-devices': typeof AuthenticatedApprovedAdminStreamingDevicesRoute
   '/admin-ticket-categories': typeof AuthenticatedApprovedAdminTicketCategoriesRoute
   '/clock': typeof AuthenticatedApprovedClockRoute
-  '/fan-zone-admin': typeof AuthenticatedApprovedFanZoneAdminRoute
-  '/fan-zone-appeals': typeof AuthenticatedApprovedFanZoneAppealsRoute
-  '/fan-zone-jobs-admin': typeof AuthenticatedApprovedFanZoneJobsAdminRoute
-  '/fan-zone-sanctions': typeof AuthenticatedApprovedFanZoneSanctionsRoute
-  '/fan-zone-security': typeof AuthenticatedApprovedFanZoneSecurityRoute
-  '/fan-zone-sounds': typeof AuthenticatedApprovedFanZoneSoundsRoute
-  '/forum': typeof AuthenticatedApprovedForumRouteWithChildren
   '/home': typeof AuthenticatedApprovedHomeRouteWithChildren
   '/inbox': typeof AuthenticatedApprovedInboxRoute
   '/inbox-reports': typeof AuthenticatedApprovedInboxReportsRoute
@@ -1690,18 +1479,8 @@ export interface FileRoutesByFullPath {
   '/api/public/tweet': typeof ApiPublicTweetRoute
   '/api/public/tweet-image': typeof ApiPublicTweetImageRoute
   '/api/public/wise-email': typeof ApiPublicWiseEmailRoute
-  '/fan-zone/$board/$topic': typeof FanZoneBoardTopicRoute
-  '/fan-zone/u/$userId': typeof FanZoneUUserIdRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
-  '/fan-zone/$board/': typeof FanZoneBoardIndexRoute
   '/admin-job-application/$id': typeof AuthenticatedApprovedAdminJobApplicationIdRoute
-  '/fanzone/blocks': typeof AuthenticatedApprovedFanzoneBlocksRoute
-  '/fanzone/friend-requests': typeof AuthenticatedApprovedFanzoneFriendRequestsRoute
-  '/fanzone/messages': typeof AuthenticatedApprovedFanzoneMessagesRouteWithChildren
-  '/fanzone/new-posts': typeof AuthenticatedApprovedFanzoneNewPostsRoute
-  '/fanzone/profile': typeof AuthenticatedApprovedFanzoneProfileRoute
-  '/forum/$board': typeof AuthenticatedApprovedForumBoardRouteWithChildren
-  '/forum/search': typeof AuthenticatedApprovedForumSearchRoute
   '/home/$channel': typeof AuthenticatedApprovedHomeChannelRoute
   '/portal/logins': typeof AuthenticatedApprovedPortalLoginsRoute
   '/portal/settings': typeof AuthenticatedApprovedPortalSettingsRoute
@@ -1755,10 +1534,6 @@ export interface FileRoutesByFullPath {
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/home/': typeof AuthenticatedApprovedHomeIndexRoute
   '/portal/': typeof AuthenticatedApprovedPortalIndexRoute
-  '/fanzone/messages/$thread': typeof AuthenticatedApprovedFanzoneMessagesThreadRoute
-  '/fanzone/posts/$userId': typeof AuthenticatedApprovedFanzonePostsUserIdRoute
-  '/fanzone/u/$userId': typeof AuthenticatedApprovedFanzoneUUserIdRoute
-  '/forum/$board/$topic': typeof AuthenticatedApprovedForumBoardTopicRoute
   '/screen-share/order/$orderId': typeof AuthenticatedApprovedScreenShareOrderOrderIdRoute
   '/screen-share/ticket/$ticketId': typeof AuthenticatedApprovedScreenShareTicketTicketIdRoute
   '/sports-guides/$id/edit': typeof AuthenticatedApprovedSportsGuidesIdEditRoute
@@ -1772,8 +1547,6 @@ export interface FileRoutesByTo {
   '/boro-predictions': typeof BoroPredictionsRoute
   '/competition-winners': typeof CompetitionWinnersRoute
   '/contact': typeof ContactRoute
-  '/fanzone-ban-demo': typeof FanzoneBanDemoRoute
-  '/fanzone-mute-demo': typeof FanzoneMuteDemoRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/get-android-app': typeof GetAndroidAppRoute
@@ -1782,6 +1555,8 @@ export interface FileRoutesByTo {
   '/manual-account-demo': typeof ManualAccountDemoRoute
   '/manual-credentials': typeof ManualCredentialsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
+  '/mfc-fantasy': typeof MfcFantasyRoute
+  '/mfc-predictions': typeof MfcPredictionsRoute
   '/packages': typeof PackagesRoute
   '/predictions': typeof PredictionsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -1789,14 +1564,12 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/2fa-help/$token': typeof R2faHelpTokenRoute
   '/banned': typeof AuthenticatedBannedRoute
-  '/fan-zone-pending': typeof AuthenticatedFanZonePendingRoute
   '/gate': typeof AuthenticatedGateRoute
   '/a/$token': typeof ATokenRoute
   '/checkout-account/$token': typeof CheckoutAccountTokenRoute
   '/checkout-install/$token': typeof CheckoutInstallTokenRoute
   '/di/$code': typeof DiCodeRoute
   '/dl/win24': typeof DlWin24Route
-  '/fan-zone/jobs': typeof FanZoneJobsRoute
   '/guides/$id': typeof GuidesIdRoute
   '/job-application/$token': typeof JobApplicationTokenRoute
   '/pay/$token': typeof PayTokenRoute
@@ -1805,7 +1578,6 @@ export interface FileRoutesByTo {
   '/portal/$code': typeof PortalCodeRoute
   '/video/$token': typeof VideoTokenRoute
   '/vpn-pay/$token': typeof VpnPayTokenRoute
-  '/fan-zone': typeof FanZoneIndexRoute
   '/guides': typeof GuidesIndexRoute
   '/account-security': typeof AuthenticatedApprovedAccountSecurityRoute
   '/admin': typeof AuthenticatedApprovedAdminRoute
@@ -1823,12 +1595,10 @@ export interface FileRoutesByTo {
   '/admin-cover-requests': typeof AuthenticatedApprovedAdminCoverRequestsRoute
   '/admin-customer-connections': typeof AuthenticatedApprovedAdminCustomerConnectionsRoute
   '/admin-dns': typeof AuthenticatedApprovedAdminDnsRoute
-  '/admin-fan-zone': typeof AuthenticatedApprovedAdminFanZoneRoute
   '/admin-fantasy-injuries': typeof AuthenticatedApprovedAdminFantasyInjuriesRoute
   '/admin-fantasy-motm': typeof AuthenticatedApprovedAdminFantasyMotmRoute
   '/admin-fantasy-scoring': typeof AuthenticatedApprovedAdminFantasyScoringRoute
   '/admin-fantasy-squad-numbers': typeof AuthenticatedApprovedAdminFantasySquadNumbersRoute
-  '/admin-forum': typeof AuthenticatedApprovedAdminForumRoute
   '/admin-hero-boxes': typeof AuthenticatedApprovedAdminHeroBoxesRoute
   '/admin-incoming-transfers': typeof AuthenticatedApprovedAdminIncomingTransfersRoute
   '/admin-jobs': typeof AuthenticatedApprovedAdminJobsRoute
@@ -1842,7 +1612,6 @@ export interface FileRoutesByTo {
   '/admin-profanity': typeof AuthenticatedApprovedAdminProfanityRoute
   '/admin-profit-costs': typeof AuthenticatedApprovedAdminProfitCostsRoute
   '/admin-referrals': typeof AuthenticatedApprovedAdminReferralsRoute
-  '/admin-reports': typeof AuthenticatedApprovedAdminReportsRoute
   '/admin-reviews': typeof AuthenticatedApprovedAdminReviewsRoute
   '/admin-roles': typeof AuthenticatedApprovedAdminRolesRoute
   '/admin-secure-page': typeof AuthenticatedApprovedAdminSecurePageRoute
@@ -1853,13 +1622,6 @@ export interface FileRoutesByTo {
   '/admin-streaming-devices': typeof AuthenticatedApprovedAdminStreamingDevicesRoute
   '/admin-ticket-categories': typeof AuthenticatedApprovedAdminTicketCategoriesRoute
   '/clock': typeof AuthenticatedApprovedClockRoute
-  '/fan-zone-admin': typeof AuthenticatedApprovedFanZoneAdminRoute
-  '/fan-zone-appeals': typeof AuthenticatedApprovedFanZoneAppealsRoute
-  '/fan-zone-jobs-admin': typeof AuthenticatedApprovedFanZoneJobsAdminRoute
-  '/fan-zone-sanctions': typeof AuthenticatedApprovedFanZoneSanctionsRoute
-  '/fan-zone-security': typeof AuthenticatedApprovedFanZoneSecurityRoute
-  '/fan-zone-sounds': typeof AuthenticatedApprovedFanZoneSoundsRoute
-  '/forum': typeof AuthenticatedApprovedForumRouteWithChildren
   '/inbox': typeof AuthenticatedApprovedInboxRoute
   '/inbox-reports': typeof AuthenticatedApprovedInboxReportsRoute
   '/install-guides': typeof AuthenticatedApprovedInstallGuidesRoute
@@ -1915,18 +1677,8 @@ export interface FileRoutesByTo {
   '/api/public/tweet': typeof ApiPublicTweetRoute
   '/api/public/tweet-image': typeof ApiPublicTweetImageRoute
   '/api/public/wise-email': typeof ApiPublicWiseEmailRoute
-  '/fan-zone/$board/$topic': typeof FanZoneBoardTopicRoute
-  '/fan-zone/u/$userId': typeof FanZoneUUserIdRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
-  '/fan-zone/$board': typeof FanZoneBoardIndexRoute
   '/admin-job-application/$id': typeof AuthenticatedApprovedAdminJobApplicationIdRoute
-  '/fanzone/blocks': typeof AuthenticatedApprovedFanzoneBlocksRoute
-  '/fanzone/friend-requests': typeof AuthenticatedApprovedFanzoneFriendRequestsRoute
-  '/fanzone/messages': typeof AuthenticatedApprovedFanzoneMessagesRouteWithChildren
-  '/fanzone/new-posts': typeof AuthenticatedApprovedFanzoneNewPostsRoute
-  '/fanzone/profile': typeof AuthenticatedApprovedFanzoneProfileRoute
-  '/forum/$board': typeof AuthenticatedApprovedForumBoardRouteWithChildren
-  '/forum/search': typeof AuthenticatedApprovedForumSearchRoute
   '/home/$channel': typeof AuthenticatedApprovedHomeChannelRoute
   '/portal/logins': typeof AuthenticatedApprovedPortalLoginsRoute
   '/portal/settings': typeof AuthenticatedApprovedPortalSettingsRoute
@@ -1980,10 +1732,6 @@ export interface FileRoutesByTo {
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/home': typeof AuthenticatedApprovedHomeIndexRoute
   '/portal': typeof AuthenticatedApprovedPortalIndexRoute
-  '/fanzone/messages/$thread': typeof AuthenticatedApprovedFanzoneMessagesThreadRoute
-  '/fanzone/posts/$userId': typeof AuthenticatedApprovedFanzonePostsUserIdRoute
-  '/fanzone/u/$userId': typeof AuthenticatedApprovedFanzoneUUserIdRoute
-  '/forum/$board/$topic': typeof AuthenticatedApprovedForumBoardTopicRoute
   '/screen-share/order/$orderId': typeof AuthenticatedApprovedScreenShareOrderOrderIdRoute
   '/screen-share/ticket/$ticketId': typeof AuthenticatedApprovedScreenShareTicketTicketIdRoute
   '/sports-guides/$id/edit': typeof AuthenticatedApprovedSportsGuidesIdEditRoute
@@ -1999,9 +1747,6 @@ export interface FileRoutesById {
   '/boro-predictions': typeof BoroPredictionsRoute
   '/competition-winners': typeof CompetitionWinnersRoute
   '/contact': typeof ContactRoute
-  '/fan-zone': typeof FanZoneRouteWithChildren
-  '/fanzone-ban-demo': typeof FanzoneBanDemoRoute
-  '/fanzone-mute-demo': typeof FanzoneMuteDemoRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/get-android-app': typeof GetAndroidAppRoute
@@ -2010,6 +1755,8 @@ export interface FileRoutesById {
   '/manual-account-demo': typeof ManualAccountDemoRoute
   '/manual-credentials': typeof ManualCredentialsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
+  '/mfc-fantasy': typeof MfcFantasyRoute
+  '/mfc-predictions': typeof MfcPredictionsRoute
   '/packages': typeof PackagesRoute
   '/predictions': typeof PredictionsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -2018,15 +1765,12 @@ export interface FileRoutesById {
   '/2fa-help/$token': typeof R2faHelpTokenRoute
   '/_authenticated/_approved': typeof AuthenticatedApprovedRouteWithChildren
   '/_authenticated/banned': typeof AuthenticatedBannedRoute
-  '/_authenticated/fan-zone-pending': typeof AuthenticatedFanZonePendingRoute
   '/_authenticated/gate': typeof AuthenticatedGateRoute
   '/a/$token': typeof ATokenRoute
   '/checkout-account/$token': typeof CheckoutAccountTokenRoute
   '/checkout-install/$token': typeof CheckoutInstallTokenRoute
   '/di/$code': typeof DiCodeRoute
   '/dl/win24': typeof DlWin24Route
-  '/fan-zone/$board': typeof FanZoneBoardRouteWithChildren
-  '/fan-zone/jobs': typeof FanZoneJobsRoute
   '/guides/$id': typeof GuidesIdRoute
   '/job-application/$token': typeof JobApplicationTokenRoute
   '/pay/$token': typeof PayTokenRoute
@@ -2035,7 +1779,6 @@ export interface FileRoutesById {
   '/portal/$code': typeof PortalCodeRoute
   '/video/$token': typeof VideoTokenRoute
   '/vpn-pay/$token': typeof VpnPayTokenRoute
-  '/fan-zone/': typeof FanZoneIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/_authenticated/_approved/account-security': typeof AuthenticatedApprovedAccountSecurityRoute
   '/_authenticated/_approved/admin': typeof AuthenticatedApprovedAdminRoute
@@ -2053,12 +1796,10 @@ export interface FileRoutesById {
   '/_authenticated/_approved/admin-cover-requests': typeof AuthenticatedApprovedAdminCoverRequestsRoute
   '/_authenticated/_approved/admin-customer-connections': typeof AuthenticatedApprovedAdminCustomerConnectionsRoute
   '/_authenticated/_approved/admin-dns': typeof AuthenticatedApprovedAdminDnsRoute
-  '/_authenticated/_approved/admin-fan-zone': typeof AuthenticatedApprovedAdminFanZoneRoute
   '/_authenticated/_approved/admin-fantasy-injuries': typeof AuthenticatedApprovedAdminFantasyInjuriesRoute
   '/_authenticated/_approved/admin-fantasy-motm': typeof AuthenticatedApprovedAdminFantasyMotmRoute
   '/_authenticated/_approved/admin-fantasy-scoring': typeof AuthenticatedApprovedAdminFantasyScoringRoute
   '/_authenticated/_approved/admin-fantasy-squad-numbers': typeof AuthenticatedApprovedAdminFantasySquadNumbersRoute
-  '/_authenticated/_approved/admin-forum': typeof AuthenticatedApprovedAdminForumRoute
   '/_authenticated/_approved/admin-hero-boxes': typeof AuthenticatedApprovedAdminHeroBoxesRoute
   '/_authenticated/_approved/admin-incoming-transfers': typeof AuthenticatedApprovedAdminIncomingTransfersRoute
   '/_authenticated/_approved/admin-jobs': typeof AuthenticatedApprovedAdminJobsRoute
@@ -2072,7 +1813,6 @@ export interface FileRoutesById {
   '/_authenticated/_approved/admin-profanity': typeof AuthenticatedApprovedAdminProfanityRoute
   '/_authenticated/_approved/admin-profit-costs': typeof AuthenticatedApprovedAdminProfitCostsRoute
   '/_authenticated/_approved/admin-referrals': typeof AuthenticatedApprovedAdminReferralsRoute
-  '/_authenticated/_approved/admin-reports': typeof AuthenticatedApprovedAdminReportsRoute
   '/_authenticated/_approved/admin-reviews': typeof AuthenticatedApprovedAdminReviewsRoute
   '/_authenticated/_approved/admin-roles': typeof AuthenticatedApprovedAdminRolesRoute
   '/_authenticated/_approved/admin-secure-page': typeof AuthenticatedApprovedAdminSecurePageRoute
@@ -2083,13 +1823,6 @@ export interface FileRoutesById {
   '/_authenticated/_approved/admin-streaming-devices': typeof AuthenticatedApprovedAdminStreamingDevicesRoute
   '/_authenticated/_approved/admin-ticket-categories': typeof AuthenticatedApprovedAdminTicketCategoriesRoute
   '/_authenticated/_approved/clock': typeof AuthenticatedApprovedClockRoute
-  '/_authenticated/_approved/fan-zone-admin': typeof AuthenticatedApprovedFanZoneAdminRoute
-  '/_authenticated/_approved/fan-zone-appeals': typeof AuthenticatedApprovedFanZoneAppealsRoute
-  '/_authenticated/_approved/fan-zone-jobs-admin': typeof AuthenticatedApprovedFanZoneJobsAdminRoute
-  '/_authenticated/_approved/fan-zone-sanctions': typeof AuthenticatedApprovedFanZoneSanctionsRoute
-  '/_authenticated/_approved/fan-zone-security': typeof AuthenticatedApprovedFanZoneSecurityRoute
-  '/_authenticated/_approved/fan-zone-sounds': typeof AuthenticatedApprovedFanZoneSoundsRoute
-  '/_authenticated/_approved/forum': typeof AuthenticatedApprovedForumRouteWithChildren
   '/_authenticated/_approved/home': typeof AuthenticatedApprovedHomeRouteWithChildren
   '/_authenticated/_approved/inbox': typeof AuthenticatedApprovedInboxRoute
   '/_authenticated/_approved/inbox-reports': typeof AuthenticatedApprovedInboxReportsRoute
@@ -2146,18 +1879,8 @@ export interface FileRoutesById {
   '/api/public/tweet': typeof ApiPublicTweetRoute
   '/api/public/tweet-image': typeof ApiPublicTweetImageRoute
   '/api/public/wise-email': typeof ApiPublicWiseEmailRoute
-  '/fan-zone/$board/$topic': typeof FanZoneBoardTopicRoute
-  '/fan-zone/u/$userId': typeof FanZoneUUserIdRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
-  '/fan-zone/$board/': typeof FanZoneBoardIndexRoute
   '/_authenticated/_approved/admin-job-application/$id': typeof AuthenticatedApprovedAdminJobApplicationIdRoute
-  '/_authenticated/_approved/fanzone/blocks': typeof AuthenticatedApprovedFanzoneBlocksRoute
-  '/_authenticated/_approved/fanzone/friend-requests': typeof AuthenticatedApprovedFanzoneFriendRequestsRoute
-  '/_authenticated/_approved/fanzone/messages': typeof AuthenticatedApprovedFanzoneMessagesRouteWithChildren
-  '/_authenticated/_approved/fanzone/new-posts': typeof AuthenticatedApprovedFanzoneNewPostsRoute
-  '/_authenticated/_approved/fanzone/profile': typeof AuthenticatedApprovedFanzoneProfileRoute
-  '/_authenticated/_approved/forum/$board': typeof AuthenticatedApprovedForumBoardRouteWithChildren
-  '/_authenticated/_approved/forum/search': typeof AuthenticatedApprovedForumSearchRoute
   '/_authenticated/_approved/home/$channel': typeof AuthenticatedApprovedHomeChannelRoute
   '/_authenticated/_approved/portal/logins': typeof AuthenticatedApprovedPortalLoginsRoute
   '/_authenticated/_approved/portal/settings': typeof AuthenticatedApprovedPortalSettingsRoute
@@ -2211,10 +1934,6 @@ export interface FileRoutesById {
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/_approved/home/': typeof AuthenticatedApprovedHomeIndexRoute
   '/_authenticated/_approved/portal/': typeof AuthenticatedApprovedPortalIndexRoute
-  '/_authenticated/_approved/fanzone/messages/$thread': typeof AuthenticatedApprovedFanzoneMessagesThreadRoute
-  '/_authenticated/_approved/fanzone/posts/$userId': typeof AuthenticatedApprovedFanzonePostsUserIdRoute
-  '/_authenticated/_approved/fanzone/u/$userId': typeof AuthenticatedApprovedFanzoneUUserIdRoute
-  '/_authenticated/_approved/forum/$board/$topic': typeof AuthenticatedApprovedForumBoardTopicRoute
   '/_authenticated/_approved/screen-share/order/$orderId': typeof AuthenticatedApprovedScreenShareOrderOrderIdRoute
   '/_authenticated/_approved/screen-share/ticket/$ticketId': typeof AuthenticatedApprovedScreenShareTicketTicketIdRoute
   '/_authenticated/_approved/sports-guides/$id/edit': typeof AuthenticatedApprovedSportsGuidesIdEditRoute
@@ -2230,9 +1949,6 @@ export interface FileRouteTypes {
     | '/boro-predictions'
     | '/competition-winners'
     | '/contact'
-    | '/fan-zone'
-    | '/fanzone-ban-demo'
-    | '/fanzone-mute-demo'
     | '/faq'
     | '/forgot-password'
     | '/get-android-app'
@@ -2241,6 +1957,8 @@ export interface FileRouteTypes {
     | '/manual-account-demo'
     | '/manual-credentials'
     | '/mfa-challenge'
+    | '/mfc-fantasy'
+    | '/mfc-predictions'
     | '/packages'
     | '/predictions'
     | '/privacy-policy'
@@ -2248,15 +1966,12 @@ export interface FileRouteTypes {
     | '/signup'
     | '/2fa-help/$token'
     | '/banned'
-    | '/fan-zone-pending'
     | '/gate'
     | '/a/$token'
     | '/checkout-account/$token'
     | '/checkout-install/$token'
     | '/di/$code'
     | '/dl/win24'
-    | '/fan-zone/$board'
-    | '/fan-zone/jobs'
     | '/guides/$id'
     | '/job-application/$token'
     | '/pay/$token'
@@ -2265,7 +1980,6 @@ export interface FileRouteTypes {
     | '/portal/$code'
     | '/video/$token'
     | '/vpn-pay/$token'
-    | '/fan-zone/'
     | '/guides/'
     | '/account-security'
     | '/admin'
@@ -2283,12 +1997,10 @@ export interface FileRouteTypes {
     | '/admin-cover-requests'
     | '/admin-customer-connections'
     | '/admin-dns'
-    | '/admin-fan-zone'
     | '/admin-fantasy-injuries'
     | '/admin-fantasy-motm'
     | '/admin-fantasy-scoring'
     | '/admin-fantasy-squad-numbers'
-    | '/admin-forum'
     | '/admin-hero-boxes'
     | '/admin-incoming-transfers'
     | '/admin-jobs'
@@ -2302,7 +2014,6 @@ export interface FileRouteTypes {
     | '/admin-profanity'
     | '/admin-profit-costs'
     | '/admin-referrals'
-    | '/admin-reports'
     | '/admin-reviews'
     | '/admin-roles'
     | '/admin-secure-page'
@@ -2313,13 +2024,6 @@ export interface FileRouteTypes {
     | '/admin-streaming-devices'
     | '/admin-ticket-categories'
     | '/clock'
-    | '/fan-zone-admin'
-    | '/fan-zone-appeals'
-    | '/fan-zone-jobs-admin'
-    | '/fan-zone-sanctions'
-    | '/fan-zone-security'
-    | '/fan-zone-sounds'
-    | '/forum'
     | '/home'
     | '/inbox'
     | '/inbox-reports'
@@ -2376,18 +2080,8 @@ export interface FileRouteTypes {
     | '/api/public/tweet'
     | '/api/public/tweet-image'
     | '/api/public/wise-email'
-    | '/fan-zone/$board/$topic'
-    | '/fan-zone/u/$userId'
     | '/lovable/email/events'
-    | '/fan-zone/$board/'
     | '/admin-job-application/$id'
-    | '/fanzone/blocks'
-    | '/fanzone/friend-requests'
-    | '/fanzone/messages'
-    | '/fanzone/new-posts'
-    | '/fanzone/profile'
-    | '/forum/$board'
-    | '/forum/search'
     | '/home/$channel'
     | '/portal/logins'
     | '/portal/settings'
@@ -2441,10 +2135,6 @@ export interface FileRouteTypes {
     | '/lovable/email/transactional/preview'
     | '/home/'
     | '/portal/'
-    | '/fanzone/messages/$thread'
-    | '/fanzone/posts/$userId'
-    | '/fanzone/u/$userId'
-    | '/forum/$board/$topic'
     | '/screen-share/order/$orderId'
     | '/screen-share/ticket/$ticketId'
     | '/sports-guides/$id/edit'
@@ -2458,8 +2148,6 @@ export interface FileRouteTypes {
     | '/boro-predictions'
     | '/competition-winners'
     | '/contact'
-    | '/fanzone-ban-demo'
-    | '/fanzone-mute-demo'
     | '/faq'
     | '/forgot-password'
     | '/get-android-app'
@@ -2468,6 +2156,8 @@ export interface FileRouteTypes {
     | '/manual-account-demo'
     | '/manual-credentials'
     | '/mfa-challenge'
+    | '/mfc-fantasy'
+    | '/mfc-predictions'
     | '/packages'
     | '/predictions'
     | '/privacy-policy'
@@ -2475,14 +2165,12 @@ export interface FileRouteTypes {
     | '/signup'
     | '/2fa-help/$token'
     | '/banned'
-    | '/fan-zone-pending'
     | '/gate'
     | '/a/$token'
     | '/checkout-account/$token'
     | '/checkout-install/$token'
     | '/di/$code'
     | '/dl/win24'
-    | '/fan-zone/jobs'
     | '/guides/$id'
     | '/job-application/$token'
     | '/pay/$token'
@@ -2491,7 +2179,6 @@ export interface FileRouteTypes {
     | '/portal/$code'
     | '/video/$token'
     | '/vpn-pay/$token'
-    | '/fan-zone'
     | '/guides'
     | '/account-security'
     | '/admin'
@@ -2509,12 +2196,10 @@ export interface FileRouteTypes {
     | '/admin-cover-requests'
     | '/admin-customer-connections'
     | '/admin-dns'
-    | '/admin-fan-zone'
     | '/admin-fantasy-injuries'
     | '/admin-fantasy-motm'
     | '/admin-fantasy-scoring'
     | '/admin-fantasy-squad-numbers'
-    | '/admin-forum'
     | '/admin-hero-boxes'
     | '/admin-incoming-transfers'
     | '/admin-jobs'
@@ -2528,7 +2213,6 @@ export interface FileRouteTypes {
     | '/admin-profanity'
     | '/admin-profit-costs'
     | '/admin-referrals'
-    | '/admin-reports'
     | '/admin-reviews'
     | '/admin-roles'
     | '/admin-secure-page'
@@ -2539,13 +2223,6 @@ export interface FileRouteTypes {
     | '/admin-streaming-devices'
     | '/admin-ticket-categories'
     | '/clock'
-    | '/fan-zone-admin'
-    | '/fan-zone-appeals'
-    | '/fan-zone-jobs-admin'
-    | '/fan-zone-sanctions'
-    | '/fan-zone-security'
-    | '/fan-zone-sounds'
-    | '/forum'
     | '/inbox'
     | '/inbox-reports'
     | '/install-guides'
@@ -2601,18 +2278,8 @@ export interface FileRouteTypes {
     | '/api/public/tweet'
     | '/api/public/tweet-image'
     | '/api/public/wise-email'
-    | '/fan-zone/$board/$topic'
-    | '/fan-zone/u/$userId'
     | '/lovable/email/events'
-    | '/fan-zone/$board'
     | '/admin-job-application/$id'
-    | '/fanzone/blocks'
-    | '/fanzone/friend-requests'
-    | '/fanzone/messages'
-    | '/fanzone/new-posts'
-    | '/fanzone/profile'
-    | '/forum/$board'
-    | '/forum/search'
     | '/home/$channel'
     | '/portal/logins'
     | '/portal/settings'
@@ -2666,10 +2333,6 @@ export interface FileRouteTypes {
     | '/lovable/email/transactional/preview'
     | '/home'
     | '/portal'
-    | '/fanzone/messages/$thread'
-    | '/fanzone/posts/$userId'
-    | '/fanzone/u/$userId'
-    | '/forum/$board/$topic'
     | '/screen-share/order/$orderId'
     | '/screen-share/ticket/$ticketId'
     | '/sports-guides/$id/edit'
@@ -2684,9 +2347,6 @@ export interface FileRouteTypes {
     | '/boro-predictions'
     | '/competition-winners'
     | '/contact'
-    | '/fan-zone'
-    | '/fanzone-ban-demo'
-    | '/fanzone-mute-demo'
     | '/faq'
     | '/forgot-password'
     | '/get-android-app'
@@ -2695,6 +2355,8 @@ export interface FileRouteTypes {
     | '/manual-account-demo'
     | '/manual-credentials'
     | '/mfa-challenge'
+    | '/mfc-fantasy'
+    | '/mfc-predictions'
     | '/packages'
     | '/predictions'
     | '/privacy-policy'
@@ -2703,15 +2365,12 @@ export interface FileRouteTypes {
     | '/2fa-help/$token'
     | '/_authenticated/_approved'
     | '/_authenticated/banned'
-    | '/_authenticated/fan-zone-pending'
     | '/_authenticated/gate'
     | '/a/$token'
     | '/checkout-account/$token'
     | '/checkout-install/$token'
     | '/di/$code'
     | '/dl/win24'
-    | '/fan-zone/$board'
-    | '/fan-zone/jobs'
     | '/guides/$id'
     | '/job-application/$token'
     | '/pay/$token'
@@ -2720,7 +2379,6 @@ export interface FileRouteTypes {
     | '/portal/$code'
     | '/video/$token'
     | '/vpn-pay/$token'
-    | '/fan-zone/'
     | '/guides/'
     | '/_authenticated/_approved/account-security'
     | '/_authenticated/_approved/admin'
@@ -2738,12 +2396,10 @@ export interface FileRouteTypes {
     | '/_authenticated/_approved/admin-cover-requests'
     | '/_authenticated/_approved/admin-customer-connections'
     | '/_authenticated/_approved/admin-dns'
-    | '/_authenticated/_approved/admin-fan-zone'
     | '/_authenticated/_approved/admin-fantasy-injuries'
     | '/_authenticated/_approved/admin-fantasy-motm'
     | '/_authenticated/_approved/admin-fantasy-scoring'
     | '/_authenticated/_approved/admin-fantasy-squad-numbers'
-    | '/_authenticated/_approved/admin-forum'
     | '/_authenticated/_approved/admin-hero-boxes'
     | '/_authenticated/_approved/admin-incoming-transfers'
     | '/_authenticated/_approved/admin-jobs'
@@ -2757,7 +2413,6 @@ export interface FileRouteTypes {
     | '/_authenticated/_approved/admin-profanity'
     | '/_authenticated/_approved/admin-profit-costs'
     | '/_authenticated/_approved/admin-referrals'
-    | '/_authenticated/_approved/admin-reports'
     | '/_authenticated/_approved/admin-reviews'
     | '/_authenticated/_approved/admin-roles'
     | '/_authenticated/_approved/admin-secure-page'
@@ -2768,13 +2423,6 @@ export interface FileRouteTypes {
     | '/_authenticated/_approved/admin-streaming-devices'
     | '/_authenticated/_approved/admin-ticket-categories'
     | '/_authenticated/_approved/clock'
-    | '/_authenticated/_approved/fan-zone-admin'
-    | '/_authenticated/_approved/fan-zone-appeals'
-    | '/_authenticated/_approved/fan-zone-jobs-admin'
-    | '/_authenticated/_approved/fan-zone-sanctions'
-    | '/_authenticated/_approved/fan-zone-security'
-    | '/_authenticated/_approved/fan-zone-sounds'
-    | '/_authenticated/_approved/forum'
     | '/_authenticated/_approved/home'
     | '/_authenticated/_approved/inbox'
     | '/_authenticated/_approved/inbox-reports'
@@ -2831,18 +2479,8 @@ export interface FileRouteTypes {
     | '/api/public/tweet'
     | '/api/public/tweet-image'
     | '/api/public/wise-email'
-    | '/fan-zone/$board/$topic'
-    | '/fan-zone/u/$userId'
     | '/lovable/email/events'
-    | '/fan-zone/$board/'
     | '/_authenticated/_approved/admin-job-application/$id'
-    | '/_authenticated/_approved/fanzone/blocks'
-    | '/_authenticated/_approved/fanzone/friend-requests'
-    | '/_authenticated/_approved/fanzone/messages'
-    | '/_authenticated/_approved/fanzone/new-posts'
-    | '/_authenticated/_approved/fanzone/profile'
-    | '/_authenticated/_approved/forum/$board'
-    | '/_authenticated/_approved/forum/search'
     | '/_authenticated/_approved/home/$channel'
     | '/_authenticated/_approved/portal/logins'
     | '/_authenticated/_approved/portal/settings'
@@ -2896,10 +2534,6 @@ export interface FileRouteTypes {
     | '/lovable/email/transactional/preview'
     | '/_authenticated/_approved/home/'
     | '/_authenticated/_approved/portal/'
-    | '/_authenticated/_approved/fanzone/messages/$thread'
-    | '/_authenticated/_approved/fanzone/posts/$userId'
-    | '/_authenticated/_approved/fanzone/u/$userId'
-    | '/_authenticated/_approved/forum/$board/$topic'
     | '/_authenticated/_approved/screen-share/order/$orderId'
     | '/_authenticated/_approved/screen-share/ticket/$ticketId'
     | '/_authenticated/_approved/sports-guides/$id/edit'
@@ -2915,9 +2549,6 @@ export interface RootRouteChildren {
   BoroPredictionsRoute: typeof BoroPredictionsRoute
   CompetitionWinnersRoute: typeof CompetitionWinnersRoute
   ContactRoute: typeof ContactRoute
-  FanZoneRoute: typeof FanZoneRouteWithChildren
-  FanzoneBanDemoRoute: typeof FanzoneBanDemoRoute
-  FanzoneMuteDemoRoute: typeof FanzoneMuteDemoRoute
   FaqRoute: typeof FaqRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GetAndroidAppRoute: typeof GetAndroidAppRoute
@@ -2926,6 +2557,8 @@ export interface RootRouteChildren {
   ManualAccountDemoRoute: typeof ManualAccountDemoRoute
   ManualCredentialsRoute: typeof ManualCredentialsRoute
   MfaChallengeRoute: typeof MfaChallengeRoute
+  MfcFantasyRoute: typeof MfcFantasyRoute
+  MfcPredictionsRoute: typeof MfcPredictionsRoute
   PackagesRoute: typeof PackagesRoute
   PredictionsRoute: typeof PredictionsRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
@@ -3080,27 +2713,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/fan-zone': {
-      id: '/fan-zone'
-      path: '/fan-zone'
-      fullPath: '/fan-zone'
-      preLoaderRoute: typeof FanZoneRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fanzone-ban-demo': {
-      id: '/fanzone-ban-demo'
-      path: '/fanzone-ban-demo'
-      fullPath: '/fanzone-ban-demo'
-      preLoaderRoute: typeof FanzoneBanDemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fanzone-mute-demo': {
-      id: '/fanzone-mute-demo'
-      path: '/fanzone-mute-demo'
-      fullPath: '/fanzone-mute-demo'
-      preLoaderRoute: typeof FanzoneMuteDemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/faq': {
       id: '/faq'
       path: '/faq'
@@ -3155,6 +2767,20 @@ declare module '@tanstack/react-router' {
       path: '/mfa-challenge'
       fullPath: '/mfa-challenge'
       preLoaderRoute: typeof MfaChallengeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mfc-fantasy': {
+      id: '/mfc-fantasy'
+      path: '/mfc-fantasy'
+      fullPath: '/mfc-fantasy'
+      preLoaderRoute: typeof MfcFantasyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mfc-predictions': {
+      id: '/mfc-predictions'
+      path: '/mfc-predictions'
+      fullPath: '/mfc-predictions'
+      preLoaderRoute: typeof MfcPredictionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/packages': {
@@ -3213,13 +2839,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBannedRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/fan-zone-pending': {
-      id: '/_authenticated/fan-zone-pending'
-      path: '/fan-zone-pending'
-      fullPath: '/fan-zone-pending'
-      preLoaderRoute: typeof AuthenticatedFanZonePendingRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/gate': {
       id: '/_authenticated/gate'
       path: '/gate'
@@ -3261,27 +2880,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/dl/win24'
       preLoaderRoute: typeof DlWin24RouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/fan-zone/': {
-      id: '/fan-zone/'
-      path: '/'
-      fullPath: '/fan-zone/'
-      preLoaderRoute: typeof FanZoneIndexRouteImport
-      parentRoute: typeof FanZoneRoute
-    }
-    '/fan-zone/$board': {
-      id: '/fan-zone/$board'
-      path: '/$board'
-      fullPath: '/fan-zone/$board'
-      preLoaderRoute: typeof FanZoneBoardRouteImport
-      parentRoute: typeof FanZoneRoute
-    }
-    '/fan-zone/jobs': {
-      id: '/fan-zone/jobs'
-      path: '/jobs'
-      fullPath: '/fan-zone/jobs'
-      preLoaderRoute: typeof FanZoneJobsRouteImport
-      parentRoute: typeof FanZoneRoute
     }
     '/guides/': {
       id: '/guides/'
@@ -3458,13 +3056,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedApprovedAdminDnsRouteImport
       parentRoute: typeof AuthenticatedApprovedRoute
     }
-    '/_authenticated/_approved/admin-fan-zone': {
-      id: '/_authenticated/_approved/admin-fan-zone'
-      path: '/admin-fan-zone'
-      fullPath: '/admin-fan-zone'
-      preLoaderRoute: typeof AuthenticatedApprovedAdminFanZoneRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
     '/_authenticated/_approved/admin-fantasy-injuries': {
       id: '/_authenticated/_approved/admin-fantasy-injuries'
       path: '/admin-fantasy-injuries'
@@ -3491,13 +3082,6 @@ declare module '@tanstack/react-router' {
       path: '/admin-fantasy-squad-numbers'
       fullPath: '/admin-fantasy-squad-numbers'
       preLoaderRoute: typeof AuthenticatedApprovedAdminFantasySquadNumbersRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/admin-forum': {
-      id: '/_authenticated/_approved/admin-forum'
-      path: '/admin-forum'
-      fullPath: '/admin-forum'
-      preLoaderRoute: typeof AuthenticatedApprovedAdminForumRouteImport
       parentRoute: typeof AuthenticatedApprovedRoute
     }
     '/_authenticated/_approved/admin-hero-boxes': {
@@ -3591,13 +3175,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedApprovedAdminReferralsRouteImport
       parentRoute: typeof AuthenticatedApprovedRoute
     }
-    '/_authenticated/_approved/admin-reports': {
-      id: '/_authenticated/_approved/admin-reports'
-      path: '/admin-reports'
-      fullPath: '/admin-reports'
-      preLoaderRoute: typeof AuthenticatedApprovedAdminReportsRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
     '/_authenticated/_approved/admin-reviews': {
       id: '/_authenticated/_approved/admin-reviews'
       path: '/admin-reviews'
@@ -3666,55 +3243,6 @@ declare module '@tanstack/react-router' {
       path: '/clock'
       fullPath: '/clock'
       preLoaderRoute: typeof AuthenticatedApprovedClockRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fan-zone-admin': {
-      id: '/_authenticated/_approved/fan-zone-admin'
-      path: '/fan-zone-admin'
-      fullPath: '/fan-zone-admin'
-      preLoaderRoute: typeof AuthenticatedApprovedFanZoneAdminRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fan-zone-appeals': {
-      id: '/_authenticated/_approved/fan-zone-appeals'
-      path: '/fan-zone-appeals'
-      fullPath: '/fan-zone-appeals'
-      preLoaderRoute: typeof AuthenticatedApprovedFanZoneAppealsRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fan-zone-jobs-admin': {
-      id: '/_authenticated/_approved/fan-zone-jobs-admin'
-      path: '/fan-zone-jobs-admin'
-      fullPath: '/fan-zone-jobs-admin'
-      preLoaderRoute: typeof AuthenticatedApprovedFanZoneJobsAdminRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fan-zone-sanctions': {
-      id: '/_authenticated/_approved/fan-zone-sanctions'
-      path: '/fan-zone-sanctions'
-      fullPath: '/fan-zone-sanctions'
-      preLoaderRoute: typeof AuthenticatedApprovedFanZoneSanctionsRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fan-zone-security': {
-      id: '/_authenticated/_approved/fan-zone-security'
-      path: '/fan-zone-security'
-      fullPath: '/fan-zone-security'
-      preLoaderRoute: typeof AuthenticatedApprovedFanZoneSecurityRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fan-zone-sounds': {
-      id: '/_authenticated/_approved/fan-zone-sounds'
-      path: '/fan-zone-sounds'
-      fullPath: '/fan-zone-sounds'
-      preLoaderRoute: typeof AuthenticatedApprovedFanZoneSoundsRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/forum': {
-      id: '/_authenticated/_approved/forum'
-      path: '/forum'
-      fullPath: '/forum'
-      preLoaderRoute: typeof AuthenticatedApprovedForumRouteImport
       parentRoute: typeof AuthenticatedApprovedRoute
     }
     '/_authenticated/_approved/home': {
@@ -4109,27 +3637,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWiseEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/fan-zone/$board/': {
-      id: '/fan-zone/$board/'
-      path: '/'
-      fullPath: '/fan-zone/$board/'
-      preLoaderRoute: typeof FanZoneBoardIndexRouteImport
-      parentRoute: typeof FanZoneBoardRoute
-    }
-    '/fan-zone/$board/$topic': {
-      id: '/fan-zone/$board/$topic'
-      path: '/$topic'
-      fullPath: '/fan-zone/$board/$topic'
-      preLoaderRoute: typeof FanZoneBoardTopicRouteImport
-      parentRoute: typeof FanZoneBoardRoute
-    }
-    '/fan-zone/u/$userId': {
-      id: '/fan-zone/u/$userId'
-      path: '/u/$userId'
-      fullPath: '/fan-zone/u/$userId'
-      preLoaderRoute: typeof FanZoneUUserIdRouteImport
-      parentRoute: typeof FanZoneRoute
-    }
     '/lovable/email/events': {
       id: '/lovable/email/events'
       path: '/lovable/email/events'
@@ -4143,55 +3650,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin-job-application/$id'
       preLoaderRoute: typeof AuthenticatedApprovedAdminJobApplicationIdRouteImport
       parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fanzone/blocks': {
-      id: '/_authenticated/_approved/fanzone/blocks'
-      path: '/fanzone/blocks'
-      fullPath: '/fanzone/blocks'
-      preLoaderRoute: typeof AuthenticatedApprovedFanzoneBlocksRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fanzone/friend-requests': {
-      id: '/_authenticated/_approved/fanzone/friend-requests'
-      path: '/fanzone/friend-requests'
-      fullPath: '/fanzone/friend-requests'
-      preLoaderRoute: typeof AuthenticatedApprovedFanzoneFriendRequestsRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fanzone/messages': {
-      id: '/_authenticated/_approved/fanzone/messages'
-      path: '/fanzone/messages'
-      fullPath: '/fanzone/messages'
-      preLoaderRoute: typeof AuthenticatedApprovedFanzoneMessagesRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fanzone/new-posts': {
-      id: '/_authenticated/_approved/fanzone/new-posts'
-      path: '/fanzone/new-posts'
-      fullPath: '/fanzone/new-posts'
-      preLoaderRoute: typeof AuthenticatedApprovedFanzoneNewPostsRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fanzone/profile': {
-      id: '/_authenticated/_approved/fanzone/profile'
-      path: '/fanzone/profile'
-      fullPath: '/fanzone/profile'
-      preLoaderRoute: typeof AuthenticatedApprovedFanzoneProfileRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/forum/$board': {
-      id: '/_authenticated/_approved/forum/$board'
-      path: '/$board'
-      fullPath: '/forum/$board'
-      preLoaderRoute: typeof AuthenticatedApprovedForumBoardRouteImport
-      parentRoute: typeof AuthenticatedApprovedForumRoute
-    }
-    '/_authenticated/_approved/forum/search': {
-      id: '/_authenticated/_approved/forum/search'
-      path: '/search'
-      fullPath: '/forum/search'
-      preLoaderRoute: typeof AuthenticatedApprovedForumSearchRouteImport
-      parentRoute: typeof AuthenticatedApprovedForumRoute
     }
     '/_authenticated/_approved/home/': {
       id: '/_authenticated/_approved/home/'
@@ -4564,34 +4022,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_approved/fanzone/messages/$thread': {
-      id: '/_authenticated/_approved/fanzone/messages/$thread'
-      path: '/$thread'
-      fullPath: '/fanzone/messages/$thread'
-      preLoaderRoute: typeof AuthenticatedApprovedFanzoneMessagesThreadRouteImport
-      parentRoute: typeof AuthenticatedApprovedFanzoneMessagesRoute
-    }
-    '/_authenticated/_approved/fanzone/posts/$userId': {
-      id: '/_authenticated/_approved/fanzone/posts/$userId'
-      path: '/fanzone/posts/$userId'
-      fullPath: '/fanzone/posts/$userId'
-      preLoaderRoute: typeof AuthenticatedApprovedFanzonePostsUserIdRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/fanzone/u/$userId': {
-      id: '/_authenticated/_approved/fanzone/u/$userId'
-      path: '/fanzone/u/$userId'
-      fullPath: '/fanzone/u/$userId'
-      preLoaderRoute: typeof AuthenticatedApprovedFanzoneUUserIdRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/forum/$board/$topic': {
-      id: '/_authenticated/_approved/forum/$board/$topic'
-      path: '/$topic'
-      fullPath: '/forum/$board/$topic'
-      preLoaderRoute: typeof AuthenticatedApprovedForumBoardTopicRouteImport
-      parentRoute: typeof AuthenticatedApprovedForumBoardRoute
-    }
     '/_authenticated/_approved/screen-share/order/$orderId': {
       id: '/_authenticated/_approved/screen-share/order/$orderId'
       path: '/screen-share/order/$orderId'
@@ -4622,39 +4052,6 @@ declare module '@tanstack/react-router' {
     }
   }
 }
-
-interface AuthenticatedApprovedForumBoardRouteChildren {
-  AuthenticatedApprovedForumBoardTopicRoute: typeof AuthenticatedApprovedForumBoardTopicRoute
-}
-
-const AuthenticatedApprovedForumBoardRouteChildren: AuthenticatedApprovedForumBoardRouteChildren =
-  {
-    AuthenticatedApprovedForumBoardTopicRoute:
-      AuthenticatedApprovedForumBoardTopicRoute,
-  }
-
-const AuthenticatedApprovedForumBoardRouteWithChildren =
-  AuthenticatedApprovedForumBoardRoute._addFileChildren(
-    AuthenticatedApprovedForumBoardRouteChildren,
-  )
-
-interface AuthenticatedApprovedForumRouteChildren {
-  AuthenticatedApprovedForumBoardRoute: typeof AuthenticatedApprovedForumBoardRouteWithChildren
-  AuthenticatedApprovedForumSearchRoute: typeof AuthenticatedApprovedForumSearchRoute
-}
-
-const AuthenticatedApprovedForumRouteChildren: AuthenticatedApprovedForumRouteChildren =
-  {
-    AuthenticatedApprovedForumBoardRoute:
-      AuthenticatedApprovedForumBoardRouteWithChildren,
-    AuthenticatedApprovedForumSearchRoute:
-      AuthenticatedApprovedForumSearchRoute,
-  }
-
-const AuthenticatedApprovedForumRouteWithChildren =
-  AuthenticatedApprovedForumRoute._addFileChildren(
-    AuthenticatedApprovedForumRouteChildren,
-  )
 
 interface AuthenticatedApprovedHomeRouteChildren {
   AuthenticatedApprovedHomeChannelRoute: typeof AuthenticatedApprovedHomeChannelRoute
@@ -4694,21 +4091,6 @@ const AuthenticatedApprovedSportsGuidesRouteWithChildren =
     AuthenticatedApprovedSportsGuidesRouteChildren,
   )
 
-interface AuthenticatedApprovedFanzoneMessagesRouteChildren {
-  AuthenticatedApprovedFanzoneMessagesThreadRoute: typeof AuthenticatedApprovedFanzoneMessagesThreadRoute
-}
-
-const AuthenticatedApprovedFanzoneMessagesRouteChildren: AuthenticatedApprovedFanzoneMessagesRouteChildren =
-  {
-    AuthenticatedApprovedFanzoneMessagesThreadRoute:
-      AuthenticatedApprovedFanzoneMessagesThreadRoute,
-  }
-
-const AuthenticatedApprovedFanzoneMessagesRouteWithChildren =
-  AuthenticatedApprovedFanzoneMessagesRoute._addFileChildren(
-    AuthenticatedApprovedFanzoneMessagesRouteChildren,
-  )
-
 interface AuthenticatedApprovedRouteChildren {
   AuthenticatedApprovedAccountSecurityRoute: typeof AuthenticatedApprovedAccountSecurityRoute
   AuthenticatedApprovedAdminRoute: typeof AuthenticatedApprovedAdminRoute
@@ -4726,12 +4108,10 @@ interface AuthenticatedApprovedRouteChildren {
   AuthenticatedApprovedAdminCoverRequestsRoute: typeof AuthenticatedApprovedAdminCoverRequestsRoute
   AuthenticatedApprovedAdminCustomerConnectionsRoute: typeof AuthenticatedApprovedAdminCustomerConnectionsRoute
   AuthenticatedApprovedAdminDnsRoute: typeof AuthenticatedApprovedAdminDnsRoute
-  AuthenticatedApprovedAdminFanZoneRoute: typeof AuthenticatedApprovedAdminFanZoneRoute
   AuthenticatedApprovedAdminFantasyInjuriesRoute: typeof AuthenticatedApprovedAdminFantasyInjuriesRoute
   AuthenticatedApprovedAdminFantasyMotmRoute: typeof AuthenticatedApprovedAdminFantasyMotmRoute
   AuthenticatedApprovedAdminFantasyScoringRoute: typeof AuthenticatedApprovedAdminFantasyScoringRoute
   AuthenticatedApprovedAdminFantasySquadNumbersRoute: typeof AuthenticatedApprovedAdminFantasySquadNumbersRoute
-  AuthenticatedApprovedAdminForumRoute: typeof AuthenticatedApprovedAdminForumRoute
   AuthenticatedApprovedAdminHeroBoxesRoute: typeof AuthenticatedApprovedAdminHeroBoxesRoute
   AuthenticatedApprovedAdminIncomingTransfersRoute: typeof AuthenticatedApprovedAdminIncomingTransfersRoute
   AuthenticatedApprovedAdminJobsRoute: typeof AuthenticatedApprovedAdminJobsRoute
@@ -4745,7 +4125,6 @@ interface AuthenticatedApprovedRouteChildren {
   AuthenticatedApprovedAdminProfanityRoute: typeof AuthenticatedApprovedAdminProfanityRoute
   AuthenticatedApprovedAdminProfitCostsRoute: typeof AuthenticatedApprovedAdminProfitCostsRoute
   AuthenticatedApprovedAdminReferralsRoute: typeof AuthenticatedApprovedAdminReferralsRoute
-  AuthenticatedApprovedAdminReportsRoute: typeof AuthenticatedApprovedAdminReportsRoute
   AuthenticatedApprovedAdminReviewsRoute: typeof AuthenticatedApprovedAdminReviewsRoute
   AuthenticatedApprovedAdminRolesRoute: typeof AuthenticatedApprovedAdminRolesRoute
   AuthenticatedApprovedAdminSecurePageRoute: typeof AuthenticatedApprovedAdminSecurePageRoute
@@ -4756,13 +4135,6 @@ interface AuthenticatedApprovedRouteChildren {
   AuthenticatedApprovedAdminStreamingDevicesRoute: typeof AuthenticatedApprovedAdminStreamingDevicesRoute
   AuthenticatedApprovedAdminTicketCategoriesRoute: typeof AuthenticatedApprovedAdminTicketCategoriesRoute
   AuthenticatedApprovedClockRoute: typeof AuthenticatedApprovedClockRoute
-  AuthenticatedApprovedFanZoneAdminRoute: typeof AuthenticatedApprovedFanZoneAdminRoute
-  AuthenticatedApprovedFanZoneAppealsRoute: typeof AuthenticatedApprovedFanZoneAppealsRoute
-  AuthenticatedApprovedFanZoneJobsAdminRoute: typeof AuthenticatedApprovedFanZoneJobsAdminRoute
-  AuthenticatedApprovedFanZoneSanctionsRoute: typeof AuthenticatedApprovedFanZoneSanctionsRoute
-  AuthenticatedApprovedFanZoneSecurityRoute: typeof AuthenticatedApprovedFanZoneSecurityRoute
-  AuthenticatedApprovedFanZoneSoundsRoute: typeof AuthenticatedApprovedFanZoneSoundsRoute
-  AuthenticatedApprovedForumRoute: typeof AuthenticatedApprovedForumRouteWithChildren
   AuthenticatedApprovedHomeRoute: typeof AuthenticatedApprovedHomeRouteWithChildren
   AuthenticatedApprovedInboxRoute: typeof AuthenticatedApprovedInboxRoute
   AuthenticatedApprovedInboxReportsRoute: typeof AuthenticatedApprovedInboxReportsRoute
@@ -4791,19 +4163,12 @@ interface AuthenticatedApprovedRouteChildren {
   AuthenticatedApprovedVpnRoute: typeof AuthenticatedApprovedVpnRoute
   AuthenticatedApprovedWhatToWatchRoute: typeof AuthenticatedApprovedWhatToWatchRoute
   AuthenticatedApprovedAdminJobApplicationIdRoute: typeof AuthenticatedApprovedAdminJobApplicationIdRoute
-  AuthenticatedApprovedFanzoneBlocksRoute: typeof AuthenticatedApprovedFanzoneBlocksRoute
-  AuthenticatedApprovedFanzoneFriendRequestsRoute: typeof AuthenticatedApprovedFanzoneFriendRequestsRoute
-  AuthenticatedApprovedFanzoneMessagesRoute: typeof AuthenticatedApprovedFanzoneMessagesRouteWithChildren
-  AuthenticatedApprovedFanzoneNewPostsRoute: typeof AuthenticatedApprovedFanzoneNewPostsRoute
-  AuthenticatedApprovedFanzoneProfileRoute: typeof AuthenticatedApprovedFanzoneProfileRoute
   AuthenticatedApprovedPortalLoginsRoute: typeof AuthenticatedApprovedPortalLoginsRoute
   AuthenticatedApprovedPortalSettingsRoute: typeof AuthenticatedApprovedPortalSettingsRoute
   AuthenticatedApprovedPortalTvHelperRoute: typeof AuthenticatedApprovedPortalTvHelperRoute
   AuthenticatedApprovedTvRemoteSessionIdRoute: typeof AuthenticatedApprovedTvRemoteSessionIdRoute
   AuthenticatedApprovedUUsernameRoute: typeof AuthenticatedApprovedUUsernameRoute
   AuthenticatedApprovedPortalIndexRoute: typeof AuthenticatedApprovedPortalIndexRoute
-  AuthenticatedApprovedFanzonePostsUserIdRoute: typeof AuthenticatedApprovedFanzonePostsUserIdRoute
-  AuthenticatedApprovedFanzoneUUserIdRoute: typeof AuthenticatedApprovedFanzoneUUserIdRoute
   AuthenticatedApprovedScreenShareOrderOrderIdRoute: typeof AuthenticatedApprovedScreenShareOrderOrderIdRoute
   AuthenticatedApprovedScreenShareTicketTicketIdRoute: typeof AuthenticatedApprovedScreenShareTicketTicketIdRoute
 }
@@ -4839,8 +4204,6 @@ const AuthenticatedApprovedRouteChildren: AuthenticatedApprovedRouteChildren = {
   AuthenticatedApprovedAdminCustomerConnectionsRoute:
     AuthenticatedApprovedAdminCustomerConnectionsRoute,
   AuthenticatedApprovedAdminDnsRoute: AuthenticatedApprovedAdminDnsRoute,
-  AuthenticatedApprovedAdminFanZoneRoute:
-    AuthenticatedApprovedAdminFanZoneRoute,
   AuthenticatedApprovedAdminFantasyInjuriesRoute:
     AuthenticatedApprovedAdminFantasyInjuriesRoute,
   AuthenticatedApprovedAdminFantasyMotmRoute:
@@ -4849,7 +4212,6 @@ const AuthenticatedApprovedRouteChildren: AuthenticatedApprovedRouteChildren = {
     AuthenticatedApprovedAdminFantasyScoringRoute,
   AuthenticatedApprovedAdminFantasySquadNumbersRoute:
     AuthenticatedApprovedAdminFantasySquadNumbersRoute,
-  AuthenticatedApprovedAdminForumRoute: AuthenticatedApprovedAdminForumRoute,
   AuthenticatedApprovedAdminHeroBoxesRoute:
     AuthenticatedApprovedAdminHeroBoxesRoute,
   AuthenticatedApprovedAdminIncomingTransfersRoute:
@@ -4874,8 +4236,6 @@ const AuthenticatedApprovedRouteChildren: AuthenticatedApprovedRouteChildren = {
     AuthenticatedApprovedAdminProfitCostsRoute,
   AuthenticatedApprovedAdminReferralsRoute:
     AuthenticatedApprovedAdminReferralsRoute,
-  AuthenticatedApprovedAdminReportsRoute:
-    AuthenticatedApprovedAdminReportsRoute,
   AuthenticatedApprovedAdminReviewsRoute:
     AuthenticatedApprovedAdminReviewsRoute,
   AuthenticatedApprovedAdminRolesRoute: AuthenticatedApprovedAdminRolesRoute,
@@ -4891,19 +4251,6 @@ const AuthenticatedApprovedRouteChildren: AuthenticatedApprovedRouteChildren = {
   AuthenticatedApprovedAdminTicketCategoriesRoute:
     AuthenticatedApprovedAdminTicketCategoriesRoute,
   AuthenticatedApprovedClockRoute: AuthenticatedApprovedClockRoute,
-  AuthenticatedApprovedFanZoneAdminRoute:
-    AuthenticatedApprovedFanZoneAdminRoute,
-  AuthenticatedApprovedFanZoneAppealsRoute:
-    AuthenticatedApprovedFanZoneAppealsRoute,
-  AuthenticatedApprovedFanZoneJobsAdminRoute:
-    AuthenticatedApprovedFanZoneJobsAdminRoute,
-  AuthenticatedApprovedFanZoneSanctionsRoute:
-    AuthenticatedApprovedFanZoneSanctionsRoute,
-  AuthenticatedApprovedFanZoneSecurityRoute:
-    AuthenticatedApprovedFanZoneSecurityRoute,
-  AuthenticatedApprovedFanZoneSoundsRoute:
-    AuthenticatedApprovedFanZoneSoundsRoute,
-  AuthenticatedApprovedForumRoute: AuthenticatedApprovedForumRouteWithChildren,
   AuthenticatedApprovedHomeRoute: AuthenticatedApprovedHomeRouteWithChildren,
   AuthenticatedApprovedInboxRoute: AuthenticatedApprovedInboxRoute,
   AuthenticatedApprovedInboxReportsRoute:
@@ -4941,16 +4288,6 @@ const AuthenticatedApprovedRouteChildren: AuthenticatedApprovedRouteChildren = {
   AuthenticatedApprovedWhatToWatchRoute: AuthenticatedApprovedWhatToWatchRoute,
   AuthenticatedApprovedAdminJobApplicationIdRoute:
     AuthenticatedApprovedAdminJobApplicationIdRoute,
-  AuthenticatedApprovedFanzoneBlocksRoute:
-    AuthenticatedApprovedFanzoneBlocksRoute,
-  AuthenticatedApprovedFanzoneFriendRequestsRoute:
-    AuthenticatedApprovedFanzoneFriendRequestsRoute,
-  AuthenticatedApprovedFanzoneMessagesRoute:
-    AuthenticatedApprovedFanzoneMessagesRouteWithChildren,
-  AuthenticatedApprovedFanzoneNewPostsRoute:
-    AuthenticatedApprovedFanzoneNewPostsRoute,
-  AuthenticatedApprovedFanzoneProfileRoute:
-    AuthenticatedApprovedFanzoneProfileRoute,
   AuthenticatedApprovedPortalLoginsRoute:
     AuthenticatedApprovedPortalLoginsRoute,
   AuthenticatedApprovedPortalSettingsRoute:
@@ -4961,10 +4298,6 @@ const AuthenticatedApprovedRouteChildren: AuthenticatedApprovedRouteChildren = {
     AuthenticatedApprovedTvRemoteSessionIdRoute,
   AuthenticatedApprovedUUsernameRoute: AuthenticatedApprovedUUsernameRoute,
   AuthenticatedApprovedPortalIndexRoute: AuthenticatedApprovedPortalIndexRoute,
-  AuthenticatedApprovedFanzonePostsUserIdRoute:
-    AuthenticatedApprovedFanzonePostsUserIdRoute,
-  AuthenticatedApprovedFanzoneUUserIdRoute:
-    AuthenticatedApprovedFanzoneUUserIdRoute,
   AuthenticatedApprovedScreenShareOrderOrderIdRoute:
     AuthenticatedApprovedScreenShareOrderOrderIdRoute,
   AuthenticatedApprovedScreenShareTicketTicketIdRoute:
@@ -4979,51 +4312,18 @@ const AuthenticatedApprovedRouteWithChildren =
 interface AuthenticatedRouteChildren {
   AuthenticatedApprovedRoute: typeof AuthenticatedApprovedRouteWithChildren
   AuthenticatedBannedRoute: typeof AuthenticatedBannedRoute
-  AuthenticatedFanZonePendingRoute: typeof AuthenticatedFanZonePendingRoute
   AuthenticatedGateRoute: typeof AuthenticatedGateRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedApprovedRoute: AuthenticatedApprovedRouteWithChildren,
   AuthenticatedBannedRoute: AuthenticatedBannedRoute,
-  AuthenticatedFanZonePendingRoute: AuthenticatedFanZonePendingRoute,
   AuthenticatedGateRoute: AuthenticatedGateRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
-
-interface FanZoneBoardRouteChildren {
-  FanZoneBoardTopicRoute: typeof FanZoneBoardTopicRoute
-  FanZoneBoardIndexRoute: typeof FanZoneBoardIndexRoute
-}
-
-const FanZoneBoardRouteChildren: FanZoneBoardRouteChildren = {
-  FanZoneBoardTopicRoute: FanZoneBoardTopicRoute,
-  FanZoneBoardIndexRoute: FanZoneBoardIndexRoute,
-}
-
-const FanZoneBoardRouteWithChildren = FanZoneBoardRoute._addFileChildren(
-  FanZoneBoardRouteChildren,
-)
-
-interface FanZoneRouteChildren {
-  FanZoneBoardRoute: typeof FanZoneBoardRouteWithChildren
-  FanZoneJobsRoute: typeof FanZoneJobsRoute
-  FanZoneIndexRoute: typeof FanZoneIndexRoute
-  FanZoneUUserIdRoute: typeof FanZoneUUserIdRoute
-}
-
-const FanZoneRouteChildren: FanZoneRouteChildren = {
-  FanZoneBoardRoute: FanZoneBoardRouteWithChildren,
-  FanZoneJobsRoute: FanZoneJobsRoute,
-  FanZoneIndexRoute: FanZoneIndexRoute,
-  FanZoneUUserIdRoute: FanZoneUUserIdRoute,
-}
-
-const FanZoneRouteWithChildren =
-  FanZoneRoute._addFileChildren(FanZoneRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -5034,9 +4334,6 @@ const rootRouteChildren: RootRouteChildren = {
   BoroPredictionsRoute: BoroPredictionsRoute,
   CompetitionWinnersRoute: CompetitionWinnersRoute,
   ContactRoute: ContactRoute,
-  FanZoneRoute: FanZoneRouteWithChildren,
-  FanzoneBanDemoRoute: FanzoneBanDemoRoute,
-  FanzoneMuteDemoRoute: FanzoneMuteDemoRoute,
   FaqRoute: FaqRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   GetAndroidAppRoute: GetAndroidAppRoute,
@@ -5045,6 +4342,8 @@ const rootRouteChildren: RootRouteChildren = {
   ManualAccountDemoRoute: ManualAccountDemoRoute,
   ManualCredentialsRoute: ManualCredentialsRoute,
   MfaChallengeRoute: MfaChallengeRoute,
+  MfcFantasyRoute: MfcFantasyRoute,
+  MfcPredictionsRoute: MfcPredictionsRoute,
   PackagesRoute: PackagesRoute,
   PredictionsRoute: PredictionsRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,

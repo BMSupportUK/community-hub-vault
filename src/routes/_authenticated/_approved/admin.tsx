@@ -181,11 +181,6 @@ export function AdminDashboard({ zone = "bm" }: { zone?: "bm" | "fanzone" }) {
                 VPN credits: ${vpnBalance}
               </span>
             )}
-            {(isFz ? canOpenAdminPanel(roles) : canOpenFanZoneAdminPanel(roles)) && (
-              <Link to={isFz ? "/admin" : "/fan-zone-admin"} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 backdrop-blur border border-white/25 text-sm text-white hover:bg-white/25">
-                {isFz ? "BM Support dashboard" : "Boro Fan Zone dashboard"}
-              </Link>
-            )}
             {unlocked && (
               <button onClick={lockNow} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 backdrop-blur border border-white/25 text-sm text-white hover:bg-white/25">
                 <Lock className="size-4" /> Lock
@@ -589,14 +584,12 @@ function DashboardBody({ zone }: { zone: "bm" | "fanzone" }) {
     { to: "/admin-automated-messages", label: "Automated messages & emails", desc: "Edit the wording of every message and email the system sends on its own.", icon: MessageSquare, adminOnly: true, art: toolArtChat },
     { to: "/admin-ticket-categories", label: "Ticket categories", desc: "Edit the names and descriptions of support ticket categories.", icon: LifeBuoy, art: toolArtChat },
     { to: "/admin-archived-tickets", label: "Archived tickets", desc: "Browse and restore tickets auto-archived 7 days after closing.", icon: LifeBuoy, art: toolArtDocs },
-    { to: "/admin-fan-zone", label: "Boro Fan Zone", desc: "Approve, reject or revoke fan-zone access for Middlesbrough F.C. supporters.", icon: Trophy, art: toolArtSports },
     { to: "/admin-boro-team-sheet", label: "Boro team sheets", desc: "Watch the official Middlesbrough line-up post and add it to the match day thread automatically.", icon: Trophy, art: toolArtSports },
     { to: "/admin-predictions", label: "World Cup predictions", desc: "Manage fixtures, scores, leaderboard and prize settings for the 2026 predictions game.", icon: Trophy, art: toolArtSports },
     { to: "/admin-fantasy-motm", label: "Fantasy Man of the Match", desc: "Award the 3-point Man of the Match bonus for each MFC Fantasy Manager gameweek.", icon: Trophy, art: toolArtSports },
     { to: "/admin-fantasy-scoring", label: "Fantasy points scoring", desc: "Change or remove the points awarded for every match stat in the MFC Fantasy Manager.", icon: Trophy, adminOnly: true, art: toolArtSports },
     { to: "/admin-fantasy-injuries", label: "Fantasy injuries", desc: "Flag injured, doubtful or suspended players in the MFC Fantasy Manager squad lists.", icon: Trophy, art: toolArtSports },
     { to: "/admin-fantasy-squad-numbers", label: "Fantasy squad numbers & extra positions", desc: "Set or change each player's squad number, and give a player an extra position they can be picked in.", icon: Trophy, art: toolArtSports },
-    { to: "/admin-forum", label: "Forum boards", desc: "Create boards, pin/lock them, and assign board-specific moderators.", icon: MessageSquare, art: toolArtChat },
     { to: "/admin-affiliate-banners", label: "Affiliate banners", desc: "Upload sidebar advert images and assign them to forum boards.", icon: ImageIcon, art: toolArtMoney },
     { to: "/admin-streaming-devices", label: "Streaming devices", desc: "Manage the streaming device catalogue and refresh UK retailer prices.", icon: MonitorPlay, art: toolArtDevices },
     { to: "/shop", search: { view: "admin" }, label: "Shop products", desc: "Add, edit and reorder shop products and categories.", icon: Package, adminOnly: true, art: toolArtShop },
@@ -608,7 +601,6 @@ function DashboardBody({ zone }: { zone: "bm" | "fanzone" }) {
     { to: "/admin-referrals", label: "Referrals", desc: "Every referral invite and referral bonus status.", icon: Users, art: toolArtTeam, adminOnly: true, managementToo: true },
     { to: "/admin-staff", label: "Staff", desc: "Staff by role, dates joined and left, and former staff records.", icon: Users, art: toolArtTeam, adminOnly: true },
     { to: "/admin-jobs", label: "Jobs & applications", desc: "Advertise BM Support staff positions and privately review applications.", icon: UserPlus, art: toolArtTeam, adminOnly: true },
-    { to: "/fan-zone-jobs-admin", label: "Jobs & applications", desc: "Advertise Boro Fan Zone staff positions and privately review applications.", icon: UserPlus, art: toolArtTeam, adminOnly: true },
     { to: "/admin-cover-requests", label: "Cover sign-in requests", desc: "Approve or decline staff cover sign-in requests and review the cover log.", icon: UserPlus, art: toolArtTeam },
     { tabKey: "theme", label: "Theme", desc: "Choose the default app theme for members.", icon: Palette, art: toolArtDesign },
     { tabKey: "invoice-template", label: "Invoice template", desc: "Edit the branded PDF customers download after payment.", icon: ReceiptText, art: toolArtDocs },
@@ -632,10 +624,6 @@ function DashboardBody({ zone }: { zone: "bm" | "fanzone" }) {
   const zoneTools = isFz
     ? [
         ...allTools.filter((t) => isFanZoneAdminPath(t.to)),
-        { to: "/fan-zone-appeals", label: "Fan Zone appeals", desc: "Review ban and access appeals from Fan Zone members.", icon: ShieldAlert, art: toolArtSecurity },
-        { to: "/fan-zone-sanctions", label: "Fan Zone sanctions", desc: "Manage Fan Zone bans and mutes.", icon: Ban, art: toolArtSecurity },
-        { to: "/fan-zone-sounds", label: "Fan Zone sounds", desc: "Test and replace the Boro Fan Zone mention and appeal alert sounds.", icon: Bell, art: toolArtAlerts },
-        { to: "/fan-zone-security", label: "Fan Zone security", desc: "Fan Zone security settings and checks.", icon: Shield, art: toolArtSecurity },
       ].filter((t) => fanZoneToolAllowed(t, roles, perms))
     : allTools.filter((t) => !isFanZoneAdminPath(t.to) && adminPanelToolAllowed(t, roles, perms));
   const tools = [...zoneTools, ...extraPageCards]
@@ -1219,7 +1207,8 @@ const HEADER_LINK_DEFAULTS = [
   { to: "/faq", label: "FAQ" },
   { to: "/about", label: "About" },
   { to: "/competition-winners", label: "Competition Winners" },
-  { to: "/fan-zone", label: "Boro Fan Zone Forum" },
+  { to: "/mfc-fantasy", label: "MFC Fantasy Manager" },
+  { to: "/mfc-predictions", label: "MFC Score Predictions" },
   { to: "/contact", label: "Contact us" },
 ];
 

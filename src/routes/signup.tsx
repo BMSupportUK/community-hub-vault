@@ -328,7 +328,7 @@ function SignupPage() {
       // The account trigger atomically queues the Fan Zone membership request.
       toast.success("Account created. A Fan Zone moderator will review your request.");
 
-      navigate({ to: "/fan-zone-pending" });
+      navigate({ to: "/gate" });
     } else {
       toast.success("Account created. A moderator will review your request.");
       navigate({ to: "/gate", search: { intent } });

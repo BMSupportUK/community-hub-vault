@@ -59,7 +59,7 @@ export const template = {
     fixtureLabel: 'Middlesbrough v Queens Park Rangers',
     kickoffAt: 'Sat 5 Sep, 15:00 BST',
     lockAt: 'Sat 5 Sep, 14:30 BST',
-    predictionsUrl: 'https://bmsupport.uk/boro-predictions',
+    predictionsUrl: 'https://bmsupport.uk/mfc-predictions',
   },
 } satisfies TemplateEntry
 

@@ -68,7 +68,7 @@ export const template = {
     gwNumber: 4,
     fixtureLabel: 'Middlesbrough v West Bromwich Albion',
     nextKickoffAt: 'Today, 15:00 BST',
-    fantasyUrl: 'https://bmsupport.uk/boro-fantasy',
+    fantasyUrl: 'https://bmsupport.uk/mfc-fantasy',
   },
 } satisfies TemplateEntry
 

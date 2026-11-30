@@ -1,18 +1,5 @@
-export const FAN_ZONE_PREFIXES = [
-  "/forum",
-  "/fanzone",
-  "/fan-zone",
-  "/fan-zone-appeals",
-  "/fan-zone-security",
-  "/fan-zone-jobs-admin",
-  "/fan-zone-sanctions",
-  "/admin-fan-zone",
-  "/admin-reports",
-  "/boro-fantasy",
-  "/boro-predictions",
-  "/predictions",
-  "/competition-winners",
-] as const;
+// The Boro Fan Zone has been removed; no path belongs to it any more.
+export const FAN_ZONE_PREFIXES: readonly string[] = [];
 
 export function isFanZonePath(path: string): boolean {
   return FAN_ZONE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
@@ -42,7 +29,8 @@ export function hasSupportAccountRoles(roles: readonly string[]): boolean {
  * Fan Zone intent) and has no BM Support access at all.
  */
 export function isFanZoneOnlyRoles(roles: readonly string[]): boolean {
-  if (!roles.length) return false;
+  // Fan Zone removed: no account is ever treated as Fan-Zone-only.
+  if (roles.length >= 0) return false;
   const hasFanZone = roles.some((r) => FAN_ZONE_ROLES.includes(r));
   if (!hasFanZone) return false;
   return !roles.some((r) => SUPPORT_ROLES.includes(r));
@@ -54,10 +42,10 @@ export function isFanZoneOnlyRoles(roles: readonly string[]): boolean {
  */
 const FAN_ZONE_ONLY_ALLOWED = [
   "/account-security",
-  "/fan-zone-security",
+  "/account-security",
   "/banned",
   "/gate",
-  "/fan-zone-pending",
+  "/gate",
   // Fan Zone members can read the sports guides from the Fan Zone rail.
   "/sports-guides",
   "/login",

@@ -251,7 +251,7 @@ export function AdminSounds({ zone = "bm" }: { zone?: "bm" | "fanzone" }) {
     <div className="w-full px-4 sm:px-6 py-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <Link to={isFz ? "/fan-zone-admin" : "/admin"} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <Link to={isFz ? "/admin" : "/admin"} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="size-4" /> {isFz ? "Back to Fan Zone admin" : "Back to admin"}
           </Link>
           <h1 className="font-display text-2xl font-bold mt-1">{isFz ? "Boro Fan Zone sounds" : "Notification sounds"}</h1>

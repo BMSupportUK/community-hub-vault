@@ -198,7 +198,7 @@ function AuthLayout() {
     path === "/admin" ||
     path.startsWith("/u/") ||
     path === "/account-security" ||
-    path === "/fan-zone-security" ||
+    path === "/account-security" ||
     path === "/knowledge-base" ||
     path === "/install-guides" ||
     path === "/sports-guides";
@@ -274,8 +274,8 @@ function AuthLayout() {
   }
 
   // Pending users are locked to their waiting room
-  if (isPending && fanZoneApplicant && !path.startsWith("/fan-zone-pending")) {
-    return <Navigate to="/fan-zone-pending" />;
+  if (isPending && fanZoneApplicant && !path.startsWith("/gate")) {
+    return <Navigate to="/gate" />;
   }
   if (isPending && !fanZoneApplicant && !path.startsWith("/gate")) {
     return <Navigate to="/gate" />;
@@ -283,7 +283,7 @@ function AuthLayout() {
 
   // Fan-Zone-only accounts never see BM Support pages.
   if (isFanZoneOnly && !isAllowedForFanZoneOnly(path)) {
-    return <Navigate to="/forum" />;
+    return <Navigate to="/" />;
   }
 
   return (

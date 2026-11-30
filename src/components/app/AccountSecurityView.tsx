@@ -4,13 +4,12 @@ import { toast } from "sonner";
 import { ShieldCheck, ShieldOff, Loader2, KeyRound, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ScreenLockSettingsCard } from "@/components/app/ScreenLockSettingsCard";
-import { FanZoneFriendsPrivacyCard } from "@/components/app/FanZoneFriendsPrivacyCard";
 
 
 
 type Factor = { id: string; status: string; friendly_name: string | null };
 
-export function AccountSecurityView({ backTo }: { backTo: "/home" | "/forum" }) {
+export function AccountSecurityView({ backTo }: { backTo: "/home" }) {
   const [tab, setTab] = useState<"2fa" | "lock" | "privacy">("2fa");
   const [loading, setLoading] = useState(true);
   const [factor, setFactor] = useState<Factor | null>(null);
@@ -108,7 +107,7 @@ export function AccountSecurityView({ backTo }: { backTo: "/home" | "/forum" }) 
         <div className="absolute inset-0 bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-700" />
         <div className="relative p-6 md:p-10 text-white">
           <Link to={backTo} className="inline-flex items-center gap-1 text-xs text-white/70 hover:text-white mb-3">
-            <ArrowLeft className="size-3.5" /> {backTo === "/forum" ? "Back to Boro Fan Zone" : "Back"}
+            <ArrowLeft className="size-3.5" /> {"Back"}
           </Link>
           <div className="text-xs uppercase tracking-[0.2em] text-violet-200/80 mb-3 flex items-center gap-2">
             <ShieldCheck className="size-3.5" /> Account · Security
@@ -125,7 +124,6 @@ export function AccountSecurityView({ backTo }: { backTo: "/home" | "/forum" }) 
           {([
             ["2fa", "Two-factor"],
             ["lock", "Screen lock"],
-            ["privacy", "Privacy"],
           ] as const).map(([key, label]) => (
             <button
               key={key}
@@ -247,7 +245,7 @@ export function AccountSecurityView({ backTo }: { backTo: "/home" | "/forum" }) 
 
         {tab === "lock" && <ScreenLockSettingsCard />}
 
-        {tab === "privacy" && <FanZoneFriendsPrivacyCard />}
+        {tab === "privacy" && null}
       </div>
 
       {removeOpen && factor && (

@@ -63,6 +63,11 @@ function HomeLayout() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isHomeIndex = pathname === "/home" || pathname === "/home/";
+  // Talk channels are staff only; customers are sent back to their portal.
+  const isTalkStaff = hasAny(["admin", "management", "staff", "moderator"]);
+  useEffect(() => {
+    if (user && !isTalkStaff && !isHomeIndex) navigate({ to: "/portal", replace: true });
+  }, [user, isTalkStaff, isHomeIndex, navigate]);
   const channelFooter = (
     <div className="space-y-4">
       {!hideOutageBox && <ServiceStatusBox compact />}

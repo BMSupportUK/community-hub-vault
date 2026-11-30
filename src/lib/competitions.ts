@@ -23,7 +23,7 @@ export const COMPETITIONS: CompetitionDef[] = [
     railLabel: "Boro Predictor",
     title: "MFC 2026/27 Predictor",
     description: "Call every Middlesbrough result of the 2026/27 season.",
-    to: "/boro-predictions",
+    to: "/mfc-predictions",
   },
 ];
 

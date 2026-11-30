@@ -7,7 +7,7 @@ const CompSchema = z.enum(["wc2026", "boro2026"]);
 
 const COMP_META: Record<"wc2026" | "boro2026", { title: string; winnersUrl: string }> = {
   wc2026: { title: "World Cup 2026 Predictor", winnersUrl: "https://bmsupport.uk/predictions?tab=winners" },
-  boro2026: { title: "MFC 2026/27 Predictor", winnersUrl: "https://bmsupport.uk/boro-predictions?tab=winners" },
+  boro2026: { title: "MFC 2026/27 Predictor", winnersUrl: "https://bmsupport.uk/mfc-predictions?tab=winners" },
 };
 
 function guestTableForCompetition(competition: "wc2026" | "boro2026") {

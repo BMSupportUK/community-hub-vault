@@ -20,9 +20,9 @@ import interview from '@/assets/jobs-interview.jpg';
 
 export function JobsAdmin({ zone }: { zone: JobZone }) {
   const { roles, user } = useAuth();
-  const parent = zone === 'bm' ? '/admin' : '/fan-zone-admin';
+  const parent = zone === 'bm' ? '/admin' : '/admin';
   if (!jobAdminAllowed(roles)) return <Navigate to={parent} />;
-  if (!isAdminUnlocked(user?.id)) return <Navigate to={parent} search={{ next: zone === 'bm' ? '/admin-jobs' : '/fan-zone-jobs-admin' } as never} />;
+  if (!isAdminUnlocked(user?.id)) return <Navigate to={parent} search={{ next: zone === 'bm' ? '/admin-jobs' : '/admin-jobs' } as never} />;
   return <JobsAdminContent zone={zone} />;
 }
 function JobsAdminContent({ zone }: { zone: JobZone }) {
@@ -41,8 +41,8 @@ function JobsAdminContent({ zone }: { zone: JobZone }) {
   return <main className="relative isolate min-h-dvh min-w-0 flex-1">
     <img src={interview} alt="" width={1536} height={1024} className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover" /><div className="pointer-events-none absolute inset-0 -z-10 bg-background/85" />
     <div className="space-y-6 px-4 py-6 sm:px-8">
-      <Link to={zone === 'bm' ? '/admin' : '/fan-zone-admin'} className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="size-4" />{zone === 'bm' ? 'Owner tools' : 'Fan Zone tools'}</Link>
-      <header className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-sm text-muted-foreground">{zone === 'bm' ? 'BM Support' : 'Boro Fan Zone'}</p><h1 className="mt-1 flex items-center gap-3 font-display text-3xl font-bold"><BriefcaseBusiness className="size-7 text-primary" />Jobs &amp; applications</h1></div><Button asChild variant="outline"><Link to={zone === 'bm' ? '/jobs' : '/fan-zone/jobs'}><Eye className="mr-2 size-4" />View jobs board</Link></Button></header>
+      <Link to={zone === 'bm' ? '/admin' : '/admin'} className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="size-4" />{zone === 'bm' ? 'Owner tools' : 'Fan Zone tools'}</Link>
+      <header className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-sm text-muted-foreground">{zone === 'bm' ? 'BM Support' : 'Boro Fan Zone'}</p><h1 className="mt-1 flex items-center gap-3 font-display text-3xl font-bold"><BriefcaseBusiness className="size-7 text-primary" />Jobs &amp; applications</h1></div><Button asChild variant="outline"><Link to={zone === 'bm' ? '/jobs' : '/jobs'}><Eye className="mr-2 size-4" />View jobs board</Link></Button></header>
       <Tabs value={tab} onValueChange={setTab}><TabsList><TabsTrigger value="positions">Positions ({data?.vacancies.length ?? 0})</TabsTrigger><TabsTrigger value="applications">Applications ({data?.applications.length ?? 0})</TabsTrigger></TabsList></Tabs>
       {isPending ? <p role="status">Loading recruitment…</p> : error ? <div role="alert"><p>{error.message}</p><Button onClick={() => void refetch()} variant="outline">Try again</Button></div> : tab === 'positions' ? <>
         <Button onClick={() => setEditing({ zone, title: '', location: '', employment_type: '', hours: '', description: '', requirements: '', closing_date: null, published: false, positions_available: 1 })}><Plus className="mr-2 size-4" />Add position</Button>

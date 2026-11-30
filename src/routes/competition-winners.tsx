@@ -4,7 +4,6 @@ import { useCompetitionWinners } from "@/hooks/use-finished-competitions";
 import { COMPETITIONS } from "@/lib/competitions";
 import { LandingHeader } from "@/components/LandingHeader";
 import { IconRail } from "@/components/app/IconRail";
-import { FanZonePublicHeader } from "@/components/app/FanZonePublicHeader";
 import { useAuth } from "@/hooks/use-auth";
 import { AdSenseSlot } from "@/components/app/AdSenseSlot";
 import { useViewportLockable } from "@/hooks/use-viewport-lock";
@@ -36,7 +35,7 @@ const ACTIVE_ONLY_COMPETITIONS = [
     railLabel: "Boro Fantasy",
     title: "MFC Fantasy Manager",
     description: "Build your Middlesbrough squad, score points each gameweek and climb the leaderboard.",
-    to: "/boro-fantasy",
+    to: "/mfc-fantasy",
   },
 ] as const;
 
@@ -60,7 +59,7 @@ function CompetitionWinnersPage() {
     <div className={`flex bg-background ${lockable ? "fixed inset-0 overflow-hidden" : "min-h-dvh"}`}>
       <IconRail />
       <main className={`min-w-0 flex-1 ${lockable ? "min-h-0 overflow-y-auto" : ""}`}>
-      {!user ? <FanZonePublicHeader /> : <LandingHeader />}
+      {!user ? <LandingHeader /> : <LandingHeader />}
       <div className="mx-auto w-full max-w-5xl px-4 py-6 space-y-8">
         <header className="space-y-1">
           <h1 className="font-display text-2xl font-bold flex items-center gap-2">

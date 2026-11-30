@@ -4,7 +4,7 @@ import { TEMPLATES } from '@/lib/email-templates/registry'
 import { sendAndLogEmail } from '@/lib/email-templates/send-and-log'
 import { canEmailList, EMAIL_LIST_COMPETITIONS } from '@/lib/email-lists'
 
-const FANTASY_URL = 'https://bmsupport.uk/boro-fantasy'
+const FANTASY_URL = 'https://bmsupport.uk/mfc-fantasy'
 const TEMPLATE_NAME = 'fantasy-squad-reminder'
 
 function fmtKickoff(iso: string): string {

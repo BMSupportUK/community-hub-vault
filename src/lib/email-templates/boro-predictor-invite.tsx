@@ -11,7 +11,7 @@ interface Props {
 
 const BoroPredictorInviteEmail = ({
   displayName,
-  predictionsUrl = 'https://bmsupport.uk/boro-predictions',
+  predictionsUrl = 'https://bmsupport.uk/mfc-predictions',
 }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
@@ -50,7 +50,7 @@ export const template = {
   displayName: 'Boro predictor invite',
   previewData: {
     displayName: 'Alex',
-    predictionsUrl: 'https://bmsupport.uk/boro-predictions',
+    predictionsUrl: 'https://bmsupport.uk/mfc-predictions',
   },
 } satisfies TemplateEntry
 

@@ -9,7 +9,6 @@ import {
   Link,
 } from "@tanstack/react-router";
 import { Toaster } from "sonner";
-import { FanZonePresenceTracker } from "@/components/app/FanZonePresenceTracker";
 import { useEffect, useRef, useState } from "react";
 import { initAnalytics, trackPageView } from "@/lib/analytics";
 
@@ -198,7 +197,6 @@ function RootComponent() {
         <SupportNotificationScope><PushSoundBridge /></SupportNotificationScope>
         <ToastNotificationBridge />
         <LocalSendReceiverBridge />
-        <FanZonePresenceTracker />
         <ForceSignOutListener />
         <Outlet />
         <CustomerAccountReturnBanner />
