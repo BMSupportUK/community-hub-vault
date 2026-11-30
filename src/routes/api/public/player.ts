@@ -461,7 +461,10 @@ export const Route = createFileRoute("/api/public/player")({
           const { vpnDeviceAssignments, vpnTransfer } = await import("@/lib/vpnresellers.server");
           if (body.action === "vpn_devices") return json({ ...(await vpnDeviceAssignments(device.user_id)), current: device.id });
           // Destination and purchase owner come only from the verified device token.
-          return json(await vpnTransfer(device.user_id, device.id, body.source_device_id, body.connection_number));
+          const result = await vpnTransfer(device.user_id, device.id, body.source_device_id, body.connection_number);
+          // Safe dispatch diagnostics distinguish an outdated deployed handler from a database refusal.
+          console.info("player-vpn-transfer-v2", { sourceProvided: Boolean(body.source_device_id), connectionNumber: body.connection_number ?? null, outcome: "error" in result ? result.error : "ok" });
+          return json(result);
         }
 
         if (body.action === "vpn_quote") {
