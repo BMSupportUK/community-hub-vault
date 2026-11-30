@@ -29,8 +29,6 @@ const SITE_LINKS: { path: string; label: string; group: string }[] = [
   { path: "/leaderboard", label: "Leaderboard", group: "Community" },
   { path: "/new-content", label: "New content", group: "Community" },
   { path: "/predictions", label: "World Cup predictions", group: "Games" },
-  { path: "/mfc-predictions", label: "Boro predictions", group: "Games" },
-  { path: "/mfc-fantasy", label: "MFC Fantasy Manager", group: "Games" },
   { path: "/competition-winners", label: "Competition winners", group: "Games" },
   { path: "/profile", label: "My profile", group: "Account" },
   { path: "/account-security", label: "Account security", group: "Account" },

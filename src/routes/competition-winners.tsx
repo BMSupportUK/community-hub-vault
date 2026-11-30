@@ -29,15 +29,7 @@ const placeIcon = (place: number) =>
 const placeLabel = (place: number) =>
   place === 1 ? "1st place" : place === 2 ? "2nd place" : `${place}rd place`;
 
-const ACTIVE_ONLY_COMPETITIONS = [
-  {
-    key: "boroFantasy",
-    railLabel: "Boro Fantasy",
-    title: "MFC Fantasy Manager",
-    description: "Build your Middlesbrough squad, score points each gameweek and climb the leaderboard.",
-    to: "/mfc-fantasy",
-  },
-] as const;
+const ACTIVE_ONLY_COMPETITIONS: typeof COMPETITIONS = [];
 
 function CompetitionWinnersPage() {
   const lockable = useViewportLockable();

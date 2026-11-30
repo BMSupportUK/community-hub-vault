@@ -14,7 +14,7 @@ export const getCompetitionWinnersSummary = createServerFn({ method: "GET" }).ha
       .select("competition, place, user_id, is_guest, confirmed_at")
       .order("place");
 
-    const keys: ("wc2026" | "boro2026")[] = ["wc2026", "boro2026"];
+    const keys: ("wc2026" | "boro2026")[] = ["wc2026"];
     const out: CompetitionWinnerSummary[] = [];
 
     for (const key of keys) {

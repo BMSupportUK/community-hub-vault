@@ -296,8 +296,6 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
     // Members and Staff directories open from the boxes at the bottom of the
     // Staff Portal home, so they stay out of the rail.
     { to: "/jobs", label: "BM Support jobs", icon: ClipboardList, show: true },
-    { to: "/mfc-fantasy", label: "MFC Fantasy Manager", icon: FantasyBenchIcon, show: true },
-    { to: "/mfc-predictions", label: "MFC Score Predictions", icon: PredictionsGoalIcon, show: true },
   ];
 
 

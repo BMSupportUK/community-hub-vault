@@ -18,13 +18,6 @@ export const COMPETITIONS: CompetitionDef[] = [
     description: "Predict every World Cup 2026 score and climb the leaderboard.",
     to: "/predictions",
   },
-  {
-    key: "boro2026",
-    railLabel: "Boro Predictor",
-    title: "MFC 2026/27 Predictor",
-    description: "Call every Middlesbrough result of the 2026/27 season.",
-    to: "/mfc-predictions",
-  },
 ];
 
 export const competitionByKey = (key: string) =>

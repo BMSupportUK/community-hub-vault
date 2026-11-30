@@ -584,12 +584,7 @@ function DashboardBody({ zone }: { zone: "bm" | "fanzone" }) {
     { to: "/admin-automated-messages", label: "Automated messages & emails", desc: "Edit the wording of every message and email the system sends on its own.", icon: MessageSquare, adminOnly: true, art: toolArtChat },
     { to: "/admin-ticket-categories", label: "Ticket categories", desc: "Edit the names and descriptions of support ticket categories.", icon: LifeBuoy, art: toolArtChat },
     { to: "/admin-archived-tickets", label: "Archived tickets", desc: "Browse and restore tickets auto-archived 7 days after closing.", icon: LifeBuoy, art: toolArtDocs },
-    { to: "/admin-boro-team-sheet", label: "Boro team sheets", desc: "Watch the official Middlesbrough line-up post and add it to the match day thread automatically.", icon: Trophy, art: toolArtSports },
     { to: "/admin-predictions", label: "World Cup predictions", desc: "Manage fixtures, scores, leaderboard and prize settings for the 2026 predictions game.", icon: Trophy, art: toolArtSports },
-    { to: "/admin-fantasy-motm", label: "Fantasy Man of the Match", desc: "Award the 3-point Man of the Match bonus for each MFC Fantasy Manager gameweek.", icon: Trophy, art: toolArtSports },
-    { to: "/admin-fantasy-scoring", label: "Fantasy points scoring", desc: "Change or remove the points awarded for every match stat in the MFC Fantasy Manager.", icon: Trophy, adminOnly: true, art: toolArtSports },
-    { to: "/admin-fantasy-injuries", label: "Fantasy injuries", desc: "Flag injured, doubtful or suspended players in the MFC Fantasy Manager squad lists.", icon: Trophy, art: toolArtSports },
-    { to: "/admin-fantasy-squad-numbers", label: "Fantasy squad numbers & extra positions", desc: "Set or change each player's squad number, and give a player an extra position they can be picked in.", icon: Trophy, art: toolArtSports },
     { to: "/admin-affiliate-banners", label: "Affiliate banners", desc: "Upload sidebar advert images and assign them to forum boards.", icon: ImageIcon, art: toolArtMoney },
     { to: "/admin-streaming-devices", label: "Streaming devices", desc: "Manage the streaming device catalogue and refresh UK retailer prices.", icon: MonitorPlay, art: toolArtDevices },
     { to: "/shop", search: { view: "admin" }, label: "Shop products", desc: "Add, edit and reorder shop products and categories.", icon: Package, adminOnly: true, art: toolArtShop },
@@ -1207,8 +1202,6 @@ const HEADER_LINK_DEFAULTS = [
   { to: "/faq", label: "FAQ" },
   { to: "/about", label: "About" },
   { to: "/competition-winners", label: "Competition Winners" },
-  { to: "/mfc-fantasy", label: "MFC Fantasy Manager" },
-  { to: "/mfc-predictions", label: "MFC Score Predictions" },
   { to: "/contact", label: "Contact us" },
 ];
 

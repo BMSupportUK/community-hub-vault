@@ -623,7 +623,7 @@ function SettingsSection() {
           onChange={(e) => setData({ ...data, prizeText: e.target.value })}
           rows={3}
           maxLength={500}
-          placeholder="e.g. Winner gets a free annual subscription and a Boro Fan Zone trophy badge."
+          placeholder="e.g. Winner gets a free annual subscription and a trophy badge."
           className="mt-1"
         />
         <p className="text-[11px] text-muted-foreground mt-1">Shown to entrants and visitors on the World Cup 2026 page.</p>

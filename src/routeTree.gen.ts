@@ -13,8 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CodeRouteImport } from './routes/$code'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as BoroFantasyRouteImport } from './routes/boro-fantasy'
-import { Route as BoroPredictionsRouteImport } from './routes/boro-predictions'
 import { Route as CompetitionWinnersRouteImport } from './routes/competition-winners'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -25,8 +23,6 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ManualAccountDemoRouteImport } from './routes/manual-account-demo'
 import { Route as ManualCredentialsRouteImport } from './routes/manual-credentials'
 import { Route as MfaChallengeRouteImport } from './routes/mfa-challenge'
-import { Route as MfcFantasyRouteImport } from './routes/mfc-fantasy'
-import { Route as MfcPredictionsRouteImport } from './routes/mfc-predictions'
 import { Route as PackagesRouteImport } from './routes/packages'
 import { Route as PredictionsRouteImport } from './routes/predictions'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
@@ -60,16 +56,11 @@ import { Route as AuthenticatedApprovedAdminArchivedTicketsRouteImport } from '.
 import { Route as AuthenticatedApprovedAdminAutomatedMessagesRouteImport } from './routes/_authenticated/_approved/admin-automated-messages'
 import { Route as AuthenticatedApprovedAdminBankTransferRouteImport } from './routes/_authenticated/_approved/admin-bank-transfer'
 import { Route as AuthenticatedApprovedAdminBlacklistRouteImport } from './routes/_authenticated/_approved/admin-blacklist'
-import { Route as AuthenticatedApprovedAdminBoroTeamSheetRouteImport } from './routes/_authenticated/_approved/admin-boro-team-sheet'
 import { Route as AuthenticatedApprovedAdminBusinessHoursRouteImport } from './routes/_authenticated/_approved/admin-business-hours'
 import { Route as AuthenticatedApprovedAdminCheckoutTemplatesRouteImport } from './routes/_authenticated/_approved/admin-checkout-templates'
 import { Route as AuthenticatedApprovedAdminCoverRequestsRouteImport } from './routes/_authenticated/_approved/admin-cover-requests'
 import { Route as AuthenticatedApprovedAdminCustomerConnectionsRouteImport } from './routes/_authenticated/_approved/admin-customer-connections'
 import { Route as AuthenticatedApprovedAdminDnsRouteImport } from './routes/_authenticated/_approved/admin-dns'
-import { Route as AuthenticatedApprovedAdminFantasyInjuriesRouteImport } from './routes/_authenticated/_approved/admin-fantasy-injuries'
-import { Route as AuthenticatedApprovedAdminFantasyMotmRouteImport } from './routes/_authenticated/_approved/admin-fantasy-motm'
-import { Route as AuthenticatedApprovedAdminFantasyScoringRouteImport } from './routes/_authenticated/_approved/admin-fantasy-scoring'
-import { Route as AuthenticatedApprovedAdminFantasySquadNumbersRouteImport } from './routes/_authenticated/_approved/admin-fantasy-squad-numbers'
 import { Route as AuthenticatedApprovedAdminHeroBoxesRouteImport } from './routes/_authenticated/_approved/admin-hero-boxes'
 import { Route as AuthenticatedApprovedAdminIncomingTransfersRouteImport } from './routes/_authenticated/_approved/admin-incoming-transfers'
 import { Route as AuthenticatedApprovedAdminJobsRouteImport } from './routes/_authenticated/_approved/admin-jobs'
@@ -166,20 +157,10 @@ import { Route as ApiPublicDiscordInteractionsRouteImport } from './routes/api/p
 import { Route as ApiPublicEmailImageNameRouteImport } from './routes/api/public/email-image/$name'
 import { Route as ApiPublicHooksBackupCredentialsRouteImport } from './routes/api/public/hooks/backup-credentials'
 import { Route as ApiPublicHooksBackupOrdersRouteImport } from './routes/api/public/hooks/backup-orders'
-import { Route as ApiPublicHooksBoroFetchFixturesRouteImport } from './routes/api/public/hooks/boro-fetch-fixtures'
-import { Route as ApiPublicHooksBoroMatchDemoRouteImport } from './routes/api/public/hooks/boro-match-demo'
-import { Route as ApiPublicHooksBoroMatchEventsRouteImport } from './routes/api/public/hooks/boro-match-events'
-import { Route as ApiPublicHooksBoroMatchThreadRouteImport } from './routes/api/public/hooks/boro-match-thread'
-import { Route as ApiPublicHooksBoroPredictionRemindersRouteImport } from './routes/api/public/hooks/boro-prediction-reminders'
-import { Route as ApiPublicHooksBoroPredictorInviteRouteImport } from './routes/api/public/hooks/boro-predictor-invite'
-import { Route as ApiPublicHooksBoroTeamSheetRouteImport } from './routes/api/public/hooks/boro-team-sheet'
 import { Route as ApiPublicHooksChannelCheckRouteImport } from './routes/api/public/hooks/channel-check'
 import { Route as ApiPublicHooksDeviceReleaseWatchRouteImport } from './routes/api/public/hooks/device-release-watch'
 import { Route as ApiPublicHooksEpgDemandRouteImport } from './routes/api/public/hooks/epg-demand'
 import { Route as ApiPublicHooksEpgImportRouteImport } from './routes/api/public/hooks/epg-import'
-import { Route as ApiPublicHooksFantasySquadRemindersRouteImport } from './routes/api/public/hooks/fantasy-squad-reminders'
-import { Route as ApiPublicHooksFantasySquadSyncRouteImport } from './routes/api/public/hooks/fantasy-squad-sync'
-import { Route as ApiPublicHooksFinalLockRemindersRouteImport } from './routes/api/public/hooks/final-lock-reminders'
 import { Route as ApiPublicHooksGocardlessRouteImport } from './routes/api/public/hooks/gocardless'
 import { Route as ApiPublicHooksInboxMessagePushRouteImport } from './routes/api/public/hooks/inbox-message-push'
 import { Route as ApiPublicHooksNotifyRouteImport } from './routes/api/public/hooks/notify'
@@ -193,8 +174,6 @@ import { Route as ApiPublicHooksSquareInvoiceRouteImport } from './routes/api/pu
 import { Route as ApiPublicHooksStaffNotificationPushRouteImport } from './routes/api/public/hooks/staff-notification-push'
 import { Route as ApiPublicHooksStatusIncidentPushRouteImport } from './routes/api/public/hooks/status-incident-push'
 import { Route as ApiPublicHooksSubscriptionExpiryRemindersRouteImport } from './routes/api/public/hooks/subscription-expiry-reminders'
-import { Route as ApiPublicHooksSyncBoroScoresRouteImport } from './routes/api/public/hooks/sync-boro-scores'
-import { Route as ApiPublicHooksSyncFantasyScoresRouteImport } from './routes/api/public/hooks/sync-fantasy-scores'
 import { Route as ApiPublicHooksSyncWcScoresRouteImport } from './routes/api/public/hooks/sync-wc-scores'
 import { Route as ApiPublicHooksUserNotificationPushRouteImport } from './routes/api/public/hooks/user-notification-push'
 import { Route as ApiPublicHooksWcPredictionRemindersRouteImport } from './routes/api/public/hooks/wc-prediction-reminders'
@@ -226,16 +205,6 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BoroFantasyRoute = BoroFantasyRouteImport.update({
-  id: '/boro-fantasy',
-  path: '/boro-fantasy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BoroPredictionsRoute = BoroPredictionsRouteImport.update({
-  id: '/boro-predictions',
-  path: '/boro-predictions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompetitionWinnersRoute = CompetitionWinnersRouteImport.update({
@@ -286,16 +255,6 @@ const ManualCredentialsRoute = ManualCredentialsRouteImport.update({
 const MfaChallengeRoute = MfaChallengeRouteImport.update({
   id: '/mfa-challenge',
   path: '/mfa-challenge',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MfcFantasyRoute = MfcFantasyRouteImport.update({
-  id: '/mfc-fantasy',
-  path: '/mfc-fantasy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MfcPredictionsRoute = MfcPredictionsRouteImport.update({
-  id: '/mfc-predictions',
-  path: '/mfc-predictions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PackagesRoute = PackagesRouteImport.update({
@@ -472,12 +431,6 @@ const AuthenticatedApprovedAdminBlacklistRoute =
     path: '/admin-blacklist',
     getParentRoute: () => AuthenticatedApprovedRoute,
   } as any)
-const AuthenticatedApprovedAdminBoroTeamSheetRoute =
-  AuthenticatedApprovedAdminBoroTeamSheetRouteImport.update({
-    id: '/admin-boro-team-sheet',
-    path: '/admin-boro-team-sheet',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
 const AuthenticatedApprovedAdminBusinessHoursRoute =
   AuthenticatedApprovedAdminBusinessHoursRouteImport.update({
     id: '/admin-business-hours',
@@ -506,30 +459,6 @@ const AuthenticatedApprovedAdminDnsRoute =
   AuthenticatedApprovedAdminDnsRouteImport.update({
     id: '/admin-dns',
     path: '/admin-dns',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedAdminFantasyInjuriesRoute =
-  AuthenticatedApprovedAdminFantasyInjuriesRouteImport.update({
-    id: '/admin-fantasy-injuries',
-    path: '/admin-fantasy-injuries',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedAdminFantasyMotmRoute =
-  AuthenticatedApprovedAdminFantasyMotmRouteImport.update({
-    id: '/admin-fantasy-motm',
-    path: '/admin-fantasy-motm',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedAdminFantasyScoringRoute =
-  AuthenticatedApprovedAdminFantasyScoringRouteImport.update({
-    id: '/admin-fantasy-scoring',
-    path: '/admin-fantasy-scoring',
-    getParentRoute: () => AuthenticatedApprovedRoute,
-  } as any)
-const AuthenticatedApprovedAdminFantasySquadNumbersRoute =
-  AuthenticatedApprovedAdminFantasySquadNumbersRouteImport.update({
-    id: '/admin-fantasy-squad-numbers',
-    path: '/admin-fantasy-squad-numbers',
     getParentRoute: () => AuthenticatedApprovedRoute,
   } as any)
 const AuthenticatedApprovedAdminHeroBoxesRoute =
@@ -1093,48 +1022,6 @@ const ApiPublicHooksBackupOrdersRoute =
     path: '/api/public/hooks/backup-orders',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksBoroFetchFixturesRoute =
-  ApiPublicHooksBoroFetchFixturesRouteImport.update({
-    id: '/api/public/hooks/boro-fetch-fixtures',
-    path: '/api/public/hooks/boro-fetch-fixtures',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksBoroMatchDemoRoute =
-  ApiPublicHooksBoroMatchDemoRouteImport.update({
-    id: '/api/public/hooks/boro-match-demo',
-    path: '/api/public/hooks/boro-match-demo',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksBoroMatchEventsRoute =
-  ApiPublicHooksBoroMatchEventsRouteImport.update({
-    id: '/api/public/hooks/boro-match-events',
-    path: '/api/public/hooks/boro-match-events',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksBoroMatchThreadRoute =
-  ApiPublicHooksBoroMatchThreadRouteImport.update({
-    id: '/api/public/hooks/boro-match-thread',
-    path: '/api/public/hooks/boro-match-thread',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksBoroPredictionRemindersRoute =
-  ApiPublicHooksBoroPredictionRemindersRouteImport.update({
-    id: '/api/public/hooks/boro-prediction-reminders',
-    path: '/api/public/hooks/boro-prediction-reminders',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksBoroPredictorInviteRoute =
-  ApiPublicHooksBoroPredictorInviteRouteImport.update({
-    id: '/api/public/hooks/boro-predictor-invite',
-    path: '/api/public/hooks/boro-predictor-invite',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksBoroTeamSheetRoute =
-  ApiPublicHooksBoroTeamSheetRouteImport.update({
-    id: '/api/public/hooks/boro-team-sheet',
-    path: '/api/public/hooks/boro-team-sheet',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicHooksChannelCheckRoute =
   ApiPublicHooksChannelCheckRouteImport.update({
     id: '/api/public/hooks/channel-check',
@@ -1157,24 +1044,6 @@ const ApiPublicHooksEpgImportRoute = ApiPublicHooksEpgImportRouteImport.update({
   path: '/api/public/hooks/epg-import',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicHooksFantasySquadRemindersRoute =
-  ApiPublicHooksFantasySquadRemindersRouteImport.update({
-    id: '/api/public/hooks/fantasy-squad-reminders',
-    path: '/api/public/hooks/fantasy-squad-reminders',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksFantasySquadSyncRoute =
-  ApiPublicHooksFantasySquadSyncRouteImport.update({
-    id: '/api/public/hooks/fantasy-squad-sync',
-    path: '/api/public/hooks/fantasy-squad-sync',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksFinalLockRemindersRoute =
-  ApiPublicHooksFinalLockRemindersRouteImport.update({
-    id: '/api/public/hooks/final-lock-reminders',
-    path: '/api/public/hooks/final-lock-reminders',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicHooksGocardlessRoute =
   ApiPublicHooksGocardlessRouteImport.update({
     id: '/api/public/hooks/gocardless',
@@ -1250,18 +1119,6 @@ const ApiPublicHooksSubscriptionExpiryRemindersRoute =
   ApiPublicHooksSubscriptionExpiryRemindersRouteImport.update({
     id: '/api/public/hooks/subscription-expiry-reminders',
     path: '/api/public/hooks/subscription-expiry-reminders',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSyncBoroScoresRoute =
-  ApiPublicHooksSyncBoroScoresRouteImport.update({
-    id: '/api/public/hooks/sync-boro-scores',
-    path: '/api/public/hooks/sync-boro-scores',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSyncFantasyScoresRoute =
-  ApiPublicHooksSyncFantasyScoresRouteImport.update({
-    id: '/api/public/hooks/sync-fantasy-scores',
-    path: '/api/public/hooks/sync-fantasy-scores',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksSyncWcScoresRoute =
@@ -1344,8 +1201,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$code': typeof CodeRoute
   '/about': typeof AboutRoute
-  '/boro-fantasy': typeof BoroFantasyRoute
-  '/boro-predictions': typeof BoroPredictionsRoute
   '/competition-winners': typeof CompetitionWinnersRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
@@ -1356,8 +1211,6 @@ export interface FileRoutesByFullPath {
   '/manual-account-demo': typeof ManualAccountDemoRoute
   '/manual-credentials': typeof ManualCredentialsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
-  '/mfc-fantasy': typeof MfcFantasyRoute
-  '/mfc-predictions': typeof MfcPredictionsRoute
   '/packages': typeof PackagesRoute
   '/predictions': typeof PredictionsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -1390,16 +1243,11 @@ export interface FileRoutesByFullPath {
   '/admin-automated-messages': typeof AuthenticatedApprovedAdminAutomatedMessagesRoute
   '/admin-bank-transfer': typeof AuthenticatedApprovedAdminBankTransferRoute
   '/admin-blacklist': typeof AuthenticatedApprovedAdminBlacklistRoute
-  '/admin-boro-team-sheet': typeof AuthenticatedApprovedAdminBoroTeamSheetRoute
   '/admin-business-hours': typeof AuthenticatedApprovedAdminBusinessHoursRoute
   '/admin-checkout-templates': typeof AuthenticatedApprovedAdminCheckoutTemplatesRoute
   '/admin-cover-requests': typeof AuthenticatedApprovedAdminCoverRequestsRoute
   '/admin-customer-connections': typeof AuthenticatedApprovedAdminCustomerConnectionsRoute
   '/admin-dns': typeof AuthenticatedApprovedAdminDnsRoute
-  '/admin-fantasy-injuries': typeof AuthenticatedApprovedAdminFantasyInjuriesRoute
-  '/admin-fantasy-motm': typeof AuthenticatedApprovedAdminFantasyMotmRoute
-  '/admin-fantasy-scoring': typeof AuthenticatedApprovedAdminFantasyScoringRoute
-  '/admin-fantasy-squad-numbers': typeof AuthenticatedApprovedAdminFantasySquadNumbersRoute
   '/admin-hero-boxes': typeof AuthenticatedApprovedAdminHeroBoxesRoute
   '/admin-incoming-transfers': typeof AuthenticatedApprovedAdminIncomingTransfersRoute
   '/admin-jobs': typeof AuthenticatedApprovedAdminJobsRoute
@@ -1494,20 +1342,10 @@ export interface FileRoutesByFullPath {
   '/api/public/email-image/$name': typeof ApiPublicEmailImageNameRoute
   '/api/public/hooks/backup-credentials': typeof ApiPublicHooksBackupCredentialsRoute
   '/api/public/hooks/backup-orders': typeof ApiPublicHooksBackupOrdersRoute
-  '/api/public/hooks/boro-fetch-fixtures': typeof ApiPublicHooksBoroFetchFixturesRoute
-  '/api/public/hooks/boro-match-demo': typeof ApiPublicHooksBoroMatchDemoRoute
-  '/api/public/hooks/boro-match-events': typeof ApiPublicHooksBoroMatchEventsRoute
-  '/api/public/hooks/boro-match-thread': typeof ApiPublicHooksBoroMatchThreadRoute
-  '/api/public/hooks/boro-prediction-reminders': typeof ApiPublicHooksBoroPredictionRemindersRoute
-  '/api/public/hooks/boro-predictor-invite': typeof ApiPublicHooksBoroPredictorInviteRoute
-  '/api/public/hooks/boro-team-sheet': typeof ApiPublicHooksBoroTeamSheetRoute
   '/api/public/hooks/channel-check': typeof ApiPublicHooksChannelCheckRoute
   '/api/public/hooks/device-release-watch': typeof ApiPublicHooksDeviceReleaseWatchRoute
   '/api/public/hooks/epg-demand': typeof ApiPublicHooksEpgDemandRoute
   '/api/public/hooks/epg-import': typeof ApiPublicHooksEpgImportRoute
-  '/api/public/hooks/fantasy-squad-reminders': typeof ApiPublicHooksFantasySquadRemindersRoute
-  '/api/public/hooks/fantasy-squad-sync': typeof ApiPublicHooksFantasySquadSyncRoute
-  '/api/public/hooks/final-lock-reminders': typeof ApiPublicHooksFinalLockRemindersRoute
   '/api/public/hooks/gocardless': typeof ApiPublicHooksGocardlessRoute
   '/api/public/hooks/inbox-message-push': typeof ApiPublicHooksInboxMessagePushRoute
   '/api/public/hooks/notify': typeof ApiPublicHooksNotifyRoute
@@ -1521,8 +1359,6 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/staff-notification-push': typeof ApiPublicHooksStaffNotificationPushRoute
   '/api/public/hooks/status-incident-push': typeof ApiPublicHooksStatusIncidentPushRoute
   '/api/public/hooks/subscription-expiry-reminders': typeof ApiPublicHooksSubscriptionExpiryRemindersRoute
-  '/api/public/hooks/sync-boro-scores': typeof ApiPublicHooksSyncBoroScoresRoute
-  '/api/public/hooks/sync-fantasy-scores': typeof ApiPublicHooksSyncFantasyScoresRoute
   '/api/public/hooks/sync-wc-scores': typeof ApiPublicHooksSyncWcScoresRoute
   '/api/public/hooks/user-notification-push': typeof ApiPublicHooksUserNotificationPushRoute
   '/api/public/hooks/wc-prediction-reminders': typeof ApiPublicHooksWcPredictionRemindersRoute
@@ -1543,8 +1379,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$code': typeof CodeRoute
   '/about': typeof AboutRoute
-  '/boro-fantasy': typeof BoroFantasyRoute
-  '/boro-predictions': typeof BoroPredictionsRoute
   '/competition-winners': typeof CompetitionWinnersRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
@@ -1555,8 +1389,6 @@ export interface FileRoutesByTo {
   '/manual-account-demo': typeof ManualAccountDemoRoute
   '/manual-credentials': typeof ManualCredentialsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
-  '/mfc-fantasy': typeof MfcFantasyRoute
-  '/mfc-predictions': typeof MfcPredictionsRoute
   '/packages': typeof PackagesRoute
   '/predictions': typeof PredictionsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -1589,16 +1421,11 @@ export interface FileRoutesByTo {
   '/admin-automated-messages': typeof AuthenticatedApprovedAdminAutomatedMessagesRoute
   '/admin-bank-transfer': typeof AuthenticatedApprovedAdminBankTransferRoute
   '/admin-blacklist': typeof AuthenticatedApprovedAdminBlacklistRoute
-  '/admin-boro-team-sheet': typeof AuthenticatedApprovedAdminBoroTeamSheetRoute
   '/admin-business-hours': typeof AuthenticatedApprovedAdminBusinessHoursRoute
   '/admin-checkout-templates': typeof AuthenticatedApprovedAdminCheckoutTemplatesRoute
   '/admin-cover-requests': typeof AuthenticatedApprovedAdminCoverRequestsRoute
   '/admin-customer-connections': typeof AuthenticatedApprovedAdminCustomerConnectionsRoute
   '/admin-dns': typeof AuthenticatedApprovedAdminDnsRoute
-  '/admin-fantasy-injuries': typeof AuthenticatedApprovedAdminFantasyInjuriesRoute
-  '/admin-fantasy-motm': typeof AuthenticatedApprovedAdminFantasyMotmRoute
-  '/admin-fantasy-scoring': typeof AuthenticatedApprovedAdminFantasyScoringRoute
-  '/admin-fantasy-squad-numbers': typeof AuthenticatedApprovedAdminFantasySquadNumbersRoute
   '/admin-hero-boxes': typeof AuthenticatedApprovedAdminHeroBoxesRoute
   '/admin-incoming-transfers': typeof AuthenticatedApprovedAdminIncomingTransfersRoute
   '/admin-jobs': typeof AuthenticatedApprovedAdminJobsRoute
@@ -1692,20 +1519,10 @@ export interface FileRoutesByTo {
   '/api/public/email-image/$name': typeof ApiPublicEmailImageNameRoute
   '/api/public/hooks/backup-credentials': typeof ApiPublicHooksBackupCredentialsRoute
   '/api/public/hooks/backup-orders': typeof ApiPublicHooksBackupOrdersRoute
-  '/api/public/hooks/boro-fetch-fixtures': typeof ApiPublicHooksBoroFetchFixturesRoute
-  '/api/public/hooks/boro-match-demo': typeof ApiPublicHooksBoroMatchDemoRoute
-  '/api/public/hooks/boro-match-events': typeof ApiPublicHooksBoroMatchEventsRoute
-  '/api/public/hooks/boro-match-thread': typeof ApiPublicHooksBoroMatchThreadRoute
-  '/api/public/hooks/boro-prediction-reminders': typeof ApiPublicHooksBoroPredictionRemindersRoute
-  '/api/public/hooks/boro-predictor-invite': typeof ApiPublicHooksBoroPredictorInviteRoute
-  '/api/public/hooks/boro-team-sheet': typeof ApiPublicHooksBoroTeamSheetRoute
   '/api/public/hooks/channel-check': typeof ApiPublicHooksChannelCheckRoute
   '/api/public/hooks/device-release-watch': typeof ApiPublicHooksDeviceReleaseWatchRoute
   '/api/public/hooks/epg-demand': typeof ApiPublicHooksEpgDemandRoute
   '/api/public/hooks/epg-import': typeof ApiPublicHooksEpgImportRoute
-  '/api/public/hooks/fantasy-squad-reminders': typeof ApiPublicHooksFantasySquadRemindersRoute
-  '/api/public/hooks/fantasy-squad-sync': typeof ApiPublicHooksFantasySquadSyncRoute
-  '/api/public/hooks/final-lock-reminders': typeof ApiPublicHooksFinalLockRemindersRoute
   '/api/public/hooks/gocardless': typeof ApiPublicHooksGocardlessRoute
   '/api/public/hooks/inbox-message-push': typeof ApiPublicHooksInboxMessagePushRoute
   '/api/public/hooks/notify': typeof ApiPublicHooksNotifyRoute
@@ -1719,8 +1536,6 @@ export interface FileRoutesByTo {
   '/api/public/hooks/staff-notification-push': typeof ApiPublicHooksStaffNotificationPushRoute
   '/api/public/hooks/status-incident-push': typeof ApiPublicHooksStatusIncidentPushRoute
   '/api/public/hooks/subscription-expiry-reminders': typeof ApiPublicHooksSubscriptionExpiryRemindersRoute
-  '/api/public/hooks/sync-boro-scores': typeof ApiPublicHooksSyncBoroScoresRoute
-  '/api/public/hooks/sync-fantasy-scores': typeof ApiPublicHooksSyncFantasyScoresRoute
   '/api/public/hooks/sync-wc-scores': typeof ApiPublicHooksSyncWcScoresRoute
   '/api/public/hooks/user-notification-push': typeof ApiPublicHooksUserNotificationPushRoute
   '/api/public/hooks/wc-prediction-reminders': typeof ApiPublicHooksWcPredictionRemindersRoute
@@ -1743,8 +1558,6 @@ export interface FileRoutesById {
   '/$code': typeof CodeRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
-  '/boro-fantasy': typeof BoroFantasyRoute
-  '/boro-predictions': typeof BoroPredictionsRoute
   '/competition-winners': typeof CompetitionWinnersRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
@@ -1755,8 +1568,6 @@ export interface FileRoutesById {
   '/manual-account-demo': typeof ManualAccountDemoRoute
   '/manual-credentials': typeof ManualCredentialsRoute
   '/mfa-challenge': typeof MfaChallengeRoute
-  '/mfc-fantasy': typeof MfcFantasyRoute
-  '/mfc-predictions': typeof MfcPredictionsRoute
   '/packages': typeof PackagesRoute
   '/predictions': typeof PredictionsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -1790,16 +1601,11 @@ export interface FileRoutesById {
   '/_authenticated/_approved/admin-automated-messages': typeof AuthenticatedApprovedAdminAutomatedMessagesRoute
   '/_authenticated/_approved/admin-bank-transfer': typeof AuthenticatedApprovedAdminBankTransferRoute
   '/_authenticated/_approved/admin-blacklist': typeof AuthenticatedApprovedAdminBlacklistRoute
-  '/_authenticated/_approved/admin-boro-team-sheet': typeof AuthenticatedApprovedAdminBoroTeamSheetRoute
   '/_authenticated/_approved/admin-business-hours': typeof AuthenticatedApprovedAdminBusinessHoursRoute
   '/_authenticated/_approved/admin-checkout-templates': typeof AuthenticatedApprovedAdminCheckoutTemplatesRoute
   '/_authenticated/_approved/admin-cover-requests': typeof AuthenticatedApprovedAdminCoverRequestsRoute
   '/_authenticated/_approved/admin-customer-connections': typeof AuthenticatedApprovedAdminCustomerConnectionsRoute
   '/_authenticated/_approved/admin-dns': typeof AuthenticatedApprovedAdminDnsRoute
-  '/_authenticated/_approved/admin-fantasy-injuries': typeof AuthenticatedApprovedAdminFantasyInjuriesRoute
-  '/_authenticated/_approved/admin-fantasy-motm': typeof AuthenticatedApprovedAdminFantasyMotmRoute
-  '/_authenticated/_approved/admin-fantasy-scoring': typeof AuthenticatedApprovedAdminFantasyScoringRoute
-  '/_authenticated/_approved/admin-fantasy-squad-numbers': typeof AuthenticatedApprovedAdminFantasySquadNumbersRoute
   '/_authenticated/_approved/admin-hero-boxes': typeof AuthenticatedApprovedAdminHeroBoxesRoute
   '/_authenticated/_approved/admin-incoming-transfers': typeof AuthenticatedApprovedAdminIncomingTransfersRoute
   '/_authenticated/_approved/admin-jobs': typeof AuthenticatedApprovedAdminJobsRoute
@@ -1894,20 +1700,10 @@ export interface FileRoutesById {
   '/api/public/email-image/$name': typeof ApiPublicEmailImageNameRoute
   '/api/public/hooks/backup-credentials': typeof ApiPublicHooksBackupCredentialsRoute
   '/api/public/hooks/backup-orders': typeof ApiPublicHooksBackupOrdersRoute
-  '/api/public/hooks/boro-fetch-fixtures': typeof ApiPublicHooksBoroFetchFixturesRoute
-  '/api/public/hooks/boro-match-demo': typeof ApiPublicHooksBoroMatchDemoRoute
-  '/api/public/hooks/boro-match-events': typeof ApiPublicHooksBoroMatchEventsRoute
-  '/api/public/hooks/boro-match-thread': typeof ApiPublicHooksBoroMatchThreadRoute
-  '/api/public/hooks/boro-prediction-reminders': typeof ApiPublicHooksBoroPredictionRemindersRoute
-  '/api/public/hooks/boro-predictor-invite': typeof ApiPublicHooksBoroPredictorInviteRoute
-  '/api/public/hooks/boro-team-sheet': typeof ApiPublicHooksBoroTeamSheetRoute
   '/api/public/hooks/channel-check': typeof ApiPublicHooksChannelCheckRoute
   '/api/public/hooks/device-release-watch': typeof ApiPublicHooksDeviceReleaseWatchRoute
   '/api/public/hooks/epg-demand': typeof ApiPublicHooksEpgDemandRoute
   '/api/public/hooks/epg-import': typeof ApiPublicHooksEpgImportRoute
-  '/api/public/hooks/fantasy-squad-reminders': typeof ApiPublicHooksFantasySquadRemindersRoute
-  '/api/public/hooks/fantasy-squad-sync': typeof ApiPublicHooksFantasySquadSyncRoute
-  '/api/public/hooks/final-lock-reminders': typeof ApiPublicHooksFinalLockRemindersRoute
   '/api/public/hooks/gocardless': typeof ApiPublicHooksGocardlessRoute
   '/api/public/hooks/inbox-message-push': typeof ApiPublicHooksInboxMessagePushRoute
   '/api/public/hooks/notify': typeof ApiPublicHooksNotifyRoute
@@ -1921,8 +1717,6 @@ export interface FileRoutesById {
   '/api/public/hooks/staff-notification-push': typeof ApiPublicHooksStaffNotificationPushRoute
   '/api/public/hooks/status-incident-push': typeof ApiPublicHooksStatusIncidentPushRoute
   '/api/public/hooks/subscription-expiry-reminders': typeof ApiPublicHooksSubscriptionExpiryRemindersRoute
-  '/api/public/hooks/sync-boro-scores': typeof ApiPublicHooksSyncBoroScoresRoute
-  '/api/public/hooks/sync-fantasy-scores': typeof ApiPublicHooksSyncFantasyScoresRoute
   '/api/public/hooks/sync-wc-scores': typeof ApiPublicHooksSyncWcScoresRoute
   '/api/public/hooks/user-notification-push': typeof ApiPublicHooksUserNotificationPushRoute
   '/api/public/hooks/wc-prediction-reminders': typeof ApiPublicHooksWcPredictionRemindersRoute
@@ -1945,8 +1739,6 @@ export interface FileRouteTypes {
     | '/'
     | '/$code'
     | '/about'
-    | '/boro-fantasy'
-    | '/boro-predictions'
     | '/competition-winners'
     | '/contact'
     | '/faq'
@@ -1957,8 +1749,6 @@ export interface FileRouteTypes {
     | '/manual-account-demo'
     | '/manual-credentials'
     | '/mfa-challenge'
-    | '/mfc-fantasy'
-    | '/mfc-predictions'
     | '/packages'
     | '/predictions'
     | '/privacy-policy'
@@ -1991,16 +1781,11 @@ export interface FileRouteTypes {
     | '/admin-automated-messages'
     | '/admin-bank-transfer'
     | '/admin-blacklist'
-    | '/admin-boro-team-sheet'
     | '/admin-business-hours'
     | '/admin-checkout-templates'
     | '/admin-cover-requests'
     | '/admin-customer-connections'
     | '/admin-dns'
-    | '/admin-fantasy-injuries'
-    | '/admin-fantasy-motm'
-    | '/admin-fantasy-scoring'
-    | '/admin-fantasy-squad-numbers'
     | '/admin-hero-boxes'
     | '/admin-incoming-transfers'
     | '/admin-jobs'
@@ -2095,20 +1880,10 @@ export interface FileRouteTypes {
     | '/api/public/email-image/$name'
     | '/api/public/hooks/backup-credentials'
     | '/api/public/hooks/backup-orders'
-    | '/api/public/hooks/boro-fetch-fixtures'
-    | '/api/public/hooks/boro-match-demo'
-    | '/api/public/hooks/boro-match-events'
-    | '/api/public/hooks/boro-match-thread'
-    | '/api/public/hooks/boro-prediction-reminders'
-    | '/api/public/hooks/boro-predictor-invite'
-    | '/api/public/hooks/boro-team-sheet'
     | '/api/public/hooks/channel-check'
     | '/api/public/hooks/device-release-watch'
     | '/api/public/hooks/epg-demand'
     | '/api/public/hooks/epg-import'
-    | '/api/public/hooks/fantasy-squad-reminders'
-    | '/api/public/hooks/fantasy-squad-sync'
-    | '/api/public/hooks/final-lock-reminders'
     | '/api/public/hooks/gocardless'
     | '/api/public/hooks/inbox-message-push'
     | '/api/public/hooks/notify'
@@ -2122,8 +1897,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/staff-notification-push'
     | '/api/public/hooks/status-incident-push'
     | '/api/public/hooks/subscription-expiry-reminders'
-    | '/api/public/hooks/sync-boro-scores'
-    | '/api/public/hooks/sync-fantasy-scores'
     | '/api/public/hooks/sync-wc-scores'
     | '/api/public/hooks/user-notification-push'
     | '/api/public/hooks/wc-prediction-reminders'
@@ -2144,8 +1917,6 @@ export interface FileRouteTypes {
     | '/'
     | '/$code'
     | '/about'
-    | '/boro-fantasy'
-    | '/boro-predictions'
     | '/competition-winners'
     | '/contact'
     | '/faq'
@@ -2156,8 +1927,6 @@ export interface FileRouteTypes {
     | '/manual-account-demo'
     | '/manual-credentials'
     | '/mfa-challenge'
-    | '/mfc-fantasy'
-    | '/mfc-predictions'
     | '/packages'
     | '/predictions'
     | '/privacy-policy'
@@ -2190,16 +1959,11 @@ export interface FileRouteTypes {
     | '/admin-automated-messages'
     | '/admin-bank-transfer'
     | '/admin-blacklist'
-    | '/admin-boro-team-sheet'
     | '/admin-business-hours'
     | '/admin-checkout-templates'
     | '/admin-cover-requests'
     | '/admin-customer-connections'
     | '/admin-dns'
-    | '/admin-fantasy-injuries'
-    | '/admin-fantasy-motm'
-    | '/admin-fantasy-scoring'
-    | '/admin-fantasy-squad-numbers'
     | '/admin-hero-boxes'
     | '/admin-incoming-transfers'
     | '/admin-jobs'
@@ -2293,20 +2057,10 @@ export interface FileRouteTypes {
     | '/api/public/email-image/$name'
     | '/api/public/hooks/backup-credentials'
     | '/api/public/hooks/backup-orders'
-    | '/api/public/hooks/boro-fetch-fixtures'
-    | '/api/public/hooks/boro-match-demo'
-    | '/api/public/hooks/boro-match-events'
-    | '/api/public/hooks/boro-match-thread'
-    | '/api/public/hooks/boro-prediction-reminders'
-    | '/api/public/hooks/boro-predictor-invite'
-    | '/api/public/hooks/boro-team-sheet'
     | '/api/public/hooks/channel-check'
     | '/api/public/hooks/device-release-watch'
     | '/api/public/hooks/epg-demand'
     | '/api/public/hooks/epg-import'
-    | '/api/public/hooks/fantasy-squad-reminders'
-    | '/api/public/hooks/fantasy-squad-sync'
-    | '/api/public/hooks/final-lock-reminders'
     | '/api/public/hooks/gocardless'
     | '/api/public/hooks/inbox-message-push'
     | '/api/public/hooks/notify'
@@ -2320,8 +2074,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/staff-notification-push'
     | '/api/public/hooks/status-incident-push'
     | '/api/public/hooks/subscription-expiry-reminders'
-    | '/api/public/hooks/sync-boro-scores'
-    | '/api/public/hooks/sync-fantasy-scores'
     | '/api/public/hooks/sync-wc-scores'
     | '/api/public/hooks/user-notification-push'
     | '/api/public/hooks/wc-prediction-reminders'
@@ -2343,8 +2095,6 @@ export interface FileRouteTypes {
     | '/$code'
     | '/_authenticated'
     | '/about'
-    | '/boro-fantasy'
-    | '/boro-predictions'
     | '/competition-winners'
     | '/contact'
     | '/faq'
@@ -2355,8 +2105,6 @@ export interface FileRouteTypes {
     | '/manual-account-demo'
     | '/manual-credentials'
     | '/mfa-challenge'
-    | '/mfc-fantasy'
-    | '/mfc-predictions'
     | '/packages'
     | '/predictions'
     | '/privacy-policy'
@@ -2390,16 +2138,11 @@ export interface FileRouteTypes {
     | '/_authenticated/_approved/admin-automated-messages'
     | '/_authenticated/_approved/admin-bank-transfer'
     | '/_authenticated/_approved/admin-blacklist'
-    | '/_authenticated/_approved/admin-boro-team-sheet'
     | '/_authenticated/_approved/admin-business-hours'
     | '/_authenticated/_approved/admin-checkout-templates'
     | '/_authenticated/_approved/admin-cover-requests'
     | '/_authenticated/_approved/admin-customer-connections'
     | '/_authenticated/_approved/admin-dns'
-    | '/_authenticated/_approved/admin-fantasy-injuries'
-    | '/_authenticated/_approved/admin-fantasy-motm'
-    | '/_authenticated/_approved/admin-fantasy-scoring'
-    | '/_authenticated/_approved/admin-fantasy-squad-numbers'
     | '/_authenticated/_approved/admin-hero-boxes'
     | '/_authenticated/_approved/admin-incoming-transfers'
     | '/_authenticated/_approved/admin-jobs'
@@ -2494,20 +2237,10 @@ export interface FileRouteTypes {
     | '/api/public/email-image/$name'
     | '/api/public/hooks/backup-credentials'
     | '/api/public/hooks/backup-orders'
-    | '/api/public/hooks/boro-fetch-fixtures'
-    | '/api/public/hooks/boro-match-demo'
-    | '/api/public/hooks/boro-match-events'
-    | '/api/public/hooks/boro-match-thread'
-    | '/api/public/hooks/boro-prediction-reminders'
-    | '/api/public/hooks/boro-predictor-invite'
-    | '/api/public/hooks/boro-team-sheet'
     | '/api/public/hooks/channel-check'
     | '/api/public/hooks/device-release-watch'
     | '/api/public/hooks/epg-demand'
     | '/api/public/hooks/epg-import'
-    | '/api/public/hooks/fantasy-squad-reminders'
-    | '/api/public/hooks/fantasy-squad-sync'
-    | '/api/public/hooks/final-lock-reminders'
     | '/api/public/hooks/gocardless'
     | '/api/public/hooks/inbox-message-push'
     | '/api/public/hooks/notify'
@@ -2521,8 +2254,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/staff-notification-push'
     | '/api/public/hooks/status-incident-push'
     | '/api/public/hooks/subscription-expiry-reminders'
-    | '/api/public/hooks/sync-boro-scores'
-    | '/api/public/hooks/sync-fantasy-scores'
     | '/api/public/hooks/sync-wc-scores'
     | '/api/public/hooks/user-notification-push'
     | '/api/public/hooks/wc-prediction-reminders'
@@ -2545,8 +2276,6 @@ export interface RootRouteChildren {
   CodeRoute: typeof CodeRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
-  BoroFantasyRoute: typeof BoroFantasyRoute
-  BoroPredictionsRoute: typeof BoroPredictionsRoute
   CompetitionWinnersRoute: typeof CompetitionWinnersRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
@@ -2557,8 +2286,6 @@ export interface RootRouteChildren {
   ManualAccountDemoRoute: typeof ManualAccountDemoRoute
   ManualCredentialsRoute: typeof ManualCredentialsRoute
   MfaChallengeRoute: typeof MfaChallengeRoute
-  MfcFantasyRoute: typeof MfcFantasyRoute
-  MfcPredictionsRoute: typeof MfcPredictionsRoute
   PackagesRoute: typeof PackagesRoute
   PredictionsRoute: typeof PredictionsRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
@@ -2615,20 +2342,10 @@ export interface RootRouteChildren {
   ApiPublicEmailImageNameRoute: typeof ApiPublicEmailImageNameRoute
   ApiPublicHooksBackupCredentialsRoute: typeof ApiPublicHooksBackupCredentialsRoute
   ApiPublicHooksBackupOrdersRoute: typeof ApiPublicHooksBackupOrdersRoute
-  ApiPublicHooksBoroFetchFixturesRoute: typeof ApiPublicHooksBoroFetchFixturesRoute
-  ApiPublicHooksBoroMatchDemoRoute: typeof ApiPublicHooksBoroMatchDemoRoute
-  ApiPublicHooksBoroMatchEventsRoute: typeof ApiPublicHooksBoroMatchEventsRoute
-  ApiPublicHooksBoroMatchThreadRoute: typeof ApiPublicHooksBoroMatchThreadRoute
-  ApiPublicHooksBoroPredictionRemindersRoute: typeof ApiPublicHooksBoroPredictionRemindersRoute
-  ApiPublicHooksBoroPredictorInviteRoute: typeof ApiPublicHooksBoroPredictorInviteRoute
-  ApiPublicHooksBoroTeamSheetRoute: typeof ApiPublicHooksBoroTeamSheetRoute
   ApiPublicHooksChannelCheckRoute: typeof ApiPublicHooksChannelCheckRoute
   ApiPublicHooksDeviceReleaseWatchRoute: typeof ApiPublicHooksDeviceReleaseWatchRoute
   ApiPublicHooksEpgDemandRoute: typeof ApiPublicHooksEpgDemandRoute
   ApiPublicHooksEpgImportRoute: typeof ApiPublicHooksEpgImportRoute
-  ApiPublicHooksFantasySquadRemindersRoute: typeof ApiPublicHooksFantasySquadRemindersRoute
-  ApiPublicHooksFantasySquadSyncRoute: typeof ApiPublicHooksFantasySquadSyncRoute
-  ApiPublicHooksFinalLockRemindersRoute: typeof ApiPublicHooksFinalLockRemindersRoute
   ApiPublicHooksGocardlessRoute: typeof ApiPublicHooksGocardlessRoute
   ApiPublicHooksInboxMessagePushRoute: typeof ApiPublicHooksInboxMessagePushRoute
   ApiPublicHooksNotifyRoute: typeof ApiPublicHooksNotifyRoute
@@ -2642,8 +2359,6 @@ export interface RootRouteChildren {
   ApiPublicHooksStaffNotificationPushRoute: typeof ApiPublicHooksStaffNotificationPushRoute
   ApiPublicHooksStatusIncidentPushRoute: typeof ApiPublicHooksStatusIncidentPushRoute
   ApiPublicHooksSubscriptionExpiryRemindersRoute: typeof ApiPublicHooksSubscriptionExpiryRemindersRoute
-  ApiPublicHooksSyncBoroScoresRoute: typeof ApiPublicHooksSyncBoroScoresRoute
-  ApiPublicHooksSyncFantasyScoresRoute: typeof ApiPublicHooksSyncFantasyScoresRoute
   ApiPublicHooksSyncWcScoresRoute: typeof ApiPublicHooksSyncWcScoresRoute
   ApiPublicHooksUserNotificationPushRoute: typeof ApiPublicHooksUserNotificationPushRoute
   ApiPublicHooksWcPredictionRemindersRoute: typeof ApiPublicHooksWcPredictionRemindersRoute
@@ -2683,20 +2398,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/boro-fantasy': {
-      id: '/boro-fantasy'
-      path: '/boro-fantasy'
-      fullPath: '/boro-fantasy'
-      preLoaderRoute: typeof BoroFantasyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/boro-predictions': {
-      id: '/boro-predictions'
-      path: '/boro-predictions'
-      fullPath: '/boro-predictions'
-      preLoaderRoute: typeof BoroPredictionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/competition-winners': {
@@ -2767,20 +2468,6 @@ declare module '@tanstack/react-router' {
       path: '/mfa-challenge'
       fullPath: '/mfa-challenge'
       preLoaderRoute: typeof MfaChallengeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mfc-fantasy': {
-      id: '/mfc-fantasy'
-      path: '/mfc-fantasy'
-      fullPath: '/mfc-fantasy'
-      preLoaderRoute: typeof MfcFantasyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mfc-predictions': {
-      id: '/mfc-predictions'
-      path: '/mfc-predictions'
-      fullPath: '/mfc-predictions'
-      preLoaderRoute: typeof MfcPredictionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/packages': {
@@ -3014,13 +2701,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedApprovedAdminBlacklistRouteImport
       parentRoute: typeof AuthenticatedApprovedRoute
     }
-    '/_authenticated/_approved/admin-boro-team-sheet': {
-      id: '/_authenticated/_approved/admin-boro-team-sheet'
-      path: '/admin-boro-team-sheet'
-      fullPath: '/admin-boro-team-sheet'
-      preLoaderRoute: typeof AuthenticatedApprovedAdminBoroTeamSheetRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
     '/_authenticated/_approved/admin-business-hours': {
       id: '/_authenticated/_approved/admin-business-hours'
       path: '/admin-business-hours'
@@ -3054,34 +2734,6 @@ declare module '@tanstack/react-router' {
       path: '/admin-dns'
       fullPath: '/admin-dns'
       preLoaderRoute: typeof AuthenticatedApprovedAdminDnsRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/admin-fantasy-injuries': {
-      id: '/_authenticated/_approved/admin-fantasy-injuries'
-      path: '/admin-fantasy-injuries'
-      fullPath: '/admin-fantasy-injuries'
-      preLoaderRoute: typeof AuthenticatedApprovedAdminFantasyInjuriesRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/admin-fantasy-motm': {
-      id: '/_authenticated/_approved/admin-fantasy-motm'
-      path: '/admin-fantasy-motm'
-      fullPath: '/admin-fantasy-motm'
-      preLoaderRoute: typeof AuthenticatedApprovedAdminFantasyMotmRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/admin-fantasy-scoring': {
-      id: '/_authenticated/_approved/admin-fantasy-scoring'
-      path: '/admin-fantasy-scoring'
-      fullPath: '/admin-fantasy-scoring'
-      preLoaderRoute: typeof AuthenticatedApprovedAdminFantasyScoringRouteImport
-      parentRoute: typeof AuthenticatedApprovedRoute
-    }
-    '/_authenticated/_approved/admin-fantasy-squad-numbers': {
-      id: '/_authenticated/_approved/admin-fantasy-squad-numbers'
-      path: '/admin-fantasy-squad-numbers'
-      fullPath: '/admin-fantasy-squad-numbers'
-      preLoaderRoute: typeof AuthenticatedApprovedAdminFantasySquadNumbersRouteImport
       parentRoute: typeof AuthenticatedApprovedRoute
     }
     '/_authenticated/_approved/admin-hero-boxes': {
@@ -3756,55 +3408,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksBackupOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/boro-fetch-fixtures': {
-      id: '/api/public/hooks/boro-fetch-fixtures'
-      path: '/api/public/hooks/boro-fetch-fixtures'
-      fullPath: '/api/public/hooks/boro-fetch-fixtures'
-      preLoaderRoute: typeof ApiPublicHooksBoroFetchFixturesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/boro-match-demo': {
-      id: '/api/public/hooks/boro-match-demo'
-      path: '/api/public/hooks/boro-match-demo'
-      fullPath: '/api/public/hooks/boro-match-demo'
-      preLoaderRoute: typeof ApiPublicHooksBoroMatchDemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/boro-match-events': {
-      id: '/api/public/hooks/boro-match-events'
-      path: '/api/public/hooks/boro-match-events'
-      fullPath: '/api/public/hooks/boro-match-events'
-      preLoaderRoute: typeof ApiPublicHooksBoroMatchEventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/boro-match-thread': {
-      id: '/api/public/hooks/boro-match-thread'
-      path: '/api/public/hooks/boro-match-thread'
-      fullPath: '/api/public/hooks/boro-match-thread'
-      preLoaderRoute: typeof ApiPublicHooksBoroMatchThreadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/boro-prediction-reminders': {
-      id: '/api/public/hooks/boro-prediction-reminders'
-      path: '/api/public/hooks/boro-prediction-reminders'
-      fullPath: '/api/public/hooks/boro-prediction-reminders'
-      preLoaderRoute: typeof ApiPublicHooksBoroPredictionRemindersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/boro-predictor-invite': {
-      id: '/api/public/hooks/boro-predictor-invite'
-      path: '/api/public/hooks/boro-predictor-invite'
-      fullPath: '/api/public/hooks/boro-predictor-invite'
-      preLoaderRoute: typeof ApiPublicHooksBoroPredictorInviteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/boro-team-sheet': {
-      id: '/api/public/hooks/boro-team-sheet'
-      path: '/api/public/hooks/boro-team-sheet'
-      fullPath: '/api/public/hooks/boro-team-sheet'
-      preLoaderRoute: typeof ApiPublicHooksBoroTeamSheetRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/hooks/channel-check': {
       id: '/api/public/hooks/channel-check'
       path: '/api/public/hooks/channel-check'
@@ -3831,27 +3434,6 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/epg-import'
       fullPath: '/api/public/hooks/epg-import'
       preLoaderRoute: typeof ApiPublicHooksEpgImportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/fantasy-squad-reminders': {
-      id: '/api/public/hooks/fantasy-squad-reminders'
-      path: '/api/public/hooks/fantasy-squad-reminders'
-      fullPath: '/api/public/hooks/fantasy-squad-reminders'
-      preLoaderRoute: typeof ApiPublicHooksFantasySquadRemindersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/fantasy-squad-sync': {
-      id: '/api/public/hooks/fantasy-squad-sync'
-      path: '/api/public/hooks/fantasy-squad-sync'
-      fullPath: '/api/public/hooks/fantasy-squad-sync'
-      preLoaderRoute: typeof ApiPublicHooksFantasySquadSyncRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/final-lock-reminders': {
-      id: '/api/public/hooks/final-lock-reminders'
-      path: '/api/public/hooks/final-lock-reminders'
-      fullPath: '/api/public/hooks/final-lock-reminders'
-      preLoaderRoute: typeof ApiPublicHooksFinalLockRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/gocardless': {
@@ -3943,20 +3525,6 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/subscription-expiry-reminders'
       fullPath: '/api/public/hooks/subscription-expiry-reminders'
       preLoaderRoute: typeof ApiPublicHooksSubscriptionExpiryRemindersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-boro-scores': {
-      id: '/api/public/hooks/sync-boro-scores'
-      path: '/api/public/hooks/sync-boro-scores'
-      fullPath: '/api/public/hooks/sync-boro-scores'
-      preLoaderRoute: typeof ApiPublicHooksSyncBoroScoresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-fantasy-scores': {
-      id: '/api/public/hooks/sync-fantasy-scores'
-      path: '/api/public/hooks/sync-fantasy-scores'
-      fullPath: '/api/public/hooks/sync-fantasy-scores'
-      preLoaderRoute: typeof ApiPublicHooksSyncFantasyScoresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/sync-wc-scores': {
@@ -4102,16 +3670,11 @@ interface AuthenticatedApprovedRouteChildren {
   AuthenticatedApprovedAdminAutomatedMessagesRoute: typeof AuthenticatedApprovedAdminAutomatedMessagesRoute
   AuthenticatedApprovedAdminBankTransferRoute: typeof AuthenticatedApprovedAdminBankTransferRoute
   AuthenticatedApprovedAdminBlacklistRoute: typeof AuthenticatedApprovedAdminBlacklistRoute
-  AuthenticatedApprovedAdminBoroTeamSheetRoute: typeof AuthenticatedApprovedAdminBoroTeamSheetRoute
   AuthenticatedApprovedAdminBusinessHoursRoute: typeof AuthenticatedApprovedAdminBusinessHoursRoute
   AuthenticatedApprovedAdminCheckoutTemplatesRoute: typeof AuthenticatedApprovedAdminCheckoutTemplatesRoute
   AuthenticatedApprovedAdminCoverRequestsRoute: typeof AuthenticatedApprovedAdminCoverRequestsRoute
   AuthenticatedApprovedAdminCustomerConnectionsRoute: typeof AuthenticatedApprovedAdminCustomerConnectionsRoute
   AuthenticatedApprovedAdminDnsRoute: typeof AuthenticatedApprovedAdminDnsRoute
-  AuthenticatedApprovedAdminFantasyInjuriesRoute: typeof AuthenticatedApprovedAdminFantasyInjuriesRoute
-  AuthenticatedApprovedAdminFantasyMotmRoute: typeof AuthenticatedApprovedAdminFantasyMotmRoute
-  AuthenticatedApprovedAdminFantasyScoringRoute: typeof AuthenticatedApprovedAdminFantasyScoringRoute
-  AuthenticatedApprovedAdminFantasySquadNumbersRoute: typeof AuthenticatedApprovedAdminFantasySquadNumbersRoute
   AuthenticatedApprovedAdminHeroBoxesRoute: typeof AuthenticatedApprovedAdminHeroBoxesRoute
   AuthenticatedApprovedAdminIncomingTransfersRoute: typeof AuthenticatedApprovedAdminIncomingTransfersRoute
   AuthenticatedApprovedAdminJobsRoute: typeof AuthenticatedApprovedAdminJobsRoute
@@ -4193,8 +3756,6 @@ const AuthenticatedApprovedRouteChildren: AuthenticatedApprovedRouteChildren = {
     AuthenticatedApprovedAdminBankTransferRoute,
   AuthenticatedApprovedAdminBlacklistRoute:
     AuthenticatedApprovedAdminBlacklistRoute,
-  AuthenticatedApprovedAdminBoroTeamSheetRoute:
-    AuthenticatedApprovedAdminBoroTeamSheetRoute,
   AuthenticatedApprovedAdminBusinessHoursRoute:
     AuthenticatedApprovedAdminBusinessHoursRoute,
   AuthenticatedApprovedAdminCheckoutTemplatesRoute:
@@ -4204,14 +3765,6 @@ const AuthenticatedApprovedRouteChildren: AuthenticatedApprovedRouteChildren = {
   AuthenticatedApprovedAdminCustomerConnectionsRoute:
     AuthenticatedApprovedAdminCustomerConnectionsRoute,
   AuthenticatedApprovedAdminDnsRoute: AuthenticatedApprovedAdminDnsRoute,
-  AuthenticatedApprovedAdminFantasyInjuriesRoute:
-    AuthenticatedApprovedAdminFantasyInjuriesRoute,
-  AuthenticatedApprovedAdminFantasyMotmRoute:
-    AuthenticatedApprovedAdminFantasyMotmRoute,
-  AuthenticatedApprovedAdminFantasyScoringRoute:
-    AuthenticatedApprovedAdminFantasyScoringRoute,
-  AuthenticatedApprovedAdminFantasySquadNumbersRoute:
-    AuthenticatedApprovedAdminFantasySquadNumbersRoute,
   AuthenticatedApprovedAdminHeroBoxesRoute:
     AuthenticatedApprovedAdminHeroBoxesRoute,
   AuthenticatedApprovedAdminIncomingTransfersRoute:
@@ -4330,8 +3883,6 @@ const rootRouteChildren: RootRouteChildren = {
   CodeRoute: CodeRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
-  BoroFantasyRoute: BoroFantasyRoute,
-  BoroPredictionsRoute: BoroPredictionsRoute,
   CompetitionWinnersRoute: CompetitionWinnersRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
@@ -4342,8 +3893,6 @@ const rootRouteChildren: RootRouteChildren = {
   ManualAccountDemoRoute: ManualAccountDemoRoute,
   ManualCredentialsRoute: ManualCredentialsRoute,
   MfaChallengeRoute: MfaChallengeRoute,
-  MfcFantasyRoute: MfcFantasyRoute,
-  MfcPredictionsRoute: MfcPredictionsRoute,
   PackagesRoute: PackagesRoute,
   PredictionsRoute: PredictionsRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
@@ -4400,23 +3949,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicEmailImageNameRoute: ApiPublicEmailImageNameRoute,
   ApiPublicHooksBackupCredentialsRoute: ApiPublicHooksBackupCredentialsRoute,
   ApiPublicHooksBackupOrdersRoute: ApiPublicHooksBackupOrdersRoute,
-  ApiPublicHooksBoroFetchFixturesRoute: ApiPublicHooksBoroFetchFixturesRoute,
-  ApiPublicHooksBoroMatchDemoRoute: ApiPublicHooksBoroMatchDemoRoute,
-  ApiPublicHooksBoroMatchEventsRoute: ApiPublicHooksBoroMatchEventsRoute,
-  ApiPublicHooksBoroMatchThreadRoute: ApiPublicHooksBoroMatchThreadRoute,
-  ApiPublicHooksBoroPredictionRemindersRoute:
-    ApiPublicHooksBoroPredictionRemindersRoute,
-  ApiPublicHooksBoroPredictorInviteRoute:
-    ApiPublicHooksBoroPredictorInviteRoute,
-  ApiPublicHooksBoroTeamSheetRoute: ApiPublicHooksBoroTeamSheetRoute,
   ApiPublicHooksChannelCheckRoute: ApiPublicHooksChannelCheckRoute,
   ApiPublicHooksDeviceReleaseWatchRoute: ApiPublicHooksDeviceReleaseWatchRoute,
   ApiPublicHooksEpgDemandRoute: ApiPublicHooksEpgDemandRoute,
   ApiPublicHooksEpgImportRoute: ApiPublicHooksEpgImportRoute,
-  ApiPublicHooksFantasySquadRemindersRoute:
-    ApiPublicHooksFantasySquadRemindersRoute,
-  ApiPublicHooksFantasySquadSyncRoute: ApiPublicHooksFantasySquadSyncRoute,
-  ApiPublicHooksFinalLockRemindersRoute: ApiPublicHooksFinalLockRemindersRoute,
   ApiPublicHooksGocardlessRoute: ApiPublicHooksGocardlessRoute,
   ApiPublicHooksInboxMessagePushRoute: ApiPublicHooksInboxMessagePushRoute,
   ApiPublicHooksNotifyRoute: ApiPublicHooksNotifyRoute,
@@ -4434,8 +3970,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksStatusIncidentPushRoute: ApiPublicHooksStatusIncidentPushRoute,
   ApiPublicHooksSubscriptionExpiryRemindersRoute:
     ApiPublicHooksSubscriptionExpiryRemindersRoute,
-  ApiPublicHooksSyncBoroScoresRoute: ApiPublicHooksSyncBoroScoresRoute,
-  ApiPublicHooksSyncFantasyScoresRoute: ApiPublicHooksSyncFantasyScoresRoute,
   ApiPublicHooksSyncWcScoresRoute: ApiPublicHooksSyncWcScoresRoute,
   ApiPublicHooksUserNotificationPushRoute:
     ApiPublicHooksUserNotificationPushRoute,
