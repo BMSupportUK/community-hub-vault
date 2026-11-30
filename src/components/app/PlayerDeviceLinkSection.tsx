@@ -147,8 +147,8 @@ function ProfileDeviceLinkSection({ profileId, profileLoaded }: { profileId: str
         <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Link Device</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">Open BM Player to get your 6-digit linking code. Enter the app’s code below and press Link this device. Linked devices stay signed in.</p>
       </div>
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-primary/30 bg-background/55 p-6 shadow-2xl backdrop-blur-md">
+      <div className="mt-6 grid items-start gap-4 xl:grid-cols-3">
+        <form onSubmit={submit} className="min-w-0 space-y-5 rounded-2xl border border-primary/30 bg-background/55 p-6 shadow-2xl backdrop-blur-md">
           {target ? <div className="flex items-center justify-between rounded-md border border-primary/40 bg-primary/10 p-3 text-sm">
             <span>Sending to <strong>{target.name}</strong></span>
             <Button type="button" variant="link" size="sm" onClick={() => setTarget(null)}>Use a code instead</Button>
@@ -187,20 +187,15 @@ function ProfileDeviceLinkSection({ profileId, profileLoaded }: { profileId: str
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <p className="text-xs text-muted-foreground">Link once per device. Your saved account stays here; only the temporary login delivery is deleted after the app receives it.</p>
         </form>
-        <aside className="rounded-2xl border border-primary/30 bg-background/55 p-6 shadow-2xl backdrop-blur-md">
+        <aside className="min-w-0 rounded-2xl border border-primary/30 bg-background/55 p-6 shadow-2xl backdrop-blur-md">
           {/* Account number sits opposite the heading so it is readable at a glance. */}
-          <div className="flex flex-nowrap items-center justify-between gap-2">
-            <h2 className="min-w-0 truncate font-display font-semibold">My linked devices</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="min-w-0 font-display font-semibold">My linked devices</h2>
             {activeNumber ? <span className="inline-flex shrink-0 items-baseline gap-1.5 whitespace-nowrap rounded-full border border-primary/50 bg-primary/25 px-2.5 py-1 text-primary-foreground" title="BM Player account number">
               <span className="text-[9px] font-semibold uppercase tracking-wide text-primary-foreground/70">Account no.</span>
               <span className="font-mono text-base font-bold leading-none tracking-[0.1em]">{activeNumber}</span>
             </span> : null}
           </div>
-          {vpnFailed ? <p className="mt-3 text-sm text-destructive">Couldn't load VPN assignments. <Button variant="link" size="sm" onClick={() => void reloadVpn()}>Try again</Button></p>
-            : vpn && vpn.slots > 0 ? <div className="mt-3 space-y-1 text-sm">
-              <p className="flex items-center gap-2 font-semibold"><Shield className="size-4" />Purchased VPN · {vpn.slots} connection{vpn.slots === 1 ? "" : "s"}</p>
-              {vpn.connections.map(c => <p key={c.number} className="break-words text-muted-foreground"><span className="font-medium text-foreground">VPN connection {c.number}</span> · {c.deviceId ? `${c.name} · ${c.status === "on" ? "On" : c.status === "connecting" ? "Connecting" : "Off"}` : "Unassigned"}</p>)}
-            </div> : null}
           {visibleDevices.length ? <div className="mt-3 space-y-4">{groupDevicesByType(visibleDevices).map((group) => <div key={group.key}>
             <h3 data-device-group={group.key} className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {group.key === "computer" ? <Laptop className="size-3.5" /> : group.key === "phone" ? <Smartphone className="size-3.5" /> : <Tv className="size-3.5" />}
@@ -213,10 +208,6 @@ function ProfileDeviceLinkSection({ profileId, profileLoaded }: { profileId: str
             <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold">{isRooms && d.room_name ? <>{d.room_name} <span className="font-normal text-muted-foreground">· {readableName(d)}</span></> : readableName(d)}</div>
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className={`size-2 rounded-full ${isOn(d) ? "bg-success" : "bg-muted-foreground/50"}`} />{isOn(d) ? "On" : "Off"} · {platformLabel[d.platform] ?? d.platform}</div></div>
             </div>
-            {vpn?.slots ? <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className={vpnHolders.some(h => h.id === d.id) ? "text-primary" : "text-muted-foreground"}><Shield className="mr-1 inline size-3.5" />{vpnHolders.some(h => h.id === d.id) ? `VPN connection ${vpnHolders.find(h => h.id === d.id)?.connectionNumber} assigned here` : "No VPN assigned"}</span>
-              {!vpnHolders.some(h => h.id === d.id) && <Button size="sm" variant="outline" disabled={vpnBusy} onClick={() => setVpnTarget(d)}><Shield className="size-3.5" />Switch VPN here</Button>}
-            </div> : null}
             {isRooms && roomEdit?.id === d.id ? <form className="mt-3 space-y-2" onSubmit={(e) => { e.preventDefault(); void saveRoom(d, roomEdit.value); }}>
               <Label htmlFor={`room-${d.id}`} className="text-xs">Which room is this device in?</Label>
               <div className="flex gap-2"><Input id={`room-${d.id}`} maxLength={40} autoFocus value={roomEdit.value} placeholder="e.g. Living room" onChange={(e) => setRoomEdit({ id: d.id, value: e.target.value })} />
@@ -239,6 +230,26 @@ function ProfileDeviceLinkSection({ profileId, profileLoaded }: { profileId: str
               catch (e) { toast.error(e instanceof Error ? e.message : "Please try again."); }
             }}>I've moved / new broadband</Button>
           </div> : null}
+        </aside>
+        <aside aria-label="Linked device VPN" className="min-w-0 rounded-2xl border border-primary/30 bg-background/55 p-6 shadow-2xl backdrop-blur-md">
+          <h2 className="flex items-center gap-2 font-display font-semibold"><Shield className="size-4 shrink-0" />VPN</h2>
+          {vpnFailed ? <p role="alert" className="mt-3 text-sm text-destructive">Couldn't load VPN assignments. <Button variant="link" size="sm" onClick={() => void reloadVpn()}>Try again</Button></p>
+            : !vpn ? <p role="status" className="mt-3 text-sm text-muted-foreground">Loading VPN…</p>
+            : vpn.slots > 0 ? <>
+              <p className="mt-3 text-sm text-muted-foreground">{vpn.slots} purchased connection{vpn.slots === 1 ? "" : "s"}</p>
+              <ul className="mt-3 divide-y divide-border">
+                {vpn.connections.map(c => <li key={c.number} className="space-y-1 py-3 text-sm">
+                  <p className="font-semibold">VPN connection {c.number}</p>
+                  <p className="break-words text-muted-foreground">{c.deviceId ? c.name : "Unassigned"}</p>
+                  {c.deviceId && <p className={c.status === "on" ? "text-success" : "text-muted-foreground"}>{c.status === "on" ? "On" : c.status === "connecting" ? "Connecting" : "Off"}</p>}
+                </li>)}
+              </ul>
+              <h3 className="mt-4 text-sm font-semibold">Transfer to</h3>
+              <div className="mt-2 flex flex-col gap-2">
+                {visibleDevices.filter(d => !vpnHolders.some(h => h.id === d.id)).map(d => <Button key={d.id} variant="outline" disabled={vpnBusy} className="h-auto min-h-10 justify-start whitespace-normal text-left" onClick={() => setVpnTarget(d)}><Send className="size-4 shrink-0" /><span className="min-w-0 break-words">{d.room_name ? `${d.room_name} · ${readableName(d)}` : readableName(d)}</span></Button>)}
+                {!visibleDevices.some(d => !vpnHolders.some(h => h.id === d.id)) && <p className="text-sm text-muted-foreground">No other linked devices available.</p>}
+              </div>
+            </> : <p className="mt-3 text-sm text-muted-foreground">No purchased VPN connections.</p>}
         </aside>
       </div>
     </div>
