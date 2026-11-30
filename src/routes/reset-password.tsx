@@ -35,9 +35,16 @@ function ResetPasswordPage() {
   const [needsProfile, setNeedsProfile] = useState(false);
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [merged, setMerged] = useState(false);
   useEffect(() => {
     setRecovery(new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery");
-    supabase.auth.getUser().then(({ data }) => setNeedsProfile(!!data.user?.user_metadata?.needs_profile));
+    supabase.auth.getUser().then(({ data }) => {
+      setNeedsProfile(!!data.user?.user_metadata?.needs_profile);
+      if (!data.user) return;
+      // A sign-up matched to an existing manual customer explains why we ask.
+      supabase.from("password_change_required").select("reason").eq("user_id", data.user.id).maybeSingle()
+        .then(({ data: flag }) => setMerged(flag?.reason === "manual_merge"));
+    });
   }, []);
 
   const submit = async (e: React.FormEvent) => {
@@ -100,9 +107,11 @@ function ResetPasswordPage() {
             <span className="font-display font-bold text-lg">Support Community</span>
           </Link>
           <div className="bg-surface/80 backdrop-blur-sm border border-border rounded-2xl p-8 shadow-soft">
-            <h1 className="font-display text-2xl font-bold">Confirm your password</h1>
+            <h1 className="font-display text-2xl font-bold">{merged ? "Welcome back" : "Confirm your password"}</h1>
             <p className="text-sm text-muted-foreground mb-6">
-              {needsProfile
+              {merged
+                ? "We've found your existing BM Support account and moved your subscription, orders and app logins into it. Set the password you'll use to sign in from now on."
+                : needsProfile
                 ? "Choose your username, display name and password to finish setting up your account."
                 : forced
                 ? "Confirm your chosen password to continue. You can keep your existing password or choose a new one."

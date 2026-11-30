@@ -4964,6 +4964,32 @@ export type Database = {
         }
         Relationships: []
       }
+      manual_customer_merges: {
+        Row: {
+          manual_customer_id: string
+          merged_at: string
+          user_id: string
+        }
+        Insert: {
+          manual_customer_id: string
+          merged_at?: string
+          user_id: string
+        }
+        Update: {
+          manual_customer_id?: string
+          merged_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manual_customer_merges_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       manual_customer_names: {
         Row: {
           customer_id: string
@@ -5878,16 +5904,19 @@ export type Database = {
       password_change_required: {
         Row: {
           created_at: string
+          reason: string | null
           set_by: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
+          reason?: string | null
           set_by?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
+          reason?: string | null
           set_by?: string | null
           user_id?: string
         }
@@ -11516,6 +11545,7 @@ export type Database = {
           id: string
         }[]
       }
+      merge_manual_customer_into: { Args: { p_user: string }; Returns: number }
       mute_user: {
         Args: { _duration_seconds: number; _reason?: string; _user_id: string }
         Returns: string

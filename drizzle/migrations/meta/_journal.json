@@ -2920,6 +2920,13 @@
       "when": 1795973587786,
       "tag": "0416_staff_gate_screenshots",
       "breakpoints": true
+    },
+    {
+      "idx": 417,
+      "version": "7",
+      "when": 1796065982033,
+      "tag": "0417_merge_manual_customers_on_signup",
+      "breakpoints": true
     }
   ]
 }
