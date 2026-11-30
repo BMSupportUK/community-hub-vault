@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Fix My Account VPN device labels so Single shows only its assigned device.
 - [x] Added persistent numbered purchased VPN connections and independent Multi/Triple Room device assignment controls on website and Android/shared Windows-Mac code. Applied and verified live schema: all 3 VPN accounts numbered; privileged-only assignment. 46 focused tests pass, including real PostgreSQL-compatible 2/3-slot, stable-number, expiry, ownership and isolated-transfer checks; simulated desktop chooser/assignment checked at 1280×720 and 740×360. Website preview build OK; no installers rebuilt/released.
 - [ ] Verify numbered VPN assignments through the signed-in website and physical players; website blocked by required owner 2FA, Android tests blocked by absent Java/Android SDK, physical players unavailable.
 - [x] Remove VPN buying from the website guide; show in-player purchase advice only.
