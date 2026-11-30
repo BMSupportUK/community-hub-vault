@@ -174,6 +174,28 @@ export async function vpnHolders(userId: string): Promise<string[]> {
   return (data ?? []).map((r) => r.device_id as string);
 }
 
+/** Safe owner-wide assignment labels; never return provider credentials or configuration. */
+export async function vpnDeviceAssignments(userId: string) {
+  const [{ data: devices, error }, { data: accounts, error: accountError }, slots] = await Promise.all([
+    supabaseAdmin.from("player_devices").select("id, name, nickname, room_name, credential_id").eq("user_id", userId).not("credential_id", "is", null),
+    supabaseAdmin.from("vpn_accounts").select("device_id, enabled, status").eq("user_id", userId).not("device_id", "is", null),
+    vpnSlots(userId),
+  ]);
+  if (error || accountError) throw new Error("Couldn't load your VPN devices.");
+  return { slots, devices: (devices ?? []).map(d => {
+    const account = slots > 0 ? accounts?.find(a => a.device_id === d.id) : null;
+    return { id: d.id, name: d.room_name ? `${d.room_name} · ${d.nickname || d.name || "BM Player"}` : d.nickname || d.name || "BM Player", assigned: Boolean(account), status: account ? (account.enabled ? account.status : "off") : null };
+  }) };
+}
+
+/** The database moves one existing purchased connection atomically, keeping its expiry. */
+export async function vpnTransfer(userId: string, target: string, source?: string) {
+  const { data, error } = await supabaseAdmin.rpc("transfer_player_vpn", { p_owner: userId, p_target: target, ...(source ? { p_source: source } : {}) });
+  if (error) return { error: "Couldn't switch the VPN. Refresh your devices and try again." };
+  const result = data as { ok?: boolean; error?: string } | null;
+  return result?.ok ? { ok: true as const } : { error: result?.error ?? "Couldn't switch the VPN." };
+}
+
 /** VPN connections paid for on this account right now (one per VPN bought; admin/order VPNs count as 1). */
 export async function vpnSlots(userId: string): Promise<number> {
   const { data: subs } = await supabaseAdmin.from("vpn_subscriptions").select("credential_id, slots").eq("user_id", userId).eq("active", true);

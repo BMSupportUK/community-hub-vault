@@ -1476,8 +1476,8 @@ public class MainActivity extends Activity {
             vlp.leftMargin = (int) (10 * dd);
             acctRow.addView(vpnBtn, vlp);        } else {
             // Not bought yet: the VPN is bought only here in BM Player.
-            Button getVpn = headerPill("🔐 Get VPN", v -> buyVpn(this::showHome));
-            getVpn.setContentDescription("Get VPN, 2 pounds a month");
+            Button getVpn = headerPill(BoxVpn.elsewhere ? "🔐 Switch VPN" : "🔐 Get VPN", v -> buyVpn(this::showHome));
+            getVpn.setContentDescription(BoxVpn.elsewhere ? "Switch your purchased VPN to this device" : "Get VPN, 2 pounds a month");
             LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(-2, -2);
             vlp.leftMargin = (int) (10 * dd);
             acctRow.addView(getVpn, vlp);
@@ -3969,7 +3969,7 @@ public class MainActivity extends Activity {
     private void buyVpn(Runnable after) {
         android.app.UiModeManager um = (android.app.UiModeManager) getSystemService(UI_MODE_SERVICE);
         boolean tv = um != null && um.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
-        VpnBuyDialog.show(this, prefs.getString("token", ""), !tv, after);
+        VpnDeviceDialog.show(this, prefs.getString("token", ""), !tv, after);
     }
 
     private void vpnSettings() {

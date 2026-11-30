@@ -7,10 +7,20 @@ function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.cre
 // Same as the box: price and dates, a QR code to scan and pay on a phone, or open the pay page on this computer.
 function GetVpn({onReady,compact}){
  const [q,setQ]=useState(null),[link,setLink]=useState(''),[waiting,setWaiting]=useState(false),[err,setErr]=useState('');
- useEffect(()=>{bm.vpnQuote().then(setQ).catch(()=>setErr('Couldn\'t reach BM Support.'));},[]);
+ const [devices,setDevices]=useState(null),[moving,setMoving]=useState(false);
+ useEffect(()=>{bm.vpnCommand({command:'devices'}).then(d=>{setDevices(d);if(!d?.slots)return bm.vpnQuote().then(setQ);}).catch(()=>setErr('Couldn\'t reach BM Support.'));},[]);
  useEffect(()=>{if(!waiting)return;const t=setInterval(()=>{bm.vpnRefresh().then(s=>{if(s?.present){setWaiting(false);onReady(s);}}).catch(()=>{});},5000);return()=>clearInterval(t);},[waiting]);
  useEffect(()=>{if(q?.ok&&!link)start();},[q]);
  if(err)return <span className="muted" role="alert">{err}</span>;
+ if(devices?.slots){
+  const holders=devices.devices.filter(d=>d.assigned&&d.id!==devices.current);
+  async function move(source){setMoving(true);try{const s=await bm.vpnCommand({command:'transfer',...(source?{source_device_id:source}:{})});onReady(s);}catch(e){setErr(e?.message||'Could not switch the VPN.');}finally{setMoving(false);}}
+  return <><p className="muted">Your purchased VPN can be switched to this BM Player. The selected device loses its VPN assignment; your purchase and expiry stay the same.</p><div className="setting-actions">
+   {holders.map(d=><button key={d.id} disabled={moving} onClick={()=>move(d.id)}>Move from {d.name} ({d.status==='on'?'On':'Off'}) and switch on here</button>)}
+   {devices.slots>holders.length&&<button disabled={moving} onClick={()=>move()}>Use an unassigned VPN and switch on here</button>}
+   <button disabled={moving} onClick={()=>bm.vpnCommand({command:'devices'}).then(setDevices).catch(()=>{})}>Refresh devices</button>
+  </div>{moving&&<p role="status">Switching VPN…</p>}</>;
+ }
  if(!q)return <span className="muted">Checking price…</span>;
  if(!q.ok)return <span className="muted">{q.reason}</span>;
  const end=q.until?new Date(q.until).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/London'}):'';
@@ -22,7 +32,7 @@ function GetVpn({onReady,compact}){
 export function GetVpnPill({vpn,signedIn,onReady}){
  const [open,setOpen]=useState(false);
  if(!signedIn||vpn?.present)return null;
- return <><button className="pill vpn-get" onClick={()=>setOpen(true)}>🔐 Get VPN</button>{open&&<div className="modal-backdrop"><section className="modal vpn-buy" role="dialog" aria-modal="true" aria-label="Get VPN"><button className="close" aria-label="Close" onClick={()=>setOpen(false)}>×</button><h2>🔐 Get VPN</h2><div className="vpn-buy-body"><GetVpn onReady={s=>{setOpen(false);onReady(s);}}/></div></section></div>}</>;
+ return <><button className="pill vpn-get" onClick={()=>setOpen(true)}>{vpn?.offer==='elsewhere'?'🔐 Switch VPN':'🔐 Get VPN'}</button>{open&&<div className="modal-backdrop"><section className="modal vpn-buy" role="dialog" aria-modal="true" aria-label={vpn?.offer==='elsewhere'?'Switch VPN':'Get VPN'}><button className="close" aria-label="Close" onClick={()=>setOpen(false)}>×</button><h2>🔐 {vpn?.offer==='elsewhere'?'Switch VPN':'Get VPN'}</h2><div className="vpn-buy-body"><GetVpn onReady={s=>{setOpen(false);onReady(s);}}/></div></section></div>}</>;
 }
 export function VpnSetting({vpn,onLocation,onCommand,onReady=()=>{}}){return <div className="setting"><h3>VPN</h3>{!vpn?.present&&<GetVpn onReady={onReady}/>}{vpn?.present&&<span className="muted">{vpn.server||'Choose a location'}</span>}{vpn?.present&&<><span className={'vpn-indicator '+vpn.status}>● {vpn.status==='on'?'Connected':vpn.status==='connecting'?'Connecting…':vpn.status==='failed'?'Connection lost':'Off'}</span><div className="setting-actions"><button onClick={()=>onCommand({command:vpn.status==='off'?'on':'off'})}>{vpn.status==='off'?'Switch on':'Switch off'}</button><button onClick={onLocation}>🌐 Location</button></div></>}</div>;}
 export function VpnLocations({bm,vpn,onClose,onCommand}){

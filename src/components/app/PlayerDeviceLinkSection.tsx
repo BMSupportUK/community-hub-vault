@@ -6,13 +6,15 @@ import { devicesForPlayerLogin, manualPlayerLogin, selectedPlayerLogin, type Sav
 import { usePlayerDevices, type PlayerDevice } from "@/hooks/use-player-devices";
 import { useCustomerNumber, useLoginPlayerNumbers } from "@/components/app/CustomerNumber";
 import { useServerFn } from "@tanstack/react-start";
-import { Laptop, Loader2, Send, Smartphone, Trash2, Tv } from "lucide-react";
+import { Laptop, Loader2, Send, Shield, Smartphone, Trash2, Tv } from "lucide-react";
 import { deviceGroupKey, groupDevicesByType } from "@/lib/device-groups";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { vpnShopDevices, vpnShopMove } from "@/lib/vpn-shop.functions";
 import { notMePlayerDevice, requestPlayerHomeMove, sendLoginToDevice, sendLoginWithCode } from "@/lib/player.functions";
 
 const platformLabel: Record<string, string> = { android: "Android TV", firetv: "Fire TV", phone: "Android phone", windows: "Windows PC", mac: "Mac", web: "iPhone / iPad browser" };
@@ -40,6 +42,30 @@ function ProfileDeviceLinkSection({ profileId, profileLoaded }: { profileId: str
   const { devices, reload } = usePlayerDevices();
   const { user } = useAuth();
   const ownerId = user?.id;
+  const getVpnDevices = useServerFn(vpnShopDevices);
+  const moveVpn = useServerFn(vpnShopMove);
+  const { data: vpn, refetch: reloadVpn, isError: vpnFailed } = useQuery({
+    queryKey: ["linked-vpn-devices", ownerId, profileId],
+    enabled: Boolean(ownerId) && profileLoaded,
+    queryFn: () => getVpnDevices(),
+    refetchInterval: 15000,
+    gcTime: 0,
+  });
+  const [vpnTarget, setVpnTarget] = useState<PlayerDevice | null>(null);
+  const [vpnBusy, setVpnBusy] = useState(false);
+  const vpnHolders = vpn?.devices.filter(d => d.assigned) ?? [];
+  async function transferVpn(source?: string) {
+    if (!vpnTarget) return;
+    setVpnBusy(true);
+    try {
+      const result = await moveVpn({ data: { deviceId: vpnTarget.id, action: "switch", ...(source ? { sourceDeviceId: source } : {}) } });
+      if ("error" in result) throw new Error(result.error);
+      await reloadVpn();
+      toast.success(`VPN assigned to ${readableName(vpnTarget)}. Switch it on in that BM Player.`);
+      setVpnTarget(null);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't switch the VPN."); }
+    finally { setVpnBusy(false); }
+  }
   const customerNumber = useCustomerNumber(ownerId);
   const loginNumbers = useLoginPlayerNumbers(ownerId);
   const { data: accounts = [], isPending: loadingAccounts, isError: accountsFailed, refetch } = useQuery({
@@ -170,6 +196,12 @@ function ProfileDeviceLinkSection({ profileId, profileLoaded }: { profileId: str
               <span className="font-mono text-base font-bold leading-none tracking-[0.1em]">{activeNumber}</span>
             </span> : null}
           </div>
+          {vpnFailed ? <p className="mt-3 text-sm text-destructive">Couldn't load VPN assignments. <Button variant="link" size="sm" onClick={() => void reloadVpn()}>Try again</Button></p>
+            : vpn && vpn.slots > 0 ? <div className="mt-3 space-y-1 text-sm">
+              <p className="flex items-center gap-2 font-semibold"><Shield className="size-4" />Purchased VPN · {vpn.slots} connection{vpn.slots === 1 ? "" : "s"}</p>
+              {vpnHolders.map(d => <p key={d.id} className="break-words text-muted-foreground">Assigned to {d.name} · {d.status === "on" ? "On" : d.status === "connecting" ? "Connecting" : "Off"}</p>)}
+              {!vpnHolders.length && <p className="text-muted-foreground">Not assigned to a device.</p>}
+            </div> : null}
           {visibleDevices.length ? <div className="mt-3 space-y-4">{groupDevicesByType(visibleDevices).map((group) => <div key={group.key}>
             <h3 data-device-group={group.key} className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {group.key === "computer" ? <Laptop className="size-3.5" /> : group.key === "phone" ? <Smartphone className="size-3.5" /> : <Tv className="size-3.5" />}
@@ -182,6 +214,10 @@ function ProfileDeviceLinkSection({ profileId, profileLoaded }: { profileId: str
             <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold">{isRooms && d.room_name ? <>{d.room_name} <span className="font-normal text-muted-foreground">· {readableName(d)}</span></> : readableName(d)}</div>
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className={`size-2 rounded-full ${isOn(d) ? "bg-success" : "bg-muted-foreground/50"}`} />{isOn(d) ? "On" : "Off"} · {platformLabel[d.platform] ?? d.platform}</div></div>
             </div>
+            {vpn?.slots ? <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className={vpnHolders.some(h => h.id === d.id) ? "text-primary" : "text-muted-foreground"}><Shield className="mr-1 inline size-3.5" />{vpnHolders.some(h => h.id === d.id) ? "VPN assigned here" : "No VPN assigned"}</span>
+              {!vpnHolders.some(h => h.id === d.id) && <Button size="sm" variant="outline" disabled={vpnBusy} onClick={() => setVpnTarget(d)}><Shield className="size-3.5" />Switch VPN here</Button>}
+            </div> : null}
             {isRooms && roomEdit?.id === d.id ? <form className="mt-3 space-y-2" onSubmit={(e) => { e.preventDefault(); void saveRoom(d, roomEdit.value); }}>
               <Label htmlFor={`room-${d.id}`} className="text-xs">Which room is this device in?</Label>
               <div className="flex gap-2"><Input id={`room-${d.id}`} maxLength={40} autoFocus value={roomEdit.value} placeholder="e.g. Living room" onChange={(e) => setRoomEdit({ id: d.id, value: e.target.value })} />
@@ -200,12 +236,23 @@ function ProfileDeviceLinkSection({ profileId, profileLoaded }: { profileId: str
           {isRooms && visibleDevices.length ? <div className="mt-4 rounded-xl border border-border bg-background/50 p-3 text-xs text-muted-foreground">
             <p>Multi Room and Triple Room work in one home plus one phone. Only one device can watch away from home at a time, and nothing at home plays while it does.</p>
             <Button size="sm" variant="outline" className="mt-2" disabled={busy} onClick={async () => {
-              try { const r = await moveFn({ data: { login: activeAccount!.app_login_name } }); toast.success(r.already ? "Your move request is already with BM Support." : "Sent. BM Support will approve your new home."); }
+              try { if (!activeAccount) return; const r = await moveFn({ data: { login: activeAccount.app_login_name } }); toast.success(r.already ? "Your move request is already with BM Support." : "Sent. BM Support will approve your new home."); }
               catch (e) { toast.error(e instanceof Error ? e.message : "Please try again."); }
             }}>I've moved / new broadband</Button>
           </div> : null}
         </aside>
       </div>
     </div>
+    <Dialog open={Boolean(vpnTarget)} onOpenChange={open => { if (!open && !vpnBusy) setVpnTarget(null); }}>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Switch VPN to {vpnTarget ? readableName(vpnTarget) : "this device"}?</DialogTitle>
+          <DialogDescription>The selected VPN is removed from its current device. Your purchase and expiry stay the same. Turn it on in the destination BM Player.</DialogDescription></DialogHeader>
+        <div className="flex flex-col gap-2">
+          {vpn && vpn.slots > vpnHolders.length && <Button disabled={vpnBusy} onClick={() => void transferVpn()}>Use an unassigned VPN</Button>}
+          {vpnHolders.map(d => <Button key={d.id} variant="outline" disabled={vpnBusy} className="h-auto min-h-10 whitespace-normal" onClick={() => void transferVpn(d.id)}><Shield className="size-4 shrink-0" />Move from {d.name}</Button>)}
+          {vpnBusy && <p role="status" className="text-sm text-muted-foreground">Switching VPN…</p>}
+        </div>
+      </DialogContent>
+    </Dialog>
   </section>;
 }

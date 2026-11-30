@@ -2927,6 +2927,13 @@
       "when": 1796065982033,
       "tag": "0417_merge_manual_customers_on_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 418,
+      "version": "7",
+      "when": 1796069217845,
+      "tag": "0418_atomic_vpn_device_transfer",
+      "breakpoints": true
     }
   ]
 }

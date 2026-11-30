@@ -32,3 +32,28 @@ test('a lost handshake removes green state and blocks direct fallback',async()=>
  let connected=true,blocked=0;const vpn=createVpn({site:async r=>r.action==='vpn'?{vpn:{enabled:true,config:'[Interface]'}}:{ok:true},native:{connect:async()=>{},connected:async()=>connected,disconnect:async()=>{blocked++;}}});
  await vpn.sync();connected=false;assert.equal((await vpn.health()).status,'failed');assert.equal(blocked,1);
 });
+test('VPN assigned on another device exposes switching rather than a new purchase',async()=>{
+ const vpn=createVpn({site:async()=>({vpn:null,offer:'elsewhere'}),native:{disconnect:async()=>{}}});
+ assert.equal((await vpn.sync()).offer,'elsewhere');assert.equal(vpn.snapshot().present,false);
+});
+test('device chooser passes only safe labels and no credentials to the renderer',async()=>{
+ const calls=[];const vpn=createVpn({site:async r=>{calls.push(r);return {current:'here',slots:1,devices:[{id:'source',name:'Living room',assigned:true,status:'on',config:'PRIVATE',password:'PRIVATE'}]};}});
+ const result=await vpn.command({command:'devices'});assert.deepEqual(calls,[{action:'vpn_devices'}]);
+ assert.equal(result.devices[0].name,'Living room');assert.ok(!JSON.stringify(result).includes('PRIVATE'));
+});
+test('switching to this player moves the selected connection then explicitly turns it on',async()=>{
+ const calls=[];const source='11111111-1111-4111-8111-111111111111';
+ const vpn=createVpn({site:async r=>{calls.push(r);return r.action==='vpn'?{vpn:{enabled:true,config:'[Interface]',server:'London'}}:{ok:true};},native:{connect:async()=>{},connected:async()=>true,disconnect:async()=>{}}});
+ assert.equal((await vpn.command({command:'transfer',source_device_id:source})).status,'on');
+ assert.deepEqual(calls.slice(0,2),[{action:'vpn_transfer',source_device_id:source},{action:'vpn_command',command:'on'}]);
+ assert.ok(!calls.some(r=>r.action==='vpn_buy'));
+});
+test('foreign-device transfer rejection never enables a VPN or charges for another',async()=>{
+ const calls=[];const vpn=createVpn({site:async r=>{calls.push(r);return {error:'That source device is not linked to your account.'};},native:{}});
+ await assert.rejects(vpn.command({command:'transfer',source_device_id:'11111111-1111-4111-8111-111111111111'}),/not linked/);
+ assert.deepEqual(calls.map(r=>r.action),['vpn_transfer']);
+});
+test('a malformed source never reaches the website',async()=>{
+ let calls=0;const vpn=createVpn({site:async()=>{calls++;},native:{}});
+ await assert.rejects(vpn.command({command:'transfer',source_device_id:'other;private'}),/Choose a linked/);assert.equal(calls,0);
+});

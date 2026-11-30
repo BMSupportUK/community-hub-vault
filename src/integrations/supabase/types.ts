@@ -12149,6 +12149,10 @@ export type Database = {
       }
       ticket_screen_share_state: { Args: { _ticket_id: string }; Returns: Json }
       touch_tv_session: { Args: { _id: string }; Returns: undefined }
+      transfer_player_vpn: {
+        Args: { p_owner: string; p_source?: string; p_target: string }
+        Returns: Json
+      }
       unmute_user: { Args: { _user_id: string }; Returns: boolean }
       upsert_my_signup_vpn: {
         Args: {

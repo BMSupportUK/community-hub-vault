@@ -25,6 +25,7 @@ final class BoxVpn {
 
     /** Last website answer, so the home screen knows whether to show the VPN icons. */
     static volatile boolean present, enabled;
+    static volatile boolean elsewhere;
     static volatile String server = "";
     /** Every app start begins with the VPN off: the customer switches it on themselves. */
     private static volatile boolean freshStart = true;
@@ -91,6 +92,7 @@ final class BoxVpn {
         try {
             JSONObject r = new JSONObject(Net.postJson(Net.SITE + "/api/public/player", new JSONObject().put("action", "vpn").put("device_token", token).toString()));
             JSONObject v = r.optJSONObject("vpn");
+            elsewhere = "elsewhere".equals(r.optString("offer"));
             String config = v == null ? null : v.optString("config", "");
             present = v != null; enabled = v != null && v.optBoolean("enabled"); server = v == null ? "" : v.optString("server", "");
             boolean first = freshStart; freshStart = false;
@@ -153,7 +155,7 @@ final class BoxVpn {
     }
 
     static boolean on() { return applied != null; }
-    static void revoke(Context c) { userOff = true; enabled = false; present = false; pending = null; server = ""; down(c); }
+    static void revoke(Context c) { userOff = true; enabled = false; present = false; elsewhere = false; pending = null; server = ""; down(c); }
 
     /** Small "● VPN" pill in the bottom-left corner of every BM Player screen: green on, amber connecting, red off. */
     static void badge(Activity a) {

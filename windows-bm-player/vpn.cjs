@@ -9,8 +9,8 @@ function createVpn({site,native,changed=()=>{},pinger=null}){
  async function stop(block=false){if(native){if(!block&&native.off)await native.off();else await native.disconnect();}emit({status:'off'});}
  async function sync(){
   const r=await site({action:'vpn'}),v=r?.vpn;
-  if(!v){await stop();return emit({present:false,server:'',until:null});}
-  emit({present:true,server:String(v.server||'').slice(0,120),until:v.until||null});
+  if(!v){await stop();return emit({present:false,offer:r?.offer||'',server:'',until:null});}
+  emit({present:true,offer:'',server:String(v.server||'').slice(0,120),until:v.until||null});
   if(!v.enabled){await stop();return snapshot();}
   if(!native)return emit({status:'unavailable'});
   emit({status:'connecting'});
@@ -37,6 +37,20 @@ function createVpn({site,native,changed=()=>{},pinger=null}){
   servers:async()=>{const r=await site({action:'vpn_servers'});const raw=(r.servers||[]).filter(s=>Number.isInteger(s.id)&&s.id>0);const pings=pinger?await pinger(raw).catch(()=>({})):{};return sortServers(raw.map(s=>({id:s.id,city:String(s.city||'').slice(0,80),country:String(s.country||'').slice(0,2),group:Number(s.group)||0,ping:Number(pings[s.id])>0?Math.round(pings[s.id]):0,traffic:typeof s.traffic==='number'&&Number.isFinite(s.traffic)&&s.traffic>=0?s.traffic:null,traffic_bar:Math.max(0,Math.min(100,Number(s.traffic_bar)||0))})));},
   command:value=>serial(async()=>{
    const command=value?.command,id=value?.server_id;
+   if(command==='devices'){
+    const r=await site({action:'vpn_devices'});if(r?.error)throw new Error(r.error);
+    return {current:String(r?.current||''),slots:Number(r?.slots)||0,devices:(r?.devices||[]).map(d=>({id:String(d.id),name:String(d.name||'BM Player').slice(0,160),assigned:d.assigned===true,status:String(d.status||'off')}))};
+   }
+   if(command==='transfer'){
+    const source=value?.source_device_id;
+    if(source!==undefined&&!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(source))throw new Error('Choose a linked device.');
+    if(!native)throw new Error('Built-in VPN is not available in this desktop release yet.');
+    const r=await site({action:'vpn_transfer',...(source?{source_device_id:source}:{})});
+    if(!r?.ok)throw new Error(String(r?.error||'Could not switch the VPN.'));
+    const on=await site({action:'vpn_command',command:'on'});
+    if(!on?.ok)throw new Error('VPN moved here. Press Switch on to connect.');
+    return sync();
+   }
    if(!['on','off','best'].includes(command)&&!(command==='server'&&Number.isInteger(id)&&id>0))throw new Error('Choose a VPN location.');
    if(!native)throw new Error('Built-in VPN is not available in this desktop release yet.');
    // Off and server changes must remain possible even when the old tunnel is broken.

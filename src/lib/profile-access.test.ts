@@ -14,6 +14,12 @@ test("customer scope permits its own portal and password-gated profile return", 
 test("unregistered actions fail closed", () => {
   expect(customerActionAllowed("newPrivilegedAction")).toBe(false);
 });
+test("customers can view and move their VPN but cannot start website VPN purchases", () => {
+  expect(customerActionAllowed("vpnShopDevices")).toBe(true);
+  expect(customerActionAllowed("vpnShopMove")).toBe(true);
+  expect(customerActionAllowed("vpnShopServers")).toBe(true);
+  expect(customerActionAllowed("vpnShopStart")).toBe(false);
+});
 test("staff return requires a successful password for the same owner", () => {
   expect(staffPasswordReturnAllowed("owner", "owner", null, false, "aal1")).toBe(true);
   expect(staffPasswordReturnAllowed("owner", "owner", new Error("Wrong password"), false, "aal1")).toBe(false);

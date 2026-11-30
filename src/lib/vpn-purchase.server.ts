@@ -38,7 +38,7 @@ export async function vpnQuote(device: Device, nowMs = Date.now()): Promise<VpnQ
     const v = vpnRoomVerdict({ here: held.includes(device.id), held: held.length, slots, rooms });
     if (v === "here") return { ok: false, reason: `You already have the VPN on this device until ${until}. Switch it on from the home screen.` };
     if (v === "spare") return { ok: false, reason: `You have a spare VPN on your account until ${until}. Switch it on from this device's home screen.` };
-    if (v === "full") return { ok: false, reason: `Each VPN works on 1 device at a time, and all ${slots} of yours are in use${rooms > 1 ? ` (your package allows ${rooms})` : ""}. To use one here, go to bmsupport.uk › Shop › VPN, remove it from another device and add it to this one.` };
+    if (v === "full") return { ok: false, reason: `Each VPN works on 1 device at a time, and all ${slots} of yours are assigned${rooms > 1 ? ` (your package allows ${rooms})` : ""}. Select Switch VPN in BM Player, or move it on bmsupport.uk › Link Device.` };
     // Multi/Triple Room: room for another VPN, priced the same way to the same end date.
   }
   const q = vpnProRata(cred?.expiry_at as string | null, nowMs);
