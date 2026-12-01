@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
     private static final String HOME = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
             + "<style>body{background:#121826;color:#f4f6fb;font-family:sans-serif;text-align:center;padding:12vh 24px}"
             + "h1{font-size:34px;margin:0 0 8px}p{color:#b8c0d4;font-size:18px;max-width:560px;margin:8px auto}</style></head>"
-            + "<body><h1>BM Browser</h1><p>Type a web address or a file link in the bar above and press Go.</p>"
+            + "<body><h1>BM Browser</h1><p>Type a web address or a file link in the address bar and press Go.</p>"
             + "<p>Links to files are downloaded; app files can then be installed on this device after you confirm.</p></body></html>";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -119,7 +119,23 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(0, dp(44), 1f); alp.setMargins(dp(6), 0, dp(6), 0);
         address.setLayoutParams(alp);
         Button go = pill("Go"), files = pill("Files"), more = pill("\u22EE");
-        for (View v : new View[]{back, forward, refresh, address, go, files, more}) bar.addView(v);
+        boolean narrow = getResources().getConfiguration().screenWidthDp < 600;
+        if (narrow) {
+            // Phones: address on its own full-width row, buttons underneath, so the bar never squashes.
+            bar.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout top = new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout bottom = new LinearLayout(this); bottom.setGravity(Gravity.CENTER_VERTICAL); bottom.setPadding(0, dp(6), 0, 0);
+            alp.setMargins(0, 0, dp(6), 0);
+            top.addView(address); top.addView(go);
+            for (View v : new View[]{back, forward, refresh, files, more}) {
+                v.setLayoutParams(new LinearLayout.LayoutParams(0, dp(44), 1f));
+                ((LinearLayout.LayoutParams) v.getLayoutParams()).setMargins(dp(3), 0, dp(3), 0);
+                bottom.addView(v);
+            }
+            bar.addView(top, new LinearLayout.LayoutParams(-1, -2)); bar.addView(bottom, new LinearLayout.LayoutParams(-1, -2));
+        } else {
+            for (View v : new View[]{back, forward, refresh, address, go, files, more}) bar.addView(v);
+        }
         root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
 
         pageProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -176,7 +192,34 @@ public class MainActivity extends Activity {
             return false;
         });
 
-        setContentView(root);
+        // Android 15+ draws apps under the status bar; keep the bar and page clear of it.
+        root.setOnApplyWindowInsetsListener((v, in) -> {
+            int t = in.getSystemWindowInsetTop(), bt = in.getSystemWindowInsetBottom();
+            v.setPadding(in.getSystemWindowInsetLeft(), t, in.getSystemWindowInsetRight(), bt);
+            return in.consumeSystemWindowInsets();
+        });
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        frame.setBackgroundColor(BG);
+        frame.addView(root, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        if (b == null) {
+            // Opening picture, shown briefly when the app starts.
+            LinearLayout splash = new LinearLayout(this);
+            splash.setOrientation(LinearLayout.VERTICAL); splash.setGravity(Gravity.CENTER); splash.setBackgroundColor(BG);
+            android.widget.ImageView logo = new android.widget.ImageView(this);
+            logo.setImageResource(R.drawable.splash_logo);
+            splash.addView(logo, new LinearLayout.LayoutParams(dp(160), dp(160)));
+            TextView name = new TextView(this); name.setText("BM Browser"); name.setTextColor(FG); name.setTextSize(28);
+            name.setGravity(Gravity.CENTER); name.setPadding(0, dp(16), 0, dp(4));
+            TextView tag = new TextView(this); tag.setText("Browse the web. Download files."); tag.setTextColor(MUTED); tag.setTextSize(16);
+            tag.setGravity(Gravity.CENTER);
+            splash.addView(name); splash.addView(tag);
+            splash.setClickable(true);
+            frame.addView(splash, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            ui.postDelayed(() -> splash.animate().alpha(0f).setDuration(350).withEndAction(() -> {
+                frame.removeView(splash); address.requestFocus();
+            }).start(), 1600);
+        }
+        setContentView(frame);
         IntentFilter f = new IntentFilter(ACTION);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED); else registerReceiver(receiver, f);
         pendingInstall = b == null ? null : b.getString("pending_install");
