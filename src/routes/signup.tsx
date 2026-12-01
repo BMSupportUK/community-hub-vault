@@ -76,28 +76,6 @@ function IntentChoice({
           </span>
         </span>
       </label>
-      <label
-        className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-          intent === "fan-zone"
-            ? "border-primary bg-primary/10"
-            : "border-border hover:border-primary/40 hover:bg-muted/30"
-        }`}
-      >
-        <input
-          type="radio"
-          name="intent"
-          value="fan-zone"
-          checked={intent === "fan-zone"}
-          onChange={() => setIntent("fan-zone")}
-          className="mt-0.5 accent-primary"
-        />
-        <span className="text-sm">
-          <span className="block font-semibold">Boro Fan Zone (Middlesbrough F.C. Forum)</span>
-          <span className="block text-xs text-muted-foreground">
-            Match-day banter, transfer talk and the forum.
-          </span>
-        </span>
-      </label>
     </fieldset>
   );
 }
