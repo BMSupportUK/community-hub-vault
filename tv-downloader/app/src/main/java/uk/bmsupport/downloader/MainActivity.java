@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
     private static final int BG = Color.rgb(18, 24, 38), BAR = Color.rgb(29, 37, 56), FG = Color.rgb(244, 246, 251),
             MUTED = Color.rgb(184, 192, 212), ACCENT = Color.rgb(226, 59, 74);
     private static final String HOME = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            + "<style>body{background:#121826;color:#f4f6fb;font-family:sans-serif;text-align:center;padding:12vh 24px}"
+            + "<style>body{background:transparent;color:#f4f6fb;font-family:sans-serif;text-align:center;padding:12vh 24px}"
             + "h1{font-size:34px;margin:0 0 8px}p{color:#b8c0d4;font-size:18px;max-width:560px;margin:8px auto}</style></head>"
             + "<body><h1>BM Browser</h1><p>Type a web address or a file link in the address bar and press Go.</p>"
             + "<p>Links to files are downloaded; app files can then be installed on this device after you confirm.</p></body></html>";
@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(BG);
+        root.setOrientation(LinearLayout.VERTICAL);
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL); bar.setBackgroundColor(BAR); bar.setGravity(Gravity.CENTER_VERTICAL);
@@ -156,7 +156,12 @@ public class MainActivity extends Activity {
                 }
                 return true; // other schemes (intent:, file:) are never opened
             }
-            @Override public void onPageStarted(WebView v, String url, Bitmap f) { if (url != null && url.startsWith("http")) address.setText(url); updateNav(); }
+            @Override public void onPageStarted(WebView v, String url, Bitmap f) {
+                // Home page shows the background picture; real websites get a normal white page behind them.
+                boolean site = url != null && url.startsWith("http");
+                v.setBackgroundColor(site ? Color.WHITE : Color.TRANSPARENT);
+                if (site) address.setText(url); updateNav();
+            }
             @Override public void onPageFinished(WebView v, String url) { updateNav(); }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -199,12 +204,12 @@ public class MainActivity extends Activity {
             return in.consumeSystemWindowInsets();
         });
         android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
-        frame.setBackgroundColor(BG);
+        frame.setBackgroundResource(R.drawable.bm_background);
         frame.addView(root, new android.widget.FrameLayout.LayoutParams(-1, -1));
         if (b == null) {
             // Opening picture, shown briefly when the app starts.
             LinearLayout splash = new LinearLayout(this);
-            splash.setOrientation(LinearLayout.VERTICAL); splash.setGravity(Gravity.CENTER); splash.setBackgroundColor(BG);
+            splash.setOrientation(LinearLayout.VERTICAL); splash.setGravity(Gravity.CENTER); splash.setBackgroundResource(R.drawable.bm_background);
             android.widget.ImageView logo = new android.widget.ImageView(this);
             logo.setImageResource(R.drawable.splash_logo);
             splash.addView(logo, new LinearLayout.LayoutParams(dp(160), dp(160)));
@@ -240,7 +245,7 @@ public class MainActivity extends Activity {
 
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 
-    private void loadHome() { web.loadDataWithBaseURL(null, HOME, "text/html", "utf-8", null); address.setText(""); }
+    private void loadHome() { web.setBackgroundColor(Color.TRANSPARENT); web.loadDataWithBaseURL(null, HOME, "text/html", "utf-8", null); address.setText(""); }
 
     private void updateNav() { back.setAlpha(web.canGoBack() ? 1f : 0.4f); forward.setAlpha(web.canGoForward() ? 1f : 0.4f); }
 
