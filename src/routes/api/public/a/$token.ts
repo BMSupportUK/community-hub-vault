@@ -117,12 +117,19 @@ export const Route = createFileRoute("/api/public/a/$token")({
         // Always hand the device a real .apk filename — otherwise browsers and
         // the Downloader app save it as a .zip.
         if (!/\.apk$/i.test(name)) name = `${name.replace(/\.[^.]*$/, "")}.apk`;
-        return new Response(file.stream().pipeThrough(progress), {
+        // Fire TV download managers (Downloader's built-in browser) abort a
+        // file with no size, so send an exact Content-Length.
+        const FLS = (globalThis as { FixedLengthStream?: new (n: number) => TransformStream<Uint8Array, Uint8Array> }).FixedLengthStream;
+        const body = totalBytes && FLS
+          ? file.stream().pipeThrough(progress).pipeThrough(new FLS(totalBytes))
+          : file.stream().pipeThrough(progress);
+        return new Response(body, {
           status: 200,
           headers: {
             "Content-Type": "application/vnd.android.package-archive",
             "Content-Disposition": `attachment; filename="${name}"`,
             "Cache-Control": "no-store",
+            ...(totalBytes ? { "Content-Length": String(totalBytes) } : {}),
           },
         });
       },
