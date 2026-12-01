@@ -1,22 +1,27 @@
 package uk.bmsupport.downloader;
 
-import java.net.URLEncoder;
 import java.util.Locale;
 
-/** Turns what was typed in the address bar into a URL, and decides whether a URL is a file to download. */
+/** Turns a typed file link into a URL and names the downloaded file. */
 final class Address {
-    static final String SEARCH = "https://duckduckgo.com/?q=";
     private Address() {}
 
+    /** A typed link as a URL, or null when it is not a web link (words are never searched: this app opens no pages). */
     static String resolve(String typed) {
         String t = typed == null ? "" : typed.trim();
-        if (t.isEmpty()) return null;
+        if (t.isEmpty() || t.contains(" ")) return null;
         String low = t.toLowerCase(Locale.ROOT);
         if (low.startsWith("http://") || low.startsWith("https://")) return t;
-        boolean looksLikeHost = !t.contains(" ") && (t.matches("^[^/]+\\.[A-Za-z]{2,}(:\\d+)?(/.*)?$")
-                || t.matches("^\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?(/.*)?$"));
-        if (looksLikeHost) return "https://" + t;
-        try { return SEARCH + URLEncoder.encode(t, "UTF-8"); } catch (Exception e) { return SEARCH + t; }
+        boolean looksLikeHost = t.matches("^[^/]+\\.[A-Za-z]{2,}(:\\d+)?(/.*)?$")
+                || t.matches("^\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?(/.*)?$");
+        return looksLikeHost ? "https://" + t : null;
+    }
+
+    /** Web pages are refused: only files are saved. */
+    static boolean isWebPage(String mime) {
+        if (mime == null) return false;
+        String m = mime.toLowerCase(Locale.ROOT);
+        return m.startsWith("text/html") || m.startsWith("application/xhtml");
     }
 
     /** True for links that are clearly files (apps, archives, documents) rather than web pages. */
