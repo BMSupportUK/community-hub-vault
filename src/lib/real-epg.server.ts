@@ -99,7 +99,7 @@ export async function importFeed(code: string, targets?: Awaited<ReturnType<type
     if (!unique.length) throw new Error('Empty guide; previous programmes retained');
     const stage = async (kind: string, rows: unknown[]) => {
       for (let i = 0; i < rows.length; i += 1000) {
-        const { error } = await db.from('epg_import_batches').insert({ run_id: run, kind, part: i / 1000, payload: rows.slice(i, i + 1000) as Json });
+        const { error } = await db.from('epg_import_batches').insert({ run_id: run, kind, part: i / 1000, payload: rows.slice(i, i + 1000) as NonNullable<Json> });
         if (error) throw new Error(error.message);
       }
     };

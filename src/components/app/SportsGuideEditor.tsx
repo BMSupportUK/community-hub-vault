@@ -469,7 +469,7 @@ export function SportsGuideEditor({ blogId }: { blogId?: string }) {
       published: boolean;
       not_guaranteed: boolean;
       subcategory: string | null;
-      channel_links: Json;
+      channel_links: NonNullable<Json>;
       sort_order?: number;
     } = {
       category_id: editing.category_id,
@@ -481,7 +481,7 @@ export function SportsGuideEditor({ blogId }: { blogId?: string }) {
       refresh_notice: editing.refresh_notice?.trim() || null,
       published: editing.published,
       not_guaranteed: editing.not_guaranteed,
-      channel_links: readChannelLinks(editing.channel_links) as Json,
+      channel_links: readChannelLinks(editing.channel_links) as NonNullable<Json>,
       subcategory:
         subsForCat.length > 0 && editing.subcategory
           ? editing.subcategory

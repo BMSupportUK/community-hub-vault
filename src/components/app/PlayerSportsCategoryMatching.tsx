@@ -55,7 +55,7 @@ export function PlayerSportsCategoryMatching() {
     setBusy(g.id);
     const links: ChannelLinks = { ...readChannelLinks(g.channel_links), category: categoryFor(g) || undefined };
     try {
-      const { data, error } = await supabase.from("sports_blogs").update({ channel_links: readChannelLinks(links) as Json }).eq("id", g.id).select("id, title, body, published, channel_links").single();
+      const { data, error } = await supabase.from("sports_blogs").update({ channel_links: readChannelLinks(links) as NonNullable<Json> }).eq("id", g.id).select("id, title, body, published, channel_links").single();
       if (error) throw error;
       setGuides((rows) => rows.map((r) => r.id === g.id ? data : r));
       setDrafts((old) => { const next = { ...old }; delete next[g.id]; return next; });
