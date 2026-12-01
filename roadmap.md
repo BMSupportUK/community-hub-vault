@@ -313,3 +313,4 @@
 
 - [x] Unschedule Boro forum cron jobs (team-sheet, match-events, match-thread); hold scores/fixtures/reminders, which predictions still needs
 - [x] Delete MFC fantasy manager and score predictions completely (pages, data, timed jobs)
+- [x] BM Browser (tv-downloader): honest browser-style app with address bar, file downloads and user-confirmed app install; APK (Amazon) and AAB (Google Play) built on the BM key, privacy-policy section added. 9 tests pass. Not run on a real device. [ ] Store icon/banner/screenshots and console uploads wait on the user; website needs publishing for the privacy section.

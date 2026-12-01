@@ -41,7 +41,7 @@ function PrivacyPolicyPage() {
             ← Back to BM Support
           </Link>
           <h1 className="mt-4 text-3xl font-bold text-red-50">Privacy Policy</h1>
-          <p className="mt-1 text-sm text-red-100/60">Last updated: 26 September 2026</p>
+          <p className="mt-1 text-sm text-red-100/60">Last updated: 1 December 2026</p>
         </div>
 
         <Section title="Who we are">
@@ -120,6 +120,20 @@ function PrivacyPolicyPage() {
             and to object to or restrict how we use it. To exercise any of these rights, contact us through a support
             ticket in the app or via the contact page.
           </p>
+        </Section>
+
+        <Section title="BM Browser app">
+          <p>
+            BM Browser is a web browser app from BM Support for Android phones, Android TV and Fire TV. It can download
+            files from the links you open and, when you press Install and confirm in Android's own installer, install
+            app files on your device.
+          </p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>It has no account or sign-in, no adverts and no analytics or tracking, and we do not collect or receive anything about what you browse or download.</li>
+            <li>Web addresses you type are sent only to the website you are visiting (or to the DuckDuckGo search engine when you type words instead of an address). Those sites have their own privacy policies.</li>
+            <li>Downloaded files, cookies and history are stored only on your device. You can delete files in Files and clear cookies and history from the menu.</li>
+            <li>The app asks for permission to install apps only when you choose Install, and never installs anything without your confirmation.</li>
+          </ul>
         </Section>
 
         <Section title="Security">
