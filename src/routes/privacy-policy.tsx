@@ -122,17 +122,18 @@ function PrivacyPolicyPage() {
           </p>
         </Section>
 
-        <Section title="BM Browser app">
+        <Section title="BM Support File Manager app">
           <p>
-            BM Browser is a web browser app from BM Support for Android phones, Android TV and Fire TV. It can download
-            files from the links you open and, when you press Install and confirm in Android's own installer, install
-            app files on your device.
+            BM Support File Manager is a file manager app from BM Support for Android phones, Android TV and Fire TV. It
+            shows the files in its own downloads folder, the device Download folder and plugged-in USB sticks, can delete
+            them, can save a file from a link you type, and, when you press Install and confirm in Android's own
+            installer, installs app files on your device. It does not open web pages.
           </p>
           <ul className="list-disc pl-5 space-y-1">
-            <li>It has no account or sign-in, no adverts and no analytics or tracking, and we do not collect or receive anything about what you browse or download.</li>
-            <li>Web addresses you type are sent only to the website you are visiting (or to the DuckDuckGo search engine when you type words instead of an address). Those sites have their own privacy policies.</li>
-            <li>Downloaded files, cookies and history are stored only on your device. You can delete files in Files and clear cookies and history from the menu.</li>
-            <li>The app asks for permission to install apps only when you choose Install, and never installs anything without your confirmation.</li>
+            <li>It has no account or sign-in, no adverts and no analytics or tracking, and we do not collect or receive anything about your files or downloads.</li>
+            <li>A link you type is sent only to the server it points at, to fetch that file. That server has its own privacy policy.</li>
+            <li>Your files stay only on your device until you delete them.</li>
+            <li>The app asks to read shared folders and USB sticks only when you open them, asks for permission to install apps only when you choose Install, and never installs anything without your confirmation.</li>
           </ul>
         </Section>
 
