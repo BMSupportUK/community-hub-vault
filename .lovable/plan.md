@@ -4,8 +4,9 @@
 A BM-branded Downloader-style Android app, published on the Amazon Appstore (Fire TV) and Google Play (Android phones and Google TV). It uses the existing Google developer account, so there's no new fee. The Amazon account is free.
 
 ## What the app does
-- Big address bar, remote-friendly. Type any web address.
-- Built-in simple browser for opening web pages.
+- Looks and works like a normal web browser: address bar at the top, back/forward/refresh, home page with a search box.
+- Typing a download address (e.g. bmsupport.uk/download) or any file link downloads it and offers "Install" for app files.
+- The store listing and the app's own about screen openly say it can download and install apps; nothing is hidden from reviewers.
 - Downloads files with a progress bar, then offers "Install" for app files.
 - Files list showing what was downloaded, with delete.
 - No built-in links, shortcuts or offers. It's a plain downloader with BM Support branding only.
@@ -17,7 +18,7 @@ A BM-branded Downloader-style Android app, published on the Amazon Appstore (Fir
 - App icon, banner, screenshots (TV and phone), descriptions and age rating.
 - Google Play: a declaration for the "install other apps" permission, a data safety form and a content rating questionnaire.
 - Amazon: a Fire TV listing and the device targeting form.
-- Wording kept neutral (a "file downloader and browser"), with no mention of TV channels or streaming, so review is less likely to reject it.
+- Listing describes it honestly as a "browser with file downloads and app installs", with no mention of TV channels or streaming, so review is less likely to reject it.
 
 ## Steps
 1. Build the app in its own new folder, on the permanent BM signing key.
