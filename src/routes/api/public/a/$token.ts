@@ -39,12 +39,24 @@ export const Route = createFileRoute("/api/public/a/$token")({
           .maybeSingle();
         if (!build || !build.is_available) return new Response("Not found", { status: 404 });
 
-        const { data: file, error } = await supabaseAdmin.storage
-          .from("app-builds")
-          .download(build.file_path);
-        if (error || !file) return new Response("Not found", { status: 404 });
+        let name = (build.file_name || "BMSupport.apk").replace(/[^\w.\-]/g, "_");
+        // Always hand the device a real .apk filename — otherwise browsers and
+        // the Downloader app save it as a .zip.
+        if (!/\.apk$/i.test(name)) name = `${name.replace(/\.[^.]*$/, "")}.apk`;
 
-        const totalBytes = file.size ?? null;
+        // Hand the TV straight to the storage file. Storage answers HEAD,
+        // Range resumes and Content-Length natively, which Fire TV Downloader
+        // needs; proxying the bytes through the worker made it abort.
+        const { data: signed } = await supabaseAdmin.storage
+          .from("app-builds")
+          .createSignedUrl(build.file_path, 600, { download: name });
+        if (!signed?.signedUrl) return new Response("Not found", { status: 404 });
+
+        const { data: info } = await supabaseAdmin.storage
+          .from("app-builds")
+          .info(build.file_path)
+          .catch(() => ({ data: null }));
+        const totalBytes = (info as { size?: number } | null)?.size ?? null;
 
         // Count one download every time a file transfer actually starts from
         // the beginning, whatever client is used. Range resumes/retries of an
@@ -85,52 +97,9 @@ export const Route = createFileRoute("/api/public/a/$token")({
           .eq("id", transfer.id);
 
 
-        // Count bytes as they stream so staff can watch live progress.
-        let sent = 0;
-        let lastReported = 0;
-        const progress = new TransformStream<Uint8Array, Uint8Array>({
-          async transform(chunk, controller) {
-            controller.enqueue(chunk);
-            sent += chunk.byteLength;
-            if (sent - lastReported >= 256 * 1024) {
-              lastReported = sent;
-              await supabaseAdmin
-                .from("app_transfers")
-                .update({ last_download_bytes: sent, last_download_status: "downloading" })
-                .eq("id", transfer.id);
-            }
-          },
-          async flush() {
-            await supabaseAdmin
-              .from("app_transfers")
-              .update({
-                last_download_bytes: sent,
-                last_download_status:
-                  totalBytes && sent < totalBytes ? "incomplete" : "completed",
-                last_download_at: new Date().toISOString(),
-              })
-              .eq("id", transfer.id);
-          },
-        });
-
-        let name = (build.file_name || "BMSupport.apk").replace(/[^\w.\-]/g, "_");
-        // Always hand the device a real .apk filename — otherwise browsers and
-        // the Downloader app save it as a .zip.
-        if (!/\.apk$/i.test(name)) name = `${name.replace(/\.[^.]*$/, "")}.apk`;
-        // Fire TV download managers (Downloader's built-in browser) abort a
-        // file with no size, so send an exact Content-Length.
-        const FLS = (globalThis as { FixedLengthStream?: new (n: number) => TransformStream<Uint8Array, Uint8Array> }).FixedLengthStream;
-        const body = totalBytes && FLS
-          ? file.stream().pipeThrough(progress).pipeThrough(new FLS(totalBytes))
-          : file.stream().pipeThrough(progress);
-        return new Response(body, {
-          status: 200,
-          headers: {
-            "Content-Type": "application/vnd.android.package-archive",
-            "Content-Disposition": `attachment; filename="${name}"`,
-            "Cache-Control": "no-store",
-            ...(totalBytes ? { "Content-Length": String(totalBytes) } : {}),
-          },
+        return new Response(null, {
+          status: 302,
+          headers: { Location: signed.signedUrl, "Cache-Control": "no-store" },
         });
       },
     },
