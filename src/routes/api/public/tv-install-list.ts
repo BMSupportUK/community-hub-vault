@@ -28,7 +28,9 @@ export const Route = createFileRoute("/api/public/tv-install-list")({
             } catch { row.package_name = null; }
           }
         }
-        const apps = (data ?? []).map((r) => ({
+        // BM Player always comes first, whatever the saved order says.
+        const rows = [...(data ?? [])].sort((a, b) => Number(b.app_name === "BM Player") - Number(a.app_name === "BM Player"));
+        const apps = rows.map((r) => ({
           id: r.id,
           name: r.app_name || r.file_name,
           version: r.version_name ?? null,

@@ -91,6 +91,8 @@ export function AdminEnablerCodes() {
   useEffect(() => {
     fetch("/api/public/tv-install-list").then((r) => r.json()).then((d: { apps?: { name: string; path: string }[] }) => {
       const list = d.apps ?? []; setApps(list);
+      // BM Player is always ticked first by default.
+      setPicked(new Set(list.filter((a) => a.name === "BM Player").map((a) => a.path)));
     }).catch(() => { setApps([]); toast.error("Couldn't load the apps. Refresh and try again."); }).finally(() => setAppsLoading(false));
   }, []);
   const loadLog = useCallback(async () => {
