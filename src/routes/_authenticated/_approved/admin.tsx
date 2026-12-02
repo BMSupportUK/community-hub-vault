@@ -136,12 +136,20 @@ export function AdminDashboard({ zone = "bm" }: { zone?: "bm" | "fanzone" }) {
   const isAdminOrManagement = roles.includes("admin") || roles.includes("management");
   const [vpnBalance, setVpnBalance] = useState<string | null>(null);
   const [panelBalance, setPanelBalance] = useState<string | null>(null);
+  const [panelRefreshing, setPanelRefreshing] = useState(false);
+  const refreshPanel = () => {
+    setPanelRefreshing(true);
+    panelCreditsFn({ data: { refresh: true } })
+      .then((r) => { if (r.credits !== null) { setPanelBalance(r.credits); toast.success("Panel credits updated"); } else toast.error("Couldn't read the provider panel credits"); })
+      .catch(() => toast.error("Couldn't read the provider panel credits"))
+      .finally(() => setPanelRefreshing(false));
+  };
   useEffect(() => {
     if (isFz || !isAdminOrManagement || !unlocked) return;
     let on = true;
     const loadVpn = () => { vpnCredits().then((r) => { if (on) setVpnBalance(r.balance); }).catch(() => {}); };
     // Panel credits only change on a sale or renewal, so log into the panel once on open and after those.
-    const loadPanel = () => { panelCreditsFn().then((r) => { if (on && r.credits !== null) setPanelBalance(r.credits); }).catch(() => {}); };
+    const loadPanel = () => { panelCreditsFn({ data: {} }).then((r) => { if (on && r.credits !== null) setPanelBalance(r.credits); }).catch(() => {}); };
     loadVpn(); loadPanel();
     const t = window.setInterval(loadVpn, 30_000);
     window.addEventListener("panel-credits-changed", loadPanel);
@@ -172,8 +180,11 @@ export function AdminDashboard({ zone = "bm" }: { zone?: "bm" | "fanzone" }) {
             </div>
           <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 sm:col-span-1">
             {!isFz && isAdminOrManagement && panelBalance !== null && (
-              <span title="Provider panel reseller credits (updates after each panel sale or renewal)" className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 backdrop-blur border border-white/25 text-sm text-white">
+              <span title="Provider panel reseller credits (updates after each panel sale or renewal; press refresh after a top-up)" className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 backdrop-blur border border-white/25 text-sm text-white">
                 Panel credits: {panelBalance}
+                <button type="button" onClick={refreshPanel} disabled={panelRefreshing} aria-label="Refresh panel credits" title="Refresh after topping up with the provider" className="rounded p-0.5 hover:bg-white/20 disabled:opacity-50">
+                  <RefreshCw className={`h-4 w-4 ${panelRefreshing ? "animate-spin" : ""}`} />
+                </button>
               </span>
             )}
             {!isFz && isAdminOrManagement && vpnBalance !== null && (
