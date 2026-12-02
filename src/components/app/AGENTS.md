@@ -21,3 +21,5 @@
 - Order staff-help tickets start pending remote setup; their existing ticket layout notifies staff after confirmation, while self-install links retain paid-order guide access.
 - Accounts with multiple saved logins expose the shared profile chooser and switch pill; selection uses the existing authenticated profile scope so each login retains separate details and returning to staff requires password verification.
 - Gate screenshots use a shared message renderer and private application/user-scoped storage, with references inside encrypted gate messages; this preserves existing gate reads and realtime payloads without exposing public image links.
+
+- Admin order lists (Orders, payment tabs, Profit & costs) sit behind OrdersUnlockGate: the orders view returns other customers only while the shop-orders unlock is open, so ask instead of silently showing own orders.
