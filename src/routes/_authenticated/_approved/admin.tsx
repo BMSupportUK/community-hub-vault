@@ -139,13 +139,13 @@ export function AdminDashboard({ zone = "bm" }: { zone?: "bm" | "fanzone" }) {
   useEffect(() => {
     if (isFz || !isAdminOrManagement || !unlocked) return;
     let on = true;
-    const load = () => {
-      vpnCredits().then((r) => { if (on) setVpnBalance(r.balance); }).catch(() => {});
-      panelCreditsFn().then((r) => { if (on && r.credits !== null) setPanelBalance(r.credits); }).catch(() => {});
-    };
-    load();
-    const t = window.setInterval(load, 30_000);
-    return () => { on = false; window.clearInterval(t); };
+    const loadVpn = () => { vpnCredits().then((r) => { if (on) setVpnBalance(r.balance); }).catch(() => {}); };
+    // Panel credits only change on a sale or renewal, so log into the panel once on open and after those.
+    const loadPanel = () => { panelCreditsFn().then((r) => { if (on && r.credits !== null) setPanelBalance(r.credits); }).catch(() => {}); };
+    loadVpn(); loadPanel();
+    const t = window.setInterval(loadVpn, 30_000);
+    window.addEventListener("panel-credits-changed", loadPanel);
+    return () => { on = false; window.clearInterval(t); window.removeEventListener("panel-credits-changed", loadPanel); };
   }, [isFz, isAdminOrManagement, unlocked]);
 
   if (!(isFz ? canOpenFanZoneAdminPanel(roles) : canOpenAdminPanel(roles))) return <Navigate to="/home" />;
@@ -172,7 +172,7 @@ export function AdminDashboard({ zone = "bm" }: { zone?: "bm" | "fanzone" }) {
             </div>
           <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 sm:col-span-1">
             {!isFz && isAdminOrManagement && panelBalance !== null && (
-              <span title="Provider panel reseller credits (updates every 30 seconds)" className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 backdrop-blur border border-white/25 text-sm text-white">
+              <span title="Provider panel reseller credits (updates after each panel sale or renewal)" className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 backdrop-blur border border-white/25 text-sm text-white">
                 Panel credits: {panelBalance}
               </span>
             )}
