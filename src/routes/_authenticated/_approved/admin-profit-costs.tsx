@@ -1,4 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { OrdersUnlockGate } from "@/components/app/OrdersUnlockGate";
 import { ArrowLeft, PiggyBank } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { isAdminUnlocked } from "@/lib/admin-unlock";
@@ -61,7 +62,7 @@ function AdminProfitCostsPage() {
           </div>
         </div>
 
-        <ProfitCostsPanel />
+        <OrdersUnlockGate title="Profit & costs"><ProfitCostsPanel /></OrdersUnlockGate>
       </div>
     </main>
   );

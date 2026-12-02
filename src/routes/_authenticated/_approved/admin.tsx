@@ -1,4 +1,5 @@
 import { createFileRoute, Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
+import { OrdersUnlockGate } from "@/components/app/OrdersUnlockGate";
 import { useEffect, useState } from "react";
 import { BarChart3, ShieldCheck, Lock, KeyRound, ShieldAlert, Globe, Clock, Loader2, Shield, Star, Filter, Sparkles, LifeBuoy, RefreshCw, Copy, Download, Ban, Tag, Package, Bell, Trophy, MessageSquare, CircleHelp, Image as ImageIcon, MonitorPlay, Eye, EyeOff, Landmark, Users, Palette, PanelTop, ReceiptText, UserPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -528,7 +529,7 @@ function BankTransferOrdersTabs() {
         ))}
       </div>
       {sub === "orders" ? (
-        <CardPaymentsAdminCard provider="bank_transfer" />
+        <OrdersUnlockGate><CardPaymentsAdminCard provider="bank_transfer" /></OrdersUnlockGate>
       ) : sub === "awaiting" ? (
         <div className="max-w-md">
           <AwaitingPaymentsSidebar />
@@ -704,11 +705,11 @@ function DashboardBody({ zone }: { zone: "bm" | "fanzone" }) {
       ) : tab === "customers" && hasRole("staff") ? (
         <CustomerSubscriptionsAdminCard canReward={false} viewCredentials />
       ) : tab === "square" && canSeePins ? (
-        <CardPaymentsAdminCard provider="square" />
+        <OrdersUnlockGate><CardPaymentsAdminCard provider="square" /></OrdersUnlockGate>
       ) : tab === "stripe" && canSeePins ? (
-        <div className="space-y-4"><CardPaymentsAdminCard provider="stripe" /></div>
+        <div className="space-y-4"><OrdersUnlockGate><CardPaymentsAdminCard provider="stripe" /></OrdersUnlockGate></div>
       ) : tab === "cash" && canSeePins ? (
-        <CardPaymentsAdminCard provider="cash" />
+        <OrdersUnlockGate><CardPaymentsAdminCard provider="cash" /></OrdersUnlockGate>
       ) : tab === "bank-transfer-orders" && canSeePins ? (
         <BankTransferOrdersTabs />
       ) : tab === "bank-transfer" && isAdminOnly ? (
