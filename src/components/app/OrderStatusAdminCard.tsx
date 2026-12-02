@@ -203,13 +203,15 @@ export function OrderStatusAdminCard() {
     for (const r of list) { const y = new Date(r.created_at).getFullYear(); m.set(y, (m.get(y) ?? 0) + 1); }
     return [...m.entries()].sort((a, b) => b[0] - a[0]);
   }, [list]);
-  const activeYear = year && years.some(([y]) => y === year) ? year : years[0]?.[0] ?? null;
+  const nowYear = new Date().getFullYear();
+  const activeYear = year && years.some(([y]) => y === year) ? year : years.some(([y]) => y === nowYear) ? nowYear : years[0]?.[0] ?? null;
   const months = useMemo(() => {
     const m = new Map<number, number>();
     for (const r of list) { const d = new Date(r.created_at); if (d.getFullYear() === activeYear) m.set(d.getMonth(), (m.get(d.getMonth()) ?? 0) + 1); }
     return [...m.entries()].sort((a, b) => b[0] - a[0]);
   }, [list, activeYear]);
-  const activeMonth = month !== null && months.some(([mm]) => mm === month) ? month : months[0]?.[0] ?? null;
+  const nowMonth = new Date().getMonth();
+  const activeMonth = month !== null && months.some(([mm]) => mm === month) ? month : activeYear === nowYear && months.some(([mm]) => mm === nowMonth) ? nowMonth : months[0]?.[0] ?? null;
   const shown = list.filter((r) => { const d = new Date(r.created_at); return d.getFullYear() === activeYear && d.getMonth() === activeMonth; });
   const monthTotal = shown.reduce((acc, r) => acc + r.total_cents, 0);
 
