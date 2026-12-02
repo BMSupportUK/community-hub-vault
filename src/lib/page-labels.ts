@@ -30,7 +30,7 @@ const EXACT: Record<string, string> = {
   "/fanzone/profile": "Fan Zone Profile",
   "/fanzone/blocks": "Fan Zone Ignore list",
   "/admin-fan-zone": "Fan Zone Members",
-  "/moderation": "BM Support | Access Requests",
+  "/moderation": "BM Support | Sign Up Approvals",
   "/login": "Sign in",
   "/signup": "Sign up",
 };

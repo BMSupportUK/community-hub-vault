@@ -581,7 +581,7 @@ function DashboardBody({ zone }: { zone: "bm" | "fanzone" }) {
     { to: "/admin-permissions", label: "Role permissions", desc: "Choose which roles can access pages and what they can do in channels.", icon: Shield, art: toolArtSecurity },
     { to: "/admin-dns", label: "QD DNS codes", desc: "Add and edit shared DNS codes for all members.", icon: Globe, art: toolArtGlobe },
     { to: "/admin-player", label: "BM Player Admin Dashboard", desc: "Every BM Player section: DNS, maintenance, announcements, logins, devices and live connections.", icon: MonitorPlay, art: toolArtDevices, adminOnly: true, managementToo: true },
-    { to: "/moderation", label: "BM Support | Access Requests", desc: "Approve access requests and appeals.", icon: ShieldAlert, art: toolArtSecurity },
+    { to: "/moderation", label: "BM Support | Sign Up Approvals", desc: "Approve access requests and appeals.", icon: ShieldAlert, art: toolArtSecurity },
     { to: "/shifts", label: "Shifts overview", desc: "Review staff shifts and break history.", icon: Clock, art: toolArtTime },
     { to: "/admin-sports-import", label: "Sports import", desc: "Paste Discord listings — AI splits them into events and routes them to the right category.", icon: Sparkles, art: toolArtDocs },
     { to: "/admin-reviews", label: "Customer reviews", desc: "Approve, reject or delete customer feedback.", icon: Star, art: toolArtReviews },

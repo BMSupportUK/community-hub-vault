@@ -18,9 +18,9 @@ import { GateMessageContent } from "@/components/app/GateMessageContent";
 
 export const Route = createFileRoute("/_authenticated/_approved/moderation")({
   head: () => ({ meta: [
-    { title: "Access Requests | BM Support" },
+    { title: "Sign Up Approvals | BM Support" },
     { name: "description", content: "Review BM Support account access requests and applicant conversations." },
-    { property: "og:title", content: "Access Requests | BM Support" },
+    { property: "og:title", content: "Sign Up Approvals | BM Support" },
     { property: "og:description", content: "Review BM Support account access requests and applicant conversations." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
@@ -356,7 +356,7 @@ function ModerationPage() {
   return (
     <>
       <ChannelColumn
-        title="BM Support | Access Requests"
+        title="BM Support | Sign Up Approvals"
         groups={[{
           label: "Queue",
           items: [
@@ -369,10 +369,10 @@ function ModerationPage() {
           <div className="size-7 rounded-lg bg-gradient-primary grid place-items-center shadow-glow">
             <Shield className="size-4 text-primary-foreground" />
           </div>
-          <h1 className="font-display font-semibold">BM Support | Access Requests</h1>
+          <h1 className="font-display font-semibold">BM Support | Sign Up Approvals</h1>
           <div className="flex gap-1 bg-surface-2 p-1 rounded-lg">
             {([
-              { key: "requests", label: "Access Requests" },
+              { key: "requests", label: "Sign Up Approvals" },
               { key: "appeals", label: "Appeals" },
             ] as const).map((t) => (
               <button

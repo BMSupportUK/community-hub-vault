@@ -16,7 +16,7 @@ export const RAIL_EDITOR_ITEMS = {
   staff: [
     { id: "portal:/tickets", label: "Tickets" },
     { id: "portal:/home/$channel", label: "Talk" },
-    { id: "portal:/moderation", label: "Access Requests" },
+    { id: "portal:/moderation", label: "Sign Up Approvals" },
     { id: "portal:my-shift", label: "My shift (Shifts, Shift history, Staff PIN)" },
     { id: "portal:admin-customers", label: "Customers" },
     { id: "portal:admin-orders", label: "Shop Orders" },

@@ -40,7 +40,7 @@ export function JobsMemberHeader() {
         </Sheet>
         {canOpenPanel && <Link to="/admin" title={panelLabel} className={pill}><LayoutDashboard className="size-4" /><span className="hidden min-[1700px]:inline">{panelLabel}</span></Link>}
         {canOpenFanZonePanel && <Link to="/admin" title="Fan Zone | Admin Panel" className={pill}><ShieldCheck className="size-4" /><span className="hidden min-[1700px]:inline">Fan Zone | Admin Panel</span></Link>}
-        {isAdmin && <Link to="/moderation" title="Admin | Access Requests" className={pill}><Shield className="size-4" /><span className="hidden min-[1700px]:inline">Admin | Access Requests</span><ModerationPendingBadge /></Link>}
+        {isAdmin && <Link to="/moderation" title="Admin | Sign Up Approvals" className={pill}><Shield className="size-4" /><span className="hidden min-[1700px]:inline">Admin | Sign Up Approvals</span><ModerationPendingBadge /></Link>}
         {isAdmin && <button type="button" title="Admin | Shop Orders" className={pill} onClick={() => navigate({ to: "/admin", search: { tab: "order-status" } as never })}><Receipt className="size-4" /><span className="hidden min-[1700px]:inline">Admin | Shop Orders</span><PendingOrdersBadge /></button>}
         {isAdmin && <Link {...ADMIN_CUSTOMERS_LINK} title="Customers" className={pill}><ShieldCheck className="size-4" /><span className="hidden min-[1700px]:inline">Customers</span></Link>}
         <BmInboxBell />
