@@ -17,6 +17,8 @@ import { calculateProfit, type ProfitPayment } from "@/lib/profit-calculation";
 import { orderPaymentGroup, orderPaymentLabel } from '@/lib/profit-payment-groups';
 import { getProfitOpenBankingOrders } from '@/lib/profit-payment-groups.functions';
 
+import { ShopOrdersGate } from '@/components/app/ShopOrdersGate';
+import { sensitiveGateStatus } from '@/lib/security-gates.functions';
 import { orderStage, type OrderStage } from '@/lib/order-stage';
 import { useProviderFeeRefresh } from '@/hooks/use-provider-fee-refresh';
 
@@ -108,7 +110,21 @@ export function OrderStatusAdminCard() {
     setReload((n) => n + 1);
   };
 
+  // Other customers' orders are only returned while the Orders unlock (password + PIN) is open;
+  // without it the list silently showed only the owner's own orders.
+  const gateStatus = useServerFn(sensitiveGateStatus);
+  const [gateOpen, setGateOpen] = useState<boolean | null>(canComplete ? null : true);
   useEffect(() => {
+    if (!canComplete) { setGateOpen(true); return; }
+    let active = true;
+    const check = () => gateStatus({ data: { gate: "shop-orders" } }).then((r) => { if (active) setGateOpen(r.open); }).catch(() => { if (active) setGateOpen(false); });
+    void check();
+    const t = setInterval(check, 30_000);
+    return () => { active = false; clearInterval(t); };
+  }, [canComplete, gateStatus]);
+
+  useEffect(() => {
+    if (!gateOpen) return;
     let cancelled = false;
     (async () => {
       const { data, error } = !canComplete ? await supabase.rpc("staff_checkout_order_summary" as never) : await supabase
@@ -163,7 +179,7 @@ export function OrderStatusAdminCard() {
       }
     })();
     return () => { cancelled = true; };
-  }, [reload, canComplete]);
+  }, [reload, canComplete, gateOpen]);
 
   // Live updates: refetch when any order, payment or checkout stage changes.
   useEffect(() => {
@@ -198,6 +214,17 @@ export function OrderStatusAdminCard() {
   const monthTotal = shown.reduce((acc, r) => acc + r.total_cents, 0);
 
   const pill = (active: boolean) => `px-3 h-8 rounded-lg text-sm font-medium border transition-colors ${active ? "bg-primary text-primary-foreground border-primary" : "bg-surface-2 border-border text-muted-foreground hover:text-foreground"}`;
+
+  if (gateOpen === false) {
+    return (
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
+        <h2 className="font-display text-lg font-semibold">Orders</h2>
+        <p className="text-sm text-muted-foreground">Enter your password and PIN to see every customer's orders.</p>
+        <ShopOrdersGate onUnlocked={() => { setGateOpen(true); setReload((n) => n + 1); }} />
+      </div>
+    );
+  }
+  if (gateOpen === null) return <div className="rounded-2xl border border-border bg-card p-5"><Loader2 className="size-5 animate-spin" /></div>;
 
   return (
     <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
