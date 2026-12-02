@@ -70,7 +70,7 @@ export function OrderStatusAdminCard() {
   const [month, setMonth] = useState<number | null>(null);
 
   const [reload, setReload] = useState(0);
-  const [stage, setStage] = useState<OrderStage>("setup");
+  const [stage, setStage] = useState<OrderStage>("complete");
   useProviderFeeRefresh(canComplete, () => setReload(n => n + 1));
   const [completing, setCompleting] = useState<string | null>(null);
   const [payMethod, setPayMethod] = useState("");
