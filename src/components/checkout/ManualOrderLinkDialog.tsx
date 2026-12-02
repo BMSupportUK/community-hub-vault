@@ -44,6 +44,7 @@ export function SecureLinkPanel({ orderId, withChat = true, loginOnly = false, c
   const [registrationBusy, setRegistrationBusy] = useState(false);
   const [orderPaid, setOrderPaid] = useState(false);
   const [orderCompleted, setOrderCompleted] = useState(false);
+  const [panelSkip, setPanelSkip] = useState(false);
   const [orderDetails, setOrderDetails] = useState<StaffOrderDetailsData | null>(null);
   const [detailsError, setDetailsError] = useState(false);
   const [payMethod, setPayMethod] = useState<string | null>(null);
@@ -142,6 +143,9 @@ export function SecureLinkPanel({ orderId, withChat = true, loginOnly = false, c
           supabase.rpc("staff_checkout_order_details", { p_order_id: orderId }),
         ]);
         if (!active || linkResult.error || orderResult.error) return;
+        const skipResult = await supabase.from("order_panel_skips").select("order_id").eq("order_id", orderId).maybeSingle();
+        if (!active) return;
+        setPanelSkip(!!skipResult.data);
         setDetailsError(!!detailsResult.error);
         if (!detailsResult.error) setOrderDetails(detailsResult.data as unknown as StaffOrderDetailsData | null);
         const orderData = (orderResult.data as unknown as { paid_at: string | null; completed_at: string | null; manual_pay_method: string | null }[] | null)?.[0];
@@ -257,7 +261,17 @@ export function SecureLinkPanel({ orderId, withChat = true, loginOnly = false, c
       toast.error(e instanceof Error ? e.message : "Provider panel error");
     } finally { setPanelBusy(false); }
   };
-  const panelButton = canComplete && orderPaid && !link.account_setup_at ? (
+  const togglePanelSkip = async (next: boolean) => {
+    const { error } = next
+      ? await supabase.from("order_panel_skips").insert({ order_id: orderId })
+      : await supabase.from("order_panel_skips").delete().eq("order_id", orderId);
+    if (error) return void toast.error(error.message);
+    setPanelSkip(next);
+  };
+  const panelSkipBox = canComplete && renewal && !link.account_setup_at ? (
+    <label className="flex items-start gap-2 rounded-lg border border-border px-3 py-2 text-xs"><input type="checkbox" checked={panelSkip} onChange={(event) => void togglePanelSkip(event.target.checked)} className="mt-0.5" /><span><span className="font-medium">Already renewed on the provider panel</span><span className="block text-muted-foreground">Completing this sale won't extend the line on the panel again.</span></span></label>
+  ) : null;
+  const panelButton = canComplete && orderPaid && !link.account_setup_at && !(renewal && panelSkip) ? (
     <button type="button" disabled={panelBusy || busy} onClick={runPanel} className="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-primary/50 text-primary text-xs font-semibold disabled:opacity-50">
       {panelBusy ? <Loader2 className="size-4 animate-spin" /> : <Link2 className="size-4" />} {renewal ? "Renew on provider panel" : "Create on provider panel"}
     </button>
@@ -407,7 +421,7 @@ export function SecureLinkPanel({ orderId, withChat = true, loginOnly = false, c
             </DialogHeader>
             <div className="space-y-3">
               <p className="text-xs text-muted-foreground">Enter the service login details. Saving them records the customer's login and sends the username, password, subscription length, dates and QD code in the checkout chat.</p>
-              {panelButton}
+              {panelSkipBox}{panelButton}
               {loginFields}
               <button type="button" disabled={busy || !loginName.trim() || !accountPassword.trim() || (manualRenewal && !expiryLocal)} onClick={sendCredentials} className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-50">{busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Save and send login details</button>
             </div>

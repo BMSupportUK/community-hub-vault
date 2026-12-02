@@ -57,6 +57,7 @@ function AddOrderPage() {
   const [discount, setDiscount] = useState("");
   const [customerKind, setCustomerKind] = useState<"" | "new" | "existing">("");
   const [skipRegistration, setSkipRegistration] = useState(false);
+  const [panelAlreadyRenewed, setPanelAlreadyRenewed] = useState(false);
   const [created, setCreated] = useState<{ id: string; ref: string; invoiceError?: string } | null>(null);
 
   const [manualCustomers, setManualCustomers] = useState<ManualCustomer[]>([]);
@@ -150,6 +151,10 @@ function AddOrderPage() {
       _site_user_id: siteUser?.id,
     });
     if (error) { setBusy(false); return toast.error(error.message); }
+    if (customerKind === "existing" && panelAlreadyRenewed) {
+      const { error: skipError } = await supabase.from("order_panel_skips").insert({ order_id: id as string, created_by: user?.id ?? null });
+      if (skipError) toast.error(`Order added, but "already renewed on the panel" wasn't saved: ${skipError.message}`);
+    }
     const { data: o } = await supabase.from("orders").select("order_ref").eq("id", id as string).maybeSingle();
     const invoiceError: string | undefined = undefined;
     setBusy(false);
@@ -281,6 +286,7 @@ function AddOrderPage() {
         <aside aria-label="Manual customers" className="shrink-0 self-stretch border-l border-border pl-4 sm:pl-6" style={{ flex: "0 0 auto", width: "clamp(180px, 30%, 380px)" }}>
           <div className="space-y-4 sticky top-6">
             {!siteUser && hasRole("admin") && <label htmlFor="skip-registration" className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm"><Checkbox id="skip-registration" className="mt-0.5 shrink-0" checked={skipRegistration} onCheckedChange={(value) => setSkipRegistration(value === true)} /><span>Bypass account creation at the end of this order</span></label>}
+            {customerKind === "existing" && <label htmlFor="panel-already-renewed" className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm"><Checkbox id="panel-already-renewed" className="mt-0.5 shrink-0" checked={panelAlreadyRenewed} onCheckedChange={(value) => setPanelAlreadyRenewed(value === true)} /><span><span className="font-medium">Already renewed on the provider panel</span><span className="block text-xs text-muted-foreground">Completing this sale won't extend the line on the panel again.</span></span></label>}
             {!siteUser && customerKind === "existing" && <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Users className="size-5 text-primary" />Manual customers</h2>}
             {!siteUser && customerKind === "existing" ? <>
               <div className="relative">

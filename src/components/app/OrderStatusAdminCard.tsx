@@ -17,6 +17,7 @@ import { calculateProfit, type ProfitPayment } from "@/lib/profit-calculation";
 import { orderPaymentGroup, orderPaymentLabel } from '@/lib/profit-payment-groups';
 import { getProfitOpenBankingOrders } from '@/lib/profit-payment-groups.functions';
 
+import { orderStage, type OrderStage } from '@/lib/order-stage';
 import { useProviderFeeRefresh } from '@/hooks/use-provider-fee-refresh';
 
 type Row = {
@@ -33,6 +34,8 @@ type Row = {
   order_ref: string | null;
   manual_pay_method: string | null;
 };
+
+const STAGE_TABS: [OrderStage, string][] = [["complete", "Complete"], ["setup", "Awaiting account setup"], ["payment", "Awaiting payment"], ["cancelled", "Cancelled"]];
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -65,6 +68,7 @@ export function OrderStatusAdminCard() {
   const [month, setMonth] = useState<number | null>(null);
 
   const [reload, setReload] = useState(0);
+  const [stage, setStage] = useState<OrderStage>("setup");
   useProviderFeeRefresh(canComplete, () => setReload(n => n + 1));
   const [completing, setCompleting] = useState<string | null>(null);
   const [payMethod, setPayMethod] = useState("");
@@ -175,7 +179,9 @@ export function OrderStatusAdminCard() {
     return () => { if (t) clearTimeout(t); clearInterval(interval); supabase.removeChannel(channel); };
   }, []);
 
-  const list = rows ?? [];
+  const all = rows ?? [];
+  const stageCounts = useMemo(() => { const c: Record<OrderStage, number> = { complete: 0, setup: 0, payment: 0, cancelled: 0 }; for (const r of all) c[orderStage(r)]++; return c; }, [all]);
+  const list = all.filter((r) => orderStage(r) === stage);
   const years = useMemo(() => {
     const m = new Map<number, number>();
     for (const r of list) { const y = new Date(r.created_at).getFullYear(); m.set(y, (m.get(y) ?? 0) + 1); }
@@ -209,9 +215,13 @@ export function OrderStatusAdminCard() {
 
       {error ? <p className="text-sm text-destructive">Could not load orders: {error}</p>
         : rows === null ? <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Loading…</div>
-        : list.length === 0 ? <p className="text-sm text-muted-foreground">No orders yet.</p>
+        : all.length === 0 ? <p className="text-sm text-muted-foreground">No orders yet.</p>
         : (
           <>
+            <div role="tablist" aria-label="Order stage" className="flex flex-wrap gap-2 border-b border-border pb-3">
+              {STAGE_TABS.filter(([k]) => k !== "cancelled" || stageCounts.cancelled > 0).map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={stage === k} className={pill(stage === k)} onClick={() => { setStage(k); setYear(null); setMonth(null); }}>{label} ({stageCounts[k]})</button>)}
+            </div>
+            {list.length === 0 ? <p className="text-sm text-muted-foreground">No orders in this tab.</p> : <>
             <div className="flex flex-wrap gap-2">
               {years.map(([y, n]) => <button key={y} type="button" className={pill(y === activeYear)} onClick={() => { setYear(y); setMonth(null); }}>{y} ({n})</button>)}
             </div>
@@ -287,6 +297,7 @@ export function OrderStatusAdminCard() {
                 </tbody>
               </table>
             </div>
+            </>}
           </>
         )}
     </div>

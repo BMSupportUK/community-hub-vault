@@ -5723,6 +5723,25 @@ export type Database = {
           },
         ]
       }
+      order_panel_skips: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          order_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          order_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          order_id?: string
+        }
+        Relationships: []
+      }
       order_payments: {
         Row: {
           amount_cents: number
