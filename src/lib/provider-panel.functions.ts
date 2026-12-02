@@ -84,6 +84,7 @@ export const providerSetupLine = createServerFn({ method: "POST" })
         await save({ status: "submitted", panel_username: data.username, panel_line_id: id, exp_date: before || null });
         line = await pp.panelExtendLine(panel, { id, packageId });
       }
+      await pp.refreshPanelCredits(panel);
       await save({ status: "done", panel_username: line.username, panel_password: line.password, panel_line_id: line.id, exp_date: line.exp });
       await supabaseAdmin.from("checkout_chat_messages").insert({ order_id: data.orderId, sender: "staff", staff_id: context.userId, content: data.kind === "create" ? `Account created on the provider panel (${line.username}).` : `Account renewed on the provider panel (${line.username}) until ${line.exp}.` } as never);
       return { ok: true, username: line.username, password: line.password, exp: line.exp, again: false };

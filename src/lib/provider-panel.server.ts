@@ -197,10 +197,34 @@ export async function panelExtendLine(panel: Panel, o: { id: string; packageId: 
 }
 
 /** Reseller credit balance shown on the provider panel dashboard. */
-export async function panelCredits() {
-  const panel = await panelLogin();
+export async function panelCredits(session?: Awaited<ReturnType<typeof panelLogin>>) {
+  const panel = session ?? (await panelLogin());
   const r = await panel.req("/api.php?action=reseller_dashboard");
   const n = Number((JSON.parse(r.text) as { credits?: string | number }).credits);
   if (!Number.isFinite(n)) throw new Error("Panel credits unreadable");
   return n.toFixed(2);
+}
+
+const CREDITS_KEY = "provider_panel_credits";
+
+/** Saved balance, refreshed only after a sale or renewal so the dashboard never logs into the panel. */
+export async function storedPanelCredits(): Promise<string | null> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin.from("app_settings").select("value").eq("key", CREDITS_KEY).maybeSingle();
+  const v = (data?.value as { credits?: unknown } | null)?.credits;
+  if (typeof v === "string") return v;
+  // First time only: nothing saved yet, so read it once.
+  return refreshPanelCredits();
+}
+
+export async function refreshPanelCredits(session?: Awaited<ReturnType<typeof panelLogin>>): Promise<string | null> {
+  try {
+    const credits = await panelCredits(session);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("app_settings").upsert({ key: CREDITS_KEY, value: { credits, at: new Date().toISOString() } } as never, { onConflict: "key" });
+    return credits;
+  } catch (e) {
+    console.error("panel credits", e instanceof Error ? e.message : e);
+    return null;
+  }
 }
