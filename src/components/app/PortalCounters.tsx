@@ -29,8 +29,9 @@ export function PortalCounters({ staff, staffName = "" }: { staff: boolean; staf
       const { count: t } = await tq;
       let o = 0;
       if (canOrders) {
-        const { count } = await supabase.from("orders").select("id", { count: "exact", head: true }).in("status", ["pending", "processing"]).is("paid_at", null);
-        o = count ?? 0;
+        // Counts every customer's orders, even before the Orders password/PIN unlock.
+        const { data } = await supabase.rpc("admin_order_stage_counts");
+        o = Number((data as { unpaid?: number } | null)?.unpaid ?? 0);
       } else if (!staff) {
         const { count } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("user_id", user.id).in("status", ["pending", "processing"]).is("paid_at", null);
         o = count ?? 0;

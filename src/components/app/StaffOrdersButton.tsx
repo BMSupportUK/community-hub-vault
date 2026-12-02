@@ -19,34 +19,10 @@ export function StaffOrdersButton({ className, tile }: { className?: string; til
   const [hoverAnchor, setHoverAnchor] = useState<{ bottom: number; left?: number; right?: number } | null>(null);
 
   const load = useCallback(async () => {
-    const { data } = await supabase
-      .from("orders")
-      .select("id,status,paid_at,manual_pay_method")
-      .in("status", ["pending", "processing", "paid"]);
-    const rows = (data ?? []) as Array<{ id: string; status: string; paid_at: string | null; manual_pay_method: string | null }>;
-    const invoiced = new Set<string>();
-    if (rows.length > 0) {
-      const { data: invs } = await supabase
-        .from("order_invoices")
-        .select("order_id,status,paid_at")
-        .in("order_id", rows.map((r) => r.id));
-      (invs ?? []).forEach((inv: any) => {
-        const st = String(inv.status ?? "").toUpperCase();
-        if (!inv.paid_at && st !== "PAID" && st !== "CANCELED" && st !== "CANCELLED" && st !== "VOIDED") {
-          invoiced.add(inv.order_id);
-        }
-      });
-    }
-    let fresh = 0;
-    let awaiting = 0;
-    let setup = 0;
-    for (const r of rows) {
-      const paid = !!r.paid_at;
-      const manual = !!r.manual_pay_method;
-      if (r.status === "pending" && !paid && !manual && !invoiced.has(r.id)) fresh += 1;
-      else if (!paid && (r.status === "processing" || manual || invoiced.has(r.id))) awaiting += 1;
-      else setup += 1;
-    }
+    // Counts every customer's orders, even before the Orders password/PIN unlock.
+    const { data } = await supabase.rpc("admin_order_stage_counts");
+    const c = (data ?? {}) as { fresh?: number; awaiting?: number; setup?: number };
+    const fresh = Number(c.fresh ?? 0), awaiting = Number(c.awaiting ?? 0), setup = Number(c.setup ?? 0);
     setCounts({ fresh, awaiting, setup });
   }, []);
 

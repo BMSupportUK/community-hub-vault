@@ -17,42 +17,11 @@ export function PendingOrdersBadge({ rail = false }: { rail?: boolean } = {}) {
   useEffect(() => {
     let active = true;
     const load = async () => {
-      const { data } = await supabase
-        .from("orders")
-        .select("id,status,paid_at,manual_pay_method")
-        .in("status", ["pending", "processing", "paid"]);
+      // Counts every customer's orders, even before the Orders password/PIN unlock.
+      const { data } = await supabase.rpc("admin_order_stage_counts");
       if (!active) return;
-      const rows = (data ?? []) as Array<OrderRow & { id: string }>;
-      // Orders with a live invoice are awaiting payment, not new.
-      const invoiced = new Set<string>();
-      if (rows.length > 0) {
-        const { data: invs } = await supabase
-          .from("order_invoices")
-          .select("order_id,status,paid_at")
-          .in(
-            "order_id",
-            rows.map((r) => r.id),
-          );
-        (invs ?? []).forEach((inv: any) => {
-          const st = String(inv.status ?? "").toUpperCase();
-          if (!inv.paid_at && st !== "PAID" && st !== "CANCELED" && st !== "CANCELLED" && st !== "VOIDED") {
-            invoiced.add(inv.order_id);
-          }
-        });
-      }
-      if (!active) return;
-      let n = 0;
-      let a = 0;
-      let s = 0;
-      for (const r of rows) {
-        const paid = !!r.paid_at;
-        // Manual orders are created by staff and already sent to the
-        // customer, so they start in "awaiting payment", never "new".
-        const manual = !!r.manual_pay_method;
-        if (r.status === "pending" && !paid && !manual && !invoiced.has(r.id)) n += 1;
-        else if (!paid && (r.status === "processing" || manual || invoiced.has(r.id))) a += 1;
-        else s += 1;
-      }
+      const c = (data ?? {}) as { fresh?: number; awaiting?: number; setup?: number };
+      const n = Number(c.fresh ?? 0), a = Number(c.awaiting ?? 0), s = Number(c.setup ?? 0);
       setNewCount(n);
       setAwaitingCount(a);
       setSetupCount(s);

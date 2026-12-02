@@ -11064,6 +11064,10 @@ export type Database = {
           username: string
         }[]
       }
+      admin_order_stage_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_profile_roles: {
         Args: { p_owner: string }
         Returns: {
