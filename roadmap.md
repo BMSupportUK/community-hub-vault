@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Fixed app-transfer progress: APK responses stream without buffering, retain Fire TV HEAD/Range support, and record real live, completed and resumed byte counts. Five route tests plus related suites pass; preview build OK. Physical Fire TV verification remains unavailable.
 - [x] File Manager 2.1: user chose an Amazon build without Install or the install permission; Google retains user-confirmed installs.
 - [x] Replace arbitrary-link downloads with PIN-protected two-way local Wi-Fi transfer; update app, privacy and store wording.
 - [x] Build and verify separate Amazon file-sharing-only and Google full 2.1 artifacts; update their store wording. Twenty tests pass; Amazon packaged permissions/bytecode and both signatures checked.
