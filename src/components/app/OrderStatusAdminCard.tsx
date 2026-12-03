@@ -37,7 +37,7 @@ type Row = {
   manual_pay_method: string | null;
 };
 
-const STAGE_TABS: [OrderStage, string][] = [["complete", "Complete"], ["setup", "Awaiting account setup"], ["payment", "Awaiting payment"], ["cancelled", "Cancelled"]];
+const STAGE_TABS: [OrderStage, string][] = [["complete", "Complete"], ["setup", "Awaiting account setup"], ["renewed", "Renewed · awaiting payment"], ["payment", "Awaiting payment"], ["cancelled", "Cancelled"]];
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -63,6 +63,7 @@ export function OrderStatusAdminCard() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [methods, setMethods] = useState<Record<string, string>>({});
   const [payments, setPayments] = useState<Record<string, ProfitPayment[]>>({});
+  const [renewedAt, setRenewedAt] = useState<Record<string, string>>({});
   const [referrers, setReferrers] = useState<Record<string, string>>({});
   const [userNames, setUserNames] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -146,6 +147,13 @@ export function OrderStatusAdminCard() {
           );
           if (cancelled) return;
           setReferrers(Object.fromEntries(referrals.map((r) => [r.order_id, r.referrer_name])));
+          if (canComplete) {
+            const links = await fetchInChunks<{ order_id: string; renewal_applied_at: string | null }>(orders.map((o) => o.id), (chunk) =>
+              supabase.from("order_checkout_links").select("order_id,renewal_applied_at").in("order_id", chunk).not("renewal_applied_at", "is", null),
+            );
+            if (cancelled) return;
+            setRenewedAt(Object.fromEntries(links.map((l) => [l.order_id, l.renewal_applied_at as string])));
+          }
           pays = await fetchInChunks(orders.map((o) => o.id), (chunk) =>
             supabase.from("order_payments").select("order_id, provider, provider_payment_id, status, currency, provider_fee_cents").in("order_id", chunk),
           );
@@ -196,8 +204,8 @@ export function OrderStatusAdminCard() {
   }, []);
 
   const all = rows ?? [];
-  const stageCounts = useMemo(() => { const c: Record<OrderStage, number> = { complete: 0, setup: 0, payment: 0, cancelled: 0 }; for (const r of all) c[orderStage(r)]++; return c; }, [all]);
-  const list = all.filter((r) => orderStage(r) === stage);
+  const stageCounts = useMemo(() => { const c: Record<OrderStage, number> = { complete: 0, setup: 0, renewed: 0, payment: 0, cancelled: 0 }; for (const r of all) c[orderStage(r, renewedAt[r.id])]++; return c; }, [all, renewedAt]);
+  const list = all.filter((r) => orderStage(r, renewedAt[r.id]) === stage);
   const years = useMemo(() => {
     const m = new Map<number, number>();
     for (const r of list) { const y = new Date(r.created_at).getFullYear(); m.set(y, (m.get(y) ?? 0) + 1); }
