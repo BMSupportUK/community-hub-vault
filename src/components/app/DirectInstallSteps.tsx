@@ -18,8 +18,8 @@ import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
 import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/app/SendInstallerPanel";
 
 const STEP_TITLES = ["Already installed?", "Phone or computer", "Send with BM Support Installer", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
-const PARTS = ["Turn on debugging", "Get BM Support Installer", "Send installer to Device", "Sign in on the Device"];
-const PARTS_NEXT = ["Debugging is on — next", "I'm logged in — next", "It's on my TV — next"];
+const PARTS = ["Turn on debugging", "Get BM Support Installer", "Send installer to Device"];
+const PARTS_NEXT = ["Debugging is on — next", "I'm logged in — next", "It's on my Device — next"];
 type Progress = Awaited<ReturnType<typeof getDirectInstallProgress>>;
 
 /** Steps the TV (or our download link) has confirmed. Index matches STEP_TITLES. */
@@ -127,8 +127,6 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     <ol className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {STEP_TITLES.map((t, i) => {
         if (answered === "yes" && (i === 1 || i === 2)) return null;
-        // Sending the installer already signs the TV in (step 3), so the separate sign-in step is only for "already installed".
-        if (answered === "no" && i === 3) return null;
         const complete = done[i] || completed;
         const current = !completed && i === step;
         return <li key={t}><Button type="button" variant="ghost" disabled={busy || !accessible[i]} onClick={() => navigate(i)} className="h-auto gap-2 p-0">
@@ -229,22 +227,15 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
           <p className="text-lg font-semibold text-foreground">Press "Send installer to Device"</p>
           <p className="mt-2 text-sm text-muted-foreground">Pick your TV (or type its address). When the TV asks, tick <strong className="text-foreground">Always allow</strong> and press <strong className="text-foreground">Allow</strong>. BM Direct Install goes onto the TV and opens by itself.</p>
           </>}
-          {part === 3 && <>
-          <p className="text-lg font-semibold text-foreground">Sign in on the Device (different PIN)</p>
-          <p className="mt-2 text-sm text-muted-foreground">When BM Direct Install opens on your TV, press <strong className="text-foreground">Generate PIN</strong>, then <strong className="text-foreground">Reveal</strong> and type this BM Direct Install PIN into the TV — not into BM Support Installer. This page moves on by itself once the TV signs in.</p>
-          <div className="mt-2"><DirectPin /></div>
-          </>}
         </div>
-        {part < 3 ? <WizardNav onBack={() => (part === 0 ? setStep(1) : setPart(part - 1))} onNext={() => setPart(part + 1)} nextLabel={PARTS_NEXT[part]} />
-          : <Button variant="ghost" size="sm" onClick={() => setPart(2)}><ArrowLeft className="size-4" />Back</Button>}
+        <WizardNav onBack={() => (part === 0 ? setStep(1) : setPart(part - 1))} onNext={() => (part < 2 ? setPart(part + 1) : setStep(3))} nextLabel={PARTS_NEXT[part]} />
       </>}
-      {tv && part === 3 && !done[2] && <Waiting text="Waiting for BM Direct Install to open and sign in on your TV…" />}
       {!tv && <Button variant="ghost" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back</Button>}
     </section>}
 
     {step === 3 && <section className="space-y-3">
-      <h3 className="text-lg font-semibold text-foreground">Step 4 · Sign in with your PIN</h3>
-      <p className="text-sm text-muted-foreground">Press <strong className="text-foreground">Generate PIN</strong>, then <strong className="text-foreground">Reveal</strong> and type it into BM Direct Install on your TV. This PIN stays valid until you press All done after installing.</p>
+      <h3 className="text-lg font-semibold text-foreground">Step 4 · Sign in on the Device with the BM Direct Install PIN</h3>
+      <p className="text-sm text-muted-foreground">Press <strong className="text-foreground">Generate PIN</strong>, then <strong className="text-foreground">Reveal</strong> and type it into BM Direct Install on your Device — not into BM Support Installer. This PIN stays valid until you press All done after installing.</p>
       <DirectPin />
       {!done[3] && <Waiting text="Waiting for BM Direct Install to sign in…" />}
       <WizardNav onBack={() => navigate(answered === "yes" ? 0 : 2)} onNext={() => navigate(4)} nextLabel="Next step" nextDisabled={!accessible[4] || busy} />
