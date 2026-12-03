@@ -171,7 +171,7 @@ public class MainActivity extends Activity {
         pinInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         pinInput.setFilters(new android.text.InputFilter[]{ new android.text.InputFilter.LengthFilter(6) });
         pinInput.setTextColor(FG); pinInput.setHintTextColor(MUTED); pinInput.setGravity(Gravity.CENTER); pinInput.setTextSize(20); styleInput(pinInput);
-        final TextView pinMsg = text(loggedIn ? "You're logged in." : "Type your BM Support Installer PIN to continue. Find it in Settings › BM Support Installer PIN at bmsupport.uk (or your ticket/order Remote setup tab). It changes every 24 hours.", 14, MUTED, false);
+        final TextView pinMsg = text(loggedIn ? "You're logged in." : "Type your BM Support Installer PIN to continue. Find it on the Install Guides page at bmsupport.uk (or your ticket/order Remote setup tab). It changes every 24 hours.", 14, MUTED, false);
         pinMsg.setGravity(Gravity.CENTER);
         if (!loggedIn) { welcomeBox.addView(pinMsg, lp(dp(14))); welcomeBox.addView(pinInput, lp(dp(6))); }
         Button startBtn = button(loggedIn ? "Get started" : "Log in", ACCENT);

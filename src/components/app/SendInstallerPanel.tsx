@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { AccountEnablerPinSettings } from "@/components/app/AccountEnablerPinSettings";
 import { Monitor, Smartphone, Tv, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
@@ -64,7 +65,8 @@ export function SendInstallerPanel() {
               <p className="flex items-start gap-2"><Smartphone className="mt-0.5 size-4 shrink-0 text-primary" /> Android phone: scan the code with the camera, or <a href={TV_ENABLER_URL} className="text-primary underline">tap here on the phone</a>.</p>
               <p className="flex items-start gap-2"><Monitor className="mt-0.5 size-4 shrink-0 text-primary" /> Windows computer: <a href={WINDOWS_ENABLER_URL} className="text-primary underline">download BM Support Installer for Windows</a>.</p>
               <p className="flex items-start gap-2"><Monitor className="mt-0.5 size-4 shrink-0 text-primary" /> Mac: <a href={MAC_ENABLER_URL} className="text-primary underline">download BM Support Installer for Mac</a>, unzip it, then right-click the app › Open the first time.</p>
-              <p>Log in with your BM Support Installer PIN from Settings › BM Support Installer PIN.</p>
+              <p>Open BM Support Installer and type this PIN to log in:</p>
+              <AccountEnablerPinSettings />
             </div>
           </div>
         </li>

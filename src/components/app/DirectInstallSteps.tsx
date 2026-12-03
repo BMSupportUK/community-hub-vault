@@ -12,6 +12,7 @@ import { getDirectInstallProgress, startDirectInstallSession } from "@/lib/direc
 import { nextDirectStep } from "@/lib/direct-install";
 import { directStepAccess } from "./direct-install-navigation";
 import QRCode from "qrcode";
+import { AccountEnablerPinSettings } from "@/components/app/AccountEnablerPinSettings";
 import { Monitor, Smartphone, Wifi } from "lucide-react";
 import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
 import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/app/SendInstallerPanel";
@@ -203,7 +204,8 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
             {qr ? <img src={qr} alt="QR code to download BM Support Installer for Android phones" width={140} height={140} className="rounded-md bg-card p-2" /> : <div className="size-36 animate-pulse rounded-md bg-muted" />}
             <p className="min-w-0 text-sm text-muted-foreground">Scan the code with your phone's camera, or <a href={TV_ENABLER_URL} className="text-primary underline">tap here on the phone</a>. Install it, then open BM Support Installer.</p>
           </div>}
-          <p className="mt-2 text-sm text-muted-foreground">Log in with your BM Support Installer PIN from Settings › BM Support Installer PIN.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Open BM Support Installer and type this PIN to log in:</p>
+          <div className="mt-2"><AccountEnablerPinSettings /></div>
         </li>
         <li className="rounded-md border border-border bg-background/60 p-4">
           <p className="font-semibold text-foreground">3. Press "Send installer to TV"</p>
