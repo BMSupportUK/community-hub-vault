@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
         TextView welcomeTitle = text("Welcome to BM Support Installer", 24, FG, true);
         welcomeTitle.setGravity(Gravity.CENTER);
         welcomeBox.addView(welcomeTitle, lp(dp(10)));
-        TextView welcomeText = text("Log in with your PIN, then enter the website code from your bmsupport.uk order or support ticket. The app knows what to do next: install your apps or connect your TV for staff help. Keep this phone and your TV on the same Wi-Fi.", 16, MUTED, false);
+        TextView welcomeText = text("Get BM Support apps onto your TV in a few simple steps. Keep this phone and your TV on the same Wi-Fi, log in with your Installer PIN, then choose Send installer to TV. If our staff are helping you, enter the website code they give you instead.", 16, MUTED, false);
         welcomeText.setGravity(Gravity.CENTER);
         welcomeBox.addView(welcomeText, lp(dp(4)));
         // PIN login: customers get a 24-hour PIN on their ticket/order at bmsupport.uk.
@@ -177,7 +177,7 @@ public class MainActivity extends Activity {
             if (has) v.postDelayed(() -> { android.graphics.Rect r = new android.graphics.Rect(); v.getDrawingRect(r); r.bottom += dp(120); v.requestRectangleOnScreen(r, false); }, 350);
         });
         pinInput.setOnClickListener(v -> { logo.setVisibility(View.GONE); v.postDelayed(() -> { android.graphics.Rect r = new android.graphics.Rect(); v.getDrawingRect(r); r.bottom += dp(120); v.requestRectangleOnScreen(r, false); }, 350); });
-        final TextView pinMsg = text(loggedIn ? "You're logged in." : "Type your BM Support Installer PIN to continue. Find it on the Install Guides page at bmsupport.uk (or your ticket/order Remote setup tab). It changes every 24 hours.", 14, MUTED, false);
+        final TextView pinMsg = text(loggedIn ? "You're logged in." : "Your Installer PIN is on the Install Guides page at bmsupport.uk. It changes every 24 hours.", 14, MUTED, false);
         pinMsg.setGravity(Gravity.CENTER);
         if (!loggedIn) { welcomeBox.addView(pinMsg, lp(dp(14))); welcomeBox.addView(pinInput, lp(dp(6))); }
         Button startBtn = button(loggedIn ? "Get started" : "Log in", ACCENT);
