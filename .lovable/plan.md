@@ -1,28 +1,38 @@
-# APK sender for Android and Fire TV
+# Getting the BM installer onto any TV, without relying on Downloader
 
-## What already exists
-BM TV Enabler (phone and Windows) already does the hard part: it finds the TV on home Wi-Fi, connects over Wi-Fi debugging, and installs BM apps (BM Player, Remote Helper) straight onto the TV. BM Direct Install and the Downloader-code route also exist. So the "uploader" should be built on BM TV Enabler, not started from scratch.
+## The idea
+Give customers three ways in, so if one is missing they use the next. The website shows them in this order on one "Get the installer" page.
 
-## How it would work for the customer
-1. On the TV: turn on Developer options and ADB/Wi-Fi debugging (Enabler already walks them through this).
-2. On the phone or PC: open BM TV Enabler, enter PIN, pick the TV from the list.
-3. Press "Send app": choose BM Player (or any app on our approved list). Enabler downloads it from bmsupport.uk and pushes it to the TV.
-4. TV shows "Allow debugging" once; after that it installs with no Downloader, no codes, no USB.
-5. Enabler confirms the app is installed and can open it on the TV.
+```text
+1. Our own app from the Amazon / Google store  (BM Support File Manager)
+2. Send from phone or PC over home Wi-Fi        (BM TV Enabler)
+3. Downloader with a short code                 (only if they already have it)
+```
 
-## Build steps
-1. Add a "Send app to TV" screen in BM TV Enabler listing approved apps from the website (BM Player first and ticked).
-2. Reuse the existing TV install path (skip apps already installed, show progress).
-3. Add an "Update" button that replaces older versions in place (same BM signing key).
-4. Add an optional "Send my own APK" picker for staff only.
-5. Log each send to the existing download log so staff see what was installed.
-6. Release new Enabler versions for Android phone and Windows; publish downloads on Install Guides.
+## Route 1 – our own store app (main route)
+- Customer searches "BM Support File Manager" in the Amazon Appstore or Google Play and installs it. No Downloader needed.
+- On the website they press "Get installer code" and get a short 6-digit code.
+- In the app they choose "BM Support download", type the code, and the installer is saved to the TV.
+- Fire TV: they open it from the TV's own file manager and press Install. Google TV: the app's Install button opens Android's installer.
+- Only works for files from bmsupport.uk, as the app already allows.
 
-## Limits
-- Not suitable for Google Play or Amazon Appstore (installing other apps over ADB is not allowed there) — distribute from our website only.
-- Fire TV blocks installing to itself over ADB, so the sender must be a separate phone/PC on the same Wi-Fi.
+## Route 2 – send from phone or PC (fallback when no store app)
+- Customer turns on debugging on the TV, opens BM TV Enabler, picks the TV and presses "Send installer".
+- The installer goes straight onto the TV with no typing on the TV.
+
+## Route 3 – Downloader
+- Kept as it is today for people who already have it.
+
+## What changes on the website
+- New "Get the installer" page in Install Guides with the three routes, the code box and short videos.
+- Short codes map to the existing expiring installer download links, so they last 24 hours and stop working once setup is done.
+
+## Things to know
+- Route 1 depends on Amazon approving File Manager 2.3; until then Route 2 covers Fire TV.
+- In the Amazon app the code entry must stay a visible feature, described honestly in its listing.
 
 ## Technical details
-- Extend `tv-enabler/` ADB SYNC install flow (push to /data/local/tmp, `pm install -r`), keeping phone/`tvremote` ADB clients identical.
-- New public endpoint returning the approved app list with package names and versions; APKs via existing logged download routes.
-- Same changes mirrored in `windows-tv-enabler/`.
+- Add 6-digit code support to the Amazon File Manager's BM Support download (resolve code via a new `/api/public/a/code/:code` that returns the existing `/api/public/a/:token` link); keep it Amazon-flavor only, Google unchanged.
+- Codes: new table with hashed code, transfer id, expiry, used_at; atomic attempt limits.
+- Enabler phone and Windows: "Send installer" reuses the existing ADB install path; both change together.
+- New Install Guides tab; code issuance through an authenticated server function.
