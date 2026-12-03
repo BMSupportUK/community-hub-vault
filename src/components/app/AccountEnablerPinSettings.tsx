@@ -8,7 +8,7 @@ import { createAccountEnablerPin, resetAccountEnablerPin } from "@/lib/enabler-p
 type Pin = { pin: string; expires_at: string };
 const fmt = (ms: number) => { const m = Math.max(0, Math.floor(ms / 60000)); return `${Math.floor(m / 60)}h ${m % 60}m`; };
 
-/** Settings: the customer's own BM TV Enabler PIN, renewed automatically every 24 hours, with a reset. */
+/** Settings: the customer's own BM Support Installer PIN, renewed automatically every 24 hours, with a reset. */
 export function AccountEnablerPinSettings() {
   const getFn = useServerFn(createAccountEnablerPin), resetFn = useServerFn(resetAccountEnablerPin);
   const [pin, setPin] = useState<Pin | null>(null);
@@ -28,14 +28,14 @@ export function AccountEnablerPinSettings() {
   useEffect(() => { if (pin && new Date(pin.expires_at).getTime() <= now) void load(); }, [now, pin]);
   const reset = async () => {
     setBusy(true);
-    try { setPin(await resetFn()); setConfirm(false); window.dispatchEvent(new Event("enabler-pin-changed")); toast.success("New BM TV Enabler PIN issued"); }
+    try { setPin(await resetFn()); setConfirm(false); window.dispatchEvent(new Event("enabler-pin-changed")); toast.success("New BM Support Installer PIN issued"); }
     catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't reset your PIN"); }
     setBusy(false);
   };
   const left = pin ? new Date(pin.expires_at).getTime() - now : 0;
   return <section className="max-w-md space-y-3 rounded-xl border border-border bg-surface-1 p-4">
-    <h2 className="flex items-center gap-2 font-display text-sm font-semibold"><KeyRound className="size-4" />BM TV Enabler PIN</h2>
-    <p className="text-xs text-muted-foreground">BM TV Enabler asks for this PIN each time you open it. It's yours only and changes automatically every 24 hours.</p>
+    <h2 className="flex items-center gap-2 font-display text-sm font-semibold"><KeyRound className="size-4" />BM Support Installer PIN</h2>
+    <p className="text-xs text-muted-foreground">BM Support Installer asks for this PIN each time you open it. It's yours only and changes automatically every 24 hours.</p>
     {err ? <p className="text-sm text-destructive">{err}</p> : !pin ? <Loader2 className="size-5 animate-spin text-muted-foreground" /> : <>
       <p className="text-center font-mono text-3xl font-bold tracking-[0.3em]">{pin.pin}</p>
       <p className={`text-center text-xs ${left < 3600_000 ? "text-destructive" : "text-muted-foreground"}`}>Changes in {fmt(left)}</p>

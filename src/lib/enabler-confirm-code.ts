@@ -1,4 +1,4 @@
-// BM TV Enabler confirmation codes: 6 characters, reusable on their bound ticket/order for 24 hours.
+// BM Support Installer confirmation codes: 6 characters, reusable on their bound ticket/order for 24 hours.
 export const CONFIRM_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const CONFIRM_TTL_MS = 24 * 60 * 60 * 1000;
 /** Install references never run out; the customer replaces one once it is used or logged. */

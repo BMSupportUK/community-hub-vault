@@ -1,5 +1,5 @@
 { const v = window.bmTv && window.bmTv.version; const el = document.getElementById('app-version'); if (el && v) el.textContent = `WINDOWS · V${v.replace(/\.0$/, '')}`; }
-/* Wizard UI mirroring the phone BM TV Enabler: one step at a time, real TV checks
+/* Wizard UI mirroring the phone BM Support Installer: one step at a time, real TV checks
    before every advance, optional website linking, safe reset. */
 const { Step, CodeResult, Wizard, newCode, ready: allReady, validHost, installFinished, canIssueConfirmation } = SetupWizard;
 const wizard = new Wizard();
@@ -454,7 +454,7 @@ async function selfInstall(auto) {
 
 reset.addEventListener('click', () => {
   if (busy) return;
-  if (!window.confirm('Reset setup?\n\nThis can\'t be undone. Your saved TV address, device choice and BM TV Enabler reference codes will be cleared, and the new code you create next takes over from the old one. Installed TV apps and this computer\'s TV authorization are kept.\n\nPress OK to confirm the reset.')) return;
+  if (!window.confirm('Reset setup?\n\nThis can\'t be undone. Your saved TV address, device choice and BM Support Installer reference codes will be cleared, and the new code you create next takes over from the old one. Installed TV apps and this computer\'s TV authorization are kept.\n\nPress OK to confirm the reset.')) return;
   wizard.reset(); checks = null; device = null; apps = null; confirmCode = ''; appsResults = []; document.getElementById('apps-choose').hidden = true;
   confirmExpiresAt = 0; refreshToken = ''; refreshHost = '';
   sharingReferenceExpired = false;

@@ -4,7 +4,7 @@ import { pinKindForApp } from "@/lib/direct-install";
 import { PIN_LOCK_MS, PIN_MAX_TRIES, pinHash, pinUsable, sha256Hex } from "@/lib/enabler-pin";
 
 /**
- * BM TV Enabler login: the app sends the 6-digit PIN the customer got on their ticket/order.
+ * BM Support Installer login: the app sends the 6-digit PIN the customer got on their ticket/order.
  * Success returns a random device token that unlocks the app until the PIN's 24 hours end.
  * Returns no personal data. 5 wrong tries per address lock out for 15 minutes.
  */

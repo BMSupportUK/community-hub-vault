@@ -137,6 +137,7 @@ import { Route as ApiPublicRemoteSetupRouteImport } from './routes/api/public/re
 import { Route as ApiPublicRenewalCancelRouteImport } from './routes/api/public/renewal-cancel'
 import { Route as ApiPublicTvRouteImport } from './routes/api/public/tv'
 import { Route as ApiPublicTvEnablerApkRouteImport } from './routes/api/public/tv-enabler-apk'
+import { Route as ApiPublicTvEnablerMacRouteImport } from './routes/api/public/tv-enabler-mac'
 import { Route as ApiPublicTvEnablerWindowsRouteImport } from './routes/api/public/tv-enabler-windows'
 import { Route as ApiPublicTvInstallListRouteImport } from './routes/api/public/tv-install-list'
 import { Route as ApiPublicTweetRouteImport } from './routes/api/public/tweet'
@@ -909,6 +910,11 @@ const ApiPublicTvEnablerApkRoute = ApiPublicTvEnablerApkRouteImport.update({
   path: '/api/public/tv-enabler-apk',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTvEnablerMacRoute = ApiPublicTvEnablerMacRouteImport.update({
+  id: '/api/public/tv-enabler-mac',
+  path: '/api/public/tv-enabler-mac',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTvEnablerWindowsRoute =
   ApiPublicTvEnablerWindowsRouteImport.update({
     id: '/api/public/tv-enabler-windows',
@@ -1336,6 +1342,7 @@ export interface FileRoutesByFullPath {
   '/api/public/renewal-cancel': typeof ApiPublicRenewalCancelRoute
   '/api/public/tv': typeof ApiPublicTvRoute
   '/api/public/tv-enabler-apk': typeof ApiPublicTvEnablerApkRoute
+  '/api/public/tv-enabler-mac': typeof ApiPublicTvEnablerMacRoute
   '/api/public/tv-enabler-windows': typeof ApiPublicTvEnablerWindowsRoute
   '/api/public/tv-install-list': typeof ApiPublicTvInstallListRoute
   '/api/public/tweet': typeof ApiPublicTweetRoute
@@ -1515,6 +1522,7 @@ export interface FileRoutesByTo {
   '/api/public/renewal-cancel': typeof ApiPublicRenewalCancelRoute
   '/api/public/tv': typeof ApiPublicTvRoute
   '/api/public/tv-enabler-apk': typeof ApiPublicTvEnablerApkRoute
+  '/api/public/tv-enabler-mac': typeof ApiPublicTvEnablerMacRoute
   '/api/public/tv-enabler-windows': typeof ApiPublicTvEnablerWindowsRoute
   '/api/public/tv-install-list': typeof ApiPublicTvInstallListRoute
   '/api/public/tweet': typeof ApiPublicTweetRoute
@@ -1698,6 +1706,7 @@ export interface FileRoutesById {
   '/api/public/renewal-cancel': typeof ApiPublicRenewalCancelRoute
   '/api/public/tv': typeof ApiPublicTvRoute
   '/api/public/tv-enabler-apk': typeof ApiPublicTvEnablerApkRoute
+  '/api/public/tv-enabler-mac': typeof ApiPublicTvEnablerMacRoute
   '/api/public/tv-enabler-windows': typeof ApiPublicTvEnablerWindowsRoute
   '/api/public/tv-install-list': typeof ApiPublicTvInstallListRoute
   '/api/public/tweet': typeof ApiPublicTweetRoute
@@ -1880,6 +1889,7 @@ export interface FileRouteTypes {
     | '/api/public/renewal-cancel'
     | '/api/public/tv'
     | '/api/public/tv-enabler-apk'
+    | '/api/public/tv-enabler-mac'
     | '/api/public/tv-enabler-windows'
     | '/api/public/tv-install-list'
     | '/api/public/tweet'
@@ -2059,6 +2069,7 @@ export interface FileRouteTypes {
     | '/api/public/renewal-cancel'
     | '/api/public/tv'
     | '/api/public/tv-enabler-apk'
+    | '/api/public/tv-enabler-mac'
     | '/api/public/tv-enabler-windows'
     | '/api/public/tv-install-list'
     | '/api/public/tweet'
@@ -2241,6 +2252,7 @@ export interface FileRouteTypes {
     | '/api/public/renewal-cancel'
     | '/api/public/tv'
     | '/api/public/tv-enabler-apk'
+    | '/api/public/tv-enabler-mac'
     | '/api/public/tv-enabler-windows'
     | '/api/public/tv-install-list'
     | '/api/public/tweet'
@@ -2356,6 +2368,7 @@ export interface RootRouteChildren {
   ApiPublicRenewalCancelRoute: typeof ApiPublicRenewalCancelRoute
   ApiPublicTvRoute: typeof ApiPublicTvRoute
   ApiPublicTvEnablerApkRoute: typeof ApiPublicTvEnablerApkRoute
+  ApiPublicTvEnablerMacRoute: typeof ApiPublicTvEnablerMacRoute
   ApiPublicTvEnablerWindowsRoute: typeof ApiPublicTvEnablerWindowsRoute
   ApiPublicTvInstallListRoute: typeof ApiPublicTvInstallListRoute
   ApiPublicTweetRoute: typeof ApiPublicTweetRoute
@@ -3294,6 +3307,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTvEnablerApkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/tv-enabler-mac': {
+      id: '/api/public/tv-enabler-mac'
+      path: '/api/public/tv-enabler-mac'
+      fullPath: '/api/public/tv-enabler-mac'
+      preLoaderRoute: typeof ApiPublicTvEnablerMacRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/tv-enabler-windows': {
       id: '/api/public/tv-enabler-windows'
       path: '/api/public/tv-enabler-windows'
@@ -3979,6 +3999,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicRenewalCancelRoute: ApiPublicRenewalCancelRoute,
   ApiPublicTvRoute: ApiPublicTvRoute,
   ApiPublicTvEnablerApkRoute: ApiPublicTvEnablerApkRoute,
+  ApiPublicTvEnablerMacRoute: ApiPublicTvEnablerMacRoute,
   ApiPublicTvEnablerWindowsRoute: ApiPublicTvEnablerWindowsRoute,
   ApiPublicTvInstallListRoute: ApiPublicTvInstallListRoute,
   ApiPublicTweetRoute: ApiPublicTweetRoute,

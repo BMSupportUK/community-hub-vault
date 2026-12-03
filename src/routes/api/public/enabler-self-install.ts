@@ -3,7 +3,7 @@ import { z } from "zod";
 import { clientIpFromHeaders, deviceFromUserAgent } from "@/lib/device-from-user-agent";
 
 /**
- * BM TV Enabler calls this when the customer says they don't need staff help after
+ * BM Support Installer calls this when the customer says they don't need staff help after
  * "Install our apps". Logs the install code, the apps installed and the TV's local address
  * in the download log, then marks the code used so the app can offer New code.
  * Authorised only by the code's private 64-hex token, never the short reference.

@@ -1,0 +1,10 @@
+{
+  "name": "bm-support-installer-mac",
+  "productName": "BM Support Installer",
+  "version": "1.0.0",
+  "description": "BM Support Installer for Mac — sends our installer and apps to Fire TV / Android TV over home Wi-Fi",
+  "author": "BM Support",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.cjs"
+}

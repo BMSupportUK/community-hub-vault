@@ -138,7 +138,7 @@ public class MainActivity extends Activity {
         col.setPadding(dp(24), dp(24), dp(24), dp(24));
         contentBox.setBackgroundColor(BG);
         contentBox.addView(text("BM SUPPORT", 12, OK, true));
-        contentBox.addView(text("BM TV Enabler", 28, FG, true));
+        contentBox.addView(text("BM Support Installer", 28, FG, true));
         contentBox.addView(text("TV setup · " + BuildConfig.VERSION_NAME, 12, MUTED, false));
         stepLabel = text("", 12, OK, true); col.addView(stepLabel, lp(dp(20)));
         stepProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -158,7 +158,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         logoLp.gravity = Gravity.CENTER_HORIZONTAL;
         welcomeBox.addView(logo, logoLp);
-        TextView welcomeTitle = text("Welcome to BM TV Enabler", 24, FG, true);
+        TextView welcomeTitle = text("Welcome to BM Support Installer", 24, FG, true);
         welcomeTitle.setGravity(Gravity.CENTER);
         welcomeBox.addView(welcomeTitle, lp(dp(10)));
         TextView welcomeText = text("Log in with your PIN, then enter the website code from your bmsupport.uk order or support ticket. The app knows what to do next: install your apps or connect your TV for staff help. Keep this phone and your TV on the same Wi-Fi.", 16, MUTED, false);
@@ -167,11 +167,11 @@ public class MainActivity extends Activity {
         // PIN login: customers get a 24-hour PIN on their ticket/order at bmsupport.uk.
         final boolean loggedIn = pinOkThisRun; // PIN is asked every time the app is opened
         final EditText pinInput = new EditText(this);
-        pinInput.setHint("6-digit BM TV Enabler PIN");
+        pinInput.setHint("6-digit BM Support Installer PIN");
         pinInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         pinInput.setFilters(new android.text.InputFilter[]{ new android.text.InputFilter.LengthFilter(6) });
         pinInput.setTextColor(FG); pinInput.setHintTextColor(MUTED); pinInput.setGravity(Gravity.CENTER); pinInput.setTextSize(20); styleInput(pinInput);
-        final TextView pinMsg = text(loggedIn ? "You're logged in." : "Type your BM TV Enabler PIN to continue. Find it in Settings › BM TV Enabler PIN at bmsupport.uk (or your ticket/order Remote setup tab). It changes every 24 hours.", 14, MUTED, false);
+        final TextView pinMsg = text(loggedIn ? "You're logged in." : "Type your BM Support Installer PIN to continue. Find it in Settings › BM Support Installer PIN at bmsupport.uk (or your ticket/order Remote setup tab). It changes every 24 hours.", 14, MUTED, false);
         pinMsg.setGravity(Gravity.CENTER);
         if (!loggedIn) { welcomeBox.addView(pinMsg, lp(dp(14))); welcomeBox.addView(pinInput, lp(dp(6))); }
         Button startBtn = button(loggedIn ? "Get started" : "Log in", ACCENT);
@@ -786,7 +786,7 @@ public class MainActivity extends Activity {
     private void confirmReset() {
         if (busy || refreshBusy) return;
         new AlertDialog.Builder(this).setTitle("Reset setup?")
-                .setMessage("This can't be undone. Your saved TV address, device choice and BM TV Enabler reference codes will be cleared, and the new code you create next takes over from the old one. Installed TV apps and this phone's TV authorization are kept.")
+                .setMessage("This can't be undone. Your saved TV address, device choice and BM Support Installer reference codes will be cleared, and the new code you create next takes over from the old one. Installed TV apps and this phone's TV authorization are kept.")
                 .setNegativeButton("Cancel", null).setPositiveButton("Confirm reset", (d, which) -> {
                     wizard.reset(); checks = null; device = null; apps = null; appsResults = new java.util.ArrayList<>();
                     installCodeText = ""; installExpiresAt = 0; installRefreshToken = null; installUsed = false; installChoice = 0; sharingReferenceExpired = false;

@@ -387,7 +387,7 @@ async function activate(host, adb, progress, delay) {
 
 /** Opens BM Remote Helper (the code app) on the TV so the customer can read its six-digit code. */
 /** Connects (Allow box on first use) and puts the 4-digit check code on the TV screen. */
-const SHOW_CODE = 'if [ "$(getprop ro.product.manufacturer)" != Amazon ]; then [ -f /data/local/tmp/bm-name ] || settings get global device_name > /data/local/tmp/bm-name; settings put global device_name \'BM TV Enabler code CODE\'; am start -a android.settings.DEVICE_INFO_SETTINGS >/dev/null 2>&1; fi';
+const SHOW_CODE = 'if [ "$(getprop ro.product.manufacturer)" != Amazon ]; then [ -f /data/local/tmp/bm-name ] || settings get global device_name > /data/local/tmp/bm-name; settings put global device_name \'BM Support Installer code CODE\'; am start -a android.settings.DEVICE_INFO_SETTINGS >/dev/null 2>&1; fi';
 /** Puts the TV's own name back after the code check. */
 const RESTORE_NAME = 'if [ -f /data/local/tmp/bm-name ]; then n=$(cat /data/local/tmp/bm-name); if [ -z "$n" ] || [ "$n" = null ]; then settings delete global device_name; else settings put global device_name "$n"; fi; rm -f /data/local/tmp/bm-name; fi';
 
@@ -424,7 +424,7 @@ async function report(code, checks, device, post = globalThis.fetch, helperCode 
   if (res.status === 404) throw new Error('That setup code isn\'t valid. Check the code on your ticket or order\'s Remote setup tab and try again.');
   if (res.status === 409) throw new Error('Your ticket or order is set up for the other TV type. Press Change device on its Remote setup tab, or pick the other TV type in this app.');
   if (res.status === 429) throw new Error('Too many tries. Wait 15 minutes, then try again.');
-  if (res.status === 426) throw new Error('Please update BM TV Enabler from bmsupport.uk to get a new code.');
+  if (res.status === 426) throw new Error('Please update BM Support Installer from bmsupport.uk to get a new code.');
   if (!res.ok) throw new Error(`BM Support couldn't be told (error ${res.status}). Try again.`);
 }
 
@@ -468,7 +468,7 @@ async function logSelfInstall(token, apps, tvAddress, post = globalThis.fetch) {
   return true;
 }
 
-/** BM TV Enabler "Yes — I need staff help": office check, then a ticket with the sharing reference attached. */
+/** BM Support Installer "Yes — I need staff help": office check, then a ticket with the sharing reference attached. */
 async function staffHelp(body, post = globalThis.fetch) {
   let res, data = {};
   try { res = await post('https://bmsupport.uk/api/public/enabler-staff-help', { method: 'POST', headers: { 'content-type': 'application/json', ...(enablerToken ? { 'x-enabler-token': enablerToken } : {}) }, body: JSON.stringify(body) }); }
@@ -503,14 +503,14 @@ async function requestConfirmCode(checks, device, post = globalThis.fetch, helpe
   try { res = await post('https://bmsupport.uk/api/public/enabler-confirm', { method: 'POST', headers: { 'content-type': 'application/json', ...(enablerToken ? { 'x-enabler-token': enablerToken } : {}) }, body: JSON.stringify({ app: 'windows-tv-enabler-1.6', protocol: 3, device, checks, kind, ...(/^\d{6}$/.test(helperCode || '') ? { helperCode } : {}) }) }); }
   catch { throw new Error('Couldn\'t reach BM Support. Check the internet connection and try again.'); }
   if (res.status === 429) throw new Error('Too many tries. Wait 15 minutes, then try again.');
-  if (res.status === 426) throw new Error('Please update BM TV Enabler from bmsupport.uk to get a new code.');
+  if (res.status === 426) throw new Error('Please update BM Support Installer from bmsupport.uk to get a new code.');
   const body = res.ok ? await res.json().catch(() => null) : null;
   if (!body || !/^[A-Z0-9]{6}$/.test(body.code || '')) throw new Error(`Couldn't get a code from BM Support (error ${res.status}). Try again.`);
   if (withExpiry && !Number.isFinite(body.expiresAtMs)) throw new Error('BM Support needs updating before a new confirmation code can be issued.');
   return withExpiry ? { code: body.code, expiresAtMs: body.expiresAtMs, refreshToken: body.refreshToken } : body.code;
 }
 
-/** BM TV Enabler login: swaps the customer's 6-digit ticket/order PIN for a 24-hour token. */
+/** BM Support Installer login: swaps the customer's 6-digit ticket/order PIN for a 24-hour token. */
 async function loginWithPin(pin, post = globalThis.fetch) {
   if (!/^\d{6}$/.test(String(pin || ''))) throw new Error('Type the 6-digit PIN.');
   let res;

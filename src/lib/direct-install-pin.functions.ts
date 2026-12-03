@@ -6,7 +6,7 @@ import { decryptPin, encryptPin } from "@/lib/enabler-pin-crypto.server";
 
 const key = () => process.env["ENABLER_PIN_ENCRYPTION_KEY"] ?? "";
 
-/** BM Direct Install's own PIN (separate from BM TV Enabler): when the active one ends, and the PIN if asked. */
+/** BM Direct Install's own PIN (separate from BM Support Installer): when the active one ends, and the PIN if asked. */
 export const getDirectInstallPin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { reveal?: boolean }) => ({ reveal: !!d?.reveal }))

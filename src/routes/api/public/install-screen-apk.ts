@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { logDownload } from "@/lib/download-log.server";
 
 /**
- * Serves the latest available BM Install Screen APK — the tiny TV app BM TV Enabler installs first
+ * Serves the latest available BM Install Screen APK — the tiny TV app BM Support Installer installs first
  * during "Install our apps" to show install progress on the TV. Not a customer download card.
  */
 export const Route = createFileRoute("/api/public/install-screen-apk")({

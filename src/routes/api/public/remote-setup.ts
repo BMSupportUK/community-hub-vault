@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 /**
- * Called by BM TV Enabler and the BM Support phone app after they have checked the
+ * Called by BM Support Installer and the BM Support phone app after they have checked the
  * TV over Wi-Fi debugging. The caller proves itself only with the 8-digit setup code
  * the ticket customer was shown (stored hashed, 2 h expiry). Returns no personal data.
  */

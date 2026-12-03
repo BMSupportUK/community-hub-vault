@@ -11,7 +11,7 @@ export const Route = createFileRoute("/api/public/enabler-ticket-support")({
     const parsed = z.object({ ticketId: z.string().uuid(), shareToken: z.string().regex(/^[0-9a-f]{64}$/) }).safeParse(await request.json().catch(() => null));
     const token = request.headers.get("x-enabler-token");
     if (!parsed.success) return reply({ error: "Invalid support connection." }, 400);
-    if (!token || !/^[0-9a-f]{20,200}$/i.test(token)) return reply({ error: "Sign in with your BM TV Enabler PIN first." }, 401);
+    if (!token || !/^[0-9a-f]{20,200}$/i.test(token)) return reply({ error: "Sign in with your BM Support Installer PIN first." }, 401);
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
     const now = new Date().toISOString();
     const { data: device } = await db.from("enabler_device_tokens").select("pin_id").eq("token_hash", await sha256Hex(token)).gt("expires_at", now).maybeSingle();
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/public/enabler-ticket-support")({
     if (!userId || !ticket || ticket.user_id !== userId || ticket.status === "closed" || ticket.remote_support === false) return reply({ error: "That remote-support ticket isn't available." }, 403);
     const { data: proof } = await db.from("enabler_confirm_codes").select("code_hash,kind,used_at,expires_at,pin_id,device,bound_ticket_id,bound_order_id")
       .eq("refresh_token_hash", await sha256Hex(parsed.data.shareToken)).maybeSingle();
-    if (!proof || proof.kind !== "share" || proof.used_at || Date.parse(proof.expires_at) <= Date.now() || proof.pin_id !== device.pin_id || proof.bound_order_id || (proof.bound_ticket_id && proof.bound_ticket_id !== ticket.id)) return reply({ error: "Get a fresh screen-share reference in BM TV Enabler." }, 409);
+    if (!proof || proof.kind !== "share" || proof.used_at || Date.parse(proof.expires_at) <= Date.now() || proof.pin_id !== device.pin_id || proof.bound_order_id || (proof.bound_ticket_id && proof.bound_ticket_id !== ticket.id)) return reply({ error: "Get a fresh screen-share reference in BM Support Installer." }, 409);
     const { data: setup } = await db.from("ticket_remote_setup").select("device").eq("ticket_id", ticket.id).maybeSingle();
     if (!setup || setup.device !== proof.device) return reply({ error: "The TV type must match your ticket." }, 409);
     const { data: result, error } = await db.rpc("apply_enabler_confirmation" as never, { _kind: "ticket", _id: ticket.id, _hash: proof.code_hash } as never);

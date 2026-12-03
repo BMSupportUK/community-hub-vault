@@ -2,17 +2,18 @@ import { Download, Monitor, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const WINDOWS_ENABLER_URL = "/api/public/tv-enabler-windows";
+export const MAC_ENABLER_URL = "/api/public/tv-enabler-mac";
 
 export function WindowsTvEnablerPanel() {
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
       <section className="min-w-0">
       <h2 className="flex min-w-0 items-center gap-2 font-display text-2xl font-bold text-foreground">
-        <Monitor className="size-6 shrink-0 text-primary" /> BM TV Enabler for Windows
+        <Monitor className="size-6 shrink-0 text-primary" /> BM Support Installer for Windows
       </h2>
       <h3 className="mt-6 font-display text-lg font-semibold text-foreground">Install and connect</h3>
       <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm text-foreground">
-        <li>Download and run the installer on your Windows computer. Follow the installation prompts, then open <strong>BM TV Enabler</strong>.</li>
+        <li>Download and run the installer on your Windows computer. Follow the installation prompts, then open <strong>BM Support Installer</strong>.</li>
         <li>Choose which TV you are setting up: <strong>Amazon Fire TV</strong> or <strong>Android / Google TV</strong>. The app shows the exact setting to switch on — ADB debugging on Fire TV, Network or Wireless debugging on Android / Google TV.</li>
         <li>Connect the computer and TV to the same home network, not guest Wi-Fi. Disconnect any VPN. If Windows requests network access, allow it only on your trusted private network.</li>
         <li>In the Windows app, press <strong>Find my TV</strong> and select the correct TV by name and address, or type its address. Debugging marked not reachable can mean the switch is off or the network is blocking it.</li>

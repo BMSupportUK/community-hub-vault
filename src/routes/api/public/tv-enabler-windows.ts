@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { logDownload } from "@/lib/download-log.server";
 
 /**
- * Serves the latest available "BM TV Enabler for Windows" installer (Install Guides → TV Remote Enabler → Windows).
+ * Serves the latest available "BM Support Installer for Windows" installer (Install Guides → TV Remote Enabler → Windows).
  * Public on purpose: customers without an Android phone download it straight from the guides.
  * Only returns a build an admin has marked available; no private data.
  */
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/api/public/tv-enabler-windows")({
           .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
-        if (!row?.file_path) return new Response("BM TV Enabler for Windows not uploaded yet", { status: 404 });
+        if (!row?.file_path) return new Response("BM Support Installer for Windows not uploaded yet", { status: 404 });
         const { data: signed } = await supabaseAdmin.storage.from("app-builds").createSignedUrl(row.file_path as string, 600);
         if (!signed?.signedUrl) return new Response("App file unavailable", { status: 502 });
         const upstream = await fetch(signed.signedUrl);

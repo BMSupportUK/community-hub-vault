@@ -14,9 +14,9 @@ import { directStepAccess } from "./direct-install-navigation";
 import QRCode from "qrcode";
 import { Monitor, Smartphone, Wifi } from "lucide-react";
 import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
-import { DEBUG_STEPS, WINDOWS_ENABLER_URL } from "@/components/app/SendInstallerPanel";
+import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/app/SendInstallerPanel";
 
-const STEP_TITLES = ["Already installed?", "Phone or Windows", "Send with BM TV Enabler", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
+const STEP_TITLES = ["Already installed?", "Phone or computer", "Send with BM Support Installer", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
 type Progress = Awaited<ReturnType<typeof getDirectInstallProgress>>;
 
 /** Steps the TV (or our download link) has confirmed. Index matches STEP_TITLES. */
@@ -37,7 +37,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   const [progress, setProgress] = useState<Progress>(null);
   const [tv, setTv] = useState<"amazon" | "android" | null>(null);
   const [showVideo, setShowVideo] = useState(false);
-  const [sender, setSender] = useState<"phone" | "windows" | null>(null);
+  const [sender, setSender] = useState<"phone" | "windows" | "mac" | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   useEffect(() => { QRCode.toDataURL(TV_ENABLER_URL, { width: 320, margin: 1 }).then(setQr).catch(() => setQr(null)); }, []);
 
@@ -78,7 +78,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromTv.join()]);
 
-  const chooseSender = async (s: "phone" | "windows") => {
+  const chooseSender = async (s: "phone" | "windows" | "mac") => {
     setBusy(true);
     try {
       const run = await sessionFn();
@@ -117,7 +117,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   </div>;
 
   return <div className="space-y-6">
-    <p className="text-sm text-muted-foreground">BM Direct Install goes onto your Fire TV or Android TV and installs your apps there. Your Android phone or Windows computer sends it to the TV over your home Wi-Fi with BM TV Enabler — no Downloader needed.</p>
+    <p className="text-sm text-muted-foreground">BM Direct Install goes onto your Fire TV or Android TV and installs your apps there. Your Android phone, Windows computer or Mac sends it to the TV over your home Wi-Fi with BM Support Installer — no Downloader needed.</p>
 
     <ol className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {STEP_TITLES.map((t, i) => {
@@ -145,7 +145,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
       <Button variant="outline" size="sm" disabled={busy} onClick={reset}>Start again</Button>
     </section> : showVideo && (step === 1 || step === 2) ? <section className="space-y-2">
       <h3 className="text-lg font-semibold text-foreground">Step {step + 1} · {STEP_TITLES[step]} — video</h3>
-      <p className="rounded-lg border border-border bg-surface-2 p-6 text-center text-sm text-muted-foreground">The video for sending the installer with BM TV Enabler isn't ready yet. Follow the written steps for now.</p>
+      <p className="rounded-lg border border-border bg-surface-2 p-6 text-center text-sm text-muted-foreground">The video for sending the installer with BM Support Installer isn't ready yet. Follow the written steps for now.</p>
     </section> : showVideo ? <section className="space-y-2">
       <h3 className="text-lg font-semibold text-foreground">Step {step + 1} · {STEP_TITLES[step]} — video</h3>
       <DirectInstallVideo step={step} device={tv} />
@@ -158,17 +158,18 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
         <Button variant="outline" disabled={busy} onClick={() => { reset(); setAnswered("no"); setStep(1); }}><ArrowRight className="size-4" />No — help me install it</Button>
         <Button disabled={busy} onClick={alreadyInstalled}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}Yes — it's already installed</Button>
       </div>
-      {answered === "no" && <p className="text-xs text-muted-foreground">You picked "No" — carry on from step 2 and choose your phone or Windows computer.</p>}
+      {answered === "no" && <p className="text-xs text-muted-foreground">You picked "No" — carry on from step 2 and choose your phone, Windows computer or Mac.</p>}
       {answered === "yes" && <p className="text-xs text-muted-foreground">You picked "Yes" — jump to step 3 to sign in with your PIN.</p>}
     </section>}
 
     {step === 1 && <section className="space-y-3">
       <h3 className="text-lg font-semibold text-foreground">Step 2 · What will you use to send the installer?</h3>
-      <p className="text-sm text-muted-foreground">BM TV Enabler sends the installer to your TV over your home Wi-Fi. Pick the device you'll run it on.</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <p className="text-sm text-muted-foreground">BM Support Installer sends the installer to your TV over your home Wi-Fi. Pick the device you'll run it on.</p>
+      <div className="grid gap-3 sm:grid-cols-3">
         {([
-          { key: "phone", icon: Smartphone, title: "My Android phone", note: "Get BM TV Enabler on your phone with a QR code." },
-          { key: "windows", icon: Monitor, title: "My Windows computer", note: "Download BM TV Enabler for Windows." },
+          { key: "phone", icon: Smartphone, title: "My Android phone", note: "Get BM Support Installer on your phone with a QR code." },
+          { key: "windows", icon: Monitor, title: "My Windows computer", note: "Download BM Support Installer for Windows." },
+          { key: "mac", icon: Monitor, title: "My Mac", note: "Download BM Support Installer for Mac." },
         ] as const).map(({ key, icon: Icon, title, note }) => (
           <Button key={key} type="button" variant="outline" disabled={busy} onClick={() => chooseSender(key)}
             className={`h-auto flex-col items-start gap-2 whitespace-normal p-5 text-left ${sender === key ? "border-primary bg-primary/10" : ""}`}>
@@ -178,12 +179,12 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
           </Button>
         ))}
       </div>
-      <p className="flex items-start gap-2 text-xs text-muted-foreground"><Wifi className="mt-0.5 size-4 shrink-0" />Must be on the same Wi-Fi as the TV. iPhone and Mac aren't supported.</p>
+      <p className="flex items-start gap-2 text-xs text-muted-foreground"><Wifi className="mt-0.5 size-4 shrink-0" />Must be on the same Wi-Fi as the TV. iPhone isn't supported.</p>
       <Button variant="ghost" size="sm" onClick={() => setStep(0)}><ArrowLeft className="size-4" />Back</Button>
     </section>}
 
     {step === 2 && <section className="space-y-4">
-      <h3 className="text-lg font-semibold text-foreground">Step 3 · Send the installer with BM TV Enabler</h3>
+      <h3 className="text-lg font-semibold text-foreground">Step 3 · Send the installer with BM Support Installer</h3>
       <TvPicker required />
       {tv && <ol className="space-y-3">
         <li className="rounded-md border border-border bg-background/60 p-4">
@@ -191,15 +192,18 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{DEBUG_STEPS[tv].map((t) => <li key={t}>{t}</li>)}</ul>
         </li>
         <li className="rounded-md border border-border bg-background/60 p-4">
-          <p className="font-semibold text-foreground">2. Get BM TV Enabler {sender === "windows" ? "for Windows" : "on your phone"}</p>
+          <p className="font-semibold text-foreground">2. Get BM Support Installer {sender === "windows" ? "for Windows" : sender === "mac" ? "for Mac" : "on your phone"}</p>
           {sender === "windows" ? <div className="mt-2 space-y-2 text-sm text-muted-foreground">
-            <Button asChild size="sm"><a href={WINDOWS_ENABLER_URL}><Monitor className="size-4" />Download BM TV Enabler for Windows</a></Button>
-            <p>Open the download and install it, then open BM TV Enabler.</p>
+            <Button asChild size="sm"><a href={WINDOWS_ENABLER_URL}><Monitor className="size-4" />Download BM Support Installer for Windows</a></Button>
+            <p>Open the download and install it, then open BM Support Installer.</p>
+          </div> : sender === "mac" ? <div className="mt-2 space-y-2 text-sm text-muted-foreground">
+            <Button asChild size="sm"><a href={MAC_ENABLER_URL}><Monitor className="size-4" />Download BM Support Installer for Mac</a></Button>
+            <p>Open the download to unzip it and drag the app into Applications. The first time, right-click the app and choose <strong className="text-foreground">Open</strong>, then Open again. If the Mac asks to find devices on your network, press Allow.</p>
           </div> : <div className="mt-2 grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
-            {qr ? <img src={qr} alt="QR code to download BM TV Enabler for Android phones" width={140} height={140} className="rounded-md bg-card p-2" /> : <div className="size-36 animate-pulse rounded-md bg-muted" />}
-            <p className="min-w-0 text-sm text-muted-foreground">Scan the code with your phone's camera, or <a href={TV_ENABLER_URL} className="text-primary underline">tap here on the phone</a>. Install it, then open BM TV Enabler.</p>
+            {qr ? <img src={qr} alt="QR code to download BM Support Installer for Android phones" width={140} height={140} className="rounded-md bg-card p-2" /> : <div className="size-36 animate-pulse rounded-md bg-muted" />}
+            <p className="min-w-0 text-sm text-muted-foreground">Scan the code with your phone's camera, or <a href={TV_ENABLER_URL} className="text-primary underline">tap here on the phone</a>. Install it, then open BM Support Installer.</p>
           </div>}
-          <p className="mt-2 text-sm text-muted-foreground">Log in with your BM TV Enabler PIN from Settings › BM TV Enabler PIN.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Log in with your BM Support Installer PIN from Settings › BM Support Installer PIN.</p>
         </li>
         <li className="rounded-md border border-border bg-background/60 p-4">
           <p className="font-semibold text-foreground">3. Press "Send installer to TV"</p>

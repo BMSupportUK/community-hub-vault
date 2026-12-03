@@ -13,7 +13,7 @@ const trusted = event => event.sender === window?.webContents && event.senderFra
 
 function adb(args) {
   const keys = path.join(app.getPath('userData'), 'adb'); fs.mkdirSync(keys, { recursive: true });
-  const executable = path.join(__dirname, '..', 'tools', 'adb.exe');
+  const executable = path.join(__dirname, '..', 'tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
   return new Promise((resolve, reject) => execFile(executable, ['-P', '5038', ...args], {
     windowsHide: true, timeout: adbTimeout(args), maxBuffer: 1024 * 1024,
     env: { ...process.env, ANDROID_USER_HOME: keys, ADB_VENDOR_KEYS: path.join(keys, 'adbkey') },
@@ -40,7 +40,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (window) { if (window.isMinimized()) window.restore(); window.focus(); } });
   app.whenReady().then(() => {
-    window = new BrowserWindow({ width: 860, height: 880, minWidth: 620, minHeight: 640, backgroundColor: '#10101a', title: 'BM TV Enabler', autoHideMenuBar: true, icon: path.join(__dirname, '..', 'build.ico'),
+    window = new BrowserWindow({ width: 860, height: 880, minWidth: 620, minHeight: 640, backgroundColor: '#10101a', title: 'BM Support Installer', autoHideMenuBar: true, icon: path.join(__dirname, '..', 'build.ico'),
       webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, additionalArguments: [`--bm-version=${app.getVersion()}`] } });
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     window.webContents.on('will-navigate', event => event.preventDefault());
@@ -77,6 +77,6 @@ else {
     window.loadFile(page);
   });
   app.on('window-all-closed', () => {
-    execFile(path.join(__dirname, '..', 'tools', 'adb.exe'), ['-P', '5038', 'kill-server'], { windowsHide: true, timeout: 5000 }, () => app.quit());
+    execFile(path.join(__dirname, '..', 'tools', process.platform === 'win32' ? 'adb.exe' : 'adb'), ['-P', '5038', 'kill-server'], { windowsHide: true, timeout: 5000 }, () => app.quit());
   });
 }

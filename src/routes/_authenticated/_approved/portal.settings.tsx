@@ -57,7 +57,7 @@ function PortalSettingsPage() {
             <TabsTrigger value="phone" className={item}><Smartphone className="size-4" />Phone alerts</TabsTrigger>
             <TabsTrigger value="sounds" className={item}><Volume2 className="size-4" />Sounds</TabsTrigger>
             <TabsTrigger value="tv" className={item}><Tv className="size-4" />TV remote</TabsTrigger>
-            {!isStaff && <TabsTrigger value="enabler" className={item}><KeyRound className="size-4" />BM TV Enabler PIN</TabsTrigger>}
+            {!isStaff && <TabsTrigger value="enabler" className={item}><KeyRound className="size-4" />BM Support Installer PIN</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="enabler" className="pt-4"><AccountEnablerPinSettings /></TabsContent>

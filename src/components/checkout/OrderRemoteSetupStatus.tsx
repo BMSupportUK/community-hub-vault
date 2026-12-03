@@ -21,7 +21,7 @@ export function OrderRemoteSetupStatus({ orderId }: { orderId: string }) {
       <ol className="space-y-2">{REMOTE_SETUP_STEPS[row.device].map((s, i) => (
         <li key={i} className="flex items-center gap-2 text-sm">{stepDone(s, row) ? <CheckCircle2 className="size-4 text-primary" /> : <Circle className="size-4 text-muted-foreground" />}{s.title}</li>
       ))}</ol>
-      <p className="text-xs text-muted-foreground">Ticks come only from BM TV Enabler checking the TV and BM Remote Helper's live code — the customer can't tick them.</p>
+      <p className="text-xs text-muted-foreground">Ticks come only from BM Support Installer checking the TV and BM Remote Helper's live code — the customer can't tick them.</p>
     </>}
   </section>;
 }

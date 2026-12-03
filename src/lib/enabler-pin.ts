@@ -1,4 +1,4 @@
-/** BM TV Enabler login PIN rules (shared by website and server). */
+/** BM Support Installer login PIN rules (shared by website and server). */
 export const PIN_TTL_MS = 24 * 3600_000;
 export const PIN_MAX_TRIES = 5;
 export const PIN_LOCK_MS = 15 * 60_000;

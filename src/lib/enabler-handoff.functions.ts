@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { HANDOFF_TTL_MS, makeHandoffCode, sha256Hex } from "@/lib/enabler-handoff";
 
-/** Customer answers the Enabler questions on the website; returns a 6-digit code to type into BM TV Enabler. */
+/** Customer answers the Enabler questions on the website; returns a 6-digit code to type into BM Support Installer. */
 export const createEnablerHandoff = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({

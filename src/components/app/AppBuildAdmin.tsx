@@ -204,7 +204,7 @@ function BuildCard({
           />
           <span>
             Install on TV during setup
-            <span className="block text-xs text-muted-foreground">BM TV Enabler installs it for new customers</span>
+            <span className="block text-xs text-muted-foreground">BM Support Installer installs it for new customers</span>
           </span>
         </label>
       </div>

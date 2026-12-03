@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
 
 export const WINDOWS_ENABLER_URL = "https://bmsupport.uk/api/public/tv-enabler-windows";
+export const MAC_ENABLER_URL = "https://bmsupport.uk/api/public/tv-enabler-mac";
 
 export const DEBUG_STEPS = {
   amazon: [
@@ -35,7 +36,7 @@ export function SendInstallerPanel() {
           <Tv className="size-6 shrink-0 text-primary" /> Get the installer on your TV
         </h2>
         <p className="mt-2 text-muted-foreground">
-          No apps needed on the TV. Your phone or Windows computer sends our installer to the TV over your home Wi-Fi.
+          No apps needed on the TV. Your phone, Windows computer or Mac sends our installer to the TV over your home Wi-Fi.
         </p>
       </div>
 
@@ -52,17 +53,18 @@ export function SendInstallerPanel() {
           </ul>
         </li>
         <li className="rounded-md border border-border bg-background/60 p-4">
-          <h3 className="font-semibold text-foreground">2. Get BM TV Enabler</h3>
+          <h3 className="font-semibold text-foreground">2. Get BM Support Installer</h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
             {qr ? (
-              <img src={qr} alt="QR code to download BM TV Enabler for Android phones" width={160} height={160} className="rounded-md bg-card p-2" />
+              <img src={qr} alt="QR code to download BM Support Installer for Android phones" width={160} height={160} className="rounded-md bg-card p-2" />
             ) : (
               <div className="size-40 animate-pulse rounded-md bg-muted" />
             )}
             <div className="min-w-0 space-y-3 text-sm text-muted-foreground">
               <p className="flex items-start gap-2"><Smartphone className="mt-0.5 size-4 shrink-0 text-primary" /> Android phone: scan the code with the camera, or <a href={TV_ENABLER_URL} className="text-primary underline">tap here on the phone</a>.</p>
-              <p className="flex items-start gap-2"><Monitor className="mt-0.5 size-4 shrink-0 text-primary" /> Windows computer: <a href={WINDOWS_ENABLER_URL} className="text-primary underline">download BM TV Enabler for Windows</a>.</p>
-              <p>Log in with your BM TV Enabler PIN from Settings › BM TV Enabler PIN.</p>
+              <p className="flex items-start gap-2"><Monitor className="mt-0.5 size-4 shrink-0 text-primary" /> Windows computer: <a href={WINDOWS_ENABLER_URL} className="text-primary underline">download BM Support Installer for Windows</a>.</p>
+              <p className="flex items-start gap-2"><Monitor className="mt-0.5 size-4 shrink-0 text-primary" /> Mac: <a href={MAC_ENABLER_URL} className="text-primary underline">download BM Support Installer for Mac</a>, unzip it, then right-click the app › Open the first time.</p>
+              <p>Log in with your BM Support Installer PIN from Settings › BM Support Installer PIN.</p>
             </div>
           </div>
         </li>
@@ -74,7 +76,7 @@ export function SendInstallerPanel() {
         </li>
       </ol>
       <p className="flex items-start gap-2 text-xs text-muted-foreground">
-        <Wifi className="mt-0.5 size-4 shrink-0" /> Your phone or computer must be on the same Wi-Fi as the TV. iPhone and Mac aren't supported yet.
+        <Wifi className="mt-0.5 size-4 shrink-0" /> Your phone or computer must be on the same Wi-Fi as the TV. iPhone isn't supported.
       </p>
     </div>
   );

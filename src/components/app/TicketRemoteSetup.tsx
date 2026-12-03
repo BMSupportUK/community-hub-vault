@@ -4,7 +4,7 @@ import { EnablerPinBox } from "@/components/app/EnablerPinBox";
 import { useServerFn } from "@tanstack/react-start";
 import { revealEnablerPin, createTicketEnablerPin, getTicketEnablerPinStatus, getTicketEnablerLoggedIn } from "@/lib/enabler-pin.functions";
 
-/** Polls whether BM TV Enabler has signed in with this ticket's (or customer's) PIN. */
+/** Polls whether BM Support Installer has signed in with this ticket's (or customer's) PIN. */
 function useEnablerLoggedIn(ticketId: string) {
   const fn = useServerFn(getTicketEnablerLoggedIn);
   const [state, setState] = useState({ loggedIn: false, tvFound: false });
@@ -97,7 +97,7 @@ export function TicketRemoteSetup({ ticketId, customer, closed, row, reload }: {
     await reload(); setBusy(false);
   };
   const restart = async () => {
-    if (!window.confirm("Restart the TV setup from the beginning? The ticks on this page will be cleared. You will then type the reference your BM TV Enabler app shows now.")) return;
+    if (!window.confirm("Restart the TV setup from the beginning? The ticks on this page will be cleared. You will then type the reference your BM Support Installer app shows now.")) return;
     setBusy(true);
     const { error } = await supabase.rpc("reset_ticket_remote_setup" as never, { _ticket_id: ticketId } as never);
     if (error) toast.error(error.message); else { clearHandoff(); toast.success("Setup restarted — choose your device to begin again"); }
@@ -109,17 +109,17 @@ export function TicketRemoteSetup({ ticketId, customer, closed, row, reload }: {
     const { data, error } = await supabase.rpc("redeem_ticket_enabler_code" as never, { _ticket_id: ticketId, _code: c } as never);
     const r = data as unknown as string;
     if (error) { toast.error(error.message); throw error; }
-    if (r === "device_mismatch") { toast.error("BM TV Enabler was set up for the other TV type. Press Change device, or pick the other TV type in the app."); throw new Error(r); }
-    if (r === "used_elsewhere") { toast.error("That code has already been used on another ticket or order. Press New code in BM TV Enabler and type the new one."); throw new Error(r); }
-    if (r !== "ok" && r !== "ok_install") { toast.error("That code isn't valid. Check BM TV Enabler and type the code it shows now."); throw new Error(r); }
-    toast.success(r === "ok_install" ? "BM TV Enabler confirmed your apps are installed" : "BM TV Enabler confirmed your TV");
+    if (r === "device_mismatch") { toast.error("BM Support Installer was set up for the other TV type. Press Change device, or pick the other TV type in the app."); throw new Error(r); }
+    if (r === "used_elsewhere") { toast.error("That code has already been used on another ticket or order. Press New code in BM Support Installer and type the new one."); throw new Error(r); }
+    if (r !== "ok" && r !== "ok_install") { toast.error("That code isn't valid. Check BM Support Installer and type the code it shows now."); throw new Error(r); }
+    toast.success(r === "ok_install" ? "BM Support Installer confirmed your apps are installed" : "BM Support Installer confirmed your TV");
     await reload();
   };
   const connect = async () => {
     setBusy(true);
     const { data, error } = await supabase.rpc("connect_ticket_remote_setup" as never, { _ticket_id: ticketId } as never);
     if (error) toast.error(error.message);
-    else if (!data) toast.error("The TV connection has ended. Press Get new connection and keep BM TV Enabler open.");
+    else if (!data) toast.error("The TV connection has ended. Press Get new connection and keep BM Support Installer open.");
     else toast.success("Connected — staff have been told your TV is ready");
     await reload(); setBusy(false);
   };
@@ -179,13 +179,13 @@ export function TicketRemoteSetup({ ticketId, customer, closed, row, reload }: {
 
       {closed ? <p className="text-center text-sm">This ticket is closed.</p> : <section aria-label="Current setup step" aria-live="polite" className={`mx-auto space-y-4 border-y border-border bg-background/70 p-5 ${stage === 1 ? "max-w-3xl" : "max-w-xl"}`}>
         {stage === 1 && <>
-          <h3 className="text-lg font-semibold">1. Get BM TV Enabler — pick your Android phone or your Windows PC</h3>
+          <h3 className="text-lg font-semibold">1. Get BM Support Installer — pick your Android phone or your Windows PC</h3>
           <div className="grid items-stretch gap-4 md:grid-cols-2">
             <div className="space-y-2 rounded-xl border border-border bg-background/60 p-4 text-center"><p className="font-semibold">Android phone</p><EnablerQr compact /></div>
             <div className="rounded-xl border border-border bg-background/60 p-4"><p className="mb-2 text-center font-semibold">Windows PC</p><WindowsEnablerDownload /></div>
           </div>
           <TicketPin ticketId={ticketId} />
-          <p className="flex items-center gap-2 text-sm" role="status"><Loader2 className="size-4 animate-spin" />Waiting for you to sign in to BM TV Enabler with your PIN…</p>
+          <p className="flex items-center gap-2 text-sm" role="status"><Loader2 className="size-4 animate-spin" />Waiting for you to sign in to BM Support Installer with your PIN…</p>
         </>}
         {stage === 2 && <>
           <h3 className="pt-2 text-lg font-semibold">2. Get your website code</h3>
@@ -196,21 +196,21 @@ export function TicketRemoteSetup({ ticketId, customer, closed, row, reload }: {
           <h3 className="text-lg font-semibold">3. Send your code and connect your TV</h3>
           {handoff && handoff.device === row.device && Date.parse(handoff.expiresAt) > Date.now() ? <div className="space-y-3">
             <p className="font-mono text-4xl font-bold text-primary" aria-label="Website setup code">{handoff.code.slice(0, 3)}-{handoff.code.slice(3)}</p>
-            <p className="text-sm">In BM TV Enabler, press <strong>I have a website code</strong> and enter this code — don't answer the setup questions again.</p>
+            <p className="text-sm">In BM Support Installer, press <strong>I have a website code</strong> and enter this code — don't answer the setup questions again.</p>
             <p className="text-xs text-muted-foreground">Works once, until {new Date(handoff.expiresAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.</p>
             <Button variant="outline" disabled={busy} onClick={() => void makeHandoff()}>Get a replacement website code</Button>
           </div> : <Button disabled={busy} onClick={() => void makeHandoff()}>{busy && <Loader2 className="mr-2 size-4 animate-spin" />}Get my website code</Button>}
-          <p className="text-sm">Keep BM TV Enabler open on the same Wi-Fi as your TV. Follow its debugging instructions, find your {row.device === "amazon" ? "Fire TV" : "Android / Google TV"}, and select it.</p>
+          <p className="text-sm">Keep BM Support Installer open on the same Wi-Fi as your TV. Follow its debugging instructions, find your {row.device === "amazon" ? "Fire TV" : "Android / Google TV"}, and select it.</p>
           <p className="text-sm">If your TV asks to allow debugging, choose Allow and tick Always allow if shown.</p>
-          <p className="flex items-center gap-2 text-sm" role="status"><Loader2 className="size-4 animate-spin" />Waiting for BM TV Enabler to confirm your TV connection…</p>
+          <p className="flex items-center gap-2 text-sm" role="status"><Loader2 className="size-4 animate-spin" />Waiting for BM Support Installer to confirm your TV connection…</p>
         </>}
         {stage === 4 && <>
           <h3 className="text-lg font-semibold">4. Confirm remote support on your TV</h3>
-          <p className="text-sm" role="status">{renewal || "Continue the remote-support checks in BM TV Enabler. If your TV asks to allow debugging or screen sharing, approve the prompt. Keep the app open while it sends confirmation to this ticket."}</p>
+          <p className="text-sm" role="status">{renewal || "Continue the remote-support checks in BM Support Installer. If your TV asks to allow debugging or screen sharing, approve the prompt. Keep the app open while it sends confirmation to this ticket."}</p>
           {!linked && <p className="flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" />Waiting for the app to confirm screen sharing is ready…</p>}
           {linked && <>
           <Button size="lg" className="h-14 w-full text-base" disabled={busy || renewalGate.waiting} onClick={() => void renew()}>
-            {renewalGate.waiting ? <><Loader2 className="mr-2 size-5 animate-spin" />Waiting for you to press Allow on your TV…</> : (tvConnected ? "Ask my TV again" : "Send to BM TV Enabler")}
+            {renewalGate.waiting ? <><Loader2 className="mr-2 size-5 animate-spin" />Waiting for you to press Allow on your TV…</> : (tvConnected ? "Ask my TV again" : "Send to BM Support Installer")}
           </Button>
           <p className="text-sm">If you changed phones or computers, open Having trouble below to change your reference number.</p>
           </>}
@@ -235,7 +235,7 @@ export function TicketRemoteSetup({ ticketId, customer, closed, row, reload }: {
             <Button size="sm" variant="outline" disabled={busy} onClick={() => void save(row.device === "amazon" ? "android" : "amazon")}>Switch to {row.device === "amazon" ? "Android / Google TV" : "Amazon Fire TV"}</Button>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => void restart()}>Restart setup</Button>
           </div>
-          <p className="font-semibold">Enter or change your BM TV Enabler reference</p>{codeBox}
+          <p className="font-semibold">Enter or change your BM Support Installer reference</p>{codeBox}
           <div className="grid gap-4 sm:grid-cols-2"><EnablerQr compact /><WindowsEnablerDownload /></div>
           {stage !== 1 && <TicketPin ticketId={ticketId} />}
         </div>
@@ -266,9 +266,9 @@ function StaffRemoteSetup({ ticketId, row, reload }: { ticketId: string; row: Re
         const steps = [["App logged in", linked], ["TV connected", tv], ["Ready to share", ready]] as const;
         const next = row.completed_at ? "Screen-share setup completed — the customer has connected their TV."
           : ready ? "Ready — the customer can press Connect my screen, or you can request a screen share."
-          : tv ? "TV connected — waiting for the customer to type the BM TV Enabler reference."
-          : linked ? "Waiting for the customer to open BM TV Enabler and check their TV again."
-          : "Waiting for the customer to get BM TV Enabler and type its reference.";
+          : tv ? "TV connected — waiting for the customer to type the BM Support Installer reference."
+          : linked ? "Waiting for the customer to open BM Support Installer and check their TV again."
+          : "Waiting for the customer to get BM Support Installer and type its reference.";
         return <div className="space-y-3 rounded-xl border border-border bg-card p-4">
           <ol className="flex flex-wrap gap-2">{steps.map(([label, done]) => <li key={label} className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm ${done ? "border-primary bg-primary/20 font-semibold" : "border-border text-muted-foreground"}`}>{done ? <CheckCircle2 className="size-4 text-primary" /> : <Circle className="size-4" />}{label}</li>)}</ol>
           <p className="text-base font-semibold" role="status">{next}</p>
@@ -290,9 +290,9 @@ function EnablerQr({ compact }: { compact?: boolean }) {
   const [qr, setQr] = useState<string | null>(null);
   useEffect(() => { QRCode.toDataURL(TV_ENABLER_URL, { width: 400, margin: 1 }).then(setQr).catch(() => setQr(null)); }, []);
   return <>
-    <h3 className="font-semibold">Get BM TV Enabler</h3>
+    <h3 className="font-semibold">Get BM Support Installer</h3>
     <p className="text-sm text-muted-foreground">Scan with your Android phone to download and install the app.</p>
-    {qr ? <img src={qr} alt="QR code to download BM TV Enabler" width={compact ? 160 : 220} height={compact ? 160 : 220} className="mx-auto rounded-md bg-card p-2" /> : <p className="text-sm text-muted-foreground">Loading…</p>}
+    {qr ? <img src={qr} alt="QR code to download BM Support Installer" width={compact ? 160 : 220} height={compact ? 160 : 220} className="mx-auto rounded-md bg-card p-2" /> : <p className="text-sm text-muted-foreground">Loading…</p>}
     <a href={TV_ENABLER_URL} className="block text-xs text-primary underline">Or tap here on your phone</a>
   </>;
 }

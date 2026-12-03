@@ -54,7 +54,7 @@ final class Enabler {
     }
 
     /** Connects (Allow box on first use) and puts the 4-digit check code on the TV screen. */
-    static final String SHOW_CODE = "if [ \"$(getprop ro.product.manufacturer)\" != Amazon ]; then [ -f /data/local/tmp/bm-name ] || settings get global device_name > /data/local/tmp/bm-name; settings put global device_name 'BM TV Enabler code CODE'; am start -a android.settings.DEVICE_INFO_SETTINGS >/dev/null 2>&1; fi";
+    static final String SHOW_CODE = "if [ \"$(getprop ro.product.manufacturer)\" != Amazon ]; then [ -f /data/local/tmp/bm-name ] || settings get global device_name > /data/local/tmp/bm-name; settings put global device_name 'BM Support Installer code CODE'; am start -a android.settings.DEVICE_INFO_SETTINGS >/dev/null 2>&1; fi";
     /** Puts the TV's own name back after the code check. */
     static final String RESTORE_NAME = "if [ -f /data/local/tmp/bm-name ]; then n=$(cat /data/local/tmp/bm-name); if [ -z \"$n\" ] || [ \"$n\" = null ]; then settings delete global device_name; else settings put global device_name \"$n\"; fi; rm -f /data/local/tmp/bm-name; fi";
 
@@ -520,7 +520,7 @@ final class Enabler {
         if (code == 404) throw new LinkExpired();
         if (code == 409) throw new IllegalStateException("Your ticket or order is set up for the other TV type. Press Change device on its Remote setup tab, or pick the other TV type here.");
         if (code == 429) throw new IllegalStateException("Too many tries. Wait 15 minutes.");
-        if (code == 426) throw new IllegalStateException("Please update BM TV Enabler from bmsupport.uk to get a new code.");
+        if (code == 426) throw new IllegalStateException("Please update BM Support Installer from bmsupport.uk to get a new code.");
         if (code >= 400) throw new IllegalStateException("BM Support couldn't be told (error " + code + "). Try again.");
     }
     static final class LinkExpired extends IllegalStateException { LinkExpired() { super("The website link has expired. Press New link code on your Remote setup tab and scan it again."); } }
@@ -549,7 +549,7 @@ final class Enabler {
             h.disconnect();
         } catch (Exception e) { throw new IllegalStateException("Couldn't reach BM Support. Check the phone's internet and try again."); }
         if (code == 429) throw new IllegalStateException("Too many tries. Wait 15 minutes.");
-        if (code == 426) throw new IllegalStateException("Please update BM TV Enabler from bmsupport.uk to get a new code.");
+        if (code == 426) throw new IllegalStateException("Please update BM Support Installer from bmsupport.uk to get a new code.");
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"code\"\\s*:\\s*\"([A-Z0-9]{6})\"").matcher(resp);
         if (code != 200 || !m.find()) throw new IllegalStateException("Couldn't get a code from BM Support (error " + code + "). Try again.");
         java.util.regex.Matcher expiry = java.util.regex.Pattern.compile("\"expiresAtMs\"\\s*:\\s*(\\d+)").matcher(resp);

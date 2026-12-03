@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 /**
- * BM TV Enabler "Yes — I need staff help".
+ * BM Support Installer "Yes — I need staff help".
  *  - mode "check": is the office open? (asked before anything installs)
  *  - mode "create": after the apps are installed and the TV is set up for screen sharing,
  *    opens a General ticket for the signed-in customer, attaches the fresh sharing reference
@@ -22,7 +22,7 @@ const Body = z.discriminatedUnion("mode", [
     ticketId: z.string().uuid().optional(),
   }),
 ]);
-const STAFF_HELP_TICKET_SUBJECT = "Help installing apps on my TV (BM TV Enabler)";
+const STAFF_HELP_TICKET_SUBJECT = "Help installing apps on my TV (BM Support Installer)";
 async function hash(value: string) {
   return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))].map(b => b.toString(16).padStart(2, "0")).join("");
 }
@@ -40,17 +40,17 @@ export const Route = createFileRoute("/api/public/enabler-staff-help")({
 
       // Who is this? Only the PIN login token from this app session can say.
       const tok = request.headers.get("x-enabler-token");
-      if (!tok || !/^[0-9a-f]{20,200}$/i.test(tok)) return reply({ error: "Sign in to BM TV Enabler with your PIN first." }, 401);
+      if (!tok || !/^[0-9a-f]{20,200}$/i.test(tok)) return reply({ error: "Sign in to BM Support Installer with your PIN first." }, 401);
       const { data: dt } = await db.from("enabler_device_tokens").select("pin_id")
         .eq("token_hash", await hash(tok)).gt("expires_at", new Date().toISOString()).maybeSingle();
-      if (!dt?.pin_id) return reply({ error: "Your BM TV Enabler sign-in has run out. Close the app and sign in with your PIN again." }, 401);
+      if (!dt?.pin_id) return reply({ error: "Your BM Support Installer sign-in has run out. Close the app and sign in with your PIN again." }, 401);
       const { data: pin } = await db.from("enabler_login_pins").select("user_id, ticket_id, order_id").eq("id", dt.pin_id).maybeSingle();
       let userId: string | null = pin?.user_id ?? null;
       if (!userId && pin?.ticket_id) {
         const { data: t } = await db.from("tickets").select("user_id").eq("id", pin.ticket_id).maybeSingle();
         userId = t?.user_id ?? null;
       }
-      if (!userId) return reply({ error: "Use the BM TV Enabler PIN from your account Settings on bmsupport.uk so we know whose ticket to open." }, 403);
+      if (!userId) return reply({ error: "Use the BM Support Installer PIN from your account Settings on bmsupport.uk so we know whose ticket to open." }, 403);
 
       // The sharing reference must be fresh, unused and issued to this same login.
       const { data: code } = await db.from("enabler_confirm_codes").select("code_hash, kind, used_at, expires_at, pin_id, device")
@@ -65,7 +65,7 @@ export const Route = createFileRoute("/api/public/enabler-staff-help")({
         if (!t || t.user_id !== userId || t.status === "closed") return reply({ error: "Your help ticket is closed. Make a new code on bmsupport.uk › Install Guides." }, 404);
         ticket = { id: t.id };
         await db.from("ticket_messages").insert({ ticket_id: t.id, sender_id: userId, is_internal: false,
-          content: "BM TV Enabler has set up screen sharing on my TV, so you can connect from the Screen share tab and install the apps for me." });
+          content: "BM Support Installer has set up screen sharing on my TV, so you can connect from the Screen share tab and install the apps for me." });
       } else {
         // Stop accidental repeat taps opening a pile of tickets.
         const { count } = await db.from("tickets").select("id", { count: "exact", head: true })
@@ -81,7 +81,7 @@ export const Route = createFileRoute("/api/public/enabler-staff-help")({
         const appsLine = body.data.apps.length ? body.data.apps.join(", ") : "none";
         await db.from("ticket_messages").insert({
           ticket_id: created.id, sender_id: userId, is_internal: false,
-          content: `Hi,\n\nI'd like help from a member of staff with the BM apps on my ${body.data.device === "amazon" ? "Amazon Fire TV" : "Android / Google TV"}.\n\nBM TV Enabler has already set up screen sharing on my TV, so you can connect from the Screen share tab.\n\nApps installed: ${appsLine}\n\nThank you!`,
+          content: `Hi,\n\nI'd like help from a member of staff with the BM apps on my ${body.data.device === "amazon" ? "Amazon Fire TV" : "Android / Google TV"}.\n\nBM Support Installer has already set up screen sharing on my TV, so you can connect from the Screen share tab.\n\nApps installed: ${appsLine}\n\nThank you!`,
         });
         ticket = created;
       }

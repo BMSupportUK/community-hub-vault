@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 /**
- * Apps an admin ticked "Install on TV during setup". BM TV Enabler reads this
+ * Apps an admin ticked "Install on TV during setup". BM Support Installer reads this
  * list for new-customer setups. Only public app names/versions are returned.
  */
 export const Route = createFileRoute("/api/public/tv-install-list")({

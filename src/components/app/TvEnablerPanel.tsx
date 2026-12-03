@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 
 export const TV_ENABLER_URL = "https://bmsupport.uk/api/public/tv-enabler-apk";
 
-/** Install Guides tab: customers request the BM TV Enabler link and scan its QR code. */
+/** Install Guides tab: customers request the BM Support Installer link and scan its QR code. */
 export function TvEnablerPanel() {
   const [open, setOpen] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
@@ -42,13 +42,13 @@ export function TvEnablerPanel() {
         <DialogContent className="max-w-xs sm:max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base">
-              <Smartphone className="size-4 text-primary" /> BM TV Enabler
+              <Smartphone className="size-4 text-primary" /> BM Support Installer
             </DialogTitle>
             <DialogDescription>Scan this with your Android phone's camera to download and install the app.</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col items-center gap-3">
             {qr ? (
-              <img src={qr} alt="QR code to download BM TV Enabler" width={240} height={240} className="rounded-md bg-card p-2" />
+              <img src={qr} alt="QR code to download BM Support Installer" width={240} height={240} className="rounded-md bg-card p-2" />
             ) : (
               <div className="size-60 animate-pulse rounded-md bg-muted" />
             )}

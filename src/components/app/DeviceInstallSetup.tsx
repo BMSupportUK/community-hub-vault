@@ -43,15 +43,15 @@ function EnablerQr() {
   useEffect(() => { QRCode.toDataURL(TV_ENABLER_URL, { width: 320, margin: 1 }).then(setQr).catch(() => setQr(null)); }, []);
   return <div className="space-y-2">
     <h3 className="font-semibold">Android phone</h3>
-    <p className="text-sm text-muted-foreground">Scan with your Android phone's camera, then install BM TV Enabler.</p>
-    {qr ? <img src={qr} alt="QR code to download BM TV Enabler" width={180} height={180} className="rounded-md bg-card p-2" /> : <div className="size-44 animate-pulse rounded-md bg-muted" />}
+    <p className="text-sm text-muted-foreground">Scan with your Android phone's camera, then install BM Support Installer.</p>
+    {qr ? <img src={qr} alt="QR code to download BM Support Installer" width={180} height={180} className="rounded-md bg-card p-2" /> : <div className="size-44 animate-pulse rounded-md bg-muted" />}
     <a href={TV_ENABLER_URL} className="block text-sm text-primary underline">On your phone already? Tap here</a>
   </div>;
 }
 
 function SelfInstallEnablerPin() {
   const { user } = useAuth();
-  return user ? <AccountEnablerPin userId={user.id} /> : <p className="text-sm text-muted-foreground">Sign in to get your BM TV Enabler PIN.</p>;
+  return user ? <AccountEnablerPin userId={user.id} /> : <p className="text-sm text-muted-foreground">Sign in to get your BM Support Installer PIN.</p>;
 }
 
 /** PIN bound to the signed-in account, for customers without a help ticket. */
@@ -111,7 +111,7 @@ function TvSteps({ device }: { device: "amazon" | "android" }) {
     finally { setBusy(false); }
   };
 
-  // Wait for BM TV Enabler to report that this code's install finished.
+  // Wait for BM Support Installer to report that this code's install finished.
   useEffect(() => {
     if (!code || done) return;
     let stop = false;
@@ -125,7 +125,7 @@ function TvSteps({ device }: { device: "amazon" | "android" }) {
     return () => { stop = true; clearInterval(timer); };
   }, [code, done]);
 
-  const steps = ["Get BM TV Enabler and sign in", "Choose your apps", "Your website code", "All done"];
+  const steps = ["Get BM Support Installer and sign in", "Choose your apps", "Your website code", "All done"];
   return <div className="space-y-5">
     <div className="space-y-3 border-y border-border py-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-semibold">Step {current + 1} of {steps.length}</span><span className="text-muted-foreground">Self install</span></div>
@@ -147,16 +147,16 @@ function TvSteps({ device }: { device: "amazon" | "android" }) {
       {current === 3 && done && <div className="space-y-4 rounded-lg border border-primary/40 bg-primary/10 p-5 text-center">
         <CheckCircle2 className="mx-auto size-14 text-primary" />
         <p className="text-xl font-semibold text-foreground">Your apps are installed</p>
-        <p className="text-sm text-muted-foreground">BM TV Enabler has finished setting up your {device === "amazon" ? "Amazon Fire TV" : "Android / Google TV"}. You can close the app and start watching.</p>
+        <p className="text-sm text-muted-foreground">BM Support Installer has finished setting up your {device === "amazon" ? "Amazon Fire TV" : "Android / Google TV"}. You can close the app and start watching.</p>
         {done.apps.length > 0 && <ul className="mx-auto max-w-sm space-y-1 text-left text-sm text-foreground">{done.apps.map((a) => <li key={a} className="flex items-center gap-2"><CheckCircle2 className="size-4 text-primary" />{a}</li>)}</ul>}
         <Button variant="outline" onClick={() => { setDone(null); setCode(null); setCurrent(0); try { sessionStorage.removeItem(storageKey); } catch { /* none */ } }}>Set up another TV</Button>
       </div>}
       {current === 0 && <>
-        <p className="text-sm text-muted-foreground">Install BM TV Enabler on your Android phone or Windows PC, using the same Wi-Fi as your TV. Sign in with the PIN below the phone QR code.</p>
+        <p className="text-sm text-muted-foreground">Install BM Support Installer on your Android phone or Windows PC, using the same Wi-Fi as your TV. Sign in with the PIN below the phone QR code.</p>
         <div className="xl:hidden"><EnablerDownloadSidebar /></div>
       </>}
       {current === 1 && <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">All apps are ticked. Untick any you don't want. BM TV Enabler checks your TV and skips apps already installed.</p>
+        <p className="text-sm text-muted-foreground">All apps are ticked. Untick any you don't want. BM Support Installer checks your TV and skips apps already installed.</p>
         {loadError ? <div className="space-y-2"><p className="text-sm text-destructive">Couldn't load the apps.</p><Button variant="outline" onClick={() => void loadApps()}>Try again</Button></div>
           : !apps ? <Loader2 aria-label="Loading apps" className="size-6 animate-spin" />
           : apps.length === 0 ? <p className="text-sm text-muted-foreground">No apps are available to install right now.</p>
@@ -168,9 +168,9 @@ function TvSteps({ device }: { device: "amazon" | "android" }) {
       {current === 2 && (code ? <div className="space-y-3">
         <p className="select-all break-all font-mono text-4xl font-bold text-primary">{code.code.slice(0, 3)}-{code.code.slice(3)}</p>
         <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-          <li>In BM TV Enabler select <strong className="text-foreground">I have a website code</strong> and enter this code.</li>
+          <li>In BM Support Installer select <strong className="text-foreground">I have a website code</strong> and enter this code.</li>
           <li>Follow the TV connection steps and approve the debugging prompt on your TV.</li>
-          <li>BM TV Enabler installs only your ticked apps, skipping those already installed.</li>
+          <li>BM Support Installer installs only your ticked apps, skipping those already installed.</li>
         </ol>
         <p className="text-sm text-muted-foreground">When it finishes, your install is recorded. No screen sharing or support ticket is needed.</p>
         <Button variant="outline" disabled={busy} onClick={() => { setCode(null); try { sessionStorage.removeItem(storageKey); } catch { /* none */ } void makeCode(); }}>{busy ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />}Problem? Get a new code</Button>

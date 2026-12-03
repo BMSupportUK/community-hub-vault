@@ -9,7 +9,7 @@ import { issueAdminEnablerCode, listAdminEnablerIssues, type AdminEnablerIssueRo
 
 const DEVICE_LABEL = { amazon: "Amazon Fire TV", android: "Android / Google TV" } as const;
 const PURPOSE_LABEL = { install: "Install apps", support: "Screen sharing" } as const;
-const INSTALLER_LABEL = { direct: "BM Direct Install · on the TV", enabler: "BM TV Enabler · Phone / Windows" } as const;
+const INSTALLER_LABEL = { direct: "BM Direct Install · on the TV", enabler: "BM Support Installer · Phone / Windows" } as const;
 const fmt = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function Choice<T extends string>({ value, options, onChange }: { value: T | null; options: Record<T, string>; onChange: (v: T) => void }) {
@@ -145,7 +145,7 @@ export function AdminEnablerCodes() {
               </div>
             </div>
           )}
-          {purpose === "support" && <p className="text-sm text-muted-foreground">BM TV Enabler puts BM Remote Helper on the TV and shows a TV code. Use that code in TV Remote to connect.</p>}
+          {purpose === "support" && <p className="text-sm text-muted-foreground">BM Support Installer puts BM Remote Helper on the TV and shows a TV code. Use that code in TV Remote to connect.</p>}
           <Button className="h-auto min-h-11 w-full whitespace-normal py-3 sm:w-auto" onClick={() => void issue()} disabled={busy || !name.trim() || !device || (purpose === "install" && (appsLoading || !picked.size))}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Generate PIN & website code</Button>
           {issued && (
             <div className="space-y-4 rounded-lg border border-primary/40 bg-background/90 p-5">

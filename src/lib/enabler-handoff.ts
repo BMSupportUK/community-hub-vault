@@ -1,4 +1,4 @@
-/** Website → BM TV Enabler handoff rules (shared by the server function, public route and tests). */
+/** Website → BM Support Installer handoff rules (shared by the server function, public route and tests). */
 export const HANDOFF_TTL_MS = 2 * 60 * 60 * 1000;
 
 export type HandoffRow = { user_id: string; expires_at: string; used_at: string | null; admin_issue_id?: string | null };

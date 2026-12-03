@@ -69,6 +69,7 @@
 - All app download routes call `logDownload` (admin/management-only log; Enabler sends `x-enabler-token`); never blocks downloads, skips resumed ranges.
 - Direct Install completion retires download hashes atomically, preserving history. Progress targets explicit runs (monitoring-only for installed TVs); Start again clears the run, never issues a download, avoiding stale progress.
 
+- Enablers show as "BM Support Installer"; internal IDs/names keep "TV Enabler" so installs update in place.
 - `tv-enabler/` rules (PIN gate, Helper install path, ADB client parity) live in `tv-enabler/AGENTS.md`.
 - PlayerDeviceLinkSection serves both link pages; Windows EXE releases have their own logged endpoint.
 - iFollow/Scottish club-guide saves and player reads add both club-feed names without replacing supplied TV broadcasters, preserving older stored guides on read.

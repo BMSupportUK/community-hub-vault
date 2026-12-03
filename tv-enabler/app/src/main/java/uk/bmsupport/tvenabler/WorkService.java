@@ -12,7 +12,7 @@ import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
 
-/** Keeps BM TV Enabler running while it talks to the TV, so switching apps can't cut the TV off mid-install. */
+/** Keeps BM Support Installer running while it talks to the TV, so switching apps can't cut the TV off mid-install. */
 public final class WorkService extends Service {
     private static final String CHANNEL = "tv_work";
     private PowerManager.WakeLock wake;
@@ -33,7 +33,7 @@ public final class WorkService extends Service {
             nm.createNotificationChannel(new NotificationChannel(CHANNEL, "TV setup", NotificationManager.IMPORTANCE_LOW));
             b = new Notification.Builder(this, CHANNEL);
         } else b = new Notification.Builder(this);
-        Notification n = b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("BM TV Enabler")
+        Notification n = b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("BM Support Installer")
                 .setContentText("Working with your TV… you can switch apps.").setOngoing(true).build();
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);

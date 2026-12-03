@@ -1,7 +1,8 @@
 /** Shared, browser-safe download-log rules. */
 export const DOWNLOAD_SOURCES = {
-  enabler_phone: "BM TV Enabler (phone)",
-  enabler_windows: "BM TV Enabler (Windows)",
+  enabler_phone: "BM Support Installer (phone)",
+  enabler_windows: "BM Support Installer (Windows)",
+  enabler_mac: "BM Support Installer (Mac)",
   tv_install: "Installed on TV by Enabler",
   remote_helper: "BM Remote Helper",
   transfer_link: "Secure download link",

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CONFIRM_TTL_MS, INSTALL_NO_EXPIRY_ISO, makeConfirmCode, formatConfirmCode } from "@/lib/enabler-confirm-code";
 
 /**
- * Called by BM TV Enabler (phone/Windows) once it has confirmed the TV. Returns a short
+ * Called by BM Support Installer (phone/Windows) once it has confirmed the TV. Returns a short
  * reusable code the customer types on their ticket/order Remote setup tab. Stores only
  * a hash plus the TV checks and type — no personal data.
  */
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/public/enabler-confirm")({
       POST: async ({ request }) => {
         const parsed = Body.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return json({ error: "Invalid request" }, 400);
-        if ((parsed.data.protocol ?? 0) < 3) return json({ error: "Please update BM TV Enabler from bmsupport.uk to get a new code." }, 426);
+        if ((parsed.data.protocol ?? 0) < 3) return json({ error: "Please update BM Support Installer from bmsupport.uk to get a new code." }, 426);
         const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
         const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for") ?? "unknown";
         const ipHash = await sha256Hex(`setup:${ip}`);

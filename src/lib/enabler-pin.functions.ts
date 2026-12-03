@@ -115,7 +115,7 @@ export const resetAccountEnablerPin = createServerFn({ method: "POST" })
     return issue(supabaseAdmin, { user_id: context.userId });
   });
 
-/** True once BM TV Enabler has signed in (PIN swapped for a live device token) with this ticket's or its customer's PIN. */
+/** True once BM Support Installer has signed in (PIN swapped for a live device token) with this ticket's or its customer's PIN. */
 export const getTicketEnablerLoggedIn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ ticketId: z.string().uuid() }).parse(d))
