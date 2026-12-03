@@ -24,3 +24,4 @@
 
 - Admin order lists (Orders, payment tabs, Profit & costs) sit behind OrdersUnlockGate: the orders view returns other customers only while the shop-orders unlock is open, so ask instead of silently showing own orders.
 - Direct Install wizard steps 2–3 get the installer onto the TV with BM Support Installer (customer picks Android phone or Windows), not Downloader; the installer step ticks only when the TV signs in (PIN shown in that step); no customer-claimed confirmation.
+- Install Guides' "Get the installer on your TV" panel sits inside the Setup (BM Player | Android or Amazon) tab, never its own pill; the user wants it part of BM Player setup.

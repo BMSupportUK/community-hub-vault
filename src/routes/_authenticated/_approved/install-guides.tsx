@@ -713,18 +713,13 @@ function InstallGuidesPage() {
                   </IllustratedHero>
                 }
               />
+              <div className="mt-6"><SendInstallerPanel /></div>
             </PhotoPanel>
           </TabsContent>
 
           <TabsContent value="backup-apps" className="mt-0 min-w-0">
             <PhotoPanel className="min-h-[60vh] lg:min-h-[70vh]">
               <AppTransferPanel appGroup="backup" />
-            </PhotoPanel>
-          </TabsContent>
-
-          <TabsContent value="send-installer" className="mt-0 min-w-0">
-            <PhotoPanel className="min-h-[60vh] lg:min-h-[70vh]">
-              <SendInstallerPanel />
             </PhotoPanel>
           </TabsContent>
 

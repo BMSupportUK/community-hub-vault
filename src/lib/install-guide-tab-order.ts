@@ -4,7 +4,6 @@ export const INSTALL_TABS = [
   { key: "welcome", label: "Welcome" },
   { key: "setup", label: "Setup Device | Direct To Device" },
   { key: "backup-apps", label: "Backup Apps" },
-  { key: "send-installer", label: "Get the installer on your TV" },
   { key: "ios-setup", label: "Apps For | iOS" },
   { key: "player-windows", label: "BM Player | Windows" },
   { key: "player-mac", label: "BM Player | Mac" },
@@ -23,11 +22,6 @@ export function resolveInstallTabOrder(saved: unknown): InstallTabKey[] {
   if (!picked.includes("backup-apps")) {
     order = order.filter((k) => k !== "backup-apps");
     order.splice(order.indexOf("setup") + 1, 0, "backup-apps");
-  }
-  // Older saved orders show "Get the installer on your TV" straight after Backup Apps.
-  if (!picked.includes("send-installer")) {
-    order = order.filter((k) => k !== "send-installer");
-    order.splice(order.indexOf("backup-apps") + 1, 0, "send-installer");
   }
   return order;
 }
