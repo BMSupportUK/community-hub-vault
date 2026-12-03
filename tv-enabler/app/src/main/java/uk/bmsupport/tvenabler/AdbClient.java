@@ -125,6 +125,9 @@ public final class AdbClient implements AutoCloseable {
 
     private static void pause(long ms) throws InterruptedException { Thread.sleep(ms); }
 
+    /** Changes how long a single read may wait for the TV. */
+    void setTimeout(int ms) throws IOException { socket.setSoTimeout(ms); }
+
     /** Runs a shell command on the TV and returns what it printed. */
     public String shell(String cmd) throws IOException {
         int local = nextLocal++;

@@ -392,8 +392,13 @@ final class Enabler {
             if (out.length() < 50_000) throw new IllegalStateException("The installer download was incomplete. Check this phone's internet and try again.");
             p.step(40, "Connecting to your TV… press ALLOW on the TV if it asks (tick Always allow).");
             KeyPair kp = keys(ctx);
-            try (AdbClient adb = AdbClient.connect(host, 5555, kp, keyLine(kp))) {
+            diag("send_connect", host);
+            try (AdbClient adb = AdbClient.connect(host, 5555, kp, keyLine(kp), 60_000, 10_000)) {
+                adb.setTimeout(30_000);
+                p.step(45, "Connected — checking your device…");
+                diag("send_connected", host);
                 boolean had = adb.shell("pm path " + DIRECT_INSTALL).contains("package:");
+                diag("send_checked", had ? "had" : "new");
                 p.step(55, "Sending the installer to your device…");
                 adb.push(out, "/data/local/tmp/bm-direct-install.apk");
                 p.step(80, had ? "Updating the installer on your device…" : "Installing on your device…");
@@ -407,7 +412,11 @@ final class Enabler {
                 p.step(95, "Opening the installer on your device…");
                 try { adb.shell("monkey -p " + DIRECT_INSTALL + " 1"); } catch (Exception ignored) {}
                 p.step(100, "Installed");
+                diag("send_done", outcome);
                 return outcome;
+            } catch (Exception e) {
+                diag("send_fail", e.getClass().getSimpleName() + ": " + e.getMessage());
+                throw e;
             }
         } finally { out.delete(); }
     }
@@ -471,6 +480,23 @@ final class Enabler {
     static volatile String loginToken = "";
 
     /** Sends the Enabler login token with app downloads so the website's download log knows the customer. */
+    /** Best-effort stage report so a stuck "Send installer" can be traced; never blocks or fails the send. */
+    static void diag(String step, String msg) {
+        new Thread(() -> {
+            try {
+                java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://bmsupport.uk/api/public/tv").openConnection();
+                h.setConnectTimeout(8000); h.setReadTimeout(8000); h.setDoOutput(true);
+                h.setRequestMethod("POST"); h.setRequestProperty("Content-Type", "application/json");
+                org.json.JSONObject j = new org.json.JSONObject();
+                j.put("action", "diag"); j.put("helper", "phone-" + BuildConfig.VERSION_NAME);
+                j.put("device", (android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL).trim());
+                j.put("step", step); if (msg != null) j.put("message", msg.length() > 1400 ? msg.substring(0, 1400) : msg);
+                h.getOutputStream().write(j.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                h.getResponseCode(); h.disconnect();
+            } catch (Exception ignored) { }
+        }).start();
+    }
+
     private static void tagDownload(Context ctx, java.net.HttpURLConnection h) {
         String t = ctx.getSharedPreferences("tv", Context.MODE_PRIVATE).getString("pinToken", "");
         if (t != null && t.matches("[0-9a-fA-F]{20,200}")) h.setRequestProperty("x-enabler-token", t);
