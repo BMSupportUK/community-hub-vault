@@ -123,6 +123,8 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     <ol className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {STEP_TITLES.map((t, i) => {
         if (answered === "yes" && (i === 1 || i === 2)) return null;
+        // Sending the installer already signs the TV in (step 3), so the separate sign-in step is only for "already installed".
+        if (answered === "no" && i === 3) return null;
         const complete = done[i] || completed;
         const current = !completed && i === step;
         return <li key={t}><Button type="button" variant="ghost" disabled={busy || !accessible[i]} onClick={() => navigate(i)} className="h-auto gap-2 p-0">
@@ -160,7 +162,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
         <Button disabled={busy} onClick={alreadyInstalled}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}Yes — it's already installed</Button>
       </div>
       {answered === "no" && <p className="text-xs text-muted-foreground">You picked "No" — carry on from step 2 and choose your phone, Windows computer or Mac.</p>}
-      {answered === "yes" && <p className="text-xs text-muted-foreground">You picked "Yes" — jump to step 3 to sign in with your PIN.</p>}
+      {answered === "yes" && <p className="text-xs text-muted-foreground">You picked "Yes" — go to the next step to sign in on your TV with your PIN.</p>}
     </section>}
 
     {step === 1 && <section className="space-y-3">
@@ -250,7 +252,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
         <li>Press <strong className="text-foreground">Back</strong> to return to BM Direct Install.</li>
       </ol>}
       {!done[4] && <Waiting text="Waiting for your TV to allow BM Direct Install…" />}
-      <WizardNav onBack={() => navigate(3)} onNext={() => navigate(5)} nextLabel="Next step" nextDisabled={!accessible[5] || busy} />
+      <WizardNav onBack={() => navigate(answered === "yes" ? 3 : 2)} onNext={() => navigate(5)} nextLabel="Next step" nextDisabled={!accessible[5] || busy} />
     </section>}
 
     {step === 5 && <section className="space-y-3">
