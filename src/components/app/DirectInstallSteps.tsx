@@ -186,6 +186,10 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
 
     {step === 2 && <section className="space-y-4">
       <h3 className="text-lg font-semibold text-foreground">Step 3 · Send the installer with BM Support Installer</h3>
+      <div className="rounded-md border border-primary/40 bg-primary/5 p-3">
+        <p className="mb-2 text-sm font-semibold text-foreground">Your BM Support Installer PIN — type this into the app on your {sender === "phone" ? "phone" : "computer"}</p>
+        <AccountEnablerPinSettings />
+      </div>
       <TvPicker required />
       {tv && <ol className="space-y-3">
         <li className="rounded-md border border-border bg-background/60 p-4">
@@ -204,16 +208,15 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
             {qr ? <img src={qr} alt="QR code to download BM Support Installer for Android phones" width={140} height={140} className="rounded-md bg-card p-2" /> : <div className="size-36 animate-pulse rounded-md bg-muted" />}
             <p className="min-w-0 text-sm text-muted-foreground">Scan the code with your phone's camera, or <a href={TV_ENABLER_URL} className="text-primary underline">tap here on the phone</a>. Install it, then open BM Support Installer.</p>
           </div>}
-          <p className="mt-2 text-sm text-muted-foreground">Open BM Support Installer and type this PIN to log in:</p>
-          <div className="mt-2"><AccountEnablerPinSettings /></div>
+          <p className="mt-2 text-sm text-muted-foreground">Log in with the <strong className="text-foreground">BM Support Installer PIN</strong> shown at the top of this step.</p>
         </li>
         <li className="rounded-md border border-border bg-background/60 p-4">
           <p className="font-semibold text-foreground">3. Press "Send installer to TV"</p>
           <p className="mt-2 text-sm text-muted-foreground">Pick your TV (or type its address). When the TV asks, tick <strong className="text-foreground">Always allow</strong> and press <strong className="text-foreground">Allow</strong>. BM Direct Install goes onto the TV and opens by itself.</p>
         </li>
         <li className="rounded-md border border-border bg-background/60 p-4">
-          <p className="font-semibold text-foreground">4. Sign in on the TV</p>
-          <p className="mt-2 text-sm text-muted-foreground">When BM Direct Install opens on your TV, press <strong className="text-foreground">Generate PIN</strong>, then <strong className="text-foreground">Reveal</strong> and type it into the TV. This page moves on by itself once the TV signs in.</p>
+          <p className="font-semibold text-foreground">4. Sign in on the TV (different PIN)</p>
+          <p className="mt-2 text-sm text-muted-foreground">When BM Direct Install opens on your TV, press <strong className="text-foreground">Generate PIN</strong>, then <strong className="text-foreground">Reveal</strong> and type this BM Direct Install PIN into the TV — not into BM Support Installer. This page moves on by itself once the TV signs in.</p>
           <div className="mt-2"><DirectPin /></div>
         </li>
       </ol>}

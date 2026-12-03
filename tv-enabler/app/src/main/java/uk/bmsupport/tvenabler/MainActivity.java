@@ -171,6 +171,12 @@ public class MainActivity extends Activity {
         pinInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         pinInput.setFilters(new android.text.InputFilter[]{ new android.text.InputFilter.LengthFilter(6) });
         pinInput.setTextColor(FG); pinInput.setHintTextColor(MUTED); pinInput.setGravity(Gravity.CENTER); pinInput.setTextSize(20); styleInput(pinInput);
+        // Phone keyboard covers the box: hide the big picture while typing and scroll the PIN box into view.
+        pinInput.setOnFocusChangeListener((v, has) -> {
+            logo.setVisibility(has ? View.GONE : View.VISIBLE);
+            if (has) v.postDelayed(() -> { android.graphics.Rect r = new android.graphics.Rect(); v.getDrawingRect(r); r.bottom += dp(120); v.requestRectangleOnScreen(r, false); }, 350);
+        });
+        pinInput.setOnClickListener(v -> { logo.setVisibility(View.GONE); v.postDelayed(() -> { android.graphics.Rect r = new android.graphics.Rect(); v.getDrawingRect(r); r.bottom += dp(120); v.requestRectangleOnScreen(r, false); }, 350); });
         final TextView pinMsg = text(loggedIn ? "You're logged in." : "Type your BM Support Installer PIN to continue. Find it on the Install Guides page at bmsupport.uk (or your ticket/order Remote setup tab). It changes every 24 hours.", 14, MUTED, false);
         pinMsg.setGravity(Gravity.CENTER);
         if (!loggedIn) { welcomeBox.addView(pinMsg, lp(dp(14))); welcomeBox.addView(pinInput, lp(dp(6))); }
