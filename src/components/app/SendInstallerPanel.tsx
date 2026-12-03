@@ -4,9 +4,9 @@ import { Monitor, Smartphone, Tv, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
 
-const WINDOWS_ENABLER_URL = "https://bmsupport.uk/api/public/tv-enabler-windows";
+export const WINDOWS_ENABLER_URL = "https://bmsupport.uk/api/public/tv-enabler-windows";
 
-const DEBUG_STEPS = {
+export const DEBUG_STEPS = {
   amazon: [
     "Settings › My Fire TV › About: click the device name 7 times until it says you're a developer.",
     "Back to My Fire TV › Developer options: switch ADB debugging ON.",

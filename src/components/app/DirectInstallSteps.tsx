@@ -1,39 +1,45 @@
 import { AppPickCards } from "@/components/app/AppDemos";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ArrowRight, Check, Link2, Loader2, KeyRound, PartyPopper, PlayCircle, RefreshCw, Tv } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2, KeyRound, PartyPopper, PlayCircle, RefreshCw, Tv } from "lucide-react";
 import { DirectInstallVideo } from "@/components/app/DirectInstallVideo";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { createEnablerHandoff } from "@/lib/enabler-handoff.functions";
 import { selfInstallHandoff } from "@/lib/enabler-handoff";
 import { createDirectInstallPin, getDirectInstallPin } from "@/lib/direct-install-pin.functions";
-import { createDirectInstallLink, getDirectInstallProgress, startDirectInstallSession } from "@/lib/direct-install.functions";
+import { getDirectInstallProgress, startDirectInstallSession } from "@/lib/direct-install.functions";
 import { nextDirectStep } from "@/lib/direct-install";
 import { directStepAccess } from "./direct-install-navigation";
+import QRCode from "qrcode";
+import { Monitor, Smartphone, Wifi } from "lucide-react";
+import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
+import { DEBUG_STEPS, WINDOWS_ENABLER_URL } from "@/components/app/SendInstallerPanel";
 
-const STEP_TITLES = ["Already installed?", "Secure download link", "Install with Downloader", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
+const STEP_TITLES = ["Already installed?", "Phone or Windows", "Send with BM TV Enabler", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
 type Progress = Awaited<ReturnType<typeof getDirectInstallProgress>>;
 
 /** Steps the TV (or our download link) has confirmed. Index matches STEP_TITLES. */
-function reported(p: Progress, link: boolean): boolean[] {
-  return [false, link, !!p?.downloaded_at, !!p?.signed_in_at, !!p?.permission_at, !!p?.code_at];
+function reported(p: Progress, link: boolean, sent = false): boolean[] {
+  return [false, link, sent || !!p?.downloaded_at, !!p?.signed_in_at, !!p?.permission_at, !!p?.code_at];
 }
 
 /** BM Direct Install tab: a step-by-step wizard. Steps tick automatically as the TV app reports them. */
 export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
-  const linkFn = useServerFn(createDirectInstallLink);
   const sessionFn = useServerFn(startDirectInstallSession);
   const progressFn = useServerFn(getDirectInstallProgress);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const currentSession = useRef<string | null>(null);
-  const [link, setLink] = useState<{ url: string; expiresAt: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const [answered, setAnswered] = useState<"yes" | "no" | null>(null);
   const [progress, setProgress] = useState<Progress>(null);
   const [tv, setTv] = useState<"amazon" | "android" | null>(null);
   const [showVideo, setShowVideo] = useState(false);
+  const [sender, setSender] = useState<"phone" | "windows" | null>(null);
+  const [sent, setSent] = useState(false);
+  const [qr, setQr] = useState<string | null>(null);
+  useEffect(() => { QRCode.toDataURL(TV_ENABLER_URL, { width: 320, margin: 1 }).then(setQr).catch(() => setQr(null)); }, []);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -44,7 +50,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     return () => { live = false; clearInterval(t); };
   }, [progressFn, sessionId]);
 
-  const fromTv = reported(progress, !!link);
+  const fromTv = reported(progress, !!sender, sent);
   const done = [...fromTv];
   if (answered) done[0] = true;
   const completed = !!progress?.completed_at;
@@ -57,11 +63,12 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   const reset = () => {
     currentSession.current = null;
     setSessionId(null);
-    setLink(null);
     setProgress(null);
     lastReports.current = "";
     setAnswered(null);
     setTv(null);
+    setSender(null);
+    setSent(false);
     setStep(0);
   };
   useEffect(() => {
@@ -72,15 +79,17 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromTv.join()]);
 
-  const make = async () => {
+  const chooseSender = async (s: "phone" | "windows") => {
     setBusy(true);
     try {
-      const l = await linkFn();
-      currentSession.current = l.sessionId;
-      setSessionId(l.sessionId);
-      setLink(l); setProgress(null);
-      setStep(2); // show the link on step 3 — that's what goes into Downloader
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't make a download link."); }
+      const run = await sessionFn();
+      currentSession.current = run.sessionId;
+      setSessionId(run.sessionId);
+      setProgress(null);
+      lastReports.current = "";
+      setSender(s); setSent(false);
+      setStep(2);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't start Direct Install."); }
     finally { setBusy(false); }
   };
 
@@ -90,8 +99,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
       const run = await sessionFn();
       currentSession.current = run.sessionId;
       setSessionId(run.sessionId);
-      setLink(null);
-      setProgress(null);
+        setProgress(null);
       lastReports.current = "";
       setAnswered("yes");
       setStep(3);
@@ -99,7 +107,6 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     finally { setBusy(false); }
   };
 
-  const shown = link?.url.replace(/^https:\/\//, "");
   const Waiting = ({ text }: { text: string }) => <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" />{text}</p>;
 
   const TvPicker = ({ required }: { required?: boolean }) => <div className="space-y-2">
@@ -111,7 +118,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   </div>;
 
   return <div className="space-y-6">
-    <p className="text-sm text-muted-foreground">BM Direct Install goes straight onto your Fire TV or Android TV and installs your apps there. You don't need a phone or PC, and you don't need to switch on debugging. It only installs apps. For screen sharing with staff, use BM TV Enabler.</p>
+    <p className="text-sm text-muted-foreground">BM Direct Install goes onto your Fire TV or Android TV and installs your apps there. Your Android phone or Windows computer sends it to the TV over your home Wi-Fi with BM TV Enabler — no Downloader needed.</p>
 
     <ol className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {STEP_TITLES.map((t, i) => {
@@ -149,41 +156,58 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
         <Button variant="outline" disabled={busy} onClick={() => { reset(); setAnswered("no"); setStep(1); }}><ArrowRight className="size-4" />No — help me install it</Button>
         <Button disabled={busy} onClick={alreadyInstalled}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}Yes — it's already installed</Button>
       </div>
-      {answered === "no" && <p className="text-xs text-muted-foreground">You picked "No" — carry on from step 2 to get your download link.</p>}
+      {answered === "no" && <p className="text-xs text-muted-foreground">You picked "No" — carry on from step 2 and choose your phone or Windows computer.</p>}
       {answered === "yes" && <p className="text-xs text-muted-foreground">You picked "Yes" — jump to step 3 to sign in with your PIN.</p>}
     </section>}
 
     {step === 1 && <section className="space-y-3">
-      <h3 className="text-lg font-semibold text-foreground">Step 2 · Get your secure download link</h3>
-      {link ? <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">Your link is on step 3, ready to type into Downloader.</p>
-        <Button variant="outline" size="sm" disabled={busy} onClick={make}><RefreshCw className="size-4" />Get a new link</Button>
-        <div className="pt-1"><Button size="sm" onClick={() => setStep(2)}>Go to step 3<ArrowRight className="size-4" /></Button></div>
-      </div> : <Button onClick={make} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Link2 className="size-4" />}Get my secure download link</Button>}
+      <h3 className="text-lg font-semibold text-foreground">Step 2 · What will you use to send the installer?</h3>
+      <p className="text-sm text-muted-foreground">BM TV Enabler sends the installer to your TV over your home Wi-Fi. Pick the device you'll run it on.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {([
+          { key: "phone", icon: Smartphone, title: "My Android phone", note: "Get BM TV Enabler on your phone with a QR code." },
+          { key: "windows", icon: Monitor, title: "My Windows computer", note: "Download BM TV Enabler for Windows." },
+        ] as const).map(({ key, icon: Icon, title, note }) => (
+          <Button key={key} type="button" variant="outline" disabled={busy} onClick={() => chooseSender(key)}
+            className={`h-auto flex-col items-start gap-2 whitespace-normal p-5 text-left ${sender === key ? "border-primary bg-primary/10" : ""}`}>
+            {busy ? <Loader2 className="size-8 animate-spin text-primary" /> : <Icon className="size-8 text-primary" />}
+            <span className="text-base font-semibold text-foreground">{title}</span>
+            <span className="text-xs text-muted-foreground">{note}</span>
+          </Button>
+        ))}
+      </div>
+      <p className="flex items-start gap-2 text-xs text-muted-foreground"><Wifi className="mt-0.5 size-4 shrink-0" />Must be on the same Wi-Fi as the TV. iPhone and Mac aren't supported.</p>
       <Button variant="ghost" size="sm" onClick={() => setStep(0)}><ArrowLeft className="size-4" />Back</Button>
     </section>}
 
-    {step === 2 && <section className="space-y-3">
-      <h3 className="text-lg font-semibold text-foreground">Step 3 · Choose your device and install it with Downloader</h3>
+    {step === 2 && <section className="space-y-4">
+      <h3 className="text-lg font-semibold text-foreground">Step 3 · Send the installer with BM TV Enabler</h3>
       <TvPicker required />
-      {tv ? tv === "amazon" ? <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-        <li>Install <strong className="text-foreground">Downloader</strong> from the Amazon Appstore (search "Downloader").</li>
-        <li>Let Downloader install apps: <strong className="text-foreground">Settings › My Fire TV › Developer options › Install unknown apps</strong>, then switch <strong className="text-foreground">Downloader</strong> to ON. (Older Fire TVs: <strong className="text-foreground">Apps from Unknown Sources</strong> › ON.)</li>
-        <li>If Developer options is already enabled, skip activation. Only if it is missing: <strong className="text-foreground">Settings › My Fire TV › About</strong>, press OK on your device name 7 times, then go back.</li>
-        <li>Open Downloader, type your link into the address box and press <strong className="text-foreground">Go</strong>. Then press <strong className="text-foreground">Install</strong> and <strong className="text-foreground">Open</strong>.</li>
-      </ol> : <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-        <li>Install <strong className="text-foreground">Downloader</strong> from the Google Play Store (search "Downloader by AFTVnews").</li>
-        <li>Open Downloader, type your link into the address box and press <strong className="text-foreground">Go</strong>.</li>
-        <li>When the TV says it can't install unknown apps, press <strong className="text-foreground">Settings</strong> and switch <strong className="text-foreground">Allow from this source</strong> ON for Downloader, then press Back. (Or: <strong className="text-foreground">Settings › Apps › Security & restrictions › Unknown sources</strong> › Downloader ON.)</li>
-        <li>Press <strong className="text-foreground">Install</strong>, then <strong className="text-foreground">Open</strong>.</li>
-      </ol> : <p className="text-sm text-muted-foreground">Pick your device above — the steps are different for Amazon Fire TV and Android / Google TV.</p>}
-      {link && <div className="space-y-1 rounded-lg border border-primary/40 bg-primary/5 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Type this into Downloader</p>
-        <p className="select-all break-all font-mono text-3xl font-bold text-primary">{shown}</p>
-        <p className="text-xs text-muted-foreground">Only works for you, until {new Date(link.expiresAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} (24 hours).</p>
-      </div>}
-      {!done[2] && <Waiting text="Waiting for your TV to download BM Direct Install…" />}
-      <WizardNav onBack={() => navigate(1)} onNext={() => navigate(3)} nextLabel="Next step" nextDisabled={!tv || !accessible[3] || busy} />
+      {tv && <ol className="space-y-3">
+        <li className="rounded-md border border-border bg-background/60 p-4">
+          <p className="font-semibold text-foreground">1. Turn on debugging on the TV</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{DEBUG_STEPS[tv].map((t) => <li key={t}>{t}</li>)}</ul>
+        </li>
+        <li className="rounded-md border border-border bg-background/60 p-4">
+          <p className="font-semibold text-foreground">2. Get BM TV Enabler {sender === "windows" ? "for Windows" : "on your phone"}</p>
+          {sender === "windows" ? <div className="mt-2 space-y-2 text-sm text-muted-foreground">
+            <Button asChild size="sm"><a href={WINDOWS_ENABLER_URL}><Monitor className="size-4" />Download BM TV Enabler for Windows</a></Button>
+            <p>Open the download and install it, then open BM TV Enabler.</p>
+          </div> : <div className="mt-2 grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
+            {qr ? <img src={qr} alt="QR code to download BM TV Enabler for Android phones" width={140} height={140} className="rounded-md bg-card p-2" /> : <div className="size-36 animate-pulse rounded-md bg-muted" />}
+            <p className="min-w-0 text-sm text-muted-foreground">Scan the code with your phone's camera, or <a href={TV_ENABLER_URL} className="text-primary underline">tap here on the phone</a>. Install it, then open BM TV Enabler.</p>
+          </div>}
+          <p className="mt-2 text-sm text-muted-foreground">Log in with your BM TV Enabler PIN from Settings › BM TV Enabler PIN.</p>
+        </li>
+        <li className="rounded-md border border-border bg-background/60 p-4">
+          <p className="font-semibold text-foreground">3. Press "Send installer to TV"</p>
+          <p className="mt-2 text-sm text-muted-foreground">Pick your TV (or type its address). When the TV asks, tick <strong className="text-foreground">Always allow</strong> and press <strong className="text-foreground">Allow</strong>. BM Direct Install goes onto the TV and opens by itself.</p>
+        </li>
+      </ol>}
+      <div className="flex flex-wrap gap-2">
+        <Button variant="ghost" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back</Button>
+        <Button size="sm" disabled={!tv || busy} onClick={() => { setSent(true); setStep(3); }}><Check className="size-4" />BM Direct Install is open on my TV</Button>
+      </div>
     </section>}
 
     {step === 3 && <section className="space-y-3">
