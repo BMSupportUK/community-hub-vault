@@ -1,38 +1,30 @@
-# Getting the BM installer onto any TV, without relying on Downloader
+# Getting the BM installer onto any TV, without Downloader or a store app
 
 ## The idea
-Give customers three ways in, so if one is missing they use the next. The website shows them in this order on one "Get the installer" page.
+The TV doesn't need any app first. The customer's phone or computer sends the installer to the TV over home Wi-Fi, using BM TV Enabler (phone or Windows). Downloader stays only as an extra option.
 
 ```text
-1. Our own app from the Amazon / Google store  (BM Support File Manager)
-2. Send from phone or PC over home Wi-Fi        (BM TV Enabler)
-3. Downloader with a short code                 (only if they already have it)
+Main:     Phone / PC  --home Wi-Fi-->  TV      (BM TV Enabler "Send installer")
+Extra:    Downloader short code                 (only if they already have it)
 ```
 
-## Route 1 – our own store app (main route)
-- Customer searches "BM Support File Manager" in the Amazon Appstore or Google Play and installs it. No Downloader needed.
-- On the website they press "Get installer code" and get a short 6-digit code.
-- In the app they choose "BM Support download", type the code, and the installer is saved to the TV.
-- Fire TV: they open it from the TV's own file manager and press Install. Google TV: the app's Install button opens Android's installer.
-- Only works for files from bmsupport.uk, as the app already allows.
+## What the customer does
+1. On the TV: turn on Developer options and debugging. The website shows step-by-step pictures for Fire TV and Google TV.
+2. On the phone: scan the QR on the website to get BM TV Enabler (Windows users download the PC version).
+3. Open Enabler, enter the PIN, pick the TV from the list.
+4. Press "Send installer". The TV asks "Allow debugging?" once. Press Allow.
+5. The installer is put on the TV and opens by itself. Done.
 
-## Route 2 – send from phone or PC (fallback when no store app)
-- Customer turns on debugging on the TV, opens BM TV Enabler, picks the TV and presses "Send installer".
-- The installer goes straight onto the TV with no typing on the TV.
+## What changes
+- Enabler (phone and PC): a big "Send installer" button on the first screen, so customers don't need to go through the full setup wizard.
+- Website: a simple "Get the installer on your TV" page in Install Guides with the steps above, the QR and a short video for each TV type.
+- Downloader instructions move to a small "Already have Downloader?" section under it.
 
-## Route 3 – Downloader
-- Kept as it is today for people who already have it.
-
-## What changes on the website
-- New "Get the installer" page in Install Guides with the three routes, the code box and short videos.
-- Short codes map to the existing expiring installer download links, so they last 24 hours and stop working once setup is done.
-
-## Things to know
-- Route 1 depends on Amazon approving File Manager 2.3; until then Route 2 covers Fire TV.
-- In the Amazon app the code entry must stay a visible feature, described honestly in its listing.
+## Limits
+- The phone or PC must be on the same Wi-Fi as the TV.
+- iPhone can't do this (no Enabler for iPhone). Those customers use a Windows PC or Downloader.
 
 ## Technical details
-- Add 6-digit code support to the Amazon File Manager's BM Support download (resolve code via a new `/api/public/a/code/:code` that returns the existing `/api/public/a/:token` link); keep it Amazon-flavor only, Google unchanged.
-- Codes: new table with hashed code, transfer id, expiry, used_at; atomic attempt limits.
-- Enabler phone and Windows: "Send installer" reuses the existing ADB install path; both change together.
-- New Install Guides tab; code issuance through an authenticated server function.
+- Phone `tv-enabler/` and `windows-tv-enabler/` change together: new quick action reusing the existing ADB SYNC push and `pm install -r` path with the Direct Install APK from `/api/public/direct-install-apk`, then `am start` its launcher activity.
+- Uses the existing PIN login and download logging; no new tables.
+- New Install Guides section; existing Downloader `/di/$code` links unchanged.
