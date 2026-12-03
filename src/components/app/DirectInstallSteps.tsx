@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { createEnablerHandoff } from "@/lib/enabler-handoff.functions";
 import { selfInstallHandoff } from "@/lib/enabler-handoff";
 import { createDirectInstallPin, getDirectInstallPin } from "@/lib/direct-install-pin.functions";
-import { getDirectInstallProgress, startDirectInstallSession } from "@/lib/direct-install.functions";
+import { createDirectInstallLink, getDirectInstallProgress, startDirectInstallSession } from "@/lib/direct-install.functions";
 import { nextDirectStep } from "@/lib/direct-install";
 import { directStepAccess } from "./direct-install-navigation";
 import QRCode from "qrcode";
 import { AccountEnablerPinSettings } from "@/components/app/AccountEnablerPinSettings";
-import { Monitor, Smartphone, Wifi } from "lucide-react";
+import { Download, Monitor, Smartphone, Wifi } from "lucide-react";
 import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
 import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/app/SendInstallerPanel";
 
@@ -32,6 +32,7 @@ function reported(p: Progress, link: boolean): boolean[] {
 export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   const sessionFn = useServerFn(startDirectInstallSession);
   const progressFn = useServerFn(getDirectInstallProgress);
+  const linkFn = useServerFn(createDirectInstallLink);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const currentSession = useRef<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,7 +41,8 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   const [progress, setProgress] = useState<Progress>(null);
   const [tv, setTv] = useState<"amazon" | "android" | null>(null);
   const [showVideo, setShowVideo] = useState(false);
-  const [sender, setSender] = useState<"phone" | "windows" | "mac" | null>(null);
+  const [sender, setSender] = useState<"phone" | "windows" | "mac" | "downloader" | null>(null);
+  const [dlUrl, setDlUrl] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [part, setPart] = useState(0);
   useEffect(() => { QRCode.toDataURL(TV_ENABLER_URL, { width: 320, margin: 1 }).then(setQr).catch(() => setQr(null)); }, []);
@@ -82,10 +84,11 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromTv.join()]);
 
-  const chooseSender = async (s: "phone" | "windows" | "mac") => {
+  const chooseSender = async (s: "phone" | "windows" | "mac" | "downloader") => {
     setBusy(true);
     try {
-      const run = await sessionFn();
+      const run = s === "downloader" ? await linkFn() : await sessionFn();
+      setDlUrl(s === "downloader" && "url" in run && run.url ? run.url.replace(/^https:\/\//, "") : null);
       currentSession.current = run.sessionId;
       setSessionId(run.sessionId);
       setProgress(null);
@@ -122,7 +125,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   </div>;
 
   return <div className="space-y-6">
-    <p className="text-sm text-muted-foreground">BM Direct Install goes onto your Fire TV or Android TV and installs your apps there. Your Android phone, Windows computer or Mac sends it to the TV over your home Wi-Fi with BM Support Installer — no Downloader needed.</p>
+    <p className="text-sm text-muted-foreground">BM Direct Install goes onto your Fire TV or Android TV and installs your apps there. Your Android phone, Windows computer or Mac sends it to the TV over your home Wi-Fi with BM Support Installer. No phone or computer? Use the Downloader app on the TV instead.</p>
 
     <ol className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {STEP_TITLES.map((t, i) => {
@@ -170,11 +173,12 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     {step === 1 && <section className="space-y-3">
       <h3 className="text-lg font-semibold text-foreground">Step 2 · What will you use to send the installer?</h3>
       <p className="text-sm text-muted-foreground">BM Support Installer sends the installer to your device over your home Wi-Fi. Pick the device you'll run it on.</p>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {([
           { key: "phone", icon: Smartphone, title: "My Android phone", note: "Get BM Support Installer on your phone with a QR code." },
           { key: "windows", icon: Monitor, title: "My Windows computer", note: "Download BM Support Installer for Windows." },
           { key: "mac", icon: Monitor, title: "My Mac", note: "Download BM Support Installer for Mac." },
+          { key: "downloader", icon: Download, title: "Downloader app on the Device", note: "No phone or computer — type a link into Downloader instead." },
         ] as const).map(({ key, icon: Icon, title, note }) => (
           <Button key={key} type="button" variant="outline" disabled={busy} onClick={() => chooseSender(key)}
             className={`h-auto flex-col items-start gap-2 whitespace-normal p-5 text-left ${sender === key ? "border-primary bg-primary/10" : ""}`}>
@@ -189,9 +193,22 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     </section>}
 
     {step === 2 && <section className="space-y-4">
-      <h3 className="text-lg font-semibold text-foreground">Step 3 · Send the installer with BM Support Installer</h3>
-      <TvPicker required />
-      {tv && <>
+      <h3 className="text-lg font-semibold text-foreground">Step 3 · {sender === "downloader" ? "Get the installer with Downloader" : "Send the installer with BM Support Installer"}</h3>
+      {sender === "downloader" ? <>
+        <div className="rounded-xl border border-border bg-card/90 p-5 shadow-lg backdrop-blur sm:p-6">
+          <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+            <li>On the Device, open the app store, search for <strong className="text-foreground">Downloader</strong> (orange icon, by AFTVnews) and install it.</li>
+            <li>Allow Downloader to install apps: Fire TV — <strong className="text-foreground">Settings › My Fire TV › Developer options › Install unknown apps › Downloader › On</strong>. Android / Google TV — <strong className="text-foreground">Settings › Apps › Security &amp; restrictions › Unknown sources › Downloader</strong>.</li>
+            <li>Open Downloader, select the address box and type this link exactly, then press <strong className="text-foreground">Go</strong>:</li>
+          </ol>
+          {dlUrl ? <p className="mt-3 select-all break-all rounded-md bg-muted px-3 py-2 font-mono text-xl font-bold text-primary">{dlUrl}</p> : <p className="mt-3 text-sm text-destructive">Couldn't make your link. Go back and choose Downloader again.</p>}
+          <p className="mt-2 text-xs text-muted-foreground">This link is just for you and lasts 24 hours.</p>
+          <p className="mt-3 text-sm text-muted-foreground">When it finishes downloading, press <strong className="text-foreground">Install</strong>, then <strong className="text-foreground">Open</strong>. BM Direct Install opens on the Device.</p>
+          {!done[2] && <div className="mt-3"><Waiting text="Waiting for the Device to download BM Direct Install…" /></div>}
+        </div>
+        <WizardNav onBack={() => setStep(1)} onNext={() => setStep(3)} nextLabel="It's on my Device — next" />
+      </> : <TvPicker required />}
+      {sender !== "downloader" && tv && <>
         <ol className="grid grid-cols-4 gap-2" aria-label="Sending steps">
           {PARTS.map((t, k) => <li key={t} className="flex min-w-0 flex-col items-center gap-2 text-center">
             <div className="flex w-full items-center">
@@ -230,7 +247,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
         </div>
         <WizardNav onBack={() => (part === 0 ? setStep(1) : setPart(part - 1))} onNext={() => (part < 2 ? setPart(part + 1) : setStep(3))} nextLabel={PARTS_NEXT[part]} />
       </>}
-      {!tv && <Button variant="ghost" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back</Button>}
+      {sender !== "downloader" && !tv && <Button variant="ghost" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back</Button>}
     </section>}
 
     {step === 3 && <section className="space-y-3">

@@ -27,7 +27,7 @@ Section "BM Support Installer"
   CreateShortcut "$SMPROGRAMS\BM TV Enabler\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
   CreateShortcut "$DESKTOP\BM Support Installer.lnk" "$INSTDIR\BM TV Enabler.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMTVEnabler" "DisplayName" "BM Support Installer"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMTVEnabler" "DisplayVersion" "1.65.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMTVEnabler" "DisplayVersion" "1.66.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMTVEnabler" "Publisher" "BM Support"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMTVEnabler" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
