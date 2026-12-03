@@ -45,6 +45,7 @@ final class WifiTransferServer {
 
     private static final long MAX_UPLOAD = 8L * 1024L * 1024L * 1024L;
     private final File folder;
+    private final String label;
     private final Listener listener;
     private final Endpoint endpoint;
     private final SecureRandom random = new SecureRandom();
@@ -58,15 +59,24 @@ final class WifiTransferServer {
     private long lockedUntil;
 
     WifiTransferServer(File folder, Listener listener) throws IOException {
-        this(folder, homeEndpoint(), listener);
+        this(folder, "My downloads", homeEndpoint(), listener);
+    }
+
+    WifiTransferServer(File folder, String label, Listener listener) throws IOException {
+        this(folder, label, homeEndpoint(), listener);
+    }
+
+    WifiTransferServer(File folder, Endpoint endpoint, Listener listener) throws IOException {
+        this(folder, "My downloads", endpoint, listener);
     }
 
     /** Package-private endpoint injection keeps socket tests local and deterministic. */
-    WifiTransferServer(File folder, Endpoint endpoint, Listener listener) throws IOException {
+    WifiTransferServer(File folder, String label, Endpoint endpoint, Listener listener) throws IOException {
         this.folder = folder.getCanonicalFile();
+        this.label = label;
         this.endpoint = endpoint;
         this.listener = listener;
-        if (!this.folder.isDirectory() && !this.folder.mkdirs()) throw new IOException("My downloads is unavailable");
+        if (!this.folder.isDirectory() && !this.folder.mkdirs()) throw new IOException(label + " is unavailable");
     }
 
     void start() throws IOException {
@@ -241,10 +251,10 @@ final class WifiTransferServer {
                     .append("</small></div><a href='/download?name=").append(URLEncoder.encode(name, "UTF-8"))
                     .append("'>Download to computer</a></div>");
         }
-        if (rows.length() == 0) rows.append("<p class='empty'>No files yet. Choose a file below to send it to My downloads.</p>");
+        if (rows.length() == 0) rows.append("<p class='empty'>No files yet. Choose a file below to send it to " + label + ".</p>");
         String key = session == null ? "" : session;
-        String body = "<h1>BM Support File Manager</h1><p>Two-way transfer with <strong>My downloads</strong>. Keep the transfer screen open on your TV or Android device.</p>"
-                + "<div class='panel'><label for='file'>Send a file to My downloads</label><input id='file' type='file'>"
+        String body = "<h1>BM Support File Manager</h1><p>Two-way transfer with <strong>" + label + "</strong>. Keep the transfer screen open on your TV or Android device.</p>"
+                + "<div class='panel'><label for='file'>Send a file to " + label + "</label><input id='file' type='file'>"
                 + "<button id='send' type='button' onclick='sendFile()'>Send to this device</button><progress id='progress' value='0' max='100'></progress><p id='status'></p></div>"
                 + "<h2>Files on this device</h2>" + rows;
         String script = "const key='" + key + "';const button=document.getElementById('send'),status=document.getElementById('status'),progress=document.getElementById('progress');"

@@ -33,7 +33,7 @@ public abstract class FileManagerActivity extends Activity {
     private static final int FG = Color.rgb(244, 246, 251), MUTED = Color.rgb(184, 192, 212),
             BLUE = Color.rgb(30, 123, 230), GREEN = Color.rgb(34, 165, 89),
             CARD = Color.argb(40, 255, 255, 255), BTN = Color.argb(60, 255, 255, 255);
-    private static final int READ = 8;
+    private static final int READ = 8, WRITE = 9;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private LinearLayout places, list;
@@ -48,6 +48,12 @@ public abstract class FileManagerActivity extends Activity {
     protected void pickFile() {}
     protected Runnable installAction(File file) { return null; }
     protected String installDescription() { return ""; }
+
+    /** Folder shared by Wi-Fi transfer; the Amazon version uses a folder inside the device Download folder. */
+    protected File transferFolder() { return appDownloads(); }
+    protected String transferLabel() { return "My downloads"; }
+    /** Storage permission needed before writing the transfer folder (Amazon on Android 6–10 only). */
+    protected String transferPermission() { return null; }
 
     protected int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
@@ -173,7 +179,7 @@ public abstract class FileManagerActivity extends Activity {
         return d;
     }
 
-    private File deviceDownloads() { return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS); }
+    protected File deviceDownloads() { return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS); }
 
     private List<File> usbRoots() {
         List<File> out = new ArrayList<>();
@@ -187,7 +193,7 @@ public abstract class FileManagerActivity extends Activity {
     }
 
     private boolean isRoot(File f) {
-        if (f.equals(appDownloads()) || f.equals(deviceDownloads())) return true;
+        if (f.equals(appDownloads()) || f.equals(deviceDownloads()) || f.equals(transferFolder())) return true;
         for (File r : usbRoots()) if (f.equals(r)) return true;
         return false;
     }
@@ -198,6 +204,9 @@ public abstract class FileManagerActivity extends Activity {
         boolean narrow = places.getOrientation() == LinearLayout.HORIZONTAL;
         List<Button> bs = new ArrayList<>();
         Button dl = button("My downloads", BTN); dl.setOnClickListener(v -> open(appDownloads())); bs.add(dl);
+        if (!transferFolder().equals(appDownloads())) {
+            Button tf = button(transferLabel(), BTN); tf.setOnClickListener(v -> open(transferFolder())); bs.add(tf);
+        }
         Button dev = button("Download folder", BTN); dev.setOnClickListener(v -> openShared(deviceDownloads())); bs.add(dev);
         List<File> usb = usbRoots();
         for (int i = 0; i < usb.size(); i++) {
@@ -235,6 +244,11 @@ public abstract class FileManagerActivity extends Activity {
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code == WRITE) {
+            if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) { buildPlaces(); showWifiTransfer(); }
+            else toast("Wi-Fi transfer needs storage permission to save files in the Download folder.");
+            return;
+        }
         if (code != READ) return;
         File f = pendingFolder; pendingFolder = null;
         if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED && f != null) openShared(f);
@@ -243,7 +257,7 @@ public abstract class FileManagerActivity extends Activity {
 
     private void open(File dir) {
         current = dir;
-        String label = dir.equals(appDownloads()) ? "My downloads" : dir.getAbsolutePath();
+        String label = dir.equals(appDownloads()) ? "My downloads" : dir.equals(transferFolder()) ? transferLabel() + " — " + dir.getAbsolutePath() : dir.getAbsolutePath();
         where.setText(label);
         list.removeAllViews();
         File[] all = dir.listFiles();
@@ -252,7 +266,7 @@ public abstract class FileManagerActivity extends Activity {
         java.util.Collections.sort(files, (a, c) -> a.isDirectory() != c.isDirectory() ? (a.isDirectory() ? -1 : 1) : a.getName().compareToIgnoreCase(c.getName()));
         if (!isRoot(dir) && dir.getParentFile() != null) list.addView(row("⬱  Up one folder", null, () -> open(dir.getParentFile()), null, null));
         if (files.isEmpty()) {
-            TextView e = text(dir.equals(appDownloads()) ? "No files yet. Use Wi-Fi transfer to receive one here." : "This folder is empty.", 16, MUTED, false);
+            TextView e = text(dir.equals(appDownloads()) || dir.equals(transferFolder()) ? "No files yet. Use Wi-Fi transfer to receive one here." : "This folder is empty.", 16, MUTED, false);
             e.setPadding(dp(4), dp(12), 0, 0); list.addView(e);
         }
         for (File x : files) {
@@ -295,18 +309,25 @@ public abstract class FileManagerActivity extends Activity {
 
     private void showWifiTransfer() {
         stopWifiTransfer();
+        String perm = transferPermission();
+        if (perm != null && Build.VERSION.SDK_INT >= 23 && checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{perm}, WRITE);
+            return;
+        }
+        File folder = transferFolder();
+        String label = transferLabel();
         WifiTransferServer started = null;
         try {
-            started = new WifiTransferServer(appDownloads(), file -> ui.post(() -> {
-                toast("Received " + file.getName() + " in My downloads.");
-                if (current != null && current.equals(appDownloads())) open(current);
+            started = new WifiTransferServer(folder, label, file -> ui.post(() -> {
+                toast("Received " + file.getName() + " in " + label + ".");
+                if (current != null && current.equals(folder)) open(current);
             }));
             started.start();
             transfer = started;
             String message = "On a PC or Mac connected to the same home network:\n\n"
                     + "1. Open  " + started.url() + "\n\n"
                     + "2. Enter this six-digit code:  " + started.pin() + "\n\n"
-                    + "You can send files to My downloads and download them back to the computer. "
+                    + "You can send files to " + label + " and download them back to the computer. "
                     + "Only this folder is shared. Sharing stops when you close this screen.";
             TextView details = text(message, 17, FG, false);
             details.setTextIsSelectable(true);
@@ -334,7 +355,7 @@ public abstract class FileManagerActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("About " + NAME)
                 .setMessage(NAME + " is a file manager from BM Support. It shows the files in its own downloads folder, the device Download folder and plugged-in USB sticks, and can delete them. "
                         + installDescription()
-                        + "Wi-Fi transfer helps you share files between this device and a PC or Mac on the same local home network. Enter the six-digit code shown on this device to send files to My downloads or copy them to your computer. "
+                        + "Wi-Fi transfer helps you share files between this device and a PC or Mac on the same local home network. Enter the six-digit code shown on this device to send files to " + transferLabel() + " or copy them to your computer. "
                         + "It runs only while the Wi-Fi transfer screen is open. The app does not open web pages, download from Internet links, stream media or convert media.\n\n"
                         + "It has no adverts, no sign-in and no tracking. Your files are not sent to BM Support.\n\n"
                         + "Privacy policy: bmsupport.uk/privacy-policy")
