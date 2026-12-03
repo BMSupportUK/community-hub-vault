@@ -21,27 +21,20 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
-import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -49,25 +42,26 @@ import java.util.List;
 /**
  * BM Support File Manager: browses this app's Downloads, the device Download folder and USB sticks,
  * installs app files (.apk) with Android's installer after the user presses Install, deletes files,
- * and can save a file from a link the user types. It never opens web pages. No built-in links,
- * adverts, sign-in or tracking. The store listing and the About screen say all of this openly.
+ * and exchanges files with a PC/Mac over the local home network after the user starts Wi-Fi transfer.
+ * It never opens web pages or downloads from Internet links. No built-in source links, adverts,
+ * sign-in or tracking. The store listing and About screen describe all of this openly.
  */
 public class MainActivity extends Activity {
     private static final String ACTION = "uk.bmsupport.downloader.INSTALL_RESULT";
     private static final String NAME = "BM Support File Manager";
     private static final int FG = Color.rgb(244, 246, 251), MUTED = Color.rgb(184, 192, 212),
-            BLUE = Color.rgb(30, 123, 230), LIGHT = Color.rgb(61, 169, 255), GREEN = Color.rgb(34, 165, 89),
+            BLUE = Color.rgb(30, 123, 230), GREEN = Color.rgb(34, 165, 89),
             CARD = Color.argb(40, 255, 255, 255), BTN = Color.argb(60, 255, 255, 255);
     private static final int PICK = 7, READ = 8;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private LinearLayout places, list, strip;
-    private TextView where, stripText;
-    private ProgressBar stripBar;
+    private LinearLayout places, list;
+    private TextView where;
     private File current;
-    private volatile boolean downloading, cancel;
     private String pendingInstall;
     private File pendingFolder;
+    private WifiTransferServer transfer;
+    private AlertDialog transferDialog;
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -142,18 +136,7 @@ public class MainActivity extends Activity {
         right.addView(sv, slp);
         main.addView(right, narrow ? new LinearLayout.LayoutParams(-1, 0, 1f) : new LinearLayout.LayoutParams(0, -1, 1f));
 
-        strip = new LinearLayout(this); strip.setGravity(Gravity.CENTER_VERTICAL); strip.setBackground(round(CARD, 0));
-        strip.setPadding(dp(14), dp(8), dp(14), dp(8)); strip.setVisibility(View.GONE);
-        stripText = text("", 15, FG, false); stripText.setSingleLine(true);
-        stripBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); stripBar.setMax(100);
-        Button stop = button("Cancel", BTN); stop.setOnClickListener(v -> cancel = true);
-        strip.addView(stripText, new LinearLayout.LayoutParams(0, -2, 1f));
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(narrow ? 90 : 220), -2); blp.setMargins(dp(10), 0, dp(10), 0);
-        strip.addView(stripBar, blp); strip.addView(stop, new LinearLayout.LayoutParams(-2, dp(44)));
-        LinearLayout.LayoutParams stl = new LinearLayout.LayoutParams(-1, -2); stl.topMargin = dp(10);
-        root.addView(strip, stl);
-
-        TextView foot = text("Installing an app always asks you first. This app does not open web pages.", 13, MUTED, false);
+        TextView foot = text("Wi-Fi transfer is local to your home network. Installing an app always asks you first.", 13, MUTED, false);
         foot.setPadding(0, dp(8), 0, 0); root.addView(foot);
 
         root.setOnApplyWindowInsetsListener((v, in) -> {
@@ -170,7 +153,7 @@ public class MainActivity extends Activity {
             ImageView big = new ImageView(this); big.setImageResource(R.drawable.splash_logo);
             splash.addView(big, new LinearLayout.LayoutParams(dp(160), dp(160)));
             TextView n = text(NAME, 28, FG, true); n.setGravity(Gravity.CENTER); n.setPadding(dp(16), dp(16), dp(16), dp(4));
-            TextView t = text("Your files. Install apps. Download from a link.", 16, MUTED, false); t.setGravity(Gravity.CENTER);
+            TextView t = text("Your files. Install apps. Share over Wi-Fi.", 16, MUTED, false); t.setGravity(Gravity.CENTER);
             splash.addView(n); splash.addView(t); splash.setClickable(true);
             frame.addView(splash, new FrameLayout.LayoutParams(-1, -1));
             ui.postDelayed(() -> splash.animate().alpha(0f).setDuration(350).withEndAction(() -> frame.removeView(splash)).start(), 1600);
@@ -200,7 +183,19 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onDestroy() { try { unregisterReceiver(receiver); } catch (Exception ignored) {} super.onDestroy(); }
+    @Override protected void onStop() {
+        AlertDialog dialog = transferDialog;
+        transferDialog = null;
+        if (dialog != null) dialog.dismiss();
+        stopWifiTransfer();
+        super.onStop();
+    }
+
+    @Override protected void onDestroy() {
+        stopWifiTransfer();
+        try { unregisterReceiver(receiver); } catch (Exception ignored) {}
+        super.onDestroy();
+    }
 
     @Override public void onBackPressed() {
         File up = current == null ? null : current.getParentFile();
@@ -252,11 +247,11 @@ public class MainActivity extends Activity {
         }
         if (usb.isEmpty()) { Button u = button("USB stick", BTN); u.setOnClickListener(v -> toast("No USB stick found. Plug one in and try again.")); bs.add(u); }
         Button pick = button("Choose a file", BTN); pick.setOnClickListener(v -> pickFile()); bs.add(pick);
-        Button link = button("Download from link", BLUE); link.setOnClickListener(v -> askLink()); bs.add(link);
+        Button wifi = button("Wi-Fi transfer", BLUE); wifi.setOnClickListener(v -> showWifiTransfer()); bs.add(wifi);
         Button about = button("About", BTN); about.setOnClickListener(v -> about()); bs.add(about);
         for (Button x : bs) {
             LinearLayout.LayoutParams lp = narrow ? new LinearLayout.LayoutParams(-2, dp(48)) : new LinearLayout.LayoutParams(-1, dp(56));
-            lp.setMargins(narrow ? 0 : 0, 0, narrow ? dp(8) : 0, narrow ? 0 : dp(10));
+            lp.setMargins(0, 0, narrow ? dp(8) : 0, narrow ? 0 : dp(10));
             x.setGravity(narrow ? Gravity.CENTER : Gravity.CENTER_VERTICAL | Gravity.START);
             places.addView(x, lp);
         }
@@ -293,20 +288,18 @@ public class MainActivity extends Activity {
         list.removeAllViews();
         File[] all = dir.listFiles();
         List<File> files = all == null ? new ArrayList<>() : new ArrayList<>(Arrays.asList(all));
-        files.removeIf(x -> x.getName().startsWith("."));
-        files.sort((a, c) -> a.isDirectory() != c.isDirectory() ? (a.isDirectory() ? -1 : 1) : a.getName().compareToIgnoreCase(c.getName()));
-        if (!isRoot(dir) && dir.getParentFile() != null) list.addView(row("\u2B11  Up one folder", null, () -> open(dir.getParentFile()), null, null));
+        for (int i = files.size() - 1; i >= 0; i--) if (files.get(i).getName().startsWith(".")) files.remove(i);
+        java.util.Collections.sort(files, (a, c) -> a.isDirectory() != c.isDirectory() ? (a.isDirectory() ? -1 : 1) : a.getName().compareToIgnoreCase(c.getName()));
+        if (!isRoot(dir) && dir.getParentFile() != null) list.addView(row("⬱  Up one folder", null, () -> open(dir.getParentFile()), null, null));
         if (files.isEmpty()) {
-            TextView e = text(dir.equals(appDownloads()) ? "No files yet. Press \"Download from link\" to save one here." : "This folder is empty.", 16, MUTED, false);
+            TextView e = text(dir.equals(appDownloads()) ? "No files yet. Use Wi-Fi transfer to receive one here." : "This folder is empty.", 16, MUTED, false);
             e.setPadding(dp(4), dp(12), 0, 0); list.addView(e);
         }
-        View first = null;
         for (File x : files) {
             View r;
-            if (x.isDirectory()) r = row("\uD83D\uDCC1  " + x.getName(), "Folder", () -> open(x), null, null);
-            else r = row(x.getName(), mb(x.length()), null, Address.isApp(x.getName()) ? () -> install(x) : null, () -> confirmDelete(x));
+            if (x.isDirectory()) r = row("📁  " + x.getName(), "Folder", () -> open(x), null, null);
+            else r = row(x.getName(), mb(x.length()), null, FileNames.isApp(x.getName()) ? () -> install(x) : null, () -> confirmDelete(x));
             list.addView(r);
-            if (first == null) first = r;
         }
     }
 
@@ -341,6 +334,45 @@ public class MainActivity extends Activity {
 
     private static String mb(long b) { return String.format(java.util.Locale.UK, "%.1f MB", b / 1048576.0); }
 
+    // ---------------------------------------------------------------- local Wi-Fi transfer
+
+    private void showWifiTransfer() {
+        stopWifiTransfer();
+        WifiTransferServer started = null;
+        try {
+            started = new WifiTransferServer(appDownloads(), file -> ui.post(() -> {
+                toast("Received " + file.getName() + " in My downloads.");
+                if (current != null && current.equals(appDownloads())) open(current);
+            }));
+            started.start();
+            transfer = started;
+            String message = "On a PC or Mac connected to the same home network:\n\n"
+                    + "1. Open  " + started.url() + "\n\n"
+                    + "2. Enter this six-digit code:  " + started.pin() + "\n\n"
+                    + "You can send files to My downloads and download them back to the computer. "
+                    + "Only this folder is shared. Sharing stops when you close this screen.";
+            TextView details = text(message, 17, FG, false);
+            details.setTextIsSelectable(true);
+            details.setPadding(dp(8), dp(8), dp(8), dp(8));
+            ScrollView transferScroll = new ScrollView(this);
+            transferScroll.addView(details);
+            transferDialog = new AlertDialog.Builder(this).setTitle("Wi-Fi transfer — this device")
+                    .setView(transferScroll).setPositiveButton("Stop sharing", null).create();
+            transferDialog.setOnDismissListener(d -> stopWifiTransfer());
+            transferDialog.show();
+        } catch (Exception e) {
+            if (started != null) started.close();
+            toast(e.getMessage() == null ? "Wi-Fi transfer could not start." : e.getMessage());
+        }
+    }
+
+    private void stopWifiTransfer() {
+        WifiTransferServer active = transfer;
+        transfer = null;
+        if (active != null) active.close();
+        transferDialog = null;
+    }
+
     // ---------------------------------------------------------------- choose a file (Android's own picker)
 
     private void pickFile() {
@@ -370,78 +402,6 @@ public class MainActivity extends Activity {
             if (c != null && c.moveToFirst() && !c.isNull(0)) len = c.getLong(0);
         } catch (Exception ignored) {}
         installFrom(u.toString(), () -> getContentResolver().openInputStream(u), len);
-    }
-
-    // ---------------------------------------------------------------- download from a link
-
-    private void askLink() {
-        if (downloading) { toast("A download is already running."); return; }
-        EditText box = new EditText(this);
-        box.setSingleLine(true); box.setHint("https://\u2026/file.apk");
-        box.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        box.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        AlertDialog d = new AlertDialog.Builder(this).setTitle("Download from link")
-                .setMessage("Type the full link to a file. It is saved in My downloads. Web pages are not opened.")
-                .setView(box).setPositiveButton("Download", (x, w) -> {
-                    String u = Address.resolve(box.getText().toString());
-                    if (u == null) toast("That isn't a link. Type a full address like https://example.com/file.apk");
-                    else download(u);
-                }).setNegativeButton("Cancel", null).create();
-        d.show(); box.requestFocus();
-    }
-
-    private void download(String url) {
-        downloading = true; cancel = false;
-        strip.setVisibility(View.VISIBLE); stripBar.setProgress(0); stripBar.setIndeterminate(true); stripText.setText("Starting download\u2026");
-        new Thread(() -> {
-            File out = null;
-            try {
-                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                c.setInstanceFollowRedirects(true); c.setConnectTimeout(20000); c.setReadTimeout(30000);
-                int code = c.getResponseCode();
-                if (code / 100 != 2) throw new Exception("the server answered " + code);
-                String mime = c.getContentType() == null ? null : c.getContentType().split(";")[0].trim();
-                if (Address.isWebPage(mime)) throw new Exception("that link is a web page, not a file");
-                String name = Address.fileName(c.getURL().toString(), c.getHeaderField("Content-Disposition"), mime);
-                long total = c.getContentLengthLong();
-                out = unique(new File(appDownloads(), name));
-                final String shown = out.getName();
-                ui.post(() -> { stripText.setText("Downloading " + shown); stripBar.setIndeterminate(total <= 0); });
-                long got = 0, lastUi = 0;
-                try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(out)) {
-                    byte[] buf = new byte[65536]; int r;
-                    while ((r = in.read(buf)) > 0) {
-                        if (cancel) throw new Exception("cancelled");
-                        os.write(buf, 0, r); got += r;
-                        long now = System.currentTimeMillis();
-                        if (now - lastUi > 250) {
-                            lastUi = now; final long g = got;
-                            ui.post(() -> { if (total > 0) stripBar.setProgress((int) (g * 100 / total)); stripText.setText("Downloading " + shown + "  " + mb(g) + (total > 0 ? " / " + mb(total) : "")); });
-                        }
-                    }
-                }
-                final File done = out;
-                ui.post(() -> { downloading = false; strip.setVisibility(View.GONE); open(appDownloads()); finished(done); });
-            } catch (Exception e) {
-                if (out != null) out.delete();
-                final String m = e.getMessage() == null ? "download failed" : e.getMessage();
-                ui.post(() -> { downloading = false; strip.setVisibility(View.GONE); toast("Download stopped: " + m); });
-            }
-        }).start();
-    }
-
-    private File unique(File f) {
-        if (!f.exists()) return f;
-        String n = f.getName(); int dot = n.lastIndexOf('.');
-        String base = dot > 0 ? n.substring(0, dot) : n, ext = dot > 0 ? n.substring(dot) : "";
-        for (int i = 1; ; i++) { File c = new File(f.getParentFile(), base + " (" + i + ")" + ext); if (!c.exists()) return c; }
-    }
-
-    private void finished(File f) {
-        if (Address.isApp(f.getName())) {
-            new AlertDialog.Builder(this).setTitle("Downloaded").setMessage(f.getName() + "\n\nInstall this app on this device?")
-                    .setPositiveButton("Install", (d, w) -> install(f)).setNegativeButton("Not now", null).show();
-        } else toast("Saved " + f.getName() + " in My downloads.");
     }
 
     // ---------------------------------------------------------------- installing
@@ -484,8 +444,10 @@ public class MainActivity extends Activity {
     private void about() {
         new AlertDialog.Builder(this).setTitle("About " + NAME)
                 .setMessage(NAME + " is a file manager from BM Support. It shows the files in its own downloads folder, the device Download folder and plugged-in USB sticks, and can delete them. "
-                        + "It installs app files (.apk) on this device when you press Install and confirm with Android's own installer, and it can save a file from a link you type. It does not open web pages.\n\n"
-                        + "It has no adverts, no sign-in, no tracking and no built-in links. Your files stay on this device.\n\n"
+                        + "It installs app files (.apk) on this device when you press Install and confirm with Android's own installer. It does not open web pages or download from Internet links.\n\n"
+                        + "Wi-Fi transfer exchanges files between My downloads and a PC or Mac on the same local home network. It needs the six-digit code shown on this device and runs only while the Wi-Fi transfer screen is open. "
+                        + "It does not stream or convert media.\n\n"
+                        + "It has no adverts, no sign-in and no tracking. Your files are not sent to BM Support.\n\n"
                         + "Privacy policy: bmsupport.uk/privacy-policy")
                 .setPositiveButton("OK", null).show();
     }

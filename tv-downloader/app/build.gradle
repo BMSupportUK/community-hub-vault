@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 
-// BM Support File Manager: store-listed file manager with a built-in app installer and download-from-link (no web pages).
+// BM Support File Manager: file manager with user-confirmed installs and local-only Wi-Fi transfer.
 // Signed with the permanent BM key (see android/SIGNING.md); Play uses it as the upload key.
 def ksPass = System.getenv("ANDROID_KEYSTORE_PASSWORD")
 
@@ -11,8 +11,8 @@ android {
         applicationId "uk.bmsupport.downloader"
         minSdkVersion 22
         targetSdkVersion 36
-        versionCode 4
-        versionName "2.0"
+        versionCode 5
+        versionName "2.1"
     }
     signingConfigs {
         release {
