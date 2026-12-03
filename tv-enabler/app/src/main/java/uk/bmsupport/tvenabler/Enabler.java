@@ -402,6 +402,8 @@ final class Enabler {
                 finally { try { adb.shell("rm -f /data/local/tmp/bm-direct-install.apk"); } catch (Exception ignored) {} }
                 String outcome = installOutcome(res, had);
                 if (outcome == null) throw new IllegalStateException(installFailure(res));
+                // Switch on "install unknown apps" for BM Direct Install now, so the TV never asks (that prompt restarts the app).
+                try { adb.shell("appops set " + DIRECT_INSTALL + " REQUEST_INSTALL_PACKAGES allow"); } catch (Exception ignored) {}
                 p.step(95, "Opening the installer on your TV…");
                 try { adb.shell("monkey -p " + DIRECT_INSTALL + " 1"); } catch (Exception ignored) {}
                 p.step(100, "Installed");

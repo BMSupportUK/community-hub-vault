@@ -596,6 +596,8 @@ async function sendInstaller(host, adb, progress, delay, fetchImpl = globalThis.
       let outcome = installOutcome(result, had);
       if (!outcome && !had && String(await shell(`pm path ${DIRECT_INSTALL}`).catch(() => '')).includes('package:')) outcome = 'installed';
       if (!outcome) throw new Error(installFailure(result));
+      // Switch on "install unknown apps" for BM Direct Install now, so the TV never asks (that prompt restarts the app).
+      await shell(`appops set ${DIRECT_INSTALL} REQUEST_INSTALL_PACKAGES allow`).catch(() => {});
       progress('Opening the installer on your TV…');
       await shell(`monkey -p ${DIRECT_INSTALL} 1`).catch(() => {});
       return { outcome };
