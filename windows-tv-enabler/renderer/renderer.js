@@ -489,7 +489,7 @@ el('help-ask-yes').addEventListener('click', async () => {
   if (open) { choosePlan(1); return; }
   if (window.confirm('Our office is closed\n\nStaff help is only available during office hours. Press OK to install the apps yourself now, or Cancel to come back when we\'re open.')) choosePlan(2);
 });
-// Send installer to TV: no website code needed — type the TV address, then one run with progress.
+// Send installer to Device: no website code needed — type the TV address, then one run with progress.
 el('apps-send').addEventListener('click', () => { if (!busy) { el('send-ask-input').value = el('address').value || ''; el('send-ask-status').textContent = ''; el('send-ask').showModal(); } });
 el('send-ask-cancel').addEventListener('click', () => { if (!busy) el('send-ask').close(); });
 el('send-ask-ok').addEventListener('click', async () => {

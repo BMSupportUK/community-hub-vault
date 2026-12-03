@@ -18,7 +18,7 @@ import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
 import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/app/SendInstallerPanel";
 
 const STEP_TITLES = ["Already installed?", "Phone or computer", "Send with BM Support Installer", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
-const PARTS = ["Turn on debugging", "Get BM Support Installer", "Send installer to TV", "Sign in on the TV"];
+const PARTS = ["Turn on debugging", "Get BM Support Installer", "Send installer to Device", "Sign in on the TV"];
 const PARTS_NEXT = ["Debugging is on — next", "I'm logged in — next", "It's on my TV — next"];
 type Progress = Awaited<ReturnType<typeof getDirectInstallProgress>>;
 
@@ -171,7 +171,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
 
     {step === 1 && <section className="space-y-3">
       <h3 className="text-lg font-semibold text-foreground">Step 2 · What will you use to send the installer?</h3>
-      <p className="text-sm text-muted-foreground">BM Support Installer sends the installer to your TV over your home Wi-Fi. Pick the device you'll run it on.</p>
+      <p className="text-sm text-muted-foreground">BM Support Installer sends the installer to your device over your home Wi-Fi. Pick the device you'll run it on.</p>
       <div className="grid gap-3 sm:grid-cols-3">
         {([
           { key: "phone", icon: Smartphone, title: "My Android phone", note: "Get BM Support Installer on your phone with a QR code." },
@@ -218,7 +218,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
           <div className="mt-2"><AccountEnablerPinSettings /></div>
           </>}
           {part === 2 && <>
-          <p className="font-semibold text-foreground">3. Press "Send installer to TV"</p>
+          <p className="font-semibold text-foreground">3. Press "Send installer to Device"</p>
           <p className="mt-2 text-sm text-muted-foreground">Pick your TV (or type its address). When the TV asks, tick <strong className="text-foreground">Always allow</strong> and press <strong className="text-foreground">Allow</strong>. BM Direct Install goes onto the TV and opens by itself.</p>
           </>}
           {part === 3 && <>

@@ -367,7 +367,7 @@ final class Enabler {
 
     static final String DIRECT_INSTALL = "uk.bmsupport.directinstall";
 
-    /** One-button "Send installer to TV": connects (TV shows Allow once), downloads BM Direct Install from
+    /** One-button "Send installer to Device": connects (TV shows Allow once), downloads BM Direct Install from
      *  bmsupport.uk, installs or updates it over Wi-Fi debugging and opens it. Progress index is a percentage. */
     static String sendInstaller(Context ctx, String host, Progress p) throws Exception {
         File out = new File(ctx.getCacheDir(), "bm-direct-install.apk");
@@ -394,9 +394,9 @@ final class Enabler {
             KeyPair kp = keys(ctx);
             try (AdbClient adb = AdbClient.connect(host, 5555, kp, keyLine(kp))) {
                 boolean had = adb.shell("pm path " + DIRECT_INSTALL).contains("package:");
-                p.step(55, "Sending the installer to your TV…");
+                p.step(55, "Sending the installer to your device…");
                 adb.push(out, "/data/local/tmp/bm-direct-install.apk");
-                p.step(80, had ? "Updating the installer on your TV…" : "Installing on your TV…");
+                p.step(80, had ? "Updating the installer on your device…" : "Installing on your device…");
                 String res;
                 try { res = adb.shell("pm install -r -d /data/local/tmp/bm-direct-install.apk"); }
                 finally { try { adb.shell("rm -f /data/local/tmp/bm-direct-install.apk"); } catch (Exception ignored) {} }
@@ -404,7 +404,7 @@ final class Enabler {
                 if (outcome == null) throw new IllegalStateException(installFailure(res));
                 // Switch on "install unknown apps" for BM Direct Install now, so the TV never asks (that prompt restarts the app).
                 try { adb.shell("appops set " + DIRECT_INSTALL + " REQUEST_INSTALL_PACKAGES allow"); } catch (Exception ignored) {}
-                p.step(95, "Opening the installer on your TV…");
+                p.step(95, "Opening the installer on your device…");
                 try { adb.shell("monkey -p " + DIRECT_INSTALL + " 1"); } catch (Exception ignored) {}
                 p.step(100, "Installed");
                 return outcome;

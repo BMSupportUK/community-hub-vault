@@ -34,7 +34,7 @@ export function SendInstallerPanel() {
     <div className="w-full max-w-4xl space-y-4 rounded-lg border border-border bg-surface/80 p-5 backdrop-blur sm:p-7">
       <div>
         <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-foreground">
-          <Tv className="size-6 shrink-0 text-primary" /> Get the installer on your TV
+          <Tv className="size-6 shrink-0 text-primary" /> Get the installer on your Device
         </h2>
         <p className="mt-2 text-muted-foreground">
           No apps needed on the TV. Your phone, Windows computer or Mac sends our installer to the TV over your home Wi-Fi.
@@ -71,7 +71,7 @@ export function SendInstallerPanel() {
           </div>
         </li>
         <li className="rounded-md border border-border bg-background/60 p-4">
-          <h3 className="font-semibold text-foreground">3. Press "Send installer to TV"</h3>
+          <h3 className="font-semibold text-foreground">3. Press "Send installer to Device"</h3>
           <p className="mt-2 text-sm text-muted-foreground">
             Pick your TV (or type its address). When the TV asks, tick <strong>Always allow</strong> and press <strong>Allow</strong>. The installer goes onto the TV and opens by itself — then enter your website code on the TV.
           </p>

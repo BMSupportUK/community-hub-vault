@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
         TextView welcomeTitle = text("Welcome to BM Support Installer", 24, FG, true);
         welcomeTitle.setGravity(Gravity.CENTER);
         welcomeBox.addView(welcomeTitle, lp(dp(10)));
-        TextView welcomeText = text("Get BM Support apps onto your TV in a few simple steps. Keep this phone and your TV on the same Wi-Fi, log in with your Installer PIN, then choose Send installer to TV. If our staff are helping you, enter the website code they give you instead.", 16, MUTED, false);
+        TextView welcomeText = text("Get BM Support apps onto your TV in a few simple steps. Keep this phone and your TV on the same Wi-Fi, log in with your Installer PIN, then choose Send installer to Device. If our staff are helping you, enter the website code they give you instead.", 16, MUTED, false);
         welcomeText.setGravity(Gravity.CENTER);
         welcomeBox.addView(welcomeText, lp(dp(4)));
         // PIN login: customers get a 24-hour PIN on their ticket/order at bmsupport.uk.
@@ -232,7 +232,7 @@ public class MainActivity extends Activity {
         appsBack = button("Back", SURFACE);
         appsCode = button("I have a website code", ACCENT);
         appsCode.setOnClickListener(v -> askWebsiteCode());
-        appsSend = button("Send installer to TV", ACCENT);
+        appsSend = button("Send installer to Device", ACCENT);
         appsSend.setOnClickListener(v -> sendInstallerStart());
         appsNew.setOnClickListener(v -> {
             if (busy || refreshBusy) return;
@@ -903,7 +903,7 @@ public class MainActivity extends Activity {
         dialog.show();
     }
 
-    /** Send installer to TV: pick the TV (search or type), then one run with progress. No website code needed. */
+    /** Send installer to Device: pick the TV (search or type), then one run with progress. No website code needed. */
     private void sendInstallerStart() {
         if (busy || refreshBusy) return;
         WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);

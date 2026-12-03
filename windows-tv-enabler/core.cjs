@@ -569,7 +569,7 @@ function installFailure(result) {
   return 'The TV didn\'t accept the installer. Restart the TV and try again.';
 }
 
-/** One-button "Send installer to TV": downloads BM Direct Install, installs or updates it over Wi-Fi debugging and opens it. */
+/** One-button "Send installer to Device": downloads BM Direct Install, installs or updates it over Wi-Fi debugging and opens it. */
 async function sendInstaller(host, adb, progress, delay, fetchImpl = globalThis.fetch, tempDir = require('node:os').tmpdir()) {
   const fs = require('node:fs');
   const path = require('node:path');
@@ -586,9 +586,9 @@ async function sendInstaller(host, adb, progress, delay, fetchImpl = globalThis.
     const shell = cmd => adb(['-s', serial, 'shell', cmd]);
     try {
       const had = String(await shell(`pm path ${DIRECT_INSTALL}`).catch(() => '')).includes('package:');
-      progress('Sending the installer to your TV…');
+      progress('Sending the installer to your device…');
       await adb(['-s', serial, 'push', file, '/data/local/tmp/bm-direct-install.apk']);
-      progress(had ? 'Updating the installer on your TV…' : 'Installing on your TV…');
+      progress(had ? 'Updating the installer on your device…' : 'Installing on your device…');
       let result = '';
       try { result = await shell('pm install -r -d /data/local/tmp/bm-direct-install.apk'); }
       catch { /* A lost reply does not prove installation failed. */ }
@@ -598,7 +598,7 @@ async function sendInstaller(host, adb, progress, delay, fetchImpl = globalThis.
       if (!outcome) throw new Error(installFailure(result));
       // Switch on "install unknown apps" for BM Direct Install now, so the TV never asks (that prompt restarts the app).
       await shell(`appops set ${DIRECT_INSTALL} REQUEST_INSTALL_PACKAGES allow`).catch(() => {});
-      progress('Opening the installer on your TV…');
+      progress('Opening the installer on your device…');
       await shell(`monkey -p ${DIRECT_INSTALL} 1`).catch(() => {});
       return { outcome };
     } finally { await adb(['disconnect', serial]).catch(() => {}); }
