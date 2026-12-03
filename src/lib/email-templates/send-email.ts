@@ -56,7 +56,11 @@ export async function sendTemplateEmail(
     throw new Error('Recipient is required (the template defines no fixed recipient)')
   }
 
-  const templateData = options.templateData ?? {}
+  const templateData = { ...options.templateData }
+  if (templateName === 'manual-renewal-reminder') {
+    const { renewalCancelUrl } = await import('@/lib/renewal-cancel-token.server')
+    templateData.cancelUrl = await renewalCancelUrl(templateData.orderRef, recipient, apiKey)
+  }
   const element = React.createElement(template.component, templateData)
   let html = await render(element)
   let text = await render(element, { plainText: true })
@@ -74,7 +78,7 @@ export async function sendTemplateEmail(
     for (const [k, v] of Object.entries(templateData)) stringData[k] = v == null ? '' : String(v)
     const override = await getEmailOverride(templateName)
     if (override.subject) subject = fillPlaceholders(override.subject, stringData)
-    if (override.body) {
+    if (override.body && templateName !== 'manual-renewal-reminder') {
       const rendered = renderOverrideEmail(fillPlaceholders(override.body, looksLikeHtml(override.body) ? escapeHtmlValues(stringData) : stripTags(stringData)))
       html = rendered.html
       text = rendered.text

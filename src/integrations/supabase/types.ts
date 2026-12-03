@@ -11348,6 +11348,10 @@ export type Database = {
       }
       clear_fan_dm_threads: { Args: { _threads: string[] }; Returns: number }
       close_ticket: { Args: { _ticket_id: string }; Returns: undefined }
+      confirm_manual_renewal_cancel: {
+        Args: { p_confirm?: boolean; p_order_id: string }
+        Returns: Json
+      }
       connect_ticket_remote_setup: {
         Args: { _ticket_id: string }
         Returns: boolean

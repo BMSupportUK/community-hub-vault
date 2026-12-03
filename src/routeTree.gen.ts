@@ -44,6 +44,7 @@ import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as PlayerApproveTokenRouteImport } from './routes/player-approve.$token'
 import { Route as PlayerSigninTokenRouteImport } from './routes/player-signin.$token'
 import { Route as PortalCodeRouteImport } from './routes/portal.$code'
+import { Route as RenewalCancelTokenRouteImport } from './routes/renewal-cancel.$token'
 import { Route as VideoTokenRouteImport } from './routes/video.$token'
 import { Route as VpnPayTokenRouteImport } from './routes/vpn-pay.$token'
 import { Route as AuthenticatedApprovedAccountSecurityRouteImport } from './routes/_authenticated/_approved/account-security'
@@ -133,6 +134,7 @@ import { Route as ApiPublicPlayerSigninRouteImport } from './routes/api/public/p
 import { Route as ApiPublicPlayerWindowsRouteImport } from './routes/api/public/player-windows'
 import { Route as ApiPublicRemoteHelperApkRouteImport } from './routes/api/public/remote-helper-apk'
 import { Route as ApiPublicRemoteSetupRouteImport } from './routes/api/public/remote-setup'
+import { Route as ApiPublicRenewalCancelRouteImport } from './routes/api/public/renewal-cancel'
 import { Route as ApiPublicTvRouteImport } from './routes/api/public/tv'
 import { Route as ApiPublicTvEnablerApkRouteImport } from './routes/api/public/tv-enabler-apk'
 import { Route as ApiPublicTvEnablerWindowsRouteImport } from './routes/api/public/tv-enabler-windows'
@@ -359,6 +361,11 @@ const PlayerSigninTokenRoute = PlayerSigninTokenRouteImport.update({
 const PortalCodeRoute = PortalCodeRouteImport.update({
   id: '/portal/$code',
   path: '/portal/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RenewalCancelTokenRoute = RenewalCancelTokenRouteImport.update({
+  id: '/renewal-cancel/$token',
+  path: '/renewal-cancel/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VideoTokenRoute = VideoTokenRouteImport.update({
@@ -887,6 +894,11 @@ const ApiPublicRemoteSetupRoute = ApiPublicRemoteSetupRouteImport.update({
   path: '/api/public/remote-setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRenewalCancelRoute = ApiPublicRenewalCancelRouteImport.update({
+  id: '/api/public/renewal-cancel',
+  path: '/api/public/renewal-cancel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTvRoute = ApiPublicTvRouteImport.update({
   id: '/api/public/tv',
   path: '/api/public/tv',
@@ -1230,6 +1242,7 @@ export interface FileRoutesByFullPath {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/portal/$code': typeof PortalCodeRoute
+  '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
   '/vpn-pay/$token': typeof VpnPayTokenRoute
   '/guides/': typeof GuidesIndexRoute
@@ -1320,6 +1333,7 @@ export interface FileRoutesByFullPath {
   '/api/public/player-windows': typeof ApiPublicPlayerWindowsRoute
   '/api/public/remote-helper-apk': typeof ApiPublicRemoteHelperApkRoute
   '/api/public/remote-setup': typeof ApiPublicRemoteSetupRoute
+  '/api/public/renewal-cancel': typeof ApiPublicRenewalCancelRoute
   '/api/public/tv': typeof ApiPublicTvRoute
   '/api/public/tv-enabler-apk': typeof ApiPublicTvEnablerApkRoute
   '/api/public/tv-enabler-windows': typeof ApiPublicTvEnablerWindowsRoute
@@ -1408,6 +1422,7 @@ export interface FileRoutesByTo {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/portal/$code': typeof PortalCodeRoute
+  '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
   '/vpn-pay/$token': typeof VpnPayTokenRoute
   '/guides': typeof GuidesIndexRoute
@@ -1497,6 +1512,7 @@ export interface FileRoutesByTo {
   '/api/public/player-windows': typeof ApiPublicPlayerWindowsRoute
   '/api/public/remote-helper-apk': typeof ApiPublicRemoteHelperApkRoute
   '/api/public/remote-setup': typeof ApiPublicRemoteSetupRoute
+  '/api/public/renewal-cancel': typeof ApiPublicRenewalCancelRoute
   '/api/public/tv': typeof ApiPublicTvRoute
   '/api/public/tv-enabler-apk': typeof ApiPublicTvEnablerApkRoute
   '/api/public/tv-enabler-windows': typeof ApiPublicTvEnablerWindowsRoute
@@ -1588,6 +1604,7 @@ export interface FileRoutesById {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/portal/$code': typeof PortalCodeRoute
+  '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
   '/vpn-pay/$token': typeof VpnPayTokenRoute
   '/guides/': typeof GuidesIndexRoute
@@ -1678,6 +1695,7 @@ export interface FileRoutesById {
   '/api/public/player-windows': typeof ApiPublicPlayerWindowsRoute
   '/api/public/remote-helper-apk': typeof ApiPublicRemoteHelperApkRoute
   '/api/public/remote-setup': typeof ApiPublicRemoteSetupRoute
+  '/api/public/renewal-cancel': typeof ApiPublicRenewalCancelRoute
   '/api/public/tv': typeof ApiPublicTvRoute
   '/api/public/tv-enabler-apk': typeof ApiPublicTvEnablerApkRoute
   '/api/public/tv-enabler-windows': typeof ApiPublicTvEnablerWindowsRoute
@@ -1768,6 +1786,7 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/portal/$code'
+    | '/renewal-cancel/$token'
     | '/video/$token'
     | '/vpn-pay/$token'
     | '/guides/'
@@ -1858,6 +1877,7 @@ export interface FileRouteTypes {
     | '/api/public/player-windows'
     | '/api/public/remote-helper-apk'
     | '/api/public/remote-setup'
+    | '/api/public/renewal-cancel'
     | '/api/public/tv'
     | '/api/public/tv-enabler-apk'
     | '/api/public/tv-enabler-windows'
@@ -1946,6 +1966,7 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/portal/$code'
+    | '/renewal-cancel/$token'
     | '/video/$token'
     | '/vpn-pay/$token'
     | '/guides'
@@ -2035,6 +2056,7 @@ export interface FileRouteTypes {
     | '/api/public/player-windows'
     | '/api/public/remote-helper-apk'
     | '/api/public/remote-setup'
+    | '/api/public/renewal-cancel'
     | '/api/public/tv'
     | '/api/public/tv-enabler-apk'
     | '/api/public/tv-enabler-windows'
@@ -2125,6 +2147,7 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/portal/$code'
+    | '/renewal-cancel/$token'
     | '/video/$token'
     | '/vpn-pay/$token'
     | '/guides/'
@@ -2215,6 +2238,7 @@ export interface FileRouteTypes {
     | '/api/public/player-windows'
     | '/api/public/remote-helper-apk'
     | '/api/public/remote-setup'
+    | '/api/public/renewal-cancel'
     | '/api/public/tv'
     | '/api/public/tv-enabler-apk'
     | '/api/public/tv-enabler-windows'
@@ -2303,6 +2327,7 @@ export interface RootRouteChildren {
   PlayerApproveTokenRoute: typeof PlayerApproveTokenRoute
   PlayerSigninTokenRoute: typeof PlayerSigninTokenRoute
   PortalCodeRoute: typeof PortalCodeRoute
+  RenewalCancelTokenRoute: typeof RenewalCancelTokenRoute
   VideoTokenRoute: typeof VideoTokenRoute
   VpnPayTokenRoute: typeof VpnPayTokenRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
@@ -2328,6 +2353,7 @@ export interface RootRouteChildren {
   ApiPublicPlayerWindowsRoute: typeof ApiPublicPlayerWindowsRoute
   ApiPublicRemoteHelperApkRoute: typeof ApiPublicRemoteHelperApkRoute
   ApiPublicRemoteSetupRoute: typeof ApiPublicRemoteSetupRoute
+  ApiPublicRenewalCancelRoute: typeof ApiPublicRenewalCancelRoute
   ApiPublicTvRoute: typeof ApiPublicTvRoute
   ApiPublicTvEnablerApkRoute: typeof ApiPublicTvEnablerApkRoute
   ApiPublicTvEnablerWindowsRoute: typeof ApiPublicTvEnablerWindowsRoute
@@ -2615,6 +2641,13 @@ declare module '@tanstack/react-router' {
       path: '/portal/$code'
       fullPath: '/portal/$code'
       preLoaderRoute: typeof PortalCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/renewal-cancel/$token': {
+      id: '/renewal-cancel/$token'
+      path: '/renewal-cancel/$token'
+      fullPath: '/renewal-cancel/$token'
+      preLoaderRoute: typeof RenewalCancelTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/video/$token': {
@@ -3238,6 +3271,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/remote-setup'
       fullPath: '/api/public/remote-setup'
       preLoaderRoute: typeof ApiPublicRemoteSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/renewal-cancel': {
+      id: '/api/public/renewal-cancel'
+      path: '/api/public/renewal-cancel'
+      fullPath: '/api/public/renewal-cancel'
+      preLoaderRoute: typeof ApiPublicRenewalCancelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/tv': {
@@ -3910,6 +3950,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlayerApproveTokenRoute: PlayerApproveTokenRoute,
   PlayerSigninTokenRoute: PlayerSigninTokenRoute,
   PortalCodeRoute: PortalCodeRoute,
+  RenewalCancelTokenRoute: RenewalCancelTokenRoute,
   VideoTokenRoute: VideoTokenRoute,
   VpnPayTokenRoute: VpnPayTokenRoute,
   GuidesIndexRoute: GuidesIndexRoute,
@@ -3935,6 +3976,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPlayerWindowsRoute: ApiPublicPlayerWindowsRoute,
   ApiPublicRemoteHelperApkRoute: ApiPublicRemoteHelperApkRoute,
   ApiPublicRemoteSetupRoute: ApiPublicRemoteSetupRoute,
+  ApiPublicRenewalCancelRoute: ApiPublicRenewalCancelRoute,
   ApiPublicTvRoute: ApiPublicTvRoute,
   ApiPublicTvEnablerApkRoute: ApiPublicTvEnablerApkRoute,
   ApiPublicTvEnablerWindowsRoute: ApiPublicTvEnablerWindowsRoute,

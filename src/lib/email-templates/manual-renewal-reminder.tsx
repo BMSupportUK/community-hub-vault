@@ -9,9 +9,10 @@ interface Props {
   packageName?: string
   price?: string
   replyEmail?: string
+  cancelUrl?: string
 }
 
-const ManualRenewalReminderEmail = ({ name, orderRef, packageName, price, replyEmail = 'support@bmsupport.uk' }: Props) => {
+const ManualRenewalReminderEmail = ({ name, orderRef, packageName, price, cancelUrl, replyEmail = 'support@bmsupport.uk' }: Props) => {
   const subject = encodeURIComponent(`Not renewing – please cancel ${orderRef ?? 'my order'}`)
   const body = encodeURIComponent(`Hi BM Support,\n\nI am not interested in renewing. Please cancel my order ${orderRef ?? ''}.\n\nThanks${name ? `,\n${name}` : ''}`)
   return (
@@ -34,10 +35,10 @@ const ManualRenewalReminderEmail = ({ name, orderRef, packageName, price, replyE
             If you'd like to carry on, just reply to this email or contact us and we'll get you renewed.
           </Text>
           <Text style={text}>
-            Not interested in renewing? Press the button below to send us a quick reply and we'll cancel the order for you.
+            {cancelUrl ? 'Not interested in renewing? Press the button below, then confirm to close your pending order. Your current subscription stays unchanged.' : 'Not interested in renewing? Reply to let us know.'}
           </Text>
           <Section style={{ textAlign: 'center' as const, margin: '24px 0' }}>
-            <Button href={`mailto:${replyEmail}?subject=${subject}&body=${body}`} style={btn}>
+            <Button href={cancelUrl ?? `mailto:${replyEmail}?subject=${subject}&body=${body}`} style={btn}>
               I'm not renewing – cancel my order
             </Button>
           </Section>
