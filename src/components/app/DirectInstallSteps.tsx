@@ -18,6 +18,8 @@ import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
 import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/app/SendInstallerPanel";
 
 const STEP_TITLES = ["Already installed?", "Phone or computer", "Send with BM Support Installer", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
+const PARTS = ["Turn on debugging", "Get BM Support Installer", "Send installer to TV", "Sign in on the TV"];
+const PARTS_NEXT = ["Debugging is on — next", "I'm logged in — next", "It's on my TV — next"];
 type Progress = Awaited<ReturnType<typeof getDirectInstallProgress>>;
 
 /** Steps the TV (or our download link) has confirmed. Index matches STEP_TITLES. */
@@ -40,6 +42,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   const [showVideo, setShowVideo] = useState(false);
   const [sender, setSender] = useState<"phone" | "windows" | "mac" | null>(null);
   const [qr, setQr] = useState<string | null>(null);
+  const [part, setPart] = useState(0);
   useEffect(() => { QRCode.toDataURL(TV_ENABLER_URL, { width: 320, margin: 1 }).then(setQr).catch(() => setQr(null)); }, []);
 
   useEffect(() => {
@@ -88,6 +91,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
       setProgress(null);
       lastReports.current = "";
       setSender(s);
+      setPart(0);
       setStep(2);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't start Direct Install."); }
     finally { setBusy(false); }
@@ -188,17 +192,17 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
 
     {step === 2 && <section className="space-y-4">
       <h3 className="text-lg font-semibold text-foreground">Step 3 · Send the installer with BM Support Installer</h3>
-      <div className="rounded-md border border-primary/40 bg-primary/5 p-3">
-        <p className="mb-2 text-sm font-semibold text-foreground">Your BM Support Installer PIN — type this into the app on your {sender === "phone" ? "phone" : "computer"}</p>
-        <AccountEnablerPinSettings />
-      </div>
       <TvPicker required />
-      {tv && <ol className="space-y-3">
-        <li className="rounded-md border border-border bg-background/60 p-4">
+      {tv && <>
+        <ol className="flex flex-wrap gap-2" aria-label="Sending steps">
+          {PARTS.map((t, k) => <li key={t} className={`rounded-full border px-3 py-1 text-xs ${k < part ? "border-green-600 bg-green-600/15 text-foreground" : k === part ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}>{k < part ? "✓ " : `${k + 1}. `}{t}</li>)}
+        </ol>
+        <div className="rounded-md border border-border bg-background/60 p-4">
+          {part === 0 && <>
           <p className="font-semibold text-foreground">1. Turn on debugging on the TV</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{DEBUG_STEPS[tv].map((t) => <li key={t}>{t}</li>)}</ul>
-        </li>
-        <li className="rounded-md border border-border bg-background/60 p-4">
+          </>}
+          {part === 1 && <>
           <p className="font-semibold text-foreground">2. Get BM Support Installer {sender === "windows" ? "for Windows" : sender === "mac" ? "for Mac" : "on your phone"}</p>
           {sender === "windows" ? <div className="mt-2 space-y-2 text-sm text-muted-foreground">
             <Button asChild size="sm"><a href={WINDOWS_ENABLER_URL}><Monitor className="size-4" />Download BM Support Installer for Windows</a></Button>
@@ -210,20 +214,24 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
             {qr ? <img src={qr} alt="QR code to download BM Support Installer for Android phones" width={140} height={140} className="rounded-md bg-card p-2" /> : <div className="size-36 animate-pulse rounded-md bg-muted" />}
             <p className="min-w-0 text-sm text-muted-foreground">Scan the code with your phone's camera, or <a href={TV_ENABLER_URL} className="text-primary underline">tap here on the phone</a>. Install it, then open BM Support Installer.</p>
           </div>}
-          <p className="mt-2 text-sm text-muted-foreground">Log in with the <strong className="text-foreground">BM Support Installer PIN</strong> shown at the top of this step.</p>
-        </li>
-        <li className="rounded-md border border-border bg-background/60 p-4">
+          <p className="mt-3 text-sm text-muted-foreground">Open BM Support Installer and log in with this <strong className="text-foreground">BM Support Installer PIN</strong>:</p>
+          <div className="mt-2"><AccountEnablerPinSettings /></div>
+          </>}
+          {part === 2 && <>
           <p className="font-semibold text-foreground">3. Press "Send installer to TV"</p>
           <p className="mt-2 text-sm text-muted-foreground">Pick your TV (or type its address). When the TV asks, tick <strong className="text-foreground">Always allow</strong> and press <strong className="text-foreground">Allow</strong>. BM Direct Install goes onto the TV and opens by itself.</p>
-        </li>
-        <li className="rounded-md border border-border bg-background/60 p-4">
+          </>}
+          {part === 3 && <>
           <p className="font-semibold text-foreground">4. Sign in on the TV (different PIN)</p>
           <p className="mt-2 text-sm text-muted-foreground">When BM Direct Install opens on your TV, press <strong className="text-foreground">Generate PIN</strong>, then <strong className="text-foreground">Reveal</strong> and type this BM Direct Install PIN into the TV — not into BM Support Installer. This page moves on by itself once the TV signs in.</p>
           <div className="mt-2"><DirectPin /></div>
-        </li>
-      </ol>}
-      {tv && !done[2] && <Waiting text="Waiting for BM Direct Install to open and sign in on your TV…" />}
-      <Button variant="ghost" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back</Button>
+          </>}
+        </div>
+        {part < 3 ? <WizardNav onBack={() => (part === 0 ? setStep(1) : setPart(part - 1))} onNext={() => setPart(part + 1)} nextLabel={PARTS_NEXT[part]} />
+          : <Button variant="ghost" size="sm" onClick={() => setPart(2)}><ArrowLeft className="size-4" />Back</Button>}
+      </>}
+      {tv && part === 3 && !done[2] && <Waiting text="Waiting for BM Direct Install to open and sign in on your TV…" />}
+      {!tv && <Button variant="ghost" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back</Button>}
     </section>}
 
     {step === 3 && <section className="space-y-3">
