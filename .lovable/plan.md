@@ -1,30 +1,31 @@
-# Getting the BM installer onto any TV, without Downloader or a store app
+# "Send installer to my TV" button using the BM Player device link
 
 ## The idea
-The TV doesn't need any app first. The customer's phone or computer sends the installer to the TV over home Wi-Fi, using BM TV Enabler (phone or Windows). Downloader stays only as an extra option.
+BM Player is already on the TV and already linked to the customer's account. It can already install its own updates. So the website can tell that linked TV to fetch and install our installer. No Downloader, no store app, no debugging settings.
 
 ```text
-Main:     Phone / PC  --home Wi-Fi-->  TV      (BM TV Enabler "Send installer")
-Extra:    Downloader short code                 (only if they already have it)
+Website "Send to TV" --> linked BM Player on TV --> downloads installer from bmsupport.uk --> Android asks "Install?" --> Done
 ```
 
-## What the customer does
-1. On the TV: turn on Developer options and debugging. The website shows step-by-step pictures for Fire TV and Google TV.
-2. On the phone: scan the QR on the website to get BM TV Enabler (Windows users download the PC version).
-3. Open Enabler, enter the PIN, pick the TV from the list.
-4. Press "Send installer". The TV asks "Allow debugging?" once. Press Allow.
-5. The installer is put on the TV and opens by itself. Done.
+## What the customer sees
+1. On the website, Link Device page: each linked TV gets a "Send installer" button.
+2. Within a few seconds, a pop-up appears in BM Player on the TV: "BM Support wants to install BM Direct Install. Install / Cancel".
+3. They press Install. The TV's own installer asks them to confirm once, then it installs and opens.
+4. The website shows "Sent" → "Installing" → "Installed" (or "Cancelled").
 
-## What changes
-- Enabler (phone and PC): a big "Send installer" button on the first screen, so customers don't need to go through the full setup wizard.
-- Website: a simple "Get the installer on your TV" page in Install Guides with the steps above, the QR and a short video for each TV type.
-- Downloader instructions move to a small "Already have Downloader?" section under it.
+## Rules
+- Only the account owner (or staff on their behalf) can send, and only to a TV linked to that account.
+- Only our own installer is offered, never any other file.
+- Nothing installs without the customer pressing Install on the TV.
+- Each send expires after 15 minutes if not accepted.
 
 ## Limits
-- The phone or PC must be on the same Wi-Fi as the TV.
-- iPhone can't do this (no Enabler for iPhone). Those customers use a Windows PC or Downloader.
+- The TV needs BM Player installed and linked first, so it doesn't help a brand new TV. Those still use the phone/PC route or Downloader.
+- The first time, Android may ask to allow "Install unknown apps" for BM Player. The pop-up shows how.
+- Needs a new BM Player release on the TV before the button works.
 
 ## Technical details
-- Phone `tv-enabler/` and `windows-tv-enabler/` change together: new quick action reusing the existing ADB SYNC push and `pm install -r` path with the Direct Install APK from `/api/public/direct-install-apk`, then `am start` its launcher activity.
-- Uses the existing PIN login and download logging; no new tables.
-- New Install Guides section; existing Downloader `/di/$code` links unchanged.
+- New table `player_install_requests` (device_id, profile_id, app key, status, expires_at) with grants and RLS: owners and staff create for verified owned devices; reads limited to owner/staff.
+- Player picks requests up on its existing check-in with `/api/public/player` (device-token authenticated) and reports status back; no client-supplied identity.
+- BM Player reuses its existing self-update PackageInstaller path to install the Direct Install APK from `/api/public/direct-install-apk` (logged via `logDownload`).
+- Button added in the shared PlayerDeviceLinkSection; Android player change ships as a new versioned APK.
