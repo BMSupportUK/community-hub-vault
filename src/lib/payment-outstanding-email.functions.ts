@@ -17,23 +17,20 @@ export const sendPaymentOutstandingEmail = createServerFn({ method: "POST" })
       .select("id, email, user_id, shipping_name, existing_username, order_ref, total_cents, created_at, manual_pay_method, paid_at, completed_at, customer_type, status")
       .eq("id", data.orderId)
       .maybeSingle();
-    if (!order) throw new Error("Order not found");
+    if (!order?.id) throw new Error("Order not found");
     const method = String(order.manual_pay_method ?? "").toLowerCase();
     if (order.customer_type !== "manual" || !["bank_transfer", "bank", "cash"].includes(method)) throw new Error("Only manual bank transfer or cash orders");
     if (order.paid_at || order.completed_at) throw new Error("This order is already paid");
 
-    let to = order.email;
-    if (!to && order.user_id) {
-      const { data: u } = await supabaseAdmin.auth.admin.getUserById(order.user_id);
-      to = u?.user?.email ?? null;
-    }
-    if (!to) return { sent: false, reason: "no_email" as const };
-
-    const { data: link } = await supabaseAdmin
+    const { data: link, error: linkError } = await supabaseAdmin
       .from("order_checkout_links")
-      .select("token, password")
+      .select("token, password, renewal_customer_id")
       .eq("order_id", String(order.id))
       .maybeSingle();
+    if (linkError) throw linkError;
+    const { resolveManualOrderRecipient } = await import('@/lib/manual-order-recipient.server');
+    const to = await resolveManualOrderRecipient(supabaseAdmin, { id: order.id, email: order.email, user_id: order.user_id }, link?.renewal_customer_id ?? null);
+    if (!to) return { sent: false, reason: "no_email" as const };
 
     const { sendAndLogEmail } = await import("@/lib/email-templates/send-and-log");
     return sendAndLogEmail(supabaseAdmin, "payment-outstanding", String(to), {
@@ -47,5 +44,6 @@ export const sendPaymentOutstandingEmail = createServerFn({ method: "POST" })
         checkoutPassword: link?.password || undefined,
       },
       idempotencyKey: `payment-outstanding-${order.id}-${Date.now()}`,
+      replyTo: 'support@bmsupport.uk',
     });
   });

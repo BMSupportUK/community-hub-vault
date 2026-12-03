@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Correct outstanding manual-order email lookup to include the explicitly linked manual customer's saved contact; renewal reminder replies default to support@bmsupport.uk.
+- [ ] Auto-cancel pending renewal orders on customer refusal; blocked on choosing a secure confirmation link or connecting incoming email replies (ProtonMail forwarding alone does not reach the site).
 - [ ] Build and verify Amazon-only 2.3 BM Support link downloads, preserving local Wi-Fi transfer and Google behavior; deliver signed APK and updated store wording.
 - [x] Fixed app-transfer progress: APK responses stream without buffering, retain Fire TV HEAD/Range support, and record real live, completed and resumed byte counts. Five route tests plus related suites pass; preview build OK. Physical Fire TV verification remains unavailable.
 - [x] File Manager 2.1: user chose an Amazon build without Install or the install permission; Google retains user-confirmed installs.
