@@ -1,0 +1,2 @@
+ALTER TABLE public.admin_enabler_issues ADD COLUMN display_encrypted text;
+COMMENT ON COLUMN public.admin_enabler_issues.display_encrypted IS 'Encrypted issued-code display payload; authorized server reads only while expires_at is in the future.';

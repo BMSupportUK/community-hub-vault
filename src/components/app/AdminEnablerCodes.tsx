@@ -5,11 +5,12 @@ import { Check, Copy, KeyRound, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { issuedCodeVisible, installerStages } from "@/lib/admin-installer-progress";
 import { issueAdminEnablerCode, listAdminEnablerIssues, type AdminEnablerIssueRow } from "@/lib/admin-enabler-issue.functions";
 
 const DEVICE_LABEL = { amazon: "Amazon Fire TV", android: "Android / Google TV" } as const;
 const PURPOSE_LABEL = { install: "Install apps", support: "Screen sharing" } as const;
-const INSTALLER_LABEL = { direct: "BM Direct Install · on the TV", enabler: "BM Support Installer · Phone / Windows" } as const;
+const INSTALLER_LABEL = { direct: "BM Direct Install · on the Device", enabler: "BM Support Installer · Phone / Windows / Mac" } as const;
 const fmt = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function Choice<T extends string>({ value, options, onChange }: { value: T | null; options: Record<T, string>; onChange: (v: T) => void }) {
@@ -29,29 +30,9 @@ function status(r: AdminEnablerIssueRow) {
   return r.pinLoggedIn ? "Signed in, code not used yet" : "Not used yet";
 }
 
-/** Steps for the status bar, in order, with whether each is done. */
-function steps(r: AdminEnablerIssueRow): { label: string; done: boolean }[] {
-  const signedIn = !!r.signedInAt || r.pinLoggedIn;
-  const codeEntered = !!r.usedAt;
-  const done = !!r.completedAt;
-  if (r.installer === "direct") {
-    return [
-      { label: "Signed in", done: signedIn },
-      { label: "Unknown apps allowed", done: !!r.permissionAt || codeEntered || done },
-      { label: "Code entered", done: codeEntered },
-      { label: "Apps installed", done },
-    ];
-  }
-  return [
-    { label: "Signed in", done: signedIn },
-    { label: "Code entered", done: codeEntered },
-    { label: r.purpose === "support" ? "Connected" : "Apps installed", done },
-  ];
-}
-
 /** Live status bar: ticks off each step as the customer's installer reports it. */
 function ProgressBar({ row }: { row: AdminEnablerIssueRow }) {
-  const list = steps(row);
+  const list = installerStages(row);
   const doneCount = list.filter((s) => s.done).length;
   const pct = Math.round((doneCount / list.length) * 100);
   return (
@@ -84,7 +65,8 @@ export function AdminEnablerCodes() {
   const [apps, setApps] = useState<{ name: string; path: string }[]>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
-  const [issued, setIssued] = useState<{ name: string; code: string; pin: string; expiresAt: string; pinExpiresAt: string; downloaderUrl: string | null; downloaderExpiresAt: string | null; installer: "direct" | "enabler" } | null>(null);
+  const [tab, setTab] = useState("issue");
+  const [now, setNow] = useState(Date.now());
   const [appsLoading, setAppsLoading] = useState(true);
   const [log, setLog] = useState<AdminEnablerIssueRow[] | null>(null);
 
@@ -96,11 +78,11 @@ export function AdminEnablerCodes() {
     }).catch(() => { setApps([]); toast.error("Couldn't load the apps. Refresh and try again."); }).finally(() => setAppsLoading(false));
   }, []);
   const loadLog = useCallback(async () => {
-    try { setLog(await listFn()); } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't load the log."); setLog([]); }
+    try { setLog(await listFn()); } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't load the log.");  }
   }, [listFn]);
   useEffect(() => {
     void loadLog();
-    const t = setInterval(() => void loadLog(), 5000);
+    const t = setInterval(() => { setNow(Date.now()); void loadLog(); }, 5000);
     return () => clearInterval(t);
   }, [loadLog]);
 
@@ -110,16 +92,16 @@ export function AdminEnablerCodes() {
     if (purpose === "install" && !picked.size) return toast.error("Tick at least one app to install.");
     setBusy(true);
     try {
-      const r = await issueFn({ data: { name: name.trim(), device, installer, purpose, appPaths: purpose === "install" ? [...picked] : [] } });
-      setIssued({ name: name.trim(), installer, ...r }); setName(""); void loadLog();
+      await issueFn({ data: { name: name.trim(), device, installer, purpose, appPaths: purpose === "install" ? [...picked] : [] } });
+      setName(""); setTab("issued"); await loadLog();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't issue a code."); }
     finally { setBusy(false); }
   };
   const copy = (v: string) => { void navigator.clipboard.writeText(v); toast.success("Copied"); };
 
   return (
-    <Tabs defaultValue="issue" className="w-full min-w-0">
-      <TabsList className="h-10"><TabsTrigger value="issue" className="px-5">Issue a code</TabsTrigger><TabsTrigger value="log" className="px-5">Log</TabsTrigger></TabsList>
+    <Tabs value={tab} onValueChange={setTab} className="w-full min-w-0">
+      <TabsList className="h-auto min-h-10 flex-wrap"><TabsTrigger value="issue" className="px-5">Issue a code</TabsTrigger><TabsTrigger value="issued" className="px-5">Issued codes</TabsTrigger><TabsTrigger value="log" className="px-5">Log</TabsTrigger></TabsList>
       <TabsContent value="issue">
         <section className="space-y-6 rounded-lg border-2 border-primary/70 bg-card p-5 text-card-foreground sm:p-7">
           <div>
@@ -145,33 +127,46 @@ export function AdminEnablerCodes() {
               </div>
             </div>
           )}
-          {purpose === "support" && <p className="text-sm text-muted-foreground">BM Support Installer puts BM Remote Helper on the TV and shows a TV code. Use that code in TV Remote to connect.</p>}
+          {purpose === "support" && <p className="text-sm text-muted-foreground">BM Support Installer puts BM Remote Helper on the Device and shows a Device code. Use that code in TV Remote to connect.</p>}
           <Button className="h-auto min-h-11 w-full whitespace-normal py-3 sm:w-auto" onClick={() => void issue()} disabled={busy || !name.trim() || !device || (purpose === "install" && (appsLoading || !picked.size))}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Generate PIN & website code</Button>
-          {issued && (
+
+        </section>
+      </TabsContent>
+      <TabsContent value="issued">
+        <section className="space-y-4 py-3">
+          {log === null ? <Loader2 className="m-4 h-5 w-5 animate-spin" /> : log.filter(r => issuedCodeVisible(r, now)).length === 0 ? <p className="py-6 text-sm text-muted-foreground">No issued codes in the last 24 hours.</p> : log.filter(r => issuedCodeVisible(r, now)).map(row => {
+            const display = row.display;
+            if (!display) return <div key={row.id} className="rounded-lg border bg-card p-5 space-y-4"><h3 className="font-semibold">{row.name}</h3><p className="text-sm text-muted-foreground">This older code was shown only when issued.</p><ProgressBar row={row} /></div>;
+            return <div key={row.id}>
             <div className="space-y-4 rounded-lg border border-primary/40 bg-background/90 p-5">
-              <p className="text-sm">For <b>{issued.name}</b> · {INSTALLER_LABEL[issued.installer]}</p>
-              <p className="text-sm text-muted-foreground">{issued.installer === "direct" ? 'App login PIN stays valid until the customer presses “All done”.' : `App login PIN expires ${fmt(issued.pinExpiresAt)} (24 hours).`} Website code expires {fmt(issued.expiresAt)} (24 hours). Shown once only.</p>
-              {([["App PIN", issued.pin], ["Website code", issued.code]] as const).map(([label, v]) => (
+              <p className="text-sm">For <b>{row.name}</b> · {INSTALLER_LABEL[row.installer]}</p>
+              <p className="text-sm text-muted-foreground">{row.installer === "direct" ? 'App login PIN stays valid until the customer presses “All done”.' : `App login PIN expires ${fmt(display.pinExpiresAt)} (24 hours).`} Website code expires {fmt(row.expiresAt)} (24 hours).</p>
+              {([["App PIN", display.pin], ["Website code", display.code]] as const).map(([label, v]) => (
                 <div key={label} className="flex items-center justify-between gap-3">
                   <span className="text-sm text-muted-foreground">{label}</span>
                   <span className="flex items-center gap-2 font-mono text-2xl font-bold tracking-widest">{v.slice(0, 3)} {v.slice(3)}
                     <Button size="icon" variant="ghost" onClick={() => copy(v)} aria-label={`Copy ${label}`}><Copy className="h-4 w-4" /></Button></span>
                 </div>
               ))}
-              {issued.downloaderUrl && (
+              {display.downloaderUrl && (
                 <div className="space-y-1 border-t pt-3">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-sm text-muted-foreground">Downloader link</span>
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="break-all font-mono font-semibold">{issued.downloaderUrl.replace(/^https:\/\//, "")}</span>
-                      <Button size="icon" variant="ghost" className="shrink-0" onClick={() => copy(issued.downloaderUrl ?? "")} aria-label="Copy Downloader link"><Copy className="h-4 w-4" /></Button>
+                      <span className="break-all font-mono font-semibold">{display.downloaderUrl.replace(/^https:\/\//, "")}</span>
+                      <Button size="icon" variant="ghost" className="shrink-0" onClick={() => copy(display.downloaderUrl ?? "")} aria-label="Copy Downloader link"><Copy className="h-4 w-4" /></Button>
                     </div>
                   </div>
-                  {issued.downloaderExpiresAt && <p className="text-xs text-muted-foreground">Expires {fmt(issued.downloaderExpiresAt)} or when installation completes.</p>}
+                  {display.downloaderExpiresAt && <p className="text-xs text-muted-foreground">Expires {fmt(display.downloaderExpiresAt)} or when installation completes.</p>}
                 </div>
               )}
+              <div className="border-t pt-4 space-y-3" aria-live="polite">
+                <div className="flex justify-between gap-3"><h3 className="text-sm font-semibold">Installation stages</h3><span className="text-xs text-muted-foreground">{status(row)}</span></div>
+                <ProgressBar row={row} />
+              </div>
             </div>
-          )}
+            </div>;
+          })}
         </section>
       </TabsContent>
       <TabsContent value="log">

@@ -2,16 +2,20 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ADMIN_ISSUE_TTL_MS, makeHandoffCode, sha256Hex } from "@/lib/enabler-handoff";
 import { makePin, pinHash } from "@/lib/enabler-pin";
-import { encryptPin } from "@/lib/enabler-pin-crypto.server";
+import { encryptPin, decryptPin } from "@/lib/enabler-pin-crypto.server";
+import { z } from "zod";
+import { issuedCodeVisible } from "@/lib/admin-installer-progress";
 import { adminInstallerCodeSchema, adminInstallerPinTtl, requireAdminInstallerAccess } from "@/lib/admin-installer-code";
 import { beginDirectInstallSession } from "@/lib/direct-install-session.server";
 
+const displaySchema = z.object({ pin: z.string().regex(/^\d{6}$/), code: z.string().regex(/^\d{6}$/), pinExpiresAt: z.string(), downloaderUrl: z.string().nullable(), downloaderExpiresAt: z.string().nullable() });
 export type AdminEnablerIssueRow = {
   id: string; name: string; device: "amazon" | "android"; purpose: "install" | "support";
   issuedBy: string | null; createdAt: string; expiresAt: string;
   usedAt: string | null; completedAt: string | null; completedApps: string[]; pinLoggedIn: boolean;
   signedInAt: string | null; permissionAt: string | null;
   installer: "direct" | "enabler"; apps: string[];
+  display: z.infer<typeof displaySchema> | null;
 };
 
 /** Admin/management: issue a website code and its own 24-hour Enabler PIN for someone without a website account. */
@@ -72,7 +76,10 @@ export const issueAdminEnablerCode = createServerFn({ method: "POST" })
         throw error;
       }
     }
-    return { code, pin, expiresAt, pinExpiresAt, downloaderUrl, downloaderExpiresAt };
+    const display = { code, pin, pinExpiresAt, downloaderUrl, downloaderExpiresAt };
+    const { error: displayError } = await db.from("admin_enabler_issues").update({ display_encrypted: await encryptPin(JSON.stringify(display), secret) }).eq("id", issue.id);
+    if (displayError) throw new Error("Couldn't save the code display. Please try again.");
+    return { id: issue.id, ...display, expiresAt };
   });
 
 /** Admin/management: the separate log of every admin-issued code. */
@@ -81,7 +88,8 @@ export const listAdminEnablerIssues = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<AdminEnablerIssueRow[]> => {
     await requireAdminInstallerAccess(context.supabase as never, context.userId);
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
-    const { data: issues } = await db.from("admin_enabler_issues").select("*").order("created_at", { ascending: false }).limit(500);
+    const { data: issues, error: issuesError } = await db.from("admin_enabler_issues").select("*").order("created_at", { ascending: false }).limit(500);
+    if (issuesError) throw new Error("Couldn't load issued codes. Try again.");
     const ids = (issues ?? []).map((r) => r.id);
     if (!ids.length) return [];
     const [{ data: hs }, { data: pins }, { data: profs }] = await Promise.all([
@@ -92,16 +100,20 @@ export const listAdminEnablerIssues = createServerFn({ method: "GET" })
     const pinIds = (pins ?? []).map((p) => p.id);
     const { data: toks } = pinIds.length ? await db.from("enabler_device_tokens").select("pin_id").in("pin_id", pinIds) : { data: [] };
     const loggedPins = new Set((toks ?? []).map((t) => t.pin_id));
-    return (issues ?? []).map((r) => {
+    return Promise.all((issues ?? []).map(async (r) => {
       const h = (hs ?? []).find((x) => x.admin_issue_id === r.id);
       const p = (pins ?? []).find((x) => x.admin_issue_id === r.id);
+      let display: AdminEnablerIssueRow["display"] = null;
+      if (r.display_encrypted && issuedCodeVisible({ createdAt: r.created_at, expiresAt: r.expires_at })) {
+        try { display = displaySchema.parse(JSON.parse(await decryptPin(r.display_encrypted, process.env["ENABLER_PIN_ENCRYPTION_KEY"] ?? ""))); } catch { /* Older or unavailable encrypted displays never expose partial credentials. */ }
+      }
       return {
         id: r.id, name: r.name, device: r.device as "amazon" | "android", purpose: r.purpose as "install" | "support",
         issuedBy: (profs ?? []).find((x) => x.id === r.issued_by)?.username ?? null,
         createdAt: r.created_at, expiresAt: r.expires_at, usedAt: h?.used_at ?? null,
         completedAt: h?.completed_at ?? null, completedApps: h?.completed_apps ?? [], pinLoggedIn: !!p && loggedPins.has(p.id),
         signedInAt: h?.signed_in_at ?? null, permissionAt: h?.permission_at ?? null,
-        installer: p?.kind === "direct" ? "direct" : "enabler", apps: h?.app_paths ?? [],
+        installer: p?.kind === "direct" ? "direct" : "enabler", apps: h?.app_paths ?? [], display,
       };
-    });
+    }));
   });

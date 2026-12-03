@@ -2997,6 +2997,13 @@
       "when": 1796305666657,
       "tag": "0427_manual_renewal_cancel_confirmation",
       "breakpoints": true
+    },
+    {
+      "idx": 428,
+      "version": "7",
+      "when": 1796332733484,
+      "tag": "0428_installer_issue_encrypted_display",
+      "breakpoints": true
     }
   ]
 }
