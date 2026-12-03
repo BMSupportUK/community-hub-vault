@@ -112,7 +112,10 @@ public class MainActivity extends Activity {
         if (b != null && b.getBoolean("waiting", false)) waitingPermission = true;
         // Always ask for the PIN on a fresh start; only the restart after the
         // "Install unknown apps" switch may resume without it.
-        if (validToken() && waitingPermission) resumeSignedIn(); else showPin(null);
+        // Android's own "Allow from this source" prompt (shown during an install) also restarts us,
+        // so a sign-in from the last hour resumes too instead of asking for the PIN again.
+        boolean recent = System.currentTimeMillis() - prefs.getLong("signed_at", 0) < 60 * 60_000L;
+        if (validToken() && (waitingPermission || recent)) resumeSignedIn(); else showPin(null);
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putBoolean("waiting", waitingPermission); }
