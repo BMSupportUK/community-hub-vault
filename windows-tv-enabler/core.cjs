@@ -564,7 +564,7 @@ function installOutcome(result, had) {
 
 function installFailure(result) {
   const r = String(result || '');
-  if (r.includes('UPDATE_INCOMPATIBLE')) return 'An older copy of the installer on your TV was made differently. Uninstall BM Direct Install on the TV, then press Send installer again.';
+  if (r.includes('UPDATE_INCOMPATIBLE')) return 'An older copy of the installer on your device was made differently. Uninstall BM Direct Install on the device, then press Send installer again.';
   if (r.includes('INSUFFICIENT_STORAGE')) return 'Your TV is out of space. Remove an app you don\'t use, then try again.';
   return 'The TV didn\'t accept the installer. Restart the TV and try again.';
 }

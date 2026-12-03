@@ -48,7 +48,7 @@ export function SendInstallerPanel() {
 
       <ol className="space-y-4">
         <li className="rounded-md border border-border bg-background/60 p-4">
-          <h3 className="font-semibold text-foreground">1. Turn on debugging on the TV</h3>
+          <h3 className="font-semibold text-foreground">1. Turn on debugging on the Device</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
             {DEBUG_STEPS[tv].map((s) => <li key={s}>{s}</li>)}
           </ul>

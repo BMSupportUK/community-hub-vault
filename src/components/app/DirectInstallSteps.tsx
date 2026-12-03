@@ -18,7 +18,7 @@ import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
 import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/app/SendInstallerPanel";
 
 const STEP_TITLES = ["Already installed?", "Phone or computer", "Send with BM Support Installer", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
-const PARTS = ["Turn on debugging", "Get BM Support Installer", "Send installer to Device", "Sign in on the TV"];
+const PARTS = ["Turn on debugging", "Get BM Support Installer", "Send installer to Device", "Sign in on the Device"];
 const PARTS_NEXT = ["Debugging is on — next", "I'm logged in — next", "It's on my TV — next"];
 type Progress = Awaited<ReturnType<typeof getDirectInstallProgress>>;
 
@@ -199,7 +199,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
         </ol>
         <div className="rounded-md border border-border bg-background/60 p-4">
           {part === 0 && <>
-          <p className="font-semibold text-foreground">1. Turn on debugging on the TV</p>
+          <p className="font-semibold text-foreground">1. Turn on debugging on the Device</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{DEBUG_STEPS[tv].map((t) => <li key={t}>{t}</li>)}</ul>
           </>}
           {part === 1 && <>
@@ -222,7 +222,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
           <p className="mt-2 text-sm text-muted-foreground">Pick your TV (or type its address). When the TV asks, tick <strong className="text-foreground">Always allow</strong> and press <strong className="text-foreground">Allow</strong>. BM Direct Install goes onto the TV and opens by itself.</p>
           </>}
           {part === 3 && <>
-          <p className="font-semibold text-foreground">4. Sign in on the TV (different PIN)</p>
+          <p className="font-semibold text-foreground">4. Sign in on the Device (different PIN)</p>
           <p className="mt-2 text-sm text-muted-foreground">When BM Direct Install opens on your TV, press <strong className="text-foreground">Generate PIN</strong>, then <strong className="text-foreground">Reveal</strong> and type this BM Direct Install PIN into the TV — not into BM Support Installer. This page moves on by itself once the TV signs in.</p>
           <div className="mt-2"><DirectPin /></div>
           </>}
