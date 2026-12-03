@@ -31,3 +31,66 @@ Phone / PC (BM TV Enabler)  --home Wi-Fi-->  TV  -->  installer opens on the TV
 - Uses the existing PIN login and `logDownload`; no new tables.
 - New Install Guides section; existing `/di/$code` links unchanged.
 - New versioned Enabler releases for phone and Windows.
+
+## Sample screens
+
+Enabler on the phone, first screen after the PIN:
+```text
+┌──────────────────────────────┐
+│  BM TV Enabler               │
+│                              │
+│  ┌────────────────────────┐  │
+│  │   SEND INSTALLER TO TV │  │  <- big main button
+│  └────────────────────────┘  │
+│                              │
+│  Full TV setup  ›            │
+│  Screen share help  ›        │
+└──────────────────────────────┘
+```
+
+Picking the TV:
+```text
+┌──────────────────────────────┐
+│  Choose your TV              │
+│  ○ Living room Fire TV  ✓ Ready
+│  ○ Bedroom Google TV  ⚠ Debugging off
+│                              │
+│  Can't see it? Same Wi-Fi?   │
+│  [ Search again ]            │
+└──────────────────────────────┘
+```
+
+Sending:
+```text
+┌──────────────────────────────┐
+│  Living room Fire TV         │
+│  ✓ Connected                 │
+│  ● Press ALLOW on your TV    │
+│  ○ Sending installer… 0%     │
+│  ○ Installed                 │
+│  ████████░░░░░░░  45%        │
+└──────────────────────────────┘
+```
+
+Done:
+```text
+┌──────────────────────────────┐
+│        ✓ All done            │
+│  The installer is open on    │
+│  your TV. Enter your website │
+│  code on the TV to carry on. │
+│  [ Return to home ]          │
+└──────────────────────────────┘
+```
+
+Website page, Install Guides › "Get the installer on your TV":
+```text
+┌────────────────────────────────────────────────────┐
+│ Get the installer on your TV                       │
+│ [ Fire TV ]  [ Google / Android TV ]               │
+│                                                    │
+│ 1  Turn on debugging   (pictures + video)          │
+│ 2  Get BM TV Enabler   [QR]   [Windows download]   │
+│ 3  Press "Send installer to TV" and Allow on TV    │
+└────────────────────────────────────────────────────┘
+```
