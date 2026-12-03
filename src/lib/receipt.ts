@@ -35,7 +35,7 @@ interface CurrencySetting { code: string; symbol: string; locale: string }
 export const DEFAULT_INVOICE_TEMPLATE: InvoiceTemplateSettings = {
   businessName: "BM Support",
   invoiceHeading: "PAID INVOICE",
-  email: "bmsupport2022@protonmail.com",
+  email: "support@bmsupport.uk",
   footerText: "Thank you for choosing BM Support.",
 };
 const DEFAULT_CURRENCY: CurrencySetting = { code: "GBP", symbol: "£", locale: "en-GB" };

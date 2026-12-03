@@ -11,7 +11,7 @@ interface Props {
   replyEmail?: string
 }
 
-const ManualRenewalReminderEmail = ({ name, orderRef, packageName, price, replyEmail = 'bmsupport2022@protonmail.com' }: Props) => {
+const ManualRenewalReminderEmail = ({ name, orderRef, packageName, price, replyEmail = 'support@bmsupport.uk' }: Props) => {
   const subject = encodeURIComponent(`Not renewing – please cancel ${orderRef ?? 'my order'}`)
   const body = encodeURIComponent(`Hi BM Support,\n\nI am not interested in renewing. Please cancel my order ${orderRef ?? ''}.\n\nThanks${name ? `,\n${name}` : ''}`)
   return (
