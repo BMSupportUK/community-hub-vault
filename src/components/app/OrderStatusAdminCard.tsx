@@ -37,7 +37,7 @@ type Row = {
   manual_pay_method: string | null;
 };
 
-const STAGE_TABS: [OrderStage, string][] = [["complete", "Complete"], ["setup", "Awaiting account setup"], ["renewed", "Renewed · awaiting payment"], ["payment", "Awaiting payment"], ["cancelled", "Cancelled"]];
+const STAGE_TABS: [OrderStage, string][] = [["complete", "Complete"], ["setup", "Awaiting account setup"], ["renewed", "Awaiting payment"], ["payment", "Awaiting customer instructions"], ["cancelled", "Cancelled"]];
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -64,6 +64,7 @@ export function OrderStatusAdminCard() {
   const [methods, setMethods] = useState<Record<string, string>>({});
   const [payments, setPayments] = useState<Record<string, ProfitPayment[]>>({});
   const [renewedAt, setRenewedAt] = useState<Record<string, string>>({});
+  const [panelRenewed, setPanelRenewed] = useState<Set<string>>(new Set());
   const [referrers, setReferrers] = useState<Record<string, string>>({});
   const [userNames, setUserNames] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -148,6 +149,11 @@ export function OrderStatusAdminCard() {
           if (cancelled) return;
           setReferrers(Object.fromEntries(referrals.map((r) => [r.order_id, r.referrer_name])));
           if (canComplete) {
+            const skips = await fetchInChunks<{ order_id: string }>(orders.map((o) => o.id), (chunk) =>
+              supabase.from("order_panel_skips").select("order_id").in("order_id", chunk),
+            );
+            if (cancelled) return;
+            setPanelRenewed(new Set(skips.map((s) => s.order_id)));
             const links = await fetchInChunks<{ order_id: string; renewal_applied_at: string | null }>(orders.map((o) => o.id), (chunk) =>
               supabase.from("order_checkout_links").select("order_id,renewal_applied_at").in("order_id", chunk).not("renewal_applied_at", "is", null),
             );
@@ -204,8 +210,8 @@ export function OrderStatusAdminCard() {
   }, []);
 
   const all = rows ?? [];
-  const stageCounts = useMemo(() => { const c: Record<OrderStage, number> = { complete: 0, setup: 0, renewed: 0, payment: 0, cancelled: 0 }; for (const r of all) c[orderStage(r, renewedAt[r.id])]++; return c; }, [all, renewedAt]);
-  const list = all.filter((r) => orderStage(r, renewedAt[r.id]) === stage);
+  const stageCounts = useMemo(() => { const c: Record<OrderStage, number> = { complete: 0, setup: 0, renewed: 0, payment: 0, cancelled: 0 }; for (const r of all) c[orderStage(r, renewedAt[r.id], panelRenewed.has(r.id))]++; return c; }, [all, renewedAt, panelRenewed]);
+  const list = all.filter((r) => orderStage(r, renewedAt[r.id], panelRenewed.has(r.id)) === stage);
   const years = useMemo(() => {
     const m = new Map<number, number>();
     for (const r of list) { const y = new Date(r.created_at).getFullYear(); m.set(y, (m.get(y) ?? 0) + 1); }

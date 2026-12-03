@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Separate Knoxy's already-recorded November panel renewal into Awaiting payment, away from Awaiting customer instructions; nine tests pass and live record confirms already renewed/unpaid. No new button or payment/subscription changes. Dashboard visual check stops at required owner 2FA; website publication needed.
 - [x] Correct outstanding manual-order email lookup to include the explicitly linked manual customer's saved contact; renewal reminder replies default to support@bmsupport.uk.
 - [x] Secure renewal cancellation button added: signed order-bound link, explicit confirmation, atomic pending/unpaid checks and active-payment/invoice protection. Eighteen tests pass; real pending page checked and temporary zero-value order cancelled/read back through phone UI then removed. Real customer orders remain pending; publish and new emails needed because sent emails cannot change.
 - [ ] Build and verify Amazon-only 2.3 BM Support link downloads, preserving local Wi-Fi transfer and Google behavior; deliver signed APK and updated store wording.
