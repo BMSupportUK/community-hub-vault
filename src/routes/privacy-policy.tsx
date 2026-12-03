@@ -125,9 +125,10 @@ function PrivacyPolicyPage() {
         <Section title="BM Support File Manager app">
           <p>
             BM Support File Manager is a file manager app from BM Support for Android phones, Android TV and Fire TV. It
-            shows the files in its own downloads folder, the device Download folder and plugged-in USB sticks, can delete
-            them and, when you press Install and confirm in Android's own installer, installs app files on your device.
-            It does not open web pages or download files from Internet links.
+            shows the files in its own downloads folder, the device Download folder and plugged-in USB sticks, and can delete
+            them. The Google Play version can also install app files when you press Install and confirm in Android's own
+            installer; the Amazon Appstore version does not include app installation. Neither version opens web pages
+            or downloads files from Internet links.
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li>It has no account or sign-in, no adverts and no analytics or tracking, and we do not collect or receive anything about your files.</li>

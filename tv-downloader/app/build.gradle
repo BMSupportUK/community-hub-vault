@@ -24,6 +24,11 @@ android {
             }
         }
     }
+    flavorDimensions "store"
+    productFlavors {
+        amazon { dimension "store" }
+        google { dimension "store" }
+    }
     buildTypes {
         release {
             minifyEnabled false

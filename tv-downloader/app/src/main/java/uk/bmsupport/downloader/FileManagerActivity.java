@@ -3,24 +3,15 @@ package uk.bmsupport.downloader;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.PendingIntent;
-import android.content.BroadcastReceiver;
-import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
-import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.OpenableColumns;
-import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -32,53 +23,33 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * BM Support File Manager: browses this app's Downloads, the device Download folder and USB sticks,
- * installs app files (.apk) with Android's installer after the user presses Install, deletes files,
- * and exchanges files with a PC/Mac over the local home network after the user starts Wi-Fi transfer.
- * It never opens web pages or downloads from Internet links. No built-in source links, adverts,
- * sign-in or tracking. The store listing and About screen describe all of this openly.
- */
-public class MainActivity extends Activity {
-    private static final String ACTION = "uk.bmsupport.downloader.INSTALL_RESULT";
-    private static final String NAME = "BM Support File Manager";
+/** Shared file browsing, deletion and local Wi-Fi transfer. Store versions supply their own MainActivity. */
+public abstract class FileManagerActivity extends Activity {
+    protected static final String NAME = "BM Support File Manager";
     private static final int FG = Color.rgb(244, 246, 251), MUTED = Color.rgb(184, 192, 212),
             BLUE = Color.rgb(30, 123, 230), GREEN = Color.rgb(34, 165, 89),
             CARD = Color.argb(40, 255, 255, 255), BTN = Color.argb(60, 255, 255, 255);
-    private static final int PICK = 7, READ = 8;
+    private static final int READ = 8;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private LinearLayout places, list;
     private TextView where;
     private File current;
-    private String pendingInstall;
     private File pendingFolder;
     private WifiTransferServer transfer;
     private AlertDialog transferDialog;
 
-    private final BroadcastReceiver receiver = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) {
-            int status = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
-            if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
-                if (confirm != null) { confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); try { startActivity(confirm); return; } catch (Exception ignored) {} }
-                toast("Could not open the installer.");
-            } else if (status == PackageInstaller.STATUS_SUCCESS) {
-                toast("Installed.");
-            } else if (status != PackageInstaller.STATUS_FAILURE_ABORTED) {
-                toast("Not installed: " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
-            }
-        }
-    };
+    /** Only the Google version overrides the installation hooks. Amazon contains no installer. */
+    protected boolean supportsInstall() { return false; }
+    protected void pickFile() {}
+    protected Runnable installAction(File file) { return null; }
+    protected String installDescription() { return ""; }
 
-    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+    protected int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
     private GradientDrawable round(int c, int stroke) {
         GradientDrawable g = new GradientDrawable(); g.setColor(c); g.setCornerRadius(dp(10));
@@ -86,7 +57,7 @@ public class MainActivity extends Activity {
         return g;
     }
 
-    private Button button(String label, int color) {
+    protected Button button(String label, int color) {
         Button b = new Button(this);
         b.setText(label); b.setAllCaps(false); b.setTextColor(FG); b.setTextSize(16); b.setMinWidth(0); b.setMinimumWidth(0);
         b.setPadding(dp(16), 0, dp(16), 0); b.setFocusable(true);
@@ -95,7 +66,7 @@ public class MainActivity extends Activity {
         return b;
     }
 
-    private TextView text(String s, int sp, int color, boolean bold) {
+    protected TextView text(String s, int sp, int color, boolean bold) {
         TextView t = new TextView(this); t.setText(s); t.setTextSize(sp); t.setTextColor(color);
         if (bold) t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         return t;
@@ -112,7 +83,7 @@ public class MainActivity extends Activity {
         header.addView(logo, new LinearLayout.LayoutParams(dp(narrow ? 44 : 56), dp(narrow ? 44 : 56)));
         LinearLayout titles = new LinearLayout(this); titles.setOrientation(LinearLayout.VERTICAL); titles.setPadding(dp(14), 0, 0, 0);
         titles.addView(text(NAME, narrow ? 20 : 26, FG, true));
-        titles.addView(text("Your files, with a built-in app installer", narrow ? 13 : 15, MUTED, false));
+        titles.addView(text(supportsInstall() ? "Your files, with a built-in app installer" : "Share files with your PC or Mac", narrow ? 13 : 15, MUTED, false));
         header.addView(titles);
         root.addView(header);
 
@@ -136,7 +107,9 @@ public class MainActivity extends Activity {
         right.addView(sv, slp);
         main.addView(right, narrow ? new LinearLayout.LayoutParams(-1, 0, 1f) : new LinearLayout.LayoutParams(0, -1, 1f));
 
-        TextView foot = text("Wi-Fi transfer is local to your home network. Installing an app always asks you first.", 13, MUTED, false);
+        TextView foot = text(supportsInstall()
+                ? "Wi-Fi transfer is local to your home network. Installing an app always asks you first."
+                : "Share files between this device and your PC or Mac over your local home network.", 13, MUTED, false);
         foot.setPadding(0, dp(8), 0, 0); root.addView(foot);
 
         root.setOnApplyWindowInsetsListener((v, in) -> {
@@ -153,34 +126,24 @@ public class MainActivity extends Activity {
             ImageView big = new ImageView(this); big.setImageResource(R.drawable.splash_logo);
             splash.addView(big, new LinearLayout.LayoutParams(dp(160), dp(160)));
             TextView n = text(NAME, 28, FG, true); n.setGravity(Gravity.CENTER); n.setPadding(dp(16), dp(16), dp(16), dp(4));
-            TextView t = text("Your files. Install apps. Share over Wi-Fi.", 16, MUTED, false); t.setGravity(Gravity.CENTER);
+            TextView t = text(supportsInstall() ? "Your files. Install apps. Share over Wi-Fi." : "Your files. Share with your PC or Mac.", 16, MUTED, false); t.setGravity(Gravity.CENTER);
             splash.addView(n); splash.addView(t); splash.setClickable(true);
             frame.addView(splash, new FrameLayout.LayoutParams(-1, -1));
             ui.postDelayed(() -> splash.animate().alpha(0f).setDuration(350).withEndAction(() -> frame.removeView(splash)).start(), 1600);
         }
         setContentView(frame);
-        IntentFilter f = new IntentFilter(ACTION);
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED); else registerReceiver(receiver, f);
-        pendingInstall = b == null ? null : b.getString("pending_install");
-        String cur = b == null ? null : b.getString("current");
         buildPlaces();
-        open(cur != null ? new File(cur) : appDownloads());
+        open(b == null || b.getString("current") == null ? appDownloads() : new File(b.getString("current")));
     }
 
     @Override protected void onSaveInstanceState(Bundle o) {
         super.onSaveInstanceState(o);
-        if (pendingInstall != null) o.putString("pending_install", pendingInstall);
         if (current != null) o.putString("current", current.getAbsolutePath());
     }
 
     @Override protected void onResume() {
         super.onResume();
         buildPlaces();
-        // Back from the "install unknown apps" screen: carry on with the app the user asked to install.
-        if (pendingInstall != null && canInstall()) {
-            String p = pendingInstall; pendingInstall = null;
-            if (p.startsWith("content:")) installUri(Uri.parse(p)); else install(new File(p));
-        }
     }
 
     @Override protected void onStop() {
@@ -193,7 +156,6 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         stopWifiTransfer();
-        try { unregisterReceiver(receiver); } catch (Exception ignored) {}
         super.onDestroy();
     }
 
@@ -202,11 +164,9 @@ public class MainActivity extends Activity {
         if (up != null && !isRoot(current) && up.canRead()) open(up); else super.onBackPressed();
     }
 
-    private void toast(String m) { Toast.makeText(this, m, Toast.LENGTH_LONG).show(); }
+    protected void toast(String m) { Toast.makeText(this, m, Toast.LENGTH_LONG).show(); }
 
-    // ---------------------------------------------------------------- places
-
-    private File appDownloads() {
+    protected File appDownloads() {
         File d = getExternalFilesDir("Downloads");
         if (d == null) d = new File(getFilesDir(), "Downloads");
         d.mkdirs();
@@ -215,7 +175,6 @@ public class MainActivity extends Activity {
 
     private File deviceDownloads() { return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS); }
 
-    /** Root folder of each plugged-in USB stick or SD card (not the device's own storage). */
     private List<File> usbRoots() {
         List<File> out = new ArrayList<>();
         File[] dirs = getExternalFilesDirs(null);
@@ -246,7 +205,9 @@ public class MainActivity extends Activity {
             Button u = button(usb.size() == 1 ? "USB stick" : "USB stick " + (i + 1), BTN); u.setOnClickListener(v -> openShared(r)); bs.add(u);
         }
         if (usb.isEmpty()) { Button u = button("USB stick", BTN); u.setOnClickListener(v -> toast("No USB stick found. Plug one in and try again.")); bs.add(u); }
-        Button pick = button("Choose a file", BTN); pick.setOnClickListener(v -> pickFile()); bs.add(pick);
+        if (supportsInstall()) {
+            Button pick = button("Choose a file", BTN); pick.setOnClickListener(v -> pickFile()); bs.add(pick);
+        }
         Button wifi = button("Wi-Fi transfer", BLUE); wifi.setOnClickListener(v -> showWifiTransfer()); bs.add(wifi);
         Button about = button("About", BTN); about.setOnClickListener(v -> about()); bs.add(about);
         for (Button x : bs) {
@@ -257,7 +218,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Shared folders need Android's storage permission on older systems. */
     private void openShared(File f) {
         if (Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT <= 32
                 && checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
@@ -266,7 +226,9 @@ public class MainActivity extends Activity {
             return;
         }
         if (!f.canRead() || f.listFiles() == null) {
-            toast("Android doesn't let this app list that folder here. Use \"Choose a file\" to pick an app file from it.");
+            toast(supportsInstall()
+                    ? "Android doesn't let this app list that folder here. Use \"Choose a file\" to pick an app file from it."
+                    : "Android doesn't let this app list that folder here. You can still use My downloads, USB or Wi-Fi transfer.");
             return;
         }
         open(f);
@@ -276,10 +238,8 @@ public class MainActivity extends Activity {
         if (code != READ) return;
         File f = pendingFolder; pendingFolder = null;
         if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED && f != null) openShared(f);
-        else toast("Without that permission, use \"Choose a file\" instead.");
+        else toast(supportsInstall() ? "Without that permission, use \"Choose a file\" instead." : "That folder needs storage permission on this device.");
     }
-
-    // ---------------------------------------------------------------- file list
 
     private void open(File dir) {
         current = dir;
@@ -298,12 +258,11 @@ public class MainActivity extends Activity {
         for (File x : files) {
             View r;
             if (x.isDirectory()) r = row("📁  " + x.getName(), "Folder", () -> open(x), null, null);
-            else r = row(x.getName(), mb(x.length()), null, FileNames.isApp(x.getName()) ? () -> install(x) : null, () -> confirmDelete(x));
+            else r = row(x.getName(), mb(x.length()), null, installAction(x), () -> confirmDelete(x));
             list.addView(r);
         }
     }
 
-    /** One card: name and detail, then Open (folders) or Install/Delete (files). */
     private View row(String name, String detail, Runnable openIt, Runnable installIt, Runnable deleteIt) {
         LinearLayout r = new LinearLayout(this); r.setGravity(Gravity.CENTER_VERTICAL); r.setBackground(round(CARD, 0));
         r.setPadding(dp(16), dp(10), dp(10), dp(10));
@@ -333,8 +292,6 @@ public class MainActivity extends Activity {
     }
 
     private static String mb(long b) { return String.format(java.util.Locale.UK, "%.1f MB", b / 1048576.0); }
-
-    // ---------------------------------------------------------------- local Wi-Fi transfer
 
     private void showWifiTransfer() {
         stopWifiTransfer();
@@ -373,80 +330,12 @@ public class MainActivity extends Activity {
         transferDialog = null;
     }
 
-    // ---------------------------------------------------------------- choose a file (Android's own picker)
-
-    private void pickFile() {
-        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/vnd.android.package-archive");
-        try { startActivityForResult(i, PICK); } catch (Exception e) { toast("This device has no file picker. Use the folders on the left instead."); }
-    }
-
-    @Override protected void onActivityResult(int code, int res, Intent data) {
-        super.onActivityResult(code, res, data);
-        if (code == PICK && res == RESULT_OK && data != null && data.getData() != null) {
-            Uri u = data.getData();
-            new AlertDialog.Builder(this).setTitle("Install this app?").setMessage(displayName(u))
-                    .setPositiveButton("Install", (d, w) -> installUri(u)).setNegativeButton("Cancel", null).show();
-        }
-    }
-
-    private String displayName(Uri u) {
-        try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
-            if (c != null && c.moveToFirst()) return c.getString(0);
-        } catch (Exception ignored) {}
-        return "Selected file";
-    }
-
-    private void installUri(Uri u) {
-        long len = -1;
-        try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.SIZE}, null, null, null)) {
-            if (c != null && c.moveToFirst() && !c.isNull(0)) len = c.getLong(0);
-        } catch (Exception ignored) {}
-        installFrom(u.toString(), () -> getContentResolver().openInputStream(u), len);
-    }
-
-    // ---------------------------------------------------------------- installing
-
-    private boolean canInstall() { return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls(); }
-
-    private void install(File apk) { installFrom(apk.getAbsolutePath(), () -> new FileInputStream(apk), apk.length()); }
-
-    private interface Src { InputStream open() throws Exception; }
-
-    private void installFrom(String key, Src src, long len) {
-        if (!canInstall()) {
-            pendingInstall = key;
-            new AlertDialog.Builder(this).setTitle("Allow installing apps")
-                    .setMessage("Android needs your permission for BM Support File Manager to install apps. Turn on \"Allow from this source\", then come back.")
-                    .setPositiveButton("Open settings", (d, w) -> {
-                        try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); }
-                        catch (Exception e) { toast("Open Android Settings and allow installs for BM Support File Manager."); }
-                    }).setNegativeButton("Cancel", (d, w) -> pendingInstall = null).show();
-            return;
-        }
-        new Thread(() -> {
-            try {
-                PackageInstaller pi = getPackageManager().getPackageInstaller();
-                int id = pi.createSession(new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
-                try (PackageInstaller.Session s = pi.openSession(id)) {
-                    try (InputStream in = src.open(); OutputStream out = s.openWrite("app", 0, len)) {
-                        byte[] buf = new byte[65536]; int r;
-                        while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
-                        s.fsync(out);
-                    }
-                    Intent cb = new Intent(ACTION).setPackage(getPackageName());
-                    int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
-                    s.commit(PendingIntent.getBroadcast(this, id, cb, flags).getIntentSender());
-                }
-            } catch (Exception e) { ui.post(() -> toast("Could not start the install: " + e.getMessage())); }
-        }).start();
-    }
-
     private void about() {
         new AlertDialog.Builder(this).setTitle("About " + NAME)
                 .setMessage(NAME + " is a file manager from BM Support. It shows the files in its own downloads folder, the device Download folder and plugged-in USB sticks, and can delete them. "
-                        + "It installs app files (.apk) on this device when you press Install and confirm with Android's own installer. It does not open web pages or download from Internet links.\n\n"
-                        + "Wi-Fi transfer exchanges files between My downloads and a PC or Mac on the same local home network. It needs the six-digit code shown on this device and runs only while the Wi-Fi transfer screen is open. "
-                        + "It does not stream or convert media.\n\n"
+                        + installDescription()
+                        + "Wi-Fi transfer helps you share files between this device and a PC or Mac on the same local home network. Enter the six-digit code shown on this device to send files to My downloads or copy them to your computer. "
+                        + "It runs only while the Wi-Fi transfer screen is open. The app does not open web pages, download from Internet links, stream media or convert media.\n\n"
                         + "It has no adverts, no sign-in and no tracking. Your files are not sent to BM Support.\n\n"
                         + "Privacy policy: bmsupport.uk/privacy-policy")
                 .setPositiveButton("OK", null).show();
