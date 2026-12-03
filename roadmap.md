@@ -1,6 +1,6 @@
 # Roadmap
 - [x] "Send installer to TV" in BM TV Enabler (phone + Windows source) and a "Get the installer on your TV" tab in Install Guides.
-- [ ] Build/sign phone BM TV Enabler 1.73 with Send installer and upload it as the current release.
+- [x] Phone BM TV Enabler 1.73 built, signed with the permanent BM key and live as the current download.
 - [ ] Package and release Windows TV Enabler with Send installer (needs Electron/NSIS packaging run).
 - [ ] Test Send installer on a real Fire TV / Google TV; no device connected here.
 - [x] Separate Knoxy's already-recorded November panel renewal into Awaiting payment, away from Awaiting customer instructions; nine tests pass and live record confirms already renewed/unpaid. No new button or payment/subscription changes. Dashboard visual check stops at required owner 2FA; website publication needed.
