@@ -23,4 +23,4 @@
 - Gate screenshots use a shared message renderer and private application/user-scoped storage, with references inside encrypted gate messages; this preserves existing gate reads and realtime payloads without exposing public image links.
 
 - Admin order lists (Orders, payment tabs, Profit & costs) sit behind OrdersUnlockGate: the orders view returns other customers only while the shop-orders unlock is open, so ask instead of silently showing own orders.
-- Direct Install wizard steps 2–3 get the installer onto the TV with BM TV Enabler (customer picks Android phone or Windows), not Downloader; the "open on my TV" confirmation is customer-stated, later steps still need TV reports.
+- Direct Install wizard steps 2–3 get the installer onto the TV with BM TV Enabler (customer picks Android phone or Windows), not Downloader; the installer step ticks only when the TV signs in (PIN shown in that step); no customer-claimed confirmation.

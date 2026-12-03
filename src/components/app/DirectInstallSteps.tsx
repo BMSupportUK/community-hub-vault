@@ -20,8 +20,9 @@ const STEP_TITLES = ["Already installed?", "Phone or Windows", "Send with BM TV 
 type Progress = Awaited<ReturnType<typeof getDirectInstallProgress>>;
 
 /** Steps the TV (or our download link) has confirmed. Index matches STEP_TITLES. */
-function reported(p: Progress, link: boolean, sent = false): boolean[] {
-  return [false, link, sent || !!p?.downloaded_at, !!p?.signed_in_at, !!p?.permission_at, !!p?.code_at];
+/** The installer counts as arrived only when the TV says so: a Downloader download or BM Direct Install signing in. */
+function reported(p: Progress, link: boolean): boolean[] {
+  return [false, link, !!p?.downloaded_at || !!p?.signed_in_at, !!p?.signed_in_at, !!p?.permission_at, !!p?.code_at];
 }
 
 /** BM Direct Install tab: a step-by-step wizard. Steps tick automatically as the TV app reports them. */
@@ -37,7 +38,6 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   const [tv, setTv] = useState<"amazon" | "android" | null>(null);
   const [showVideo, setShowVideo] = useState(false);
   const [sender, setSender] = useState<"phone" | "windows" | null>(null);
-  const [sent, setSent] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
   useEffect(() => { QRCode.toDataURL(TV_ENABLER_URL, { width: 320, margin: 1 }).then(setQr).catch(() => setQr(null)); }, []);
 
@@ -50,7 +50,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     return () => { live = false; clearInterval(t); };
   }, [progressFn, sessionId]);
 
-  const fromTv = reported(progress, !!sender, sent);
+  const fromTv = reported(progress, !!sender);
   const done = [...fromTv];
   if (answered) done[0] = true;
   const completed = !!progress?.completed_at;
@@ -68,7 +68,6 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     setAnswered(null);
     setTv(null);
     setSender(null);
-    setSent(false);
     setStep(0);
   };
   useEffect(() => {
@@ -87,7 +86,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
       setSessionId(run.sessionId);
       setProgress(null);
       lastReports.current = "";
-      setSender(s); setSent(false);
+      setSender(s);
       setStep(2);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't start Direct Install."); }
     finally { setBusy(false); }
@@ -144,6 +143,9 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
       <h3 className="text-lg font-semibold text-foreground">All done — your apps are installed</h3>
       <p className="text-sm text-muted-foreground">BM Direct Install has finished on your TV. Press Close on the TV screen.</p>
       <Button variant="outline" size="sm" disabled={busy} onClick={reset}>Start again</Button>
+    </section> : showVideo && (step === 1 || step === 2) ? <section className="space-y-2">
+      <h3 className="text-lg font-semibold text-foreground">Step {step + 1} · {STEP_TITLES[step]} — video</h3>
+      <p className="rounded-lg border border-border bg-surface-2 p-6 text-center text-sm text-muted-foreground">The video for sending the installer with BM TV Enabler isn't ready yet. Follow the written steps for now.</p>
     </section> : showVideo ? <section className="space-y-2">
       <h3 className="text-lg font-semibold text-foreground">Step {step + 1} · {STEP_TITLES[step]} — video</h3>
       <DirectInstallVideo step={step} device={tv} />
@@ -203,11 +205,14 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
           <p className="font-semibold text-foreground">3. Press "Send installer to TV"</p>
           <p className="mt-2 text-sm text-muted-foreground">Pick your TV (or type its address). When the TV asks, tick <strong className="text-foreground">Always allow</strong> and press <strong className="text-foreground">Allow</strong>. BM Direct Install goes onto the TV and opens by itself.</p>
         </li>
+        <li className="rounded-md border border-border bg-background/60 p-4">
+          <p className="font-semibold text-foreground">4. Sign in on the TV</p>
+          <p className="mt-2 text-sm text-muted-foreground">When BM Direct Install opens on your TV, press <strong className="text-foreground">Generate PIN</strong>, then <strong className="text-foreground">Reveal</strong> and type it into the TV. This page moves on by itself once the TV signs in.</p>
+          <div className="mt-2"><DirectPin /></div>
+        </li>
       </ol>}
-      <div className="flex flex-wrap gap-2">
-        <Button variant="ghost" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back</Button>
-        <Button size="sm" disabled={!tv || busy} onClick={() => { setSent(true); setStep(3); }}><Check className="size-4" />BM Direct Install is open on my TV</Button>
-      </div>
+      {tv && !done[2] && <Waiting text="Waiting for BM Direct Install to open and sign in on your TV…" />}
+      <Button variant="ghost" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back</Button>
     </section>}
 
     {step === 3 && <section className="space-y-3">
