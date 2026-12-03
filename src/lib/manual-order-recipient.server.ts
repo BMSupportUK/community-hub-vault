@@ -8,11 +8,6 @@ export async function resolveManualOrderRecipient(
   customerId: string | null,
 ): Promise<string | null> {
   if (order.email?.trim()) return order.email.trim();
-  if (order.user_id) {
-    const { data, error } = await client.auth.admin.getUserById(order.user_id);
-    if (error) throw error;
-    if (data.user?.email?.trim()) return data.user.email.trim();
-  }
   const target = customerId ?? order.id;
   const { data: customer, error } = await client.from('manual_name_customers')
     .select('email').eq('id', target).maybeSingle();
@@ -24,6 +19,12 @@ export async function resolveManualOrderRecipient(
       .select('email').eq('id', target).maybeSingle();
     if (originalError) throw originalError;
     if (original?.email?.trim()) return original.email.trim();
+  }
+  // Manual orders carry the creating admin's user_id, so the account email is only a last resort.
+  if (order.user_id) {
+    const { data, error } = await client.auth.admin.getUserById(order.user_id);
+    if (error) throw error;
+    if (data.user?.email?.trim()) return data.user.email.trim();
   }
   return null;
 }

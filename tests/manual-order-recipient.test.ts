@@ -41,4 +41,7 @@ test('read failures are not misreported as missing customer emails', async () =>
 test('returns no email only when every applicable saved source is empty', async () => {
   const { client } = clientFor({});
   expect(await resolveManualOrderRecipient(client, { id: 'order', email: null, user_id: null }, null)).toBeNull();
+});test('saved manual customer email beats the creating admin account email', async () => {
+  const { client } = clientFor({ manual_name_customers: { bjc: 'barryjohncasey@gmail.com' } });
+  expect(await resolveManualOrderRecipient(client, { id: 'MANUAL-603075', email: null, user_id: 'admin' }, 'bjc')).toBe('barryjohncasey@gmail.com');
 });
