@@ -194,16 +194,24 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
       <h3 className="text-lg font-semibold text-foreground">Step 3 · Send the installer with BM Support Installer</h3>
       <TvPicker required />
       {tv && <>
-        <ol className="flex flex-wrap gap-2" aria-label="Sending steps">
-          {PARTS.map((t, k) => <li key={t} className={`rounded-full border px-3 py-1 text-xs ${k < part ? "border-green-600 bg-green-600/15 text-foreground" : k === part ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}>{k < part ? "✓ " : `${k + 1}. `}{t}</li>)}
+        <ol className="grid grid-cols-4 gap-2" aria-label="Sending steps">
+          {PARTS.map((t, k) => <li key={t} className="flex min-w-0 flex-col items-center gap-2 text-center">
+            <div className="flex w-full items-center">
+              <span className={`h-0.5 flex-1 ${k === 0 ? "opacity-0" : k <= part ? "bg-primary" : "bg-border"}`} />
+              <span className={`flex size-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold ${k < part ? "border-primary bg-primary text-primary-foreground" : k === part ? "border-primary bg-background text-primary shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_20%,transparent)]" : "border-border bg-background text-muted-foreground"}`}>{k < part ? <Check className="size-4" /> : k + 1}</span>
+              <span className={`h-0.5 flex-1 ${k === PARTS.length - 1 ? "opacity-0" : k < part ? "bg-primary" : "bg-border"}`} />
+            </div>
+            <span className={`text-xs leading-tight ${k === part ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{t}</span>
+          </li>)}
         </ol>
-        <div className="rounded-md border border-border bg-background/60 p-4">
+        <div className="rounded-xl border border-border bg-card/90 p-5 shadow-lg backdrop-blur sm:p-6">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-primary">Part {part + 1} of {PARTS.length}</p>
           {part === 0 && <>
-          <p className="font-semibold text-foreground">1. Turn on debugging on the Device</p>
+          <p className="text-lg font-semibold text-foreground">Turn on debugging on the Device</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{DEBUG_STEPS[tv].map((t) => <li key={t}>{t}</li>)}</ul>
           </>}
           {part === 1 && <>
-          <p className="font-semibold text-foreground">2. Get BM Support Installer {sender === "windows" ? "for Windows" : sender === "mac" ? "for Mac" : "on your phone"}</p>
+          <p className="text-lg font-semibold text-foreground">Get BM Support Installer {sender === "windows" ? "for Windows" : sender === "mac" ? "for Mac" : "on your phone"}</p>
           {sender === "windows" ? <div className="mt-2 space-y-2 text-sm text-muted-foreground">
             <Button asChild size="sm"><a href={WINDOWS_ENABLER_URL}><Monitor className="size-4" />Download BM Support Installer for Windows</a></Button>
             <p>Open the download and install it, then open BM Support Installer.</p>
@@ -218,11 +226,11 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
           <div className="mt-2"><AccountEnablerPinSettings /></div>
           </>}
           {part === 2 && <>
-          <p className="font-semibold text-foreground">3. Press "Send installer to Device"</p>
+          <p className="text-lg font-semibold text-foreground">Press "Send installer to Device"</p>
           <p className="mt-2 text-sm text-muted-foreground">Pick your TV (or type its address). When the TV asks, tick <strong className="text-foreground">Always allow</strong> and press <strong className="text-foreground">Allow</strong>. BM Direct Install goes onto the TV and opens by itself.</p>
           </>}
           {part === 3 && <>
-          <p className="font-semibold text-foreground">4. Sign in on the Device (different PIN)</p>
+          <p className="text-lg font-semibold text-foreground">Sign in on the Device (different PIN)</p>
           <p className="mt-2 text-sm text-muted-foreground">When BM Direct Install opens on your TV, press <strong className="text-foreground">Generate PIN</strong>, then <strong className="text-foreground">Reveal</strong> and type this BM Direct Install PIN into the TV — not into BM Support Installer. This page moves on by itself once the TV signs in.</p>
           <div className="mt-2"><DirectPin /></div>
           </>}
