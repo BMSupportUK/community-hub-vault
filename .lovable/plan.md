@@ -1,31 +1,33 @@
-# "Send installer to my TV" button using the BM Player device link
+# One-button "Send installer" from phone or PC
 
-## The idea
-BM Player is already on the TV and already linked to the customer's account. It can already install its own updates. So the website can tell that linked TV to fetch and install our installer. No Downloader, no store app, no debugging settings.
+## How it works
+The TV needs no app first. The customer's phone or Windows PC sends our installer to the TV over home Wi-Fi, using BM TV Enabler.
 
 ```text
-Website "Send to TV" --> linked BM Player on TV --> downloads installer from bmsupport.uk --> Android asks "Install?" --> Done
+Phone / PC (BM TV Enabler)  --home Wi-Fi-->  TV  -->  installer opens on the TV
 ```
 
-## What the customer sees
-1. On the website, Link Device page: each linked TV gets a "Send installer" button.
-2. Within a few seconds, a pop-up appears in BM Player on the TV: "BM Support wants to install BM Direct Install. Install / Cancel".
-3. They press Install. The TV's own installer asks them to confirm once, then it installs and opens.
-4. The website shows "Sent" → "Installing" → "Installed" (or "Cancelled").
+## What the customer does
+1. **On the TV (one time):** turn on Developer options and debugging. The website shows picture steps for Fire TV and Google TV.
+2. **On the phone:** scan the QR on the website to get BM TV Enabler. Windows users download the PC version.
+3. **In Enabler:** enter their PIN, then pick their TV from the list.
+4. **Press "Send installer".** The TV asks "Allow debugging?" once, and they press Allow.
+5. The installer goes onto the TV and opens by itself, ready for their website code.
 
-## Rules
-- Only the account owner (or staff on their behalf) can send, and only to a TV linked to that account.
-- Only our own installer is offered, never any other file.
-- Nothing installs without the customer pressing Install on the TV.
-- Each send expires after 15 minutes if not accepted.
+## What changes
+- Enabler (phone and PC): a big "Send installer" button on the first screen after the PIN, so they skip the full setup wizard.
+- It shows progress ("Connecting to TV…", "Sending…", "Installed") and a clear message if the TV isn't found or Allow wasn't pressed.
+- If the installer is already on the TV, it updates it instead.
+- Website: a simple "Get the installer on your TV" page in Install Guides with the steps, the QR and a short video for each TV type.
+- Every send goes into the download log so staff can see it.
 
 ## Limits
-- The TV needs BM Player installed and linked first, so it doesn't help a brand new TV. Those still use the phone/PC route or Downloader.
-- The first time, Android may ask to allow "Install unknown apps" for BM Player. The pop-up shows how.
-- Needs a new BM Player release on the TV before the button works.
+- Phone or PC must be on the same Wi-Fi as the TV.
+- iPhone can't run Enabler, so those customers use a Windows PC.
+- Mac isn't covered (Mac Enabler is parked).
 
 ## Technical details
-- New table `player_install_requests` (device_id, profile_id, app key, status, expires_at) with grants and RLS: owners and staff create for verified owned devices; reads limited to owner/staff.
-- Player picks requests up on its existing check-in with `/api/public/player` (device-token authenticated) and reports status back; no client-supplied identity.
-- BM Player reuses its existing self-update PackageInstaller path to install the Direct Install APK from `/api/public/direct-install-apk` (logged via `logDownload`).
-- Button added in the shared PlayerDeviceLinkSection; Android player change ships as a new versioned APK.
+- `tv-enabler/` and `windows-tv-enabler/` change together: a new quick action reusing the existing ADB SYNC push and `pm install -r` path with the APK from `/api/public/direct-install-apk`, then `am start` its launcher activity.
+- Uses the existing PIN login and `logDownload`; no new tables.
+- New Install Guides section; existing `/di/$code` links unchanged.
+- New versioned Enabler releases for phone and Windows.
