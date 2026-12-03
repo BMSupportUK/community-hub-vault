@@ -16,6 +16,7 @@ export const Route = createFileRoute("/privacy-policy")({
           "How BM Support collects, uses and protects your personal information, including account details, payments, cookies and advertising.",
       },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://bmsupport.uk/privacy-policy" },
     ],
     links: [{ rel: "canonical", href: "https://bmsupport.uk/privacy-policy" }],
@@ -41,7 +42,7 @@ function PrivacyPolicyPage() {
             ← Back to BM Support
           </Link>
           <h1 className="mt-4 text-3xl font-bold text-red-50">Privacy Policy</h1>
-          <p className="mt-1 text-sm text-red-100/60">Last updated: 1 December 2026</p>
+          <p className="mt-1 text-sm text-red-100/60">Last updated: 3 December 2026</p>
         </div>
 
         <Section title="Who we are">
@@ -127,12 +128,13 @@ function PrivacyPolicyPage() {
             BM Support File Manager is a file manager app from BM Support for Android phones, Android TV and Fire TV. It
             shows the files in its own downloads folder, the device Download folder and plugged-in USB sticks, and can delete
             them. The Google Play version can also install app files when you press Install and confirm in Android's own
-            installer; the Amazon Appstore version does not include app installation. Neither version opens web pages
-            or downloads files from Internet links.
+            installer; the Amazon Appstore version does not include app installation. Neither version opens web pages.
+            Amazon version 2.3 also lets you enter a BM Support app-download link and press Download to save its file;
+            links to other websites and redirects are rejected. The Google version does not download from website links.
           </p>
           <ul className="list-disc pl-5 space-y-1">
-            <li>It has no account or sign-in, no adverts and no analytics or tracking, and we do not collect or receive anything about your files.</li>
-            <li>Optional two-way Wi-Fi transfer works only between My downloads and a PC or Mac on the same local home network. It requires the six-digit code shown on your device and runs only while its transfer screen is open; files are not sent to BM Support.</li>
+            <li>It has no account or sign-in, no adverts and no analytics. Local file contents are not sent to BM Support. Website downloads use the existing transfer link and record download progress and request details under our app-download records.</li>
+            <li>Optional two-way Wi-Fi transfer works only between the device and a PC or Mac on the same local home network. Google shares My downloads; Amazon shares Download/BM File Manager when writable, otherwise My downloads. It requires the six-digit code shown on your device and runs only while its transfer screen is open; files are not sent to BM Support.</li>
             <li>Your files stay on your device unless you deliberately transfer them to your computer, and remain there until you delete them.</li>
             <li>The app asks to read shared folders and USB sticks only when you open them, asks for permission to install apps only when you choose Install, and never installs anything without your confirmation.</li>
           </ul>

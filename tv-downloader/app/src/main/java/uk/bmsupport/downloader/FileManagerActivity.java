@@ -48,6 +48,8 @@ public abstract class FileManagerActivity extends Activity {
     protected void pickFile() {}
     protected Runnable installAction(File file) { return null; }
     protected String installDescription() { return ""; }
+    protected void addTransferButtons(List<Button> buttons) {}
+    protected String websiteDescription() { return "The app does not open web pages, download from Internet links, stream media or convert media."; }
 
     /** Folder shared by Wi-Fi transfer; the Amazon version uses a folder inside the device Download folder. */
     protected File transferFolder() { return appDownloads(); }
@@ -218,6 +220,7 @@ public abstract class FileManagerActivity extends Activity {
             Button pick = button("Choose a file", BTN); pick.setOnClickListener(v -> pickFile()); bs.add(pick);
         }
         Button wifi = button("Wi-Fi transfer", BLUE); wifi.setOnClickListener(v -> showWifiTransfer()); bs.add(wifi);
+        addTransferButtons(bs);
         Button about = button("About", BTN); about.setOnClickListener(v -> about()); bs.add(about);
         for (Button x : bs) {
             LinearLayout.LayoutParams lp = narrow ? new LinearLayout.LayoutParams(-2, dp(48)) : new LinearLayout.LayoutParams(-1, dp(56));
@@ -255,7 +258,7 @@ public abstract class FileManagerActivity extends Activity {
         else toast(supportsInstall() ? "Without that permission, use \"Choose a file\" instead." : "That folder needs storage permission on this device.");
     }
 
-    private void open(File dir) {
+    protected void open(File dir) {
         current = dir;
         String label = dir.equals(appDownloads()) ? "My downloads" : dir.equals(transferFolder()) ? transferLabel() + " — " + dir.getAbsolutePath() : dir.getAbsolutePath();
         where.setText(label);
@@ -356,7 +359,7 @@ public abstract class FileManagerActivity extends Activity {
                 .setMessage(NAME + " is a file manager from BM Support. It shows the files in its own downloads folder, the device Download folder and plugged-in USB sticks, and can delete them. "
                         + installDescription()
                         + "Wi-Fi transfer helps you share files between this device and a PC or Mac on the same local home network. Enter the six-digit code shown on this device to send files to " + transferLabel() + " or copy them to your computer. "
-                        + "It runs only while the Wi-Fi transfer screen is open. The app does not open web pages, download from Internet links, stream media or convert media.\n\n"
+                        + "It runs only while the Wi-Fi transfer screen is open. " + websiteDescription() + "\n\n"
                         + "It has no adverts, no sign-in and no tracking. Your files are not sent to BM Support.\n\n"
                         + "Privacy policy: bmsupport.uk/privacy-policy")
                 .setPositiveButton("OK", null).show();
