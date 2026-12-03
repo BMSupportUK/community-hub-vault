@@ -551,4 +551,56 @@ async function refreshConnection(host, token, adb, progress, post = globalThis.f
   } catch (error) { await send({ token, requestId: task.requestId }).catch(() => {}); throw error; }
 }
 
-module.exports = { ticketSupport, redeemHandoff, staffHelp, logSelfInstall, installScreenCommand, INSTALL_SCREEN, adbTimeout, setEnablerToken, refreshConnection, loginWithPin, splitAddress, pair, helperCodeFrom, readHelperCode, showTvCode, requestConfirmCode, report, downloadHelper, ensureHelperApk, extractControl, CONTROL, HELPER, SERVICE, privateAddress, accessibilityList, connect, readChecks, checkExisting, installHelper, installControl, installOurApps, listOurApps, pickApps, activate, openCodeApp, enable };
+const DIRECT_INSTALL = 'uk.bmsupport.directinstall';
+const DIRECT_INSTALL_APK_URL = 'https://bmsupport.uk/api/public/direct-install-apk';
+
+/** "installed"/"updated"/"current" for a pm install reply, or null when it failed. Matches Enabler.installOutcome. */
+function installOutcome(result, had) {
+  const r = String(result || '');
+  if (r.includes('Success')) return had ? 'updated' : 'installed';
+  if (had && r.includes('VERSION_DOWNGRADE')) return 'current';
+  return null;
+}
+
+function installFailure(result) {
+  const r = String(result || '');
+  if (r.includes('UPDATE_INCOMPATIBLE')) return 'An older copy of the installer on your TV was made differently. Uninstall BM Direct Install on the TV, then press Send installer again.';
+  if (r.includes('INSUFFICIENT_STORAGE')) return 'Your TV is out of space. Remove an app you don\'t use, then try again.';
+  return 'The TV didn\'t accept the installer. Restart the TV and try again.';
+}
+
+/** One-button "Send installer to TV": downloads BM Direct Install, installs or updates it over Wi-Fi debugging and opens it. */
+async function sendInstaller(host, adb, progress, delay, fetchImpl = globalThis.fetch, tempDir = require('node:os').tmpdir()) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  progress('Downloading the installer from bmsupport.uk…');
+  const res = await fetchImpl(DIRECT_INSTALL_APK_URL, downloadInit());
+  if (!res.ok) throw new Error('The installer isn\'t available on bmsupport.uk right now. Try again later.');
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length < 50000) throw new Error('The installer download was incomplete. Check the internet connection and try again.');
+  fs.mkdirSync(tempDir, { recursive: true });
+  const file = path.join(tempDir, 'bm-direct-install.apk');
+  fs.writeFileSync(file, buf);
+  try {
+    const serial = await connect(host, adb, progress, delay);
+    const shell = cmd => adb(['-s', serial, 'shell', cmd]);
+    try {
+      const had = String(await shell(`pm path ${DIRECT_INSTALL}`).catch(() => '')).includes('package:');
+      progress('Sending the installer to your TV…');
+      await adb(['-s', serial, 'push', file, '/data/local/tmp/bm-direct-install.apk']);
+      progress(had ? 'Updating the installer on your TV…' : 'Installing on your TV…');
+      let result = '';
+      try { result = await shell('pm install -r -d /data/local/tmp/bm-direct-install.apk'); }
+      catch { /* A lost reply does not prove installation failed. */ }
+      finally { await shell('rm -f /data/local/tmp/bm-direct-install.apk').catch(() => {}); }
+      let outcome = installOutcome(result, had);
+      if (!outcome && !had && String(await shell(`pm path ${DIRECT_INSTALL}`).catch(() => '')).includes('package:')) outcome = 'installed';
+      if (!outcome) throw new Error(installFailure(result));
+      progress('Opening the installer on your TV…');
+      await shell(`monkey -p ${DIRECT_INSTALL} 1`).catch(() => {});
+      return { outcome };
+    } finally { await adb(['disconnect', serial]).catch(() => {}); }
+  } finally { try { fs.unlinkSync(file); } catch {} }
+}
+
+module.exports = { sendInstaller, installOutcome, DIRECT_INSTALL, ticketSupport, redeemHandoff, staffHelp, logSelfInstall, installScreenCommand, INSTALL_SCREEN, adbTimeout, setEnablerToken, refreshConnection, loginWithPin, splitAddress, pair, helperCodeFrom, readHelperCode, showTvCode, requestConfirmCode, report, downloadHelper, ensureHelperApk, extractControl, CONTROL, HELPER, SERVICE, privateAddress, accessibilityList, connect, readChecks, checkExisting, installHelper, installControl, installOurApps, listOurApps, pickApps, activate, openCodeApp, enable };

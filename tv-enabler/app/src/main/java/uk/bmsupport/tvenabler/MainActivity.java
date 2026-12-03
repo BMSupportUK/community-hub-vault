@@ -122,7 +122,7 @@ public class MainActivity extends Activity {
     private boolean busy;
     private String apps;
     private volatile java.util.List<Enabler.AppResult> appsResults = new java.util.ArrayList<>();
-    private Button appsNew, appsHave, appsBack, appsCode;
+    private Button appsNew, appsHave, appsBack, appsCode, appsSend;
     /** Answers loaded from a bmsupport.uk code: chosen app paths (null = ask here) and the website's help ticket. */
     private java.util.Set<String> handoffApps; private String handoffTicket; private String handoffPurpose = "install";
     private LinearLayout appsList;
@@ -226,6 +226,8 @@ public class MainActivity extends Activity {
         appsBack = button("Back", SURFACE);
         appsCode = button("I have a website code", ACCENT);
         appsCode.setOnClickListener(v -> askWebsiteCode());
+        appsSend = button("Send installer to TV", ACCENT);
+        appsSend.setOnClickListener(v -> sendInstallerStart());
         appsNew.setOnClickListener(v -> {
             if (busy || refreshBusy) return;
             new android.app.AlertDialog.Builder(this)
@@ -237,7 +239,7 @@ public class MainActivity extends Activity {
         });
         appsHave.setOnClickListener(v -> pickApps("have"));
         appsBack.setOnClickListener(v -> { if (!busy) { apps = null; getSharedPreferences("tv", MODE_PRIVATE).edit().remove("apps").apply(); render(); } });
-        col.addView(appsCode, lp(dp(12))); col.addView(appsNew, lp(dp(8))); col.addView(appsHave, lp(dp(8))); col.addView(appsBack, lp(dp(8)));
+        col.addView(appsSend, lp(dp(12))); col.addView(appsCode, lp(dp(8))); col.addView(appsNew, lp(dp(8))); col.addView(appsHave, lp(dp(8))); col.addView(appsBack, lp(dp(8)));
         amazonBtn.setOnClickListener(v -> pickDevice("amazon"));
         androidBtn.setOnClickListener(v -> pickDevice("android"));
         address = new EditText(this);
@@ -444,7 +446,7 @@ public class MainActivity extends Activity {
         boolean supportDone = s == SetupWizard.Step.DONE && !install;
         reset.setVisibility(installDone ? View.GONE : View.VISIBLE);
         startAgain.setVisibility(askApps ? View.GONE : View.VISIBLE);
-        appsCode.setVisibility(askApps ? View.VISIBLE : View.GONE); appsNew.setVisibility(View.GONE); appsHave.setVisibility(View.GONE);
+        appsCode.setVisibility(askApps ? View.VISIBLE : View.GONE); appsSend.setVisibility(askApps ? View.VISIBLE : View.GONE); appsNew.setVisibility(View.GONE); appsHave.setVisibility(View.GONE);
         appsBack.setVisibility(View.GONE); // Return to home already covers going back to the options.
         boolean pick = (s == SetupWizard.Step.DEBUGGING && !askApps && device == null) || (!install && s == SetupWizard.Step.DONE && device == null && confirmCode.length() == 0);
         devicePick.setVisibility(pick ? View.VISIBLE : View.GONE);
@@ -895,10 +897,112 @@ public class MainActivity extends Activity {
         dialog.show();
     }
 
+    /** Send installer to TV: pick the TV (search or type), then one run with progress. No website code needed. */
+    private void sendInstallerStart() {
+        if (busy || refreshBusy) return;
+        WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+        int ip = wm == null ? 0 : wm.getConnectionInfo().getIpAddress();
+        if (ip == 0) { say("Connect this phone to your home Wi-Fi first.", WARN); return; }
+        String base = (ip & 0xff) + "." + ((ip >> 8) & 0xff) + "." + ((ip >> 16) & 0xff) + ".";
+        setBusy(true);
+        say("Looking for your TV on the Wi-Fi…", MUTED);
+        io.execute(() -> {
+            WifiManager.MulticastLock lock = wm.createMulticastLock("bm-send-installer");
+            lock.setReferenceCounted(false);
+            List<DiscoveredDevice> found = new java.util.ArrayList<>();
+            try { lock.acquire(); found = DeviceDiscovery.scanAll(base); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            catch (Exception ignored) {}
+            finally { if (lock.isHeld()) lock.release(); }
+            final List<DiscoveredDevice> list = found;
+            ui.post(() -> {
+                setBusy(false); say("", MUTED);
+                if (isFinishing() || isDestroyed()) return;
+                chooseInstallerTv(list);
+            });
+        });
+    }
+
+    private void chooseInstallerTv(List<DiscoveredDevice> devices) {
+        CharSequence[] labels = new CharSequence[devices.size() + 1];
+        for (int i = 0; i < devices.size(); i++) {
+            DiscoveredDevice dv = devices.get(i);
+            labels[i] = dv.name + "\n" + dv.address + "\n" + (dv.debuggingReachable ? "✓ Ready" : "⚠ Debugging off — switch it on first");
+        }
+        labels[devices.size()] = "Type my TV's address instead";
+        new AlertDialog.Builder(this)
+                .setTitle(devices.isEmpty() ? "No TV found — same Wi-Fi?" : "Choose your TV")
+                .setItems(labels, (d, i) -> {
+                    if (i == devices.size()) { typeInstallerTv(); return; }
+                    DiscoveredDevice dv = devices.get(i);
+                    if (!dv.debuggingReachable) {
+                        new AlertDialog.Builder(this).setTitle("Switch on debugging first")
+                                .setMessage("Fire TV: Settings › My Fire TV › Developer options › ADB debugging.\n\nAndroid / Google TV: Settings › System › Developer options › Network debugging (or Wireless debugging).\n\nThen press Search again.")
+                                .setNegativeButton("Cancel", null).setPositiveButton("Search again", (x, y) -> sendInstallerStart()).show();
+                        return;
+                    }
+                    runSendInstaller(dv.name, dv.address);
+                })
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Search again", (d, w) -> sendInstallerStart())
+                .show();
+    }
+
+    private void typeInstallerTv() {
+        final EditText in = new EditText(this);
+        in.setHint("e.g. 192.168.1.23");
+        in.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789."));
+        in.setText(getSharedPreferences("tv", MODE_PRIVATE).getString("host", ""));
+        new AlertDialog.Builder(this).setTitle("Your TV's address")
+                .setMessage("Find it on the TV: Settings › My Fire TV › About › Network (Android TV: Settings › Network › your Wi-Fi).")
+                .setView(in).setNegativeButton("Cancel", null)
+                .setPositiveButton("Send", (d, w) -> {
+                    String host = in.getText().toString().trim();
+                    if (!SetupWizard.validHost(host)) { say("That address doesn't look right. It looks like 192.168.1.23.", WARN); return; }
+                    runSendInstaller("Your TV", host);
+                }).show();
+    }
+
+    private void runSendInstaller(String name, String host) {
+        getSharedPreferences("tv", MODE_PRIVATE).edit().putString("host", host).apply();
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(24), dp(16), dp(24), dp(8));
+        TextView line = text("Starting…", 16, FG, false);
+        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100); bar.setProgressTintList(ColorStateList.valueOf(ACCENT));
+        box.addView(line); box.addView(bar, lp(dp(12)));
+        TextView hint = text("Keep this app open and the TV switched on.", 13, MUTED, false);
+        box.addView(hint, lp(dp(10)));
+        AlertDialog dlg = new AlertDialog.Builder(this).setTitle(name).setView(box).setCancelable(false).create();
+        dlg.show();
+        setBusy(true);
+        io.execute(() -> {
+            String outcome = null, err = null;
+            try {
+                outcome = Enabler.sendInstaller(this, host, (pct, t) -> ui.post(() -> { line.setText(t); bar.setProgress(pct); }));
+            } catch (Exception e) { String f = Enabler.friendly(e); err = f.startsWith("Couldn't switch remote control on") ? "Couldn't send the installer. Check the TV is on and on the same Wi-Fi, then try again." : f; }
+            final String fo = outcome, fe = err;
+            ui.post(() -> {
+                setBusy(false);
+                if (isFinishing() || isDestroyed()) return;
+                dlg.dismiss();
+                if (fe != null) {
+                    new AlertDialog.Builder(this).setTitle("Couldn't send the installer").setMessage(fe)
+                            .setNegativeButton("Close", null).setPositiveButton("Try again", (d, w) -> runSendInstaller(name, host)).show();
+                    return;
+                }
+                String msg = "current".equals(fo) ? "Your TV already has the latest installer. It's open on your TV now."
+                        : "The installer is open on your TV. Enter your website code on the TV to carry on.";
+                new AlertDialog.Builder(this).setTitle("✓ All done").setMessage(msg).setPositiveButton("Return to home", null).show();
+            });
+        });
+    }
+
     private void setBusy(boolean b) {
         if (b && !busy) WorkService.start(this); else if (!b && busy) WorkService.stop(this);
         busy = b;
-        for (Button button : new Button[]{turnOn, find, amazonBtn, androidBtn, next, reset, startAgain, showAgain, appsNew, appsHave, appsBack, appsCode, helpYes, helpNo}) {
+        for (Button button : new Button[]{turnOn, find, amazonBtn, androidBtn, next, reset, startAgain, showAgain, appsNew, appsHave, appsBack, appsCode, appsSend, helpYes, helpNo}) {
             button.setEnabled(!b); button.setAlpha(b ? .5f : 1f);
         }
         address.setEnabled(!b); tvCodeInput.setEnabled(!b);

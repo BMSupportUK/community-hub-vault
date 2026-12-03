@@ -59,6 +59,7 @@ else {
     ipcMain.handle('bm:install-helper', task(address => installHelper(address, adb, say, undefined, undefined, tempDir())));
     ipcMain.handle('bm:install-control', task(address => installControl(address, adb, say, undefined, undefined, tempDir())));
     ipcMain.handle('bm:list-apps', task(address => listOurApps(address, adb, say)));
+    ipcMain.handle('bm:send-installer', task(address => require('../core.cjs').sendInstaller(address, adb, say, undefined, undefined, tempDir())));
     ipcMain.handle('bm:install-apps', task((address, only) => installOurApps(address, adb, say, undefined, undefined, tempDir(), Array.isArray(only) ? only.filter(p => typeof p === 'string') : null)));
     ipcMain.handle('bm:activate', task(address => activate(address, adb, say)));
     ipcMain.handle('bm:open-code-app', task(address => openCodeApp(address, adb, say)));

@@ -5,7 +5,7 @@ import { moveTab, resolveInstallTabOrder } from "./install-guide-tab-order";
 test("saved order is used and missing pills are appended", () => {
   const o = resolveInstallTabOrder(["guides", "bogus", "welcome"]);
   expect(o.slice(0, 3)).toEqual(["guides", "welcome", "setup"]);
-  expect(o.length).toBe(7);
+  expect(o.length).toBe(8);
 });
 
 test("phone and Windows setup remains hidden even in a saved order", () => {
@@ -38,4 +38,10 @@ test("custom pill name replaces default; blank falls back", () => {
   expect(installTabLabel("welcome", l)).toBe("Start here");
   expect(installTabLabel("guides", l)).toBe("Guides");
   expect("bogus" in l).toBe(false);
+});
+test("Get the installer on your TV follows Backup Apps in defaults and older saved orders", () => {
+  for (const saved of [null, ["guides", "welcome", "setup", "backup-apps"]]) {
+    const order = resolveInstallTabOrder(saved);
+    expect(order[order.indexOf("backup-apps") + 1]).toBe("send-installer");
+  }
 });

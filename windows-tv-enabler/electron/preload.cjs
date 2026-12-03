@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('bmTv', {
   installHelper: address => ipcRenderer.invoke('bm:install-helper', address),
   installControl: address => ipcRenderer.invoke('bm:install-control', address),
   listApps: address => ipcRenderer.invoke('bm:list-apps', address),
+  sendInstaller: address => ipcRenderer.invoke('bm:send-installer', address),
   installApps: (address, only) => ipcRenderer.invoke('bm:install-apps', address, only),
   activate: address => ipcRenderer.invoke('bm:activate', address),
   openCodeApp: address => ipcRenderer.invoke('bm:open-code-app', address),

@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { AccessRequestPanel } from "@/components/app/AccessRequestPanel";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { SendInstallerPanel } from "@/components/app/SendInstallerPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -718,6 +719,12 @@ function InstallGuidesPage() {
           <TabsContent value="backup-apps" className="mt-0 min-w-0">
             <PhotoPanel className="min-h-[60vh] lg:min-h-[70vh]">
               <AppTransferPanel appGroup="backup" />
+            </PhotoPanel>
+          </TabsContent>
+
+          <TabsContent value="send-installer" className="mt-0 min-w-0">
+            <PhotoPanel className="min-h-[60vh] lg:min-h-[70vh]">
+              <SendInstallerPanel />
             </PhotoPanel>
           </TabsContent>
 

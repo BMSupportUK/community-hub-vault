@@ -98,7 +98,7 @@ function say(text, isError) {
 function setBusy(value) {
   if (value !== busy) window.bmTv.keepAwake(value).catch(() => {});
   busy = value;
-  for (const b of [action, next, reset, startAgain, scan, pickAmazon, pickAndroid, showAgain, pairButton, appsNew, appsHave, appsBack, el('apps-code')]) b.disabled = value;
+  for (const b of [action, next, reset, startAgain, scan, pickAmazon, pickAndroid, showAgain, pairButton, appsNew, appsHave, appsBack, el('apps-code'), el('apps-send')]) b.disabled = value;
   address.disabled = value; tvCodeInput.disabled = value; linkCode.disabled = value; pairCode.disabled = value; pairPort.disabled = value;
   devices.querySelectorAll('button').forEach(b => { b.disabled = value; });
 }
@@ -488,6 +488,23 @@ el('help-ask-yes').addEventListener('click', async () => {
   setBusy(false); say('');
   if (open) { choosePlan(1); return; }
   if (window.confirm('Our office is closed\n\nStaff help is only available during office hours. Press OK to install the apps yourself now, or Cancel to come back when we\'re open.')) choosePlan(2);
+});
+// Send installer to TV: no website code needed — type the TV address, then one run with progress.
+el('apps-send').addEventListener('click', () => { if (!busy) { el('send-ask-input').value = el('address').value || ''; el('send-ask-status').textContent = ''; el('send-ask').showModal(); } });
+el('send-ask-cancel').addEventListener('click', () => { if (!busy) el('send-ask').close(); });
+el('send-ask-ok').addEventListener('click', async () => {
+  const host = el('send-ask-input').value.trim();
+  if (!/^\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?$/.test(host)) { el('send-ask-status').textContent = "That address doesn't look right. It looks like 192.168.1.25."; return; }
+  el('address').value = host;
+  setBusy(true); el('send-ask-ok').disabled = true; el('send-ask-cancel').disabled = true;
+  const off = window.bmTv.progress(text => { el('send-ask-status').textContent = text; });
+  try {
+    const r = await window.bmTv.sendInstaller(host);
+    el('send-ask-status').textContent = r && r.outcome === 'current'
+      ? '✓ All done. Your TV already has the latest installer. It is open on your TV now.'
+      : '✓ All done. The installer is open on your TV. Enter your website code on the TV to carry on.';
+  } catch (error) { el('send-ask-status').textContent = cleanError(error); }
+  finally { off(); setBusy(false); el('send-ask-ok').disabled = false; el('send-ask-cancel').disabled = false; el('send-ask-cancel').textContent = 'Close'; }
 });
 el('apps-code').addEventListener('click', () => { if (!busy) { el('code-ask-input').value = ''; el('code-ask').showModal(); } });
 el('code-ask-cancel').addEventListener('click', () => el('code-ask').close());

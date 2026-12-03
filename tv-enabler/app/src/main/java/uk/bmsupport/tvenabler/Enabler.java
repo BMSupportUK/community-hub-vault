@@ -365,6 +365,67 @@ final class Enabler {
         return results;
     }
 
+    static final String DIRECT_INSTALL = "uk.bmsupport.directinstall";
+
+    /** One-button "Send installer to TV": connects (TV shows Allow once), downloads BM Direct Install from
+     *  bmsupport.uk, installs or updates it over Wi-Fi debugging and opens it. Progress index is a percentage. */
+    static String sendInstaller(Context ctx, String host, Progress p) throws Exception {
+        File out = new File(ctx.getCacheDir(), "bm-direct-install.apk");
+        try {
+            p.step(5, "Downloading the installer from bmsupport.uk…");
+            java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://bmsupport.uk/api/public/direct-install-apk").openConnection();
+            tagDownload(ctx, h);
+            h.setConnectTimeout(15000); h.setReadTimeout(120000);
+            long total;
+            try {
+                if (h.getResponseCode() != 200) throw new IllegalStateException("The installer isn't available on bmsupport.uk right now. Try again later.");
+                total = h.getContentLengthLong();
+                try (java.io.InputStream in = h.getInputStream(); FileOutputStream o = new FileOutputStream(out)) {
+                    byte[] buf = new byte[65536]; int r; long got = 0; int last = -1;
+                    while ((r = in.read(buf)) > 0) {
+                        o.write(buf, 0, r); got += r;
+                        int pct = total > 0 ? (int) (got * 100 / total) : -1;
+                        if (pct >= 0 && pct != last && pct % 5 == 0) { last = pct; p.step(5 + pct * 35 / 100, "Downloading the installer… " + pct + "%"); }
+                    }
+                }
+            } finally { h.disconnect(); }
+            if (out.length() < 50_000) throw new IllegalStateException("The installer download was incomplete. Check this phone's internet and try again.");
+            p.step(40, "Connecting to your TV… press ALLOW on the TV if it asks (tick Always allow).");
+            KeyPair kp = keys(ctx);
+            try (AdbClient adb = AdbClient.connect(host, 5555, kp, keyLine(kp))) {
+                boolean had = adb.shell("pm path " + DIRECT_INSTALL).contains("package:");
+                p.step(55, "Sending the installer to your TV…");
+                adb.push(out, "/data/local/tmp/bm-direct-install.apk");
+                p.step(80, had ? "Updating the installer on your TV…" : "Installing on your TV…");
+                String res;
+                try { res = adb.shell("pm install -r -d /data/local/tmp/bm-direct-install.apk"); }
+                finally { try { adb.shell("rm -f /data/local/tmp/bm-direct-install.apk"); } catch (Exception ignored) {} }
+                String outcome = installOutcome(res, had);
+                if (outcome == null) throw new IllegalStateException(installFailure(res));
+                p.step(95, "Opening the installer on your TV…");
+                try { adb.shell("monkey -p " + DIRECT_INSTALL + " 1"); } catch (Exception ignored) {}
+                p.step(100, "Installed");
+                return outcome;
+            }
+        } finally { out.delete(); }
+    }
+
+    /** "installed"/"updated"/"current" for a pm install reply, or null when it failed. */
+    static String installOutcome(String res, boolean had) {
+        if (res == null) return null;
+        if (res.contains("Success")) return had ? "updated" : "installed";
+        if (had && res.contains("VERSION_DOWNGRADE")) return "current";
+        return null;
+    }
+
+    static String installFailure(String res) {
+        if (res != null && res.contains("UPDATE_INCOMPATIBLE"))
+            return "An older copy of the installer on your TV was made differently. Uninstall BM Direct Install on the TV, then press Send installer again.";
+        if (res != null && res.contains("INSUFFICIENT_STORAGE"))
+            return "Your TV is out of space. Remove an app you don't use, then try again.";
+        return "The TV didn't accept the installer. Restart the TV and try again.";
+    }
+
     /** Installs the BM Install Screen TV app if missing. Never fatal: returns false when the screen can't be shown. */
     private static boolean ensureInstallScreen(Context ctx, AdbClient adb, java.util.Set<String> installed) {
         if (InstalledApps.contains(installed, InstallScreen.PACKAGE)) {

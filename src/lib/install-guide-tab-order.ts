@@ -4,6 +4,7 @@ export const INSTALL_TABS = [
   { key: "welcome", label: "Welcome" },
   { key: "setup", label: "Setup Device | Direct To Device" },
   { key: "backup-apps", label: "Backup Apps" },
+  { key: "send-installer", label: "Get the installer on your TV" },
   { key: "ios-setup", label: "Apps For | iOS" },
   { key: "player-windows", label: "BM Player | Windows" },
   { key: "player-mac", label: "BM Player | Mac" },
@@ -17,12 +18,16 @@ export function resolveInstallTabOrder(saved: unknown): InstallTabKey[] {
   const all = INSTALL_TABS.map((t) => t.key) as InstallTabKey[];
   const list = Array.isArray(saved) ? saved : [];
   const picked = list.filter((k, i): k is InstallTabKey => all.includes(k as InstallTabKey) && list.indexOf(k) === i);
-  const order = [...picked, ...all.filter((k) => !picked.includes(k))];
+  let order: InstallTabKey[] = [...picked, ...all.filter((k) => !picked.includes(k))];
   // Older saved orders insert the new section after device setup, not at the end.
   if (!picked.includes("backup-apps")) {
-    const withoutBackup: InstallTabKey[] = order.filter((k) => k !== "backup-apps");
-    withoutBackup.splice(withoutBackup.indexOf("setup") + 1, 0, "backup-apps");
-    return withoutBackup;
+    order = order.filter((k) => k !== "backup-apps");
+    order.splice(order.indexOf("setup") + 1, 0, "backup-apps");
+  }
+  // Older saved orders show "Get the installer on your TV" straight after Backup Apps.
+  if (!picked.includes("send-installer")) {
+    order = order.filter((k) => k !== "send-installer");
+    order.splice(order.indexOf("backup-apps") + 1, 0, "send-installer");
   }
   return order;
 }
