@@ -1280,7 +1280,12 @@ export function parseSportsListingBlock(raw: string | null | undefined): SportsL
   // channel colon title, then an ISO date + zoned clock after a pipe.
   raw = raw.replace(
     /^([ \t]*[A-Za-z][A-Za-z0-9 +&'.-]*?\d{1,3})[ \t]*:[ \t]*(.+?)[ \t]*\|[ \t]*(\d{4}-\d{2}-\d{2})[ \t]+(\d{1,2}:\d{2}[ \t]*(?:AM|PM)?)[ \t]*(GMT|UTC|UK|BST|ET|EST|EDT|CT|CST|CDT|MT|MST|MDT|PT|PST|PDT|CET|CEST)[ \t]*$/gim,
-    "$1 | $2 // $5 $3 $4",
+    (_all, ch: string, title: string, iso: string, clock: string, zone: string) => {
+      // Spell the ISO date out: "2026-12-04" was misread as "26-12" (26 December).
+      const [, m, d] = iso.split("-").map(Number);
+      const month = ["January","February","March","April","May","June","July","August","September","October","November","December"][m - 1];
+      return month ? `${ch} | ${title} // ${zone} ${d} ${month} ${clock}` : _all;
+    },
   );
   // Boxing "Ringwalk Approx 9:30pm UK" is a note, not a second event —
   // its clock must never split the fight from its channels.
