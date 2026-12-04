@@ -1,28 +1,20 @@
-# Install Guide: File Manager + File Commander route (Amazon devices)
+# Mark order #b54242bb (existing customer) as completed, backdated to November
 
-## What the customer gets
-A new choice in the Direct Install wizard, step 2 (how to get the app onto the Device), placed last: **"BM Support File Manager + File Commander"**. It switches on only once our File Manager is live on Amazon (owners turn it on in Owner Tools).
+## Goal
+Mark order #b54242bb · existing as a completed sale, dated the same November day the account was extended. Nothing else on that customer's account changes: no expiry date, renewal date, subscription line or credential date moves, and the order stays marked as still awaiting payment.
 
-Steps the customer follows, one at a time, each ticked off like the other routes:
-1. **Get BM Support File Manager** – "Open on Amazon" button (on a computer: "Sign in with the same Amazon account as your Fire TV, then choose your Fire TV under Deliver to").
-2. **Get File Commander** – same kind of button pointing to File Commander's Amazon page, with the same computer note. The customer presses Get on the Device themselves.
-3. **Send the app to the Device** – open BM Support File Manager on the Device, press BM Support download and type the personal link shown on the page (the same 24-hour `/di/$code` link). The file lands in Download/BM File Manager.
-4. **Allow File Commander to install apps** – a short guide to Fire TV Settings › My Fire TV › Developer options › Install unknown apps › File Commander › On.
-5. **Install with File Commander** – open File Commander › Download › BM File Manager › tap the file › Install.
-6. **Sign in on the Device** – the existing Direct Install PIN step, unchanged.
-
-## What stays the same
-- BM Support File Manager itself gets no link, button or mention of File Commander. Amazon's build still cannot install anything, so it matches what Amazon approved.
-- The existing Installer, Downloader and other routes stay as they are.
-- The Issued codes stages also follow this route.
+## Steps
+1. Look up the order by its reference and read its current status, its paid date (which should be empty), its items and the customer it belongs to.
+2. Find the November date the account was extended. That's the "Subscription extended" record for this order or customer, taken from the subscription history or credential expiry change. Show you the date before saving anything.
+3. Change only this order: set the status to completed and set the completed date (and who completed it) to that November date. Leave the paid date empty so it still shows as awaiting payment.
+4. Do it as a direct data change, not through the normal "Complete" button. That button also extends the subscription, updates the expiry and sends the completion message, and you don't want any of that.
+5. Check it worked: the order shows Completed under the November date in Orders and Profit, it still shows in the awaiting-payment list, and the customer's expiry, renewal and subscription dates match what they were before.
 
 ## Technical details
-- `DirectInstallSteps.tsx`: add a fourth or fifth sender option `filemanager`, last in the list, gated by an app setting `file_manager_route_enabled` (default off). Store listing URLs for both apps sit in app settings so they can be filled in once Amazon publishes ours.
-- Website buttons use `https://www.amazon.co.uk/dp/<ASIN>`. If the customer uses BM Support Installer, it can optionally open `amzn://apps/android?asin=<ASIN>` on the Device over ADB (the customer still presses Get).
-- `direct-install-navigation.ts`: add the step sequence and update navigation tests.
-- `admin-installer-progress.ts`: map the route's stages; extend the existing tests.
-- Rule added to `src/components/app/AGENTS.md`: the File Commander route lives on the website/Installer only, never inside the File Manager app.
+- One update to `orders` for that row: `status='completed'`, `completed_at=<extension timestamp>`, `completed_by=<original extender if recorded>`. `paid_at`/`paid_by` stay null.
+- Before the update, snapshot `customer_subscription_history`, `customer_account_renewal_dates` and the credential expiry, then compare them after.
+- Check for triggers on `orders` that react when the status changes to completed (subscription, credential expiry, referral credit, automated messages). If one would fire, run the update with that side effect disabled for this one change, or mark the order as already renewed so it doesn't extend again.
+- No code changes.
 
-## Things I can't confirm from here
-- File Commander must stay on the UK Amazon Appstore and keep its install feature; if it disappears the route needs another file manager.
-- Amazon's review of our app is separate; this route never ships inside it.
+## Open point
+From here I couldn't read the order itself because of database access limits. I'll confirm the exact November date in step 2 before saving.
