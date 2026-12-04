@@ -41,6 +41,10 @@ async function handleDownload({ params, request }: DownloadHandlerArgs) {
     .eq("token", token)
     .maybeSingle();
   if (!transfer || !isTransferLive(transfer.expires_at as string, nowIso)) {
+    // BM Support File Manager sends personal Direct Install links here (it upper-cases them).
+    const { serveDirectInstallCode } = await import("@/lib/direct-install-download.server");
+    const direct = await serveDirectInstallCode(request, token);
+    if (direct) return direct;
     await recordWrongCode(supabaseAdmin as never, "app", guessIp);
     return new Response("Not found", { status: 404 });
   }

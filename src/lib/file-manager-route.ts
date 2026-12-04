@@ -1,0 +1,28 @@
+/** Owner Tools setting for the BM Support File Manager + File Commander install route. */
+export const FILE_MANAGER_ROUTE_KEY = "file_manager_route";
+
+export type FileManagerRoute = { enabled: boolean; fileManagerUrl: string; fileCommanderUrl: string };
+
+export const EMPTY_FILE_MANAGER_ROUTE: FileManagerRoute = { enabled: false, fileManagerUrl: "", fileCommanderUrl: "" };
+
+/** Only https Amazon store pages are accepted as listing addresses. */
+export function isAmazonListingUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw.trim());
+    return u.protocol === "https:" && /(^|\.)amazon\.[a-z.]+$/i.test(u.hostname);
+  } catch { return false; }
+}
+
+export function parseFileManagerRoute(value: unknown): FileManagerRoute {
+  const v = (value ?? {}) as Partial<FileManagerRoute>;
+  return {
+    enabled: v.enabled === true,
+    fileManagerUrl: typeof v.fileManagerUrl === "string" ? v.fileManagerUrl : "",
+    fileCommanderUrl: typeof v.fileCommanderUrl === "string" ? v.fileCommanderUrl : "",
+  };
+}
+
+/** Customers see the route only when it's switched on and both Amazon listings are set. */
+export function fileManagerRouteReady(r: FileManagerRoute): boolean {
+  return r.enabled && isAmazonListingUrl(r.fileManagerUrl) && isAmazonListingUrl(r.fileCommanderUrl);
+}

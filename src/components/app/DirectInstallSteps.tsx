@@ -14,12 +14,18 @@ import { directStepAccess } from "./direct-install-navigation";
 import QRCode from "qrcode";
 import { AccountEnablerPinSettings } from "@/components/app/AccountEnablerPinSettings";
 import { Download, Monitor, Smartphone, Wifi } from "lucide-react";
+import { useFileManagerRoute } from "@/hooks/use-file-manager-route";
+import { fileManagerRouteReady } from "@/lib/file-manager-route";
+import { FolderOpen } from "lucide-react";
 import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
 import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/app/SendInstallerPanel";
 
 const STEP_TITLES = ["Already installed?", "Phone or computer", "Send with BM Support Installer", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
 const PARTS = ["Turn on debugging", "Get BM Support Installer", "Send installer to Device"];
 const PARTS_NEXT = ["Debugging is on — next", "I'm logged in — next", "It's on my Device — next"];
+const FC_PARTS = ["Get BM Support File Manager", "Get File Commander", "Send the app to the Device", "Allow File Commander", "Install with File Commander"];
+const FC_NEXT = ["It's on my Device — next", "It's on my Device — next", "It's downloaded — next", "It's switched on — next", "It's installed — next"];
+type Sender = "phone" | "windows" | "mac" | "downloader" | "filemanager";
 type Progress = Awaited<ReturnType<typeof getDirectInstallProgress>>;
 
 /** Steps the TV (or our download link) has confirmed. Index matches STEP_TITLES. */
@@ -41,10 +47,12 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   const [progress, setProgress] = useState<Progress>(null);
   const [tv, setTv] = useState<"amazon" | "android" | null>(null);
   const [showVideo, setShowVideo] = useState(false);
-  const [sender, setSender] = useState<"phone" | "windows" | "mac" | "downloader" | null>(null);
+  const [sender, setSender] = useState<Sender | null>(null);
   const [dlUrl, setDlUrl] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [part, setPart] = useState(0);
+  const fmRoute = useFileManagerRoute();
+  const showFm = fileManagerRouteReady(fmRoute);
   useEffect(() => { QRCode.toDataURL(TV_ENABLER_URL, { width: 320, margin: 1 }).then(setQr).catch(() => setQr(null)); }, []);
 
   useEffect(() => {
@@ -84,11 +92,12 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromTv.join()]);
 
-  const chooseSender = async (s: "phone" | "windows" | "mac" | "downloader") => {
+  const chooseSender = async (s: Sender) => {
     setBusy(true);
     try {
-      const run = s === "downloader" ? await linkFn() : await sessionFn();
-      setDlUrl(s === "downloader" && "url" in run && run.url ? run.url.replace(/^https:\/\//, "") : null);
+      const byLink = s === "downloader" || s === "filemanager";
+      const run = byLink ? await linkFn() : await sessionFn();
+      setDlUrl(byLink && "url" in run && run.url ? run.url.replace(/^https:\/\//, "") : null);
       currentSession.current = run.sessionId;
       setSessionId(run.sessionId);
       setProgress(null);
@@ -173,12 +182,13 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     {step === 1 && <section className="space-y-3">
       <h3 className="text-lg font-semibold text-foreground">Step 2 · What will you use to send the installer?</h3>
       <p className="text-sm text-muted-foreground">BM Support Installer sends the installer to your device over your home Wi-Fi. Pick the device you'll run it on.</p>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={`grid gap-3 sm:grid-cols-2 ${showFm ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
         {([
           { key: "phone", icon: Smartphone, title: "My Android phone", note: "Get BM Support Installer on your phone with a QR code." },
           { key: "windows", icon: Monitor, title: "My Windows computer", note: "Download BM Support Installer for Windows." },
           { key: "mac", icon: Monitor, title: "My Mac", note: "Download BM Support Installer for Mac." },
           { key: "downloader", icon: Download, title: "Downloader app on the Device", note: "No phone or computer — type a link into Downloader instead." },
+          ...(showFm ? [{ key: "filemanager", icon: FolderOpen, title: "File Commander on a Fire TV", note: "If Downloader won't work — use BM Support File Manager and File Commander from Amazon." }] as const : []),
         ] as const).map(({ key, icon: Icon, title, note }) => (
           <Button key={key} type="button" variant="outline" disabled={busy} onClick={() => chooseSender(key)}
             className={`h-auto flex-col items-start gap-2 whitespace-normal p-5 text-left ${sender === key ? "border-primary bg-primary/10" : ""}`}>
@@ -193,8 +203,9 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     </section>}
 
     {step === 2 && <section className="space-y-4">
-      <h3 className="text-lg font-semibold text-foreground">Step 3 · {sender === "downloader" ? "Get the installer with Downloader" : "Send the installer with BM Support Installer"}</h3>
-      {sender === "downloader" ? <>
+      <h3 className="text-lg font-semibold text-foreground">Step 3 · {sender === "downloader" ? "Get the installer with Downloader" : sender === "filemanager" ? "Get the installer with File Commander" : "Send the installer with BM Support Installer"}</h3>
+      {sender === "filemanager" ? <FileCommanderParts part={part} setPart={setPart} url={dlUrl} fmUrl={fmRoute.fileManagerUrl} fcUrl={fmRoute.fileCommanderUrl}
+        downloaded={done[2]} onBack={() => setStep(1)} onDone={() => setStep(3)} /> : sender === "downloader" ? <>
         <div className="rounded-xl border border-border bg-card/90 p-5 shadow-lg backdrop-blur sm:p-6">
           <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
             <li>On the Device, open the app store, search for <strong className="text-foreground">Downloader</strong> (orange icon, by AFTVnews) and install it.</li>
@@ -208,7 +219,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
         </div>
         <WizardNav onBack={() => setStep(1)} onNext={() => setStep(3)} nextLabel="It's on my Device — next" />
       </> : <TvPicker required />}
-      {sender !== "downloader" && tv && <>
+      {sender !== "downloader" && sender !== "filemanager" && tv && <>
         <ol className="grid grid-cols-4 gap-2" aria-label="Sending steps">
           {PARTS.map((t, k) => <li key={t} className="flex min-w-0 flex-col items-center gap-2 text-center">
             <div className="flex w-full items-center">
@@ -247,7 +258,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
         </div>
         <WizardNav onBack={() => (part === 0 ? setStep(1) : setPart(part - 1))} onNext={() => (part < 2 ? setPart(part + 1) : setStep(3))} nextLabel={PARTS_NEXT[part]} />
       </>}
-      {sender !== "downloader" && !tv && <Button variant="ghost" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back</Button>}
+      {sender !== "downloader" && sender !== "filemanager" && !tv && <Button variant="ghost" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back</Button>}
     </section>}
 
     {step === 3 && <section className="space-y-3">
@@ -318,6 +329,43 @@ function DirectCodePicker({ device }: { device: "amazon" | "android" }) {
       <p className="select-all font-mono text-4xl font-bold text-primary">{code.code.slice(0, 3)}-{code.code.slice(3)}</p>
       <Button variant="outline" size="sm" disabled={busy} onClick={make}><RefreshCw className="size-4" />Problem? Get a new code</Button>
     </div> : <Button onClick={make} disabled={busy || picked.size === 0}>{busy ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />}Get my website code</Button>}
+  </div>;
+}
+
+/** File Commander route: one part at a time; BM Support File Manager only saves the file, File Commander installs it. */
+function FileCommanderParts({ part, setPart, url, fmUrl, fcUrl, downloaded, onBack, onDone }: {
+  part: number; setPart: (n: number) => void; url: string | null; fmUrl: string; fcUrl: string; downloaded: boolean; onBack: () => void; onDone: () => void;
+}) {
+  const amazon = (href: string, name: string) => <div className="space-y-2 text-sm text-muted-foreground">
+    <Button asChild><a href={href} target="_blank" rel="noopener noreferrer">Open {name} on Amazon</a></Button>
+    <p>On the Fire TV, press <strong className="text-foreground">Get</strong>. On a phone or computer, sign in with the same Amazon account as your Fire TV, then choose your Fire TV under <strong className="text-foreground">Deliver to</strong>.</p>
+  </div>;
+  const body = [
+    amazon(fmUrl, "BM Support File Manager"),
+    amazon(fcUrl, "File Commander"),
+    <div key="send" className="space-y-2 text-sm text-muted-foreground">
+      <p>Open <strong className="text-foreground">BM Support File Manager</strong> on the Device, choose <strong className="text-foreground">BM Support download</strong> and type this link exactly:</p>
+      {url ? <p className="select-all break-all rounded-md bg-muted px-3 py-2 font-mono text-xl font-bold text-primary">{url}</p> : <p className="text-destructive">Couldn't make your link. Go back and choose File Commander again.</p>}
+      <p className="text-xs">This link is just for you and lasts 24 hours. The file saves to <strong className="text-foreground">Download › BM File Manager</strong>.</p>
+      {!downloaded && <p className="flex items-center gap-2 text-xs"><Loader2 className="size-3 animate-spin" />Waiting for the Device to download BM Direct Install…</p>}
+    </div>,
+    <p key="allow" className="text-sm text-muted-foreground">On the Fire TV go to <strong className="text-foreground">Settings › My Fire TV › Developer options › Install unknown apps › File Commander › On</strong>. If Developer options is missing: <strong className="text-foreground">Settings › My Fire TV › About</strong>, press OK on your device name 7 times, then go back.</p>,
+    <p key="install" className="text-sm text-muted-foreground">Open <strong className="text-foreground">File Commander</strong>, go to <strong className="text-foreground">Download › BM File Manager</strong>, choose the <strong className="text-foreground">BM Direct Install</strong> file, press <strong className="text-foreground">Install</strong>, then <strong className="text-foreground">Open</strong>.</p>,
+  ];
+  return <div className="space-y-4">
+    <ol className="grid grid-cols-5 gap-2" aria-label="File Commander steps">
+      {FC_PARTS.map((t, k) => <li key={t} className="flex min-w-0 flex-col items-center gap-2 text-center">
+        <span className={`flex size-9 items-center justify-center rounded-full border-2 text-sm font-bold ${k < part ? "border-primary bg-primary text-primary-foreground" : k === part ? "border-primary text-primary ring-4 ring-primary/20" : "border-border text-muted-foreground"}`}>{k < part ? <Check className="size-4" /> : k + 1}</span>
+        <span className={`text-xs ${k === part ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{t}</span>
+      </li>)}
+    </ol>
+    <div className="rounded-xl border border-border bg-card/90 p-5 shadow-lg backdrop-blur sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-wide text-primary">Part {part + 1} of {FC_PARTS.length}</p>
+      <p className="mb-3 text-lg font-semibold text-foreground">{FC_PARTS[part]}</p>
+      {body[part]}
+    </div>
+    <WizardNav onBack={() => (part === 0 ? onBack() : setPart(part - 1))} onNext={() => (part === FC_PARTS.length - 1 ? onDone() : setPart(part + 1))}
+      nextLabel={FC_NEXT[part]} nextDisabled={part === 2 && !downloaded} />
   </div>;
 }
 

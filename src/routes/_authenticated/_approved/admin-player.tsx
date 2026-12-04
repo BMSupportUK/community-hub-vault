@@ -1,6 +1,7 @@
 import { PlayerAdminGate } from "@/components/app/PlayerAdminGate";
 import { AdminEnablerCodes } from "@/components/app/AdminEnablerCodes";
 import { AlternativeInstallToggle } from "@/components/app/AlternativeInstallToggle";
+import { FileManagerRouteSettings } from "@/components/app/FileManagerRouteSettings";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -140,6 +141,7 @@ function AdminPlayerPageInner() {
       </header>
       <div className="w-full space-y-6 xl:max-w-3xl">
         <AlternativeInstallToggle />
+        <FileManagerRouteSettings />
         <AdminEnablerCodes />
       </div>
     </div>
