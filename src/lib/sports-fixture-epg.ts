@@ -13,6 +13,11 @@ function dailyNumber(channel: string): number | null {
   const hit = /^\s*(\d{1,4})\s*\|/.exec(channel);
   return hit ? Number(hit[1]) : null;
 }
+/** Numbered event feeds ("Boxing 01 | Walker v Rocha 17:00") are listed in guides by their label ("Boxing 01"). */
+function numberedFeedLabel(channel: string): string | null {
+  const label = channel.split('|')[0].trim().toLowerCase().replace(/\s+/g, ' ');
+  return /^[a-z][a-z .&+'-]*\s\d{1,3}$/.test(label) ? label : null;
+}
 function guideChannelNumber(label: string): number | null {
   const hit = /^\s*channel\s+(\d{1,4})\s*$/i.exec(label);
   return hit ? Number(hit[1]) : null;
@@ -30,11 +35,13 @@ export function sportsFixtureEpg(channel: string, events: FixtureEpgEvent[], now
   const key = channel.trim().toLowerCase();
   const number = centerIceNumber(channel);
   const daily = dailyNumber(channel);
+  const feedLabel = numberedFeedLabel(channel);
   const fixtures = events.map(e => {
     const exact = e.channels.some(c => c.trim().toLowerCase() === key);
     const sameFeed = number !== null && e.channels.some(c => centerIceNumber(c) === number);
     const sameDaily = daily !== null && e.channels.some(c => guideChannelNumber(c) === daily);
-    return exact || sameFeed || sameDaily ? { ...e, channels: [channel] } : e;
+    const sameLabel = feedLabel !== null && e.channels.some(c => numberedFeedLabel(c) === feedLabel);
+    return exact || sameFeed || sameDaily || sameLabel ? { ...e, channels: [channel] } : e;
   });
   if (!fixtures.some(e => e.channels.some(c => c.trim().toLowerCase() === key))) {
     // Event-only feeds with no game today still get a guide row instead of a blank one.

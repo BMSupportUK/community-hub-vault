@@ -58,3 +58,12 @@ test("Today's Live Events feed takes its event from the Sports Guide \"Channel N
   expect(real).toHaveLength(1);
   expect(real[0].start_timestamp).toBe(start / 1000);
 });
+
+test('numbered event feed with programme text gets its guide fixtures by label', () => {
+  const now = Date.parse('2026-12-05T16:00:00Z');
+  const events = [{title:'Walker v Rocha',start:Date.parse('2026-12-05T19:00:00Z'),end:Date.parse('2026-12-05T22:00:00Z'),channels:['Boxing 02']}];
+  const r = sportsFixtureEpg('Boxing 02 | Walker v Rocha 19:00', events, now);
+  expect(r.source).toBe('sports');
+  expect(r.epg_listings?.map(p => atob(p.title))).toContain('Walker v Rocha');
+  expect(sportsFixtureEpg('Boxing 03 | Other 23:00', events, now).source).toBe('none');
+});
