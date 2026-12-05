@@ -4,11 +4,11 @@
 Four new home-screen themes, added to BM Player › Settings › Theme on Android, Windows and Mac, in a new "Sport" group:
 
 1. **F1 Racing** – a night-race scene: a generic open-wheel race car speeding under floodlights, motion-blurred track lights, red and white accent colour.
-2. **UFC** – an octagon cage under bright spotlights, empty canvas, smoke haze and a crowd in shadow, red accent colour.
+2. **UFC** – digital illustration of two made-up fighters squaring off inside an octagon cage under bright spotlights, smoke haze and a crowd in shadow, red accent colour.
 3. **Cricket: England v Australia** – a packed Test match ground on a sunny day, batter at the crease, English and Australian flags in the crowd, green accent colour.
-4. **Professional Boxing Fight** – a championship ring under a single spotlight, gloves on the ropes, belt on the stool, gold accent colour.
+4. **Professional Boxing Fight** – digital illustration of two made-up boxers trading punches in a championship ring under a spotlight, gold accent colour.
 
-No real fighters, drivers, players, team logos, or the F1/UFC trademarks appear in the pictures. That keeps the themes safe to offer to everyone.
+All four are digital illustrations, and the UFC and boxing ones show fighters. No real fighters, drivers, players, team logos, or the F1/UFC trademarks appear in the pictures. That keeps the themes safe to offer to everyone.
 
 ## Approval first
 1. I make one picture for each theme and show you all four in chat.
