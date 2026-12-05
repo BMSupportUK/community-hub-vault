@@ -1,6 +1,6 @@
 # Celtic Park BM Player theme
 
-Add one more football theme: the outside of Celtic Park on a match-day evening, with fans in green and white scarves heading to the turnstiles.
+Add one more football theme: the real Celtic Park seen from outside the main entrance, with its red-brick front, arched windows, statues and the big stand roof behind, and fans in green and white heading in on a match-day evening.
 
 ## Approval first
 1. Show the design in chat
