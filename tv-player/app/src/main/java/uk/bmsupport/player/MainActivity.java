@@ -5578,7 +5578,13 @@ public class MainActivity extends Activity {
             @Override public void onHighlight(int r, GuideGridView.Prog p) {
                 if (r < 0 || r >= shownCh.size()) return;
                 Item ch = shownCh.get(r);
-                if (p == null) { progTitle.setText(EventChannel.shown(ch.name)); progTime.setText(grid.loaded(r) ? "No guide information for this time" : "Loading programmes…"); }
+                if (p == null) { progTitle.setText(EventChannel.shown(ch.name)); progTime.setText(grid.loaded(r) ? "No guide information for this time" : "Loading programmes…");
+                    if (boxLive) { // never keep the previous channel's description, Next line or category
+                        boxBar.setVisibility(View.GONE); boxDesc.setText(""); boxNext.setText("");
+                        boxStar.setText(isSaved("fav", ch) ? "★" : "☆");
+                        String cn = ""; for (String[] c : catRows) if (c[0].equals(ch.category)) { cn = c[1]; break; }
+                        boxCat.setText(cn);
+                    } }
                 else {
                     long now = System.currentTimeMillis() / 1000;
                     boolean on = p.st <= now;
