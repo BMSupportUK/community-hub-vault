@@ -1,19 +1,23 @@
-# "Blue" BM Player theme
+# Fix: "Still watching?" must appear over the programme, not after kicking you out
 
-The theme uses the scenery from the attached picture without the Bluey characters. The user skipped the choice, so I picked the "same scene, no characters" option.
+## What should happen (Android BM Player)
+1. After 3 hours with no button press, the "Still watching?" box appears on top of whatever is playing. The programme keeps playing behind it.
+2. Continue viewing: the box closes and you stay exactly where you were, same channel, same screen.
+3. Close app, or no answer within 1 minute: only then does the app close and go to the device home screen.
 
-## Design
-- A flat, bright cartoon style: a sky-blue sky with fluffy clouds, rolling green hills, the yellow house with the red roof and the blue house on the hill, round trees, a faint city in the distance and lilac mountains
-- No characters, animals, names or logos
-- The left side stays calm so the home tiles stay readable
+Right now the playing screen closes first and you are dropped back, and only then does the question appear.
 
 ## Steps
-1. Draw the picture and show it in chat for approval
-2. Once it's approved, add "Blue" to the Kids group, switched on, with a sky-blue highlight
-3. It can be turned off or deleted in the Themes section like the others
+1. Confirm the cause first. The likely cause: BM Player's backup playback screen closes itself whenever anything covers it, and some phones count the question box as covering it. The question is then shown on the screen underneath. I'll check this and the main playback screen on a phone-sized test.
+2. Make both playback screens (main and backup) stay open while the question box is showing. They must still close normally when you press Back, change channel or the app closes.
+3. Show the question box on the screen that is playing, never on the one underneath.
+4. Leave the 3-hour timer, the 1-minute answer time and the "Close app" button as they are.
+5. Add a test that holds the question over a playing screen and checks nothing closes until Continue viewing, Close app or the minute runs out.
+6. Build a new Android BM Player version, upload it and make it the current download so phones and boxes update.
 
 ## Technical details
-- Generate a 1920x1080 JPG with the media CLI and save it to /mnt/documents/bm-player-themes/blue.jpg for review
-- Once approved, copy it to public/player-themes/blue-v1.jpg and add a CREDITS.txt line
-- Insert a player_themes row: name "Blue", grp "Kids", image_path blue-v1.jpg, accent #38BDF8, enabled, sort after Puppy Garden
-- No app code changes, because the existing `themes` action serves it
+- `PlayerApplication.tick()` shows an AlertDialog on `foreground`; `BackupPlayerActivity.onPause()` calls `finish()` unless `isChangingConfigurations()`. Guard that with a flag set while the inactivity prompt is showing (e.g. `PlayerApplication.promptShowing()`), and ignore pause-to-finish for that case.
+- Make sure `foreground` is cleared in `onActivityPaused`/`onActivityDestroyed` so the dialog never attaches to a closed or background activity.
+- Check `PlayerActivity.onStart()` PIN check does not fire on returning from the dialog.
+- Tests in `tv-player/app/src/test/...` beside `CloseAppTest`; existing `InactivityPolicyTest`/`InactivityWatchdogTest` stay unchanged.
+- Bump versionCode/versionName, build with the permanent key, upload, update `app_builds`.
