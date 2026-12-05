@@ -500,6 +500,11 @@ public final class PlayerApplication extends Application implements Application.
         if (exiting) return;
         showAnnouncement(); showMajorIcon();
     }
+    /** True while the Still watching? question is pending: screens must stay where they are until it is answered. */
+    static boolean inactivityPromptPending() {
+        PlayerApplication app = instance;
+        return app != null && !app.exiting && (app.promptedAt >= 0 || app.prompt != null);
+    }
     @Override public void onActivityPaused(Activity a) { if (foreground == a) foreground = null; }
     /** Android may already have removed a finishing activity's dialog window. */
     private void dismissPrompt() {

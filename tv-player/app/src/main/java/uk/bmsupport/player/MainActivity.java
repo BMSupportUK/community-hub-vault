@@ -2055,7 +2055,7 @@ public class MainActivity extends Activity {
         ui.postDelayed(previewTask, 700);
     }
 
-    @Override protected void onPause() { super.onPause(); if (prefs == null) return; if (!DeviceLock.locked()) saveGuide(); stopPreview(); if ("multi".equals(screen)) { stopMulti(); if (!DeviceLock.locked()) showHome(); } }
+    @Override protected void onPause() { super.onPause(); if (prefs == null) return; if (!DeviceLock.locked()) saveGuide(); if (PlayerApplication.inactivityPromptPending() && !isFinishing()) return; stopPreview(); if ("multi".equals(screen)) { stopMulti(); if (!DeviceLock.locked()) showHome(); } }
 
     private String liveCatId = null;
     private final CategoryMemory categoryMemory = new CategoryMemory();

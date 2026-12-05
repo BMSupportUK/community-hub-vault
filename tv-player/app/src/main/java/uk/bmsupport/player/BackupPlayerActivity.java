@@ -771,7 +771,8 @@ public class BackupPlayerActivity extends Activity implements FilmPicture.Target
             new Handler(Looper.getMainLooper()).postDelayed(VlcPreview.backward::drop, VlcHandoff.MAX_AGE_MS);
             mp = null; vlc = null; vlcBoost = null;
         }
-        if (!isChangingConfigurations()) finish();
+        // The Still watching? question must sit over the picture, never close it first.
+        if (!isChangingConfigurations() && (isFinishing() || !PlayerApplication.inactivityPromptPending())) finish();
     }
 
     private void saveProgress() {
