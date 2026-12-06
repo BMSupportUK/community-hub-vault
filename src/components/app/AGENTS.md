@@ -22,7 +22,7 @@
 - Accounts with multiple saved logins expose the shared profile chooser and switch pill; selection uses the existing authenticated profile scope so each login retains separate details and returning to staff requires password verification.
 - Gate screenshots use a shared message renderer and private application/user-scoped storage, with references inside encrypted gate messages; this preserves existing gate reads and realtime payloads without exposing public image links.
 
-- Admin order lists (Orders, payment tabs, Profit & costs) sit behind OrdersUnlockGate: the orders view returns other customers only while the shop-orders unlock is open, so ask instead of silently showing own orders.
+- OrdersUnlockGate is a role-only compatibility wrapper; order reads retain database role/profile checks without a separate page PIN grant.
 - Direct Install wizard steps 2–3 get the installer onto the TV with BM Support Installer (customer picks Android phone or Windows), not Downloader; the installer step ticks only when the TV signs in (PIN shown in that step); no customer-claimed confirmation.
 - Install Guides' "Get the installer on your Device" panel sits inside the Setup (BM Player | Android or Amazon) tab, never its own pill; the user wants it part of BM Player setup.
 - Direct Install step 2 offers BM Support Installer senders first and the Downloader app (per-customer /di link via createDirectInstallLink) last; Downloader stays a fallback the user asked to keep last.

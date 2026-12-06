@@ -78,8 +78,6 @@ import { getAutomatedMessage } from "@/lib/automated-messages";
 import { isAdminUnlocked } from "@/lib/admin-unlock";
 import { isDiscountUnlocked, clearDiscountUnlock } from "@/lib/discount-unlock";
 import { DiscountCodesGate } from "@/components/app/DiscountCodesGate";
-import { ShopOrdersGate } from "@/components/app/ShopOrdersGate";
-import { isShopOrdersUnlocked, clearShopOrdersUnlock } from "@/lib/shop-orders-unlock";
 import { revokeSensitiveGate, sensitiveGateStatus } from "@/lib/security-gates.functions";
 import { useRouter } from "@tanstack/react-router";
 import { MonitorPlay } from "lucide-react";
@@ -286,25 +284,6 @@ function ShopPage() {
   const isAdminOnly = hasRole("admin");
   const adminUnlocked = isAdmin && isAdminUnlocked(user?.id);
   const [discountUnlocked, setDiscountUnlocked] = useState(false);
-  // Shop Orders (every customer's orders) needs a password + PIN confirmation, admin/management only.
-  const ownerOrdersView = view === "orders" && scope === "all" && isAdmin;
-  const [ordersUnlocked, setOrdersUnlocked] = useState(false);
-  useEffect(() => {
-    setOrdersUnlocked(false);
-    if (!ownerOrdersView || !user) return;
-    let active = true;
-    const check = () => sensitiveGateStatus({ data: { gate: "shop-orders" } }).then(r => { if (active) setOrdersUnlocked(r.open); }).catch(() => { if (active) setOrdersUnlocked(false); });
-    void check();
-    const timer = window.setInterval(check, 5000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [isAdmin, user?.id, view, scope]);
-  useEffect(() => {
-    if (!ownerOrdersView) {
-      clearShopOrdersUnlock(user?.id);
-      if (user && isAdmin) void revokeSensitiveGate({ data: { gate: "shop-orders" } }).catch(() => {});
-      setOrdersUnlocked(false);
-    }
-  }, [ownerOrdersView, user?.id]);
   useEffect(() => {
     setDiscountUnlocked(false);
     if (!isAdminOnly || !user || (view !== "admin" && view !== "discounts")) return;
@@ -429,9 +408,7 @@ function ShopPage() {
         <div className="flex min-h-0 min-w-0 flex-1 overflow-visible md:h-full md:max-h-full md:overflow-hidden">
           {view === "store" && <Storefront />}
           {view === "orders" &&
-            (ownerOrdersView && !ordersUnlocked ? (
-              <ShopOrdersGate onUnlocked={() => setOrdersUnlocked(true)} />
-            ) : (
+            (
               <OrdersView
                 selectedId={id}
                 isAdmin={isAdmin}
@@ -439,7 +416,7 @@ function ShopPage() {
                 adminUnlocked={adminUnlocked}
                 initialScope={scope === "all" && isAdmin ? "all" : "mine"}
               />
-            ))}
+            )}
           {view === "admin" &&
             isAdminOnly &&
             adminUnlocked &&

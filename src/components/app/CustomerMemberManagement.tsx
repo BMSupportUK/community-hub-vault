@@ -32,8 +32,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { locationAccuracyLabel } from "@/lib/location-accuracy";
 import { toast } from "sonner";
-import { isRolesUnlocked } from "@/lib/roles-unlock";
-import { RolesGate } from "@/components/app/RolesGate";
+import { canAccessCustomerAdministration } from "@/lib/customer-admin-access";
 import { MemberSecurityActions, AddUserButton } from "@/components/app/MemberSecurityActions";
 import { MemberScreenShareButton } from "@/components/app/MemberScreenShareButton";
 import { MemberCredentialsSection } from "@/components/app/MemberCredentialsSection";
@@ -97,11 +96,7 @@ type MemberSlots = {
 
 export function CustomerMemberManagement({ children }: { children: (slots: MemberSlots) => ReactNode }) {
   const { hasAny, user, roles } = useAuth();
-  const isAdmin = hasAny(["admin", "management"]);
-  const [rolesUnlocked, setRolesUnlocked] = useState(false);
-  useEffect(() => {
-    setRolesUnlocked(isRolesUnlocked(user?.id));
-  }, [user?.id]);
+  const isAdmin = canAccessCustomerAdministration(roles);
   const [tab, setTab] = useState<"members" | "roles">("members");
   const [rows, setRows] = useState<Row[]>([]);
   const [roleDefs, setRoleDefs] = useState<RoleDef[]>([]);
@@ -343,9 +338,6 @@ export function CustomerMemberManagement({ children }: { children: (slots: Membe
   };
 
   if (!isAdmin) return <Navigate to="/home" />;
-  if (!rolesUnlocked) {
-    return <RolesGate onUnlocked={() => { setRolesUnlocked(true); void loadAll(true); }} />;
-  }
 
   if (share) return <section className="min-w-0 w-full space-y-4">
     <h2 className="text-xl font-bold">Screen share with {share.name}</h2>

@@ -3004,6 +3004,13 @@
       "when": 1796332733484,
       "tag": "0428_installer_issue_encrypted_display",
       "breakpoints": true
+    },
+    {
+      "idx": 429,
+      "version": "7",
+      "when": 1796573571889,
+      "tag": "0429_orders_use_authenticated_admin_access",
+      "breakpoints": true
     }
   ]
 }

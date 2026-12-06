@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertMemberDetailsAccess } from "./member-details-access";
+import { canAccessCustomerAdministration } from "./customer-admin-access";
 
 export const deleteMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -145,16 +146,11 @@ export const listMemberEmails = createServerFn({ method: "POST" })
       .eq("user_id", userId);
     if (rolesError) throw new Error(rolesError.message);
     const callerRoles = (roles ?? []).map((r) => String(r.role));
-    if (!callerRoles.some((r) => r === "admin" || r === "management")) {
+    if (!canAccessCustomerAdministration(callerRoles)) {
       throw new Error("Forbidden: admin or management only");
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: gate } = await supabaseAdmin.from("admin_gate_unlocks").select("unlocked_until")
-      .eq("user_id", userId).eq("gate", "roles").maybeSingle();
-    if (!gate || new Date(gate.unlocked_until).getTime() <= Date.now()) {
-      throw new Error("Unlock Members & Role Management with your password and PIN first.");
-    }
     const emails: Record<string, string> = {};
     let page = 1;
     // paginate through auth users
