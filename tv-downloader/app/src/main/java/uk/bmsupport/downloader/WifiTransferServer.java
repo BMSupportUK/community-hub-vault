@@ -144,6 +144,9 @@ final class WifiTransferServer {
             } else if (path.equals("/upload") && method.equals("POST")) {
                 if (!authorised(headers) || !sameSecret(session, query.get("key"))) text(out, 403, "Unlock the transfer page first");
                 else upload(in, out, headers, query.get("name"));
+            } else if (path.equals("/check") && method.equals("GET")) {
+                if (!authorised(headers) || !sameSecret(session, query.get("key"))) text(out, 403, "This page has expired. Reload it, enter the code shown on the TV and try again.");
+                else check(out, query.get("name"), query.get("size"));
             } else if (path.equals("/download") && method.equals("GET")) {
                 if (!authorised(headers)) text(out, 403, "Unlock the transfer page first");
                 else download(out, query.get("name"));
@@ -174,6 +177,15 @@ final class WifiTransferServer {
                 + "; HttpOnly; SameSite=Strict; Path=/\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 0\r\n\r\n")
                 .getBytes(StandardCharsets.UTF_8));
         out.flush();
+    }
+
+    private void check(OutputStream out, String rawName, String rawSize) throws IOException {
+        if (FileNames.safeUploadName(rawName) == null) { text(out, 400, "That file name can't be used. Rename the file and try again."); return; }
+        long size;
+        try { size = Long.parseLong(rawSize == null ? "" : rawSize); } catch (NumberFormatException e) { text(out, 400, "The browser did not supply the file size"); return; }
+        if (size > MAX_UPLOAD) { text(out, 413, "That file is too large (8 GB maximum)"); return; }
+        if (size + 8L * 1024L * 1024L > folder.getUsableSpace()) { text(out, 507, "Not enough free space on this device. Free up some space and try again."); return; }
+        text(out, 200, "OK");
     }
 
     private void upload(InputStream in, OutputStream out, Map<String, String> headers, String rawName) throws IOException {
@@ -258,11 +270,12 @@ final class WifiTransferServer {
                 + "<button id='send' type='button' onclick='sendFile()'>Send to this device</button><progress id='progress' value='0' max='100'></progress><p id='status'></p></div>"
                 + "<h2>Files on this device</h2>" + rows;
         String script = "const key='" + key + "';const button=document.getElementById('send'),status=document.getElementById('status'),progress=document.getElementById('progress');"
-                + "function sendFile(){const file=document.getElementById('file').files[0];if(!file){status.textContent='Choose a file first.';return;}button.disabled=true;status.textContent='Sending…';"
-                + "const request=new XMLHttpRequest();request.open('POST','/upload?name='+encodeURIComponent(file.name)+'&key='+encodeURIComponent(key));request.setRequestHeader('Content-Type','application/octet-stream');"
+                + "function sendFile(){const file=document.getElementById('file').files[0];if(!file){status.textContent='Choose a file first.';return;}button.disabled=true;status.textContent='Checking with the device…';"
+                + "fetch('/check?name='+encodeURIComponent(file.name)+'&size='+file.size+'&key='+encodeURIComponent(key),{cache:'no-store'}).then(r=>r.text().then(t=>{if(!r.ok){status.textContent=t;button.disabled=false;return;}status.textContent='Sending…';upload(file);})).catch(()=>{status.textContent='The device is not responding. Keep the Wi-Fi transfer screen open on the TV, reload this page and try again.';button.disabled=false;});}"
+                + "function upload(file){const request=new XMLHttpRequest();request.open('POST','/upload?name='+encodeURIComponent(file.name)+'&key='+encodeURIComponent(key));request.setRequestHeader('Content-Type','application/octet-stream');"
                 + "request.upload.onprogress=e=>{if(e.lengthComputable){progress.value=e.loaded*100/e.total;status.textContent='Sending… '+Math.round(progress.value)+'%';}};"
                 + "request.onload=()=>{if(request.status===201){location.reload();}else{status.textContent=request.responseText;button.disabled=false;}};"
-                + "request.onerror=()=>{status.textContent='Transfer stopped. Keep the Wi-Fi transfer screen open and try again.';button.disabled=false;};request.send(file);}";
+                + "request.onerror=()=>{status.textContent='Transfer stopped. Keep the Wi-Fi transfer screen open on the TV, reload this page and try again.';button.disabled=false;};request.send(file);}";
         text(out, 200, shell("BM Support File Manager — Wi-Fi transfer", body, script), "text/html; charset=utf-8");
     }
 

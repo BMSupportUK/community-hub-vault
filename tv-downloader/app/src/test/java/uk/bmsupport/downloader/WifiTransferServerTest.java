@@ -46,6 +46,14 @@ public class WifiTransferServerTest {
         assertEquals(200, request("GET", "/", null, cookie).getResponseCode());
     }
 
+    @Test public void checkExplainsWhyASendIsRefused() throws Exception {
+        assertEquals(403, request("GET", "/check?name=a.bin&size=10&key=x", null, null).getResponseCode());
+        unlock();
+        assertEquals(200, request("GET", "/check?name=a.bin&size=10&key=" + session(), null, cookie).getResponseCode());
+        HttpURLConnection full = request("GET", "/check?name=a.bin&size=" + (folder.getUsableSpace() + 1) + "&key=" + session(), null, cookie);
+        assertTrue(full.getResponseCode() == 507 || full.getResponseCode() == 413);
+    }
+
     @Test public void computerCanUploadAndDownloadTheSameBytes() throws Exception {
         unlock();
         byte[] original = new byte[100000];
