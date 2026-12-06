@@ -11,8 +11,8 @@ android {
         applicationId "uk.bmsupport.downloader"
         minSdkVersion 22
         targetSdkVersion 36
-        versionCode 6
-        versionName "2.2"
+        versionCode 7
+        versionName "2.3"
     }
     signingConfigs {
         release {
@@ -26,7 +26,7 @@ android {
     }
     flavorDimensions "store"
     productFlavors {
-        amazon { dimension "store"; versionCode 7; versionName "2.3" }
+        amazon { dimension "store"; versionCode 8; versionName "2.4" }
         google { dimension "store" }
     }
     buildTypes {

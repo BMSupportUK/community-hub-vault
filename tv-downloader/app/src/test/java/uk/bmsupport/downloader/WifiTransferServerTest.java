@@ -46,6 +46,12 @@ public class WifiTransferServerTest {
         assertEquals(200, request("GET", "/", null, cookie).getResponseCode());
     }
 
+    @Test public void pageAllowsTheBrowserToSendBackToTheDevice() throws Exception {
+        unlock();
+        String policy = request("GET", "/", null, cookie).getHeaderField("Content-Security-Policy");
+        assertTrue(policy.contains("connect-src 'self'"));
+    }
+
     @Test public void checkExplainsWhyASendIsRefused() throws Exception {
         assertEquals(403, request("GET", "/check?name=a.bin&size=10&key=x", null, null).getResponseCode());
         unlock();
