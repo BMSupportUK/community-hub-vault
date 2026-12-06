@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Check, Copy, Download, ExternalLink, Hourglass, KeyRound, Link2, Loader2, Send, UserCheck } from "lucide-react";
+import { Ban, Check, Copy, Download, ExternalLink, Hourglass, KeyRound, Link2, Loader2, Send, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -10,7 +10,10 @@ import { OrderStatusBar } from "@/components/checkout/CheckoutTemplate";
 import { createCredentialForOrder, getOrderRenewalAccounts, type ApplyOrderResult, type CredentialCandidate } from "@/lib/order-fulfilment.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { providerSetupLine } from "@/lib/provider-panel.functions";
-import { canCompleteCheckoutSteps } from "@/lib/checkout-access";
+import { canCancelSecureOrder, canCompleteCheckoutSteps } from "@/lib/checkout-access";
+import { cancelOrderAndSquareInvoice } from "@/lib/square-invoices.functions";
+import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { downloadReceipt } from "@/lib/receipt";
 import { CREDENTIAL_TIME_STEP, credentialTimeInput } from "@/lib/credential-time";
 import { startSecureOrderProgressSync } from "@/lib/secure-order-progress-sync";
@@ -44,6 +47,11 @@ export function SecureLinkPanel({ orderId, withChat = true, loginOnly = false, c
   const [registrationBusy, setRegistrationBusy] = useState(false);
   const [orderPaid, setOrderPaid] = useState(false);
   const [orderCompleted, setOrderCompleted] = useState(false);
+  const [orderStatus, setOrderStatus] = useState<string | null>(null);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const cancelOrder = useServerFn(cancelOrderAndSquareInvoice);
+  const canCancel = canCancelSecureOrder(roles, { status: orderStatus, paidAt: orderPaid, completedAt: orderCompleted });
   const [panelSkip, setPanelSkip] = useState(false);
   const [orderDetails, setOrderDetails] = useState<StaffOrderDetailsData | null>(null);
   const [detailsError, setDetailsError] = useState(false);
@@ -133,6 +141,8 @@ export function SecureLinkPanel({ orderId, withChat = true, loginOnly = false, c
     setLink(undefined);
     setOrderPaid(false);
     setOrderCompleted(false);
+    setOrderStatus(null);
+    setCancelOpen(false);
     setOrderDetails(null);
     setDetailsError(false);
     const stop = startSecureOrderProgressSync({
@@ -148,10 +158,11 @@ export function SecureLinkPanel({ orderId, withChat = true, loginOnly = false, c
         setPanelSkip(!!skipResult.data);
         setDetailsError(!!detailsResult.error);
         if (!detailsResult.error) setOrderDetails(detailsResult.data as unknown as StaffOrderDetailsData | null);
-        const orderData = (orderResult.data as unknown as { paid_at: string | null; completed_at: string | null; manual_pay_method: string | null }[] | null)?.[0];
+        const orderData = (orderResult.data as unknown as { status: string; paid_at: string | null; completed_at: string | null; manual_pay_method: string | null }[] | null)?.[0];
         setLink((linkResult.data as never) ?? null);
         setOrderPaid(!!orderData?.paid_at);
         setOrderCompleted(!!orderData?.completed_at);
+        setOrderStatus(orderData?.status ?? null);
         setPayMethod(orderData?.manual_pay_method?.toLowerCase() ?? null);
         // Do not overwrite the date being edited in the account setup form.
         const paidAt = orderData?.paid_at ?? null;
@@ -398,19 +409,47 @@ export function SecureLinkPanel({ orderId, withChat = true, loginOnly = false, c
   );
   const fields = (
     <div className={`space-y-3 min-w-0 ${""}`}>
-      <OrderStatusBar
+      {!loginOnly && canCancel && <Button variant="destructive" size="sm" disabled={busy || cancelling || panelBusy} onClick={() => setCancelOpen(true)} className="gap-2"><Ban className="size-4" /> Cancel order</Button>}
+      <AlertDialog open={cancelOpen} onOpenChange={(open) => { if (!cancelling) setCancelOpen(open); }}>
+        <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel order {orderRef || orderDetails?.ref || `#${orderId.slice(0, 8)}`}?</AlertDialogTitle>
+            <AlertDialogDescription>This will cancel this unpaid order and attempt to cancel any outstanding invoice. This cannot be undone.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={cancelling}>Keep order</AlertDialogCancel>
+            <Button variant="destructive" disabled={cancelling || !canCancel} onClick={async () => {
+              if (!canCancel || cancelling) return;
+              setCancelling(true);
+              try {
+                const result = await cancelOrder({ data: { orderId } });
+                if (!result.orderCancelled) throw new Error("The order could not be cancelled");
+                setOrderStatus("cancelled");
+                setOrderDetails((current) => current ? { ...current, status: "cancelled" } : current);
+                setCancelOpen(false);
+                toast.success("Order cancelled");
+                if (result.invoiceError && !/No Square invoice/i.test(result.invoiceError)) toast.warning(`Order cancelled, but the invoice needs checking: ${result.invoiceError}`);
+                onDone?.();
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : "The order could not be cancelled");
+              } finally { setCancelling(false); }
+            }}>{cancelling ? <Loader2 className="size-4 animate-spin" /> : <Ban className="size-4" />} {cancelling ? "Cancelling…" : "Yes, cancel order"}</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {orderStatus === "cancelled" ? <p role="status" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive">Order cancelled</p> : <OrderStatusBar
         step={orderCompleted ? 3 : orderPaid ? 2 : 1}
         awaitingConfirmation={!!link.payment_sent_at && !orderPaid}
         accountSetup={!!link.account_setup_at}
         renewal={renewal}
-      />
-      {link.payment_sent_at && !orderPaid && (
+      />}
+      {orderStatus !== "cancelled" && link.payment_sent_at && !orderPaid && (
         <div className="flex items-center gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs"><Hourglass className="size-3.5 text-warning" /> Customer says payment was sent {new Date(link.payment_sent_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} — awaiting confirmation</div>
       )}
       {orderDetails && <StaffOrderDetails details={orderDetails} />}
       {detailsError && <p className="text-sm text-destructive">Could not load customer order details. Retrying automatically…</p>}
-      {!chatBubble && confirmations}
-      {canComplete && (!renewal || manualRenewal) && orderPaid && !link.account_setup_at && (
+      {!chatBubble && orderStatus !== "cancelled" && confirmations}
+      {orderStatus !== "cancelled" && canComplete && (!renewal || manualRenewal) && orderPaid && !link.account_setup_at && (
         <Dialog open={setupOpen} onOpenChange={setSetupOpen}>
           <DialogTrigger asChild>
             <button type="button" className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"><KeyRound className="size-4" /> {manualRenewal ? "Enter the renewal login details" : "Set up the new account"}</button>
@@ -505,7 +544,7 @@ export function SecureLinkPanel({ orderId, withChat = true, loginOnly = false, c
         {fields}
         <aside className="min-w-0 space-y-2 lg:border-l lg:border-border lg:pl-6">
           {sidebarTop}
-          {confirmations}
+          {orderStatus !== "cancelled" && confirmations}
           {linkFields}
         </aside>
       </div>

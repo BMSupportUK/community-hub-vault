@@ -22,6 +22,7 @@
 - Every customer checkout requires the entered order password, including signed-in shop owners; paid, non-cancelled orders can open published guides through the same credentials.
 - Customer password-request notifications use an owner-only RPC and contain no credentials; copy actions retrieve the password separately.
 - Checkout mutations check admin/management in handlers/RPCs; email-free staff reads use a narrow order-summary RPC.
+- Secure order cancellation uses the existing authenticated cancellation/invoice function with an admin-only confirmed action; paid/completed guards stay unchanged to prevent accidental financial reversals.
 - Pre-account manual logins are order-private; claim moves them to customer credentials, the admin list's source of truth.
 - Signed-out checkout app logins use only token-gated SECURITY DEFINER reads, never the staff credentials view.
 - Square checkout uses SDK-hosted card fields after order-token/password verification, durable unresolved-attempt keys and the shared payment lock; only provider-verified COMPLETED GBP payments matching order/amount/location mark paid, with webhook/poll/cron repair. Retire payable invoices before direct charging; Stripe invoice behaviour and BM Support post-payment PDFs remain unchanged.
