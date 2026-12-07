@@ -8,7 +8,7 @@
 ## 2. "Open" on a file in My downloads (Amazon)
 Our Amazon app cannot install files itself: Amazon approved it as install-free, and adding hidden or undeclared installing risks the developer account (BM Player included). So the button will do the allowed version:
 - Tapping a downloaded app file shows an "Open with…" choice, so the customer picks File Commander (or another installer app already on the device), which then installs it.
-- If no app on the device can open it, a clear message says to get File Commander from the Amazon Appstore.
+- If no app on the device can open it, a "Get File Commander" button opens File Commander's Amazon Appstore page so the customer can install it, then come back and tap Open again.
 - The Google version keeps its existing Install button unchanged.
 
 ## 3. Release
@@ -16,5 +16,5 @@ Our Amazon app cannot install files itself: Amazon approved it as install-free, 
 
 ## Technical details
 - Picture: replaces `main/res/drawable-nodpi/bm_background.jpg` (used by FileManagerActivity frame and splash), compressed for TV memory.
-- Open: Amazon flavor only, ACTION_VIEW with a content URI from a scoped provider for the Download/BM File Manager folder, `FLAG_GRANT_READ_URI_PERMISSION`, chooser intent; no REQUEST_INSTALL_PACKAGES, no PackageInstaller. Update tv-downloader/AGENTS.md rule ("no FileProvider" stays true for Google; Amazon gains a read-only share provider).
+- Open: Amazon flavor only, ACTION_VIEW with a content URI from a scoped provider for the Download/BM File Manager folder, `FLAG_GRANT_READ_URI_PERMISSION`, chooser intent; when no handler exists, the Get File Commander button opens the Appstore listing via `amzn://apps/android?p=com.mobisystems.fileman` with an https Amazon fallback; no REQUEST_INSTALL_PACKAGES, no PackageInstaller. Update tv-downloader/AGENTS.md rule ("no FileProvider" stays true for Google; Amazon gains a read-only share provider).
 - Test the chooser intent in the Amazon unit tests and confirm the merged Amazon manifest still has no install permission.
