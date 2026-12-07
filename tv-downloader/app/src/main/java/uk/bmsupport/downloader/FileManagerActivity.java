@@ -335,14 +335,24 @@ public abstract class FileManagerActivity extends Activity {
                     + "You can send files to " + label + " and download them back to the computer. "
                     + "Only this folder is shared. Sharing stops when you close this screen.";
             TextView details = text(message, 17, FG, false);
-            details.setTextIsSelectable(true);
+            // Not selectable: selectable text traps the remote's focus so Stop sharing can't be reached.
+            details.setFocusable(false);
             details.setPadding(dp(8), dp(8), dp(8), dp(8));
             ScrollView transferScroll = new ScrollView(this);
             transferScroll.addView(details);
             transferDialog = new AlertDialog.Builder(this).setTitle("Wi-Fi transfer — this device")
                     .setView(transferScroll).setPositiveButton("Stop sharing", null).create();
             transferDialog.setOnDismissListener(d -> stopWifiTransfer());
+            transferScroll.setFocusable(false);
             transferDialog.show();
+            // A screensaver or sleeping TV closes this screen and ends sharing, so keep it awake while open.
+            if (transferDialog.getWindow() != null) transferDialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            Button stop = transferDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (stop != null) {
+                final AlertDialog shown = transferDialog;
+                stop.setFocusable(true); stop.setFocusableInTouchMode(true); stop.requestFocus();
+                stop.setOnClickListener(v -> { stopWifiTransfer(); shown.dismiss(); toast("Sharing stopped."); });
+            }
         } catch (Exception e) {
             if (started != null) started.close();
             toast(e.getMessage() == null ? "Wi-Fi transfer could not start." : e.getMessage());
