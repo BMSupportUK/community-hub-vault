@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Restore the pre-6.93 Amazon/Android EPG preview layout; original MainActivity restored exactly, preserving 6.92 guide-information and inactivity fixes. Native header/navigation/stability checks pass; not rebuilt or released to devices, physical-device verification unavailable.
 - [x] Release prepared BM Player 6.93 (504) for Amazon and Android: uploaded signed APK before switching current build; bmsupport.uk updater returns 6.93 and live download matches the verified SHA-256 byte for byte. Physical-device checks remain unavailable.
 - [x] Prepare signed BM Player 6.93 (504) shared APK for Amazon and Android: all 481 native tests pass; permanent BM signer, package/version, ARM architectures and byte-identical asset readback verified. APK retained with release notes and private R8 mapping; live updater remains 6.92. Physical-device checking unavailable (no connected device).
 - [x] Move Amazon/Android EPG to the left of a separate right preview sidebar; phone Guide tab keeps its preview visible. Native guide/navigation checks pass; app update not released and physical-device checking unavailable (no connected device).
