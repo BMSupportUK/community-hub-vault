@@ -47,12 +47,14 @@ public class LiveGuideHeaderTest {
 
     private static String text(View v) { return ((Button) v).getText().toString(); }
 
-    /** The guide grid is added straight onto the screen's root column, so its parent is that column. */
+    /** Find the screen column whether the grid is full-width or beside the preview sidebar. */
     private static LinearLayout rootOf(MainActivity a) {
         List<View> grids = new ArrayList<>();
         collect(a.getWindow().getDecorView(), GuideGridView.class, grids);
         assertEquals("the Live TV screen must show the guide grid", 1, grids.size());
-        return (LinearLayout) grids.get(0).getParent();
+        View root = grids.get(0);
+        while (root.getParent() instanceof LinearLayout) root = (View) root.getParent();
+        return (LinearLayout) root;
     }
 
     private static Button find(MainActivity a, String label) {
@@ -180,7 +182,9 @@ public class LiveGuideHeaderTest {
         MainActivity a = open();
         org.robolectric.Shadows.shadowOf(a.getPackageManager()).setSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK, true);
         openLiveGuide(a);
-        GuideGridView grid = (GuideGridView) rootOf(a).getChildAt(rootOf(a).getChildCount() - 1);
+        List<View> grids = new ArrayList<>();
+        collect(rootOf(a), GuideGridView.class, grids);
+        GuideGridView grid = (GuideGridView) grids.get(0);
         List<String> names = new ArrayList<>();
         for (int i = 0; i < 30; i++) names.add("Channel " + i);
         grid.setChannels(names, java.util.Collections.nCopies(30, false));

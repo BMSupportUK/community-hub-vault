@@ -5223,14 +5223,14 @@ public class MainActivity extends Activity {
         // Phones: the Now/Day controls move into the bigger-guide pop-up bar so the normal guide keeps the room.
         if (!phoneLive) info.addView(btns);
         LinearLayout side = column();
-        // TV boxes (photo layout): preview on the left, programme info beside it with the search pills top right.
+        // TV boxes: a right sidebar holds the preview and programme details beside the guide.
         LinearLayout boxInfo = column();
         TextView boxDesc = text("", 15, MUTED, false), boxNext = text("", 15, TEXT, false), boxCat = text("", 14, MUTED, false), boxStar = text("", 20, TEXT, false);
         android.widget.ProgressBar boxBar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         TextView dateLbl = text("", 18, ACCENT, true);
         if (boxLive) {
             info.removeView(progTitle); info.removeView(progTime);
-            boxInfo.setPadding(dp(18), 0, dp(8), 0);
+            boxInfo.setPadding(0, dp(8), 0, 0);
             boxInfo.setGravity(Gravity.TOP);
             top.setBaselineAligned(false); top.setGravity(Gravity.TOP);
             for (TextView t : new TextView[]{progTitle, progTime, boxDesc, boxNext, boxCat, boxStar}) { t.setPadding(t.getPaddingLeft(), dp(2), t.getPaddingRight(), dp(2)); t.setIncludeFontPadding(false); }
@@ -5257,11 +5257,10 @@ public class MainActivity extends Activity {
             boxInfo.addView(boxDesc, new LinearLayout.LayoutParams(fill, wrap));
             boxNext.setSingleLine(true); boxNext.setEllipsize(android.text.TextUtils.TruncateAt.END);
             boxStar.setSingleLine(true); boxCat.setSingleLine(true); boxCat.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            boxCat.setMaxWidth(dp(220));
+            boxInfo.addView(boxNext, new LinearLayout.LayoutParams(fill, wrap));
             LinearLayout br = row(); br.setGravity(Gravity.CENTER_VERTICAL); br.setBaselineAligned(false);
-            br.addView(boxNext, new LinearLayout.LayoutParams(0, wrap, 1));
             boxStar.setPadding(dp(10), 0, dp(10), 0);
-            br.addView(boxStar, new LinearLayout.LayoutParams(wrap, wrap)); br.addView(boxCat, new LinearLayout.LayoutParams(wrap, wrap));
+            br.addView(boxStar, new LinearLayout.LayoutParams(wrap, wrap)); br.addView(boxCat, new LinearLayout.LayoutParams(0, wrap, 1));
             boxInfo.addView(br, new LinearLayout.LayoutParams(fill, wrap));
         } else top.addView(info, weight(1.6f, ViewGroup.LayoutParams.WRAP_CONTENT));
         androidx.media3.ui.PlayerView pv = new androidx.media3.ui.PlayerView(this);
@@ -5322,8 +5321,20 @@ public class MainActivity extends Activity {
         side.addView(pvStatus);
         if (boxLive) pvStatus.setVisibility(View.GONE);
         top.addView(side, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        if (boxLive) top.addView(boxInfo, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        root.addView(top);
+        if (boxLive) side.addView(boxInfo, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        else root.addView(top);
+        final LinearLayout guideColumn = boxLive ? column() : root;
+        if (boxLive) {
+            LinearLayout guideBody = row(); guideBody.setBaselineAligned(false);
+            guideBody.addView(guideColumn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+            top.removeView(side);
+            side.setPadding(dp(16), 0, 0, 0);
+            android.widget.ScrollView sidebar = new android.widget.ScrollView(this);
+            sidebar.setFillViewport(true);
+            sidebar.addView(side);
+            guideBody.addView(sidebar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            root.addView(guideBody, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        }
         final Runnable[] dayBack = { null }, dayNow = { null }, dayFwd = { null };
         final TextView[] leftHint = { null };
         if (boxLive) {
@@ -5347,7 +5358,7 @@ public class MainActivity extends Activity {
             leftHint[0].setSingleLine(true);
             leftHint[0].setPadding(dp(10), 0, 0, 0);
             dr.addView(leftHint[0]);
-            root.addView(dr);
+            guideColumn.addView(dr);
         }
         GuideGridView grid = new GuideGridView(this);
         // The Press Left hint only applies on the programme that is on now; on future listings
@@ -5366,7 +5377,7 @@ public class MainActivity extends Activity {
         if (phoneLive) bigBar.addView(btns);
         bigBar.setPadding(0, 0, dp(PlayerApplication.MAJOR_ICON_SLOT_DP), 0);
         bigBar.setVisibility(View.GONE);
-        root.addView(bigBar);
+        guideColumn.addView(bigBar);
         Runnable closeBig = () -> { bigBar.setVisibility(View.GONE); grid.setVisibility(View.GONE); top.setVisibility(View.VISIBLE); head.setVisibility(View.VISIBLE); back = this::showHome; };
         bigBar.addView(headerPill("✕ Close", v -> closeBig.run()));
         // Phones: category chips + search on top, preview and its programme on the left, a channel
@@ -5404,7 +5415,7 @@ public class MainActivity extends Activity {
             top.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
             grid.setVisibility(View.GONE);
         }
-        root.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, phoneLive ? 0 : 0, 1));
+        guideColumn.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         if (phoneLive) {
             grid.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
             LinearLayout tabBar = row();
