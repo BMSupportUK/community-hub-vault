@@ -9,7 +9,7 @@
 
 ## Release status
 
-Prepared and signed for release only. The live updater was verified to remain on 6.92; do not change the current download until release is requested.
+Released on 7 December 2026. The live updater returns 6.93 and the public APK download is byte-identical to the signed release below.
 Physical-device playback and layout checks remain outstanding because no device is connected to the build environment.
 
 ## Verification
