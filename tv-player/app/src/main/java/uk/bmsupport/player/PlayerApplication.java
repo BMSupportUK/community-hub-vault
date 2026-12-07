@@ -29,7 +29,8 @@ public final class PlayerApplication extends Application implements Application.
             for (Activity activity : new ArrayList<>(app.activities)) if (!(activity instanceof UnlinkedActivity)) activity.finish();
             PreviewHandoff.drop(); PreviewHandoff.dropBack(); VlcPreview.forward.drop(); VlcPreview.backward.drop();
             LiveDrawerData.set(new ArrayList<>(), new ArrayList<>()); LiveDrawerData.pendingPick = null;
-            app.startActivity(new Intent(app, UnlinkedActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            // A box that is asleep or in another app must not be woken: the next open shows the unlinked screen.
+            if (onScreen()) app.startActivity(new Intent(app, UnlinkedActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             app.annIo.execute(() -> { BoxVpn.revoke(app); DeviceLock.wipe(); });
         });
     }

@@ -82,6 +82,21 @@ public class InactivityAlarmTest {
         }
     }
 
+    @Test public void unlinkingABackgroundPlayerDoesNotBringItForward() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            PlayerApplication app = (PlayerApplication) controller.get().getApplication();
+            controller.pause().stop();
+            Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            ReflectionHelpers.setStaticField(PlayerApplication.class, "startedCount", 0);
+            Shadows.shadowOf(app).clearNextStartedActivities();
+            try {
+                PlayerApplication.unlinked();
+                Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+                assertNull(Shadows.shadowOf(app).getNextStartedActivity());
+            } finally { DeviceLock.relink(); ReflectionHelpers.setField(app, "revoking", false); }
+        }
+    }
+
     @Test public void homeOnlyOpensFromAnAwakeVisiblePlayer() {
         assertTrue(InactivityPolicy.showHome(true, true, false));
         assertFalse(InactivityPolicy.showHome(false, true, false));
