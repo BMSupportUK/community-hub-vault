@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Create a Christmas BM Player intro for Android, Amazon, Windows and Mac; play it every year from 1 through 25 December, then automatically restore the normal intro on Boxing Day.
 - [x] Build, verify and release signed BM Player 6.94 (505) for Amazon/Android with the restored original EPG preview layout: all 481 tests pass, permanent BM signature/package/version/ZIP verified, public updater reports 6.94, and both public and Device-install downloads match the signed APK byte for byte. It is the only current build and first in the Device-install list; physical-device checking unavailable.
 - [x] Restore the pre-6.93 Amazon/Android EPG preview layout; original MainActivity restored exactly, preserving 6.92 guide-information and inactivity fixes. Native header/navigation/stability checks pass; not rebuilt or released to devices, physical-device verification unavailable.
 - [x] Release prepared BM Player 6.93 (504) for Amazon and Android: uploaded signed APK before switching current build; bmsupport.uk updater returns 6.93 and live download matches the verified SHA-256 byte for byte. Physical-device checks remain unavailable.
