@@ -48,6 +48,8 @@ public abstract class FileManagerActivity extends Activity {
     protected void pickFile() {}
     protected Runnable installAction(File file) { return null; }
     protected String installDescription() { return ""; }
+    /** Label for the per-file action button; Amazon uses it for "Open with" (hand-off, no install). */
+    protected String installLabel() { return "Install"; }
     protected void addTransferButtons(List<Button> buttons) {}
     protected String websiteDescription() { return "The app does not open web pages, download from Internet links, stream media or convert media."; }
 
@@ -289,7 +291,7 @@ public abstract class FileManagerActivity extends Activity {
         if (detail != null) t.addView(text(detail, 13, MUTED, false));
         r.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
         if (openIt != null) addAction(r, button("Open", BTN), openIt);
-        if (installIt != null) addAction(r, button("Install", GREEN), installIt);
+        if (installIt != null) addAction(r, button(installLabel(), GREEN), installIt);
         if (deleteIt != null) addAction(r, button("Delete", BTN), deleteIt);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = dp(8);
         r.setLayoutParams(lp);

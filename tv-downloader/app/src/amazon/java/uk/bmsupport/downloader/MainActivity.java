@@ -13,7 +13,7 @@ import java.io.File;
 
 /** Amazon Appstore: local file sharing and explicit BM Support file downloads; no installer. */
 public class MainActivity extends FileManagerActivity {
-    // Deliberately no APK picker, PackageInstaller, install action or install permission.
+    // Deliberately no APK picker, PackageInstaller or install permission; app files are only handed to an app the user picks.
     // Wi-Fi transfers are saved in the public Download folder so other apps on the device can open them.
     private static final String FOLDER = "BM File Manager";
     private Thread download;
@@ -24,9 +24,66 @@ public class MainActivity extends FileManagerActivity {
         buttons.add(receive);
     }
 
+    private static final String FILE_COMMANDER = "com.mobisystems.fileman";
+    private File pendingOpen;
+
+    @Override protected String installLabel() { return "Open with"; }
+
+    /** App files get "Open with": the user picks an installer app such as File Commander. This app never installs. */
+    @Override protected Runnable installAction(File file) {
+        return file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".apk") ? () -> openWith(file) : null;
+    }
+
+    @Override protected String installDescription() {
+        return "App files show an \"Open with\" button that passes the file to another app you choose, such as File Commander, which installs it. This app does not install apps itself. ";
+    }
+
+    private android.content.Intent viewIntent(File file) {
+        File app = appDownloads(), shared = new File(deviceDownloads(), FOLDER);
+        String place = file.getAbsolutePath().startsWith(app.getAbsolutePath()) ? "app" : "shared";
+        android.net.Uri uri = OpenWithProvider.uriFor(place, place.equals("app") ? app : shared, file);
+        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+        i.setDataAndType(uri, OpenWithProvider.APK);
+        i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return i;
+    }
+
+    private void openWith(File file) {
+        android.content.Intent i = viewIntent(file);
+        if (i.resolveActivity(getPackageManager()) != null) {
+            pendingOpen = null;
+            startActivity(android.content.Intent.createChooser(i, "Open " + file.getName() + " with"));
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle("Get File Commander")
+                .setMessage("No app on this device can open " + file.getName() + ". Get File Commander from the Amazon Appstore, then press Back to return here and the file will open in it.")
+                .setPositiveButton("Get File Commander", (d, w) -> { pendingOpen = file; openAppstore(); })
+                .setNegativeButton("Cancel", null).show();
+    }
+
+    private void openAppstore() {
+        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("amzn://apps/android?p=" + FILE_COMMANDER))); }
+        catch (Exception e) {
+            try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.amazon.co.uk/gp/mas/dl/android?p=" + FILE_COMMANDER))); }
+            catch (Exception e2) { pendingOpen = null; toast("Open the Amazon Appstore and search for File Commander."); }
+        }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        File f = pendingOpen;
+        if (f == null) return;
+        if (!f.isFile()) { pendingOpen = null; return; }
+        android.content.Intent i = viewIntent(f);
+        if (i.resolveActivity(getPackageManager()) == null) return; // still not installed; keep waiting
+        pendingOpen = null;
+        try { i.setPackage(FILE_COMMANDER); startActivity(i); }
+        catch (Exception e) { i.setPackage(null); startActivity(android.content.Intent.createChooser(i, "Open " + f.getName() + " with")); }
+    }
+
     @Override protected String websiteDescription() {
         return "BM Support download accepts only BM Support app-file links and saves the file to " + transferLabel()
-                + ". Downloads begin only when you press Download. Other websites are not accepted. The app does not open web pages, install apps, stream media or convert media.";
+                + ". Downloads begin only when you press Download. Other websites are not accepted. The app does not open web pages, install apps itself, stream media or convert media.";
     }
 
     private void showWebsiteDownload() {

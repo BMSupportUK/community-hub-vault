@@ -2,4 +2,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Saves Wi-Fi transfers into Download/BM File Manager on Android 6–10. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <!-- "Open with" hands an app file to another app (e.g. File Commander); this app never installs. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+        <package android:name="com.mobisystems.fileman" />
+    </queries>
+    <application>
+        <provider android:name=".OpenWithProvider" android:authorities="uk.bmsupport.downloader.openwith"
+            android:exported="false" android:grantUriPermissions="true" />
+    </application>
 </manifest>
