@@ -5242,7 +5242,7 @@ public class MainActivity extends Activity {
             // A clear space between the pills and the programme title beneath them.
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             plp.bottomMargin = dp(14);
-            boxInfo.addView(pills, plp);
+            root.addView(pills, plp);
             // Tight stack: every line wraps its own content (single line or a fixed limit), so nothing can stretch tall.
             final int wrap = ViewGroup.LayoutParams.WRAP_CONTENT, fill = ViewGroup.LayoutParams.MATCH_PARENT;
             progTitle.setTextSize(24); progTitle.setMaxLines(2); progTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -5323,7 +5323,8 @@ public class MainActivity extends Activity {
         top.addView(side, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (boxLive) side.addView(boxInfo, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         else root.addView(top);
-        final LinearLayout guideColumn = boxLive ? column() : root;
+        final LinearLayout guideColumn = live ? column() : root;
+        if (live) guideColumn.setPadding(0, 0, 0, 0);
         if (boxLive) {
             LinearLayout guideBody = row(); guideBody.setBaselineAligned(false);
             guideBody.addView(guideColumn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
@@ -5332,7 +5333,7 @@ public class MainActivity extends Activity {
             android.widget.ScrollView sidebar = new android.widget.ScrollView(this);
             sidebar.setFillViewport(true);
             sidebar.addView(side);
-            guideBody.addView(sidebar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            guideBody.addView(sidebar, new LinearLayout.LayoutParams(side.getChildAt(0).getLayoutParams().width + dp(16), ViewGroup.LayoutParams.MATCH_PARENT));
             root.addView(guideBody, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         }
         final Runnable[] dayBack = { null }, dayNow = { null }, dayFwd = { null };
@@ -5352,13 +5353,16 @@ public class MainActivity extends Activity {
             boxCatPill.setOnClickListener(null);
             boxCatPill.setClickable(false);
             boxCatPill.setFocusable(false);
-            dr.addView(boxCatPill);
+            LinearLayout categoryRow = row(); categoryRow.setBaselineAligned(false); categoryRow.setGravity(Gravity.CENTER_VERTICAL);
+            boxCatPill.setMaxWidth(dp(220)); boxCatPill.setSingleLine(true); boxCatPill.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            categoryRow.addView(boxCatPill);
             // Bold stand-out hint: Left on the remote lists the categories from the on-now programme.
             leftHint[0] = text("Press Left button on your remote to open categories", 15, ACCENT, true);
-            leftHint[0].setSingleLine(true);
+            leftHint[0].setMaxLines(2);
             leftHint[0].setPadding(dp(10), 0, 0, 0);
-            dr.addView(leftHint[0]);
+            categoryRow.addView(leftHint[0], new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             guideColumn.addView(dr);
+            guideColumn.addView(categoryRow);
         }
         GuideGridView grid = new GuideGridView(this);
         // The Press Left hint only applies on the programme that is on now; on future listings
@@ -5367,7 +5371,8 @@ public class MainActivity extends Activity {
             final TextView lh = leftHint[0];
             grid.setNowListener(() -> lh.setVisibility(grid.atNow() ? View.VISIBLE : View.GONE));
         }
-        // Phones: "Bigger guide" hides the preview and header so the guide fills the screen.
+        // Phones: Guide replaces the channel list on the left; the preview stays in its right sidebar.
+        final android.widget.ListView phoneList = phoneLive ? new android.widget.ListView(this) : null;
         LinearLayout bigBar = row(); bigBar.setGravity(Gravity.CENTER_VERTICAL);
         TextView guideTitle = text("TV guide", 20, TEXT, true);
         guideTitle.setSingleLine(true);
@@ -5378,12 +5383,11 @@ public class MainActivity extends Activity {
         bigBar.setPadding(0, 0, dp(PlayerApplication.MAJOR_ICON_SLOT_DP), 0);
         bigBar.setVisibility(View.GONE);
         guideColumn.addView(bigBar);
-        Runnable closeBig = () -> { bigBar.setVisibility(View.GONE); grid.setVisibility(View.GONE); top.setVisibility(View.VISIBLE); head.setVisibility(View.VISIBLE); back = this::showHome; };
+        Runnable closeBig = () -> { bigBar.setVisibility(View.GONE); grid.setVisibility(View.GONE); if (phoneList != null) phoneList.setVisibility(View.VISIBLE); top.setVisibility(View.VISIBLE); head.setVisibility(View.VISIBLE); back = this::showHome; };
         bigBar.addView(headerPill("✕ Close", v -> closeBig.run()));
-        // Phones: category chips + search on top, preview and its programme on the left, a channel
-        // list beside it, and Channels / Guide / Favourites tabs along the bottom.
+        // Phones: channel list or EPG on the left, preview and programme in the right sidebar,
+        // with Channels / Guide / Favourites tabs along the bottom.
         final LinearLayout chips = row();
-        final android.widget.ListView phoneList = phoneLive ? new android.widget.ListView(this) : null;
         final Runnable[] phoneRefresh = { null }, phoneNotify = { null };
         final Button[] tabs = new Button[3];
         final List<Item> shownCh = new ArrayList<>();
@@ -5406,11 +5410,13 @@ public class MainActivity extends Activity {
             top.removeView(side);
             android.widget.ScrollView sideScroll = new android.widget.ScrollView(this);
             sideScroll.addView(side);
-            top.addView(sideScroll, 0, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            side.setPadding(dp(12), 0, 0, 0);
+            top.addView(sideScroll, new LinearLayout.LayoutParams(side.getChildAt(0).getLayoutParams().width + dp(12), ViewGroup.LayoutParams.MATCH_PARENT));
             phoneList.setDivider(new android.graphics.drawable.ColorDrawable(0x1FFFFFFF));
             phoneList.setDividerHeight(1);
-            phoneList.setPadding(dp(12), 0, 0, 0);
-            top.addView(phoneList, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+            phoneList.setPadding(0, 0, dp(8), 0);
+            guideColumn.addView(phoneList, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+            top.addView(guideColumn, 0, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
             top.setBaselineAligned(false);
             top.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
             grid.setVisibility(View.GONE);
@@ -5762,7 +5768,7 @@ public class MainActivity extends Activity {
         });
         tabs[1].setOnClickListener(v -> {
             tab[0] = 1; paintTabs.run();
-            top.setVisibility(View.GONE); head.setVisibility(View.GONE); bigBar.setVisibility(View.VISIBLE);
+            top.setVisibility(View.VISIBLE); list.setVisibility(View.GONE); head.setVisibility(View.GONE); bigBar.setVisibility(View.VISIBLE);
             grid.setVisibility(View.VISIBLE);
             back = () -> tabs[0].performClick(); grid.requestFocus();
         });

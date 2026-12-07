@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Move Amazon/Android EPG to the left of a separate right preview sidebar; phone Guide tab keeps its preview visible. Native guide/navigation checks pass; app update not released and physical-device checking unavailable (no connected device).
 - [x] "Send installer to TV" in BM TV Enabler (phone + Windows source) and a "Get the installer on your TV" tab in Install Guides.
 - [x] Phone BM TV Enabler 1.73 built, signed with the permanent BM key and live as the current download.
 - [ ] Package and release Windows TV Enabler with Send installer (needs Electron/NSIS packaging run).
