@@ -10,8 +10,11 @@ final class BmDownload {
     interface Connection { HttpURLConnection open(URL url) throws IOException; }
     static URL approvedUrl(String raw) throws IOException {
         try {
-            String value = raw.trim();
-            if (value.startsWith("bmsupport.uk/") || value.startsWith("www.bmsupport.uk/")) value = "https://" + value;
+            // TV keyboards add capitals, spaces and trailing slashes; the website shows /di/ and /a/ links too.
+            String value = raw.trim().replaceAll("\\s+", "");
+            while (value.endsWith("/")) value = value.substring(0, value.length() - 1);
+            String lower = value.toLowerCase(Locale.ROOT);
+            if (lower.startsWith("bmsupport.uk/") || lower.startsWith("www.bmsupport.uk/")) value = "https://" + value;
             URI uri = new URI(value);
             String host = uri.getHost();
             if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null
@@ -19,10 +22,13 @@ final class BmDownload {
                     || uri.getRawUserInfo() != null || (uri.getPort() != -1 && uri.getPort() != 443)
                     || uri.getRawQuery() != null || uri.getRawFragment() != null) throw new IOException();
             String path = uri.getRawPath();
-            String token = path.startsWith("/api/public/a/") ? path.substring(14) : path.substring(1);
-            if (!token.matches("[A-Za-z0-9]{6,16}")) throw new IOException();
+            String token = null;
+            for (String prefix : new String[]{"/api/public/a/", "/di/", "/a/", "/"}) {
+                if (path.toLowerCase(Locale.ROOT).startsWith(prefix)) { token = path.substring(prefix.length()); break; }
+            }
+            if (token == null || !token.matches("[A-Za-z0-9]{6,16}")) throw new IOException();
             return new URL("https://bmsupport.uk/api/public/a/" + token.toUpperCase(Locale.ROOT));
-        } catch (Exception e) { throw new IOException("Enter a BM Support app download link, such as bmsupport.uk/4839201."); }
+        } catch (Exception e) { throw new IOException("Enter a BM Support app download link, exactly as the website shows it, such as bmsupport.uk/di/ab23cd."); }
     }
 
     static File receive(String raw, File folder, Progress progress) throws IOException {
@@ -39,7 +45,9 @@ final class BmDownload {
             connection.setConnectTimeout(20000); connection.setReadTimeout(30000);
             connection.setRequestProperty("Accept-Encoding", "identity");
             int status = connection.getResponseCode();
-            if (status != 200) throw new IOException(status == 404 ? "This download link is invalid or expired. Create a new link on BM Support." : "Download unavailable. Please try again.");
+            if (status != 200) throw new IOException(status == 404 || status == 410 ? "This download link is invalid, already used or expired. Create a new link on BM Support and type it exactly."
+                    : status == 429 ? "Too many wrong links were tried. Wait a while, then try a new link."
+                    : "BM Support could not send the file (error " + status + "). Please try again.");
             String type = connection.getContentType();
             if (type == null || !(type.toLowerCase(Locale.ROOT).startsWith("application/vnd.android.package-archive")
                     || type.toLowerCase(Locale.ROOT).startsWith("application/octet-stream"))) throw new IOException("This link does not return an app file.");

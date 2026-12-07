@@ -93,7 +93,7 @@ public class MainActivity extends FileManagerActivity {
             requestPermissions(new String[]{permission}, 10); return;
         }
         EditText input = new EditText(this);
-        input.setHint("bmsupport.uk/4839201"); input.setSingleLine(true);
+        input.setHint("bmsupport.uk/di/ab23cd"); input.setSingleLine(true);
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
         input.setPadding(dp(16), dp(12), dp(16), dp(12));
         AlertDialog dialog = new AlertDialog.Builder(this).setTitle("BM Support download")
@@ -125,7 +125,11 @@ public class MainActivity extends FileManagerActivity {
                 });
                 runOnUiThread(() -> { progress.dismiss(); if (!isFinishing()) { open(folder); toast("Saved " + result.getName() + " in " + transferLabel() + "."); } });
             } catch (Exception e) {
-                runOnUiThread(() -> { progress.dismiss(); if (!isFinishing()) toast(e.getMessage()); });
+                String reason = e instanceof java.net.UnknownHostException || e instanceof java.net.ConnectException || e instanceof java.net.SocketTimeoutException
+                        ? "This device could not reach BM Support. Check its internet connection and try again."
+                        : e instanceof javax.net.ssl.SSLException ? "This device could not make a secure connection to BM Support. Check its date and time are right, then try again."
+                        : e.getMessage() == null ? "The download failed. Please try again." : e.getMessage();
+                runOnUiThread(() -> { progress.dismiss(); if (!isFinishing()) new AlertDialog.Builder(this).setTitle("Download didn't work").setMessage(reason).setPositiveButton("OK", null).show(); });
             }
         }, "bm-file-download");
         download.start();

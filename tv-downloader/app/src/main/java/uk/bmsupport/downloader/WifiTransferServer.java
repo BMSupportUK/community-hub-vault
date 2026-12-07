@@ -43,13 +43,14 @@ final class WifiTransferServer {
         Endpoint(InetAddress address, int prefix) { this.address = address; this.prefix = prefix; }
     }
 
+    static final int PREFERRED_PORT = 8080;
     private static final long MAX_UPLOAD = 8L * 1024L * 1024L * 1024L;
     private final File folder;
     private final String label;
     private final Listener listener;
     private final Endpoint endpoint;
     private final SecureRandom random = new SecureRandom();
-    private final ExecutorService workers = Executors.newFixedThreadPool(4);
+    private final ExecutorService workers = Executors.newFixedThreadPool(16);
     private final String pin = String.format(Locale.UK, "%06d", random.nextInt(1000000));
     private final Object authLock = new Object();
     private ServerSocket server;
@@ -83,7 +84,13 @@ final class WifiTransferServer {
         if (running) return;
         server = new ServerSocket();
         server.setReuseAddress(true);
-        server.bind(new InetSocketAddress(endpoint.address, 0));
+        // The same address each time (bookmarkable); any free port only when 8080 is taken.
+        try { server.bind(new InetSocketAddress(endpoint.address, PREFERRED_PORT)); }
+        catch (IOException busy) {
+            try { server.close(); } catch (IOException ignored) {}
+            server = new ServerSocket(); server.setReuseAddress(true);
+            server.bind(new InetSocketAddress(endpoint.address, 0));
+        }
         running = true;
         Thread acceptor = new Thread(this::accept, "BM-WiFi-transfer");
         acceptor.setDaemon(true);
@@ -123,11 +130,13 @@ final class WifiTransferServer {
 
     private void handle(Socket socket) {
         try (Socket s = socket) {
-            s.setSoTimeout(60000);
+            // Browsers open spare connections that send nothing; drop them quickly so they never block real requests.
+            s.setSoTimeout(10000);
             BufferedInputStream in = new BufferedInputStream(s.getInputStream());
             OutputStream out = s.getOutputStream();
             String request = line(in, 8192);
             if (request == null) return;
+            s.setSoTimeout(60000);
             String[] parts = request.split(" ");
             if (parts.length != 3) { text(out, 400, "Bad request"); return; }
             Map<String, String> headers = headers(in);

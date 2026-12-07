@@ -11,8 +11,13 @@ public class BmDownloadTest {
         assertEquals("https://bmsupport.uk/api/public/a/4839201", BmDownload.approvedUrl("bmsupport.uk/4839201").toString());
         assertEquals("https://bmsupport.uk/api/public/a/ABCDEF", BmDownload.approvedUrl("https://www.bmsupport.uk/api/public/a/abcdef").toString());
     }
+    @Test public void acceptsEveryLinkFormTheWebsiteShowsHoweverItIsTyped() throws Exception {
+        assertEquals("https://bmsupport.uk/api/public/a/AB23CD", BmDownload.approvedUrl("https://bmsupport.uk/di/ab23cd").toString());
+        assertEquals("https://bmsupport.uk/api/public/a/AB23CD", BmDownload.approvedUrl(" Bmsupport.uk/DI/ab23cd/ ").toString());
+        assertEquals("https://bmsupport.uk/api/public/a/4839201", BmDownload.approvedUrl("WWW.BMSUPPORT.UK/a/4839201").toString());
+    }
     @Test public void refusesEveryOtherWebsiteAndNonTransferPath() throws Exception {
-        for (String link : new String[]{"https://example.com/4839201", "https://bmsupport.uk.evil.com/4839201", "http://bmsupport.uk/4839201", "https://bmsupport.uk/privacy-policy", "https://bmsupport.uk/4839201?url=evil", "https://user@bmsupport.uk/4839201", "https://bmsupport.uk:8080/4839201", "https://bmsupport.uk/%2e%2e/4839201"}) {
+        for (String link : new String[]{"https://example.com/4839201", "https://bmsupport.uk.evil.com/4839201", "http://bmsupport.uk/4839201", "https://bmsupport.uk/privacy-policy", "https://bmsupport.uk/4839201?url=evil", "https://user@bmsupport.uk/4839201", "https://bmsupport.uk:8080/4839201", "https://bmsupport.uk/%2e%2e/4839201", "https://bmsupport.uk/di/../4839201", "https://bmsupport.uk/shop/di/ab23cd"}) {
             try { BmDownload.approvedUrl(link); fail("Accepted " + link); } catch (IOException expected) {}
         }
     }
