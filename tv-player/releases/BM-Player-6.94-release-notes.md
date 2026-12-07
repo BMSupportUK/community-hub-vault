@@ -9,7 +9,7 @@
 
 ## Release status
 
-Built and signed. Not activated as the live update; the public updater still reports 6.93.
+Built, signed and live. The public updater reports 6.94, and both the public download and Device-install link serve the verified APK byte for byte. BM Player 6.94 is the only current Android/Amazon build and remains first in the Device-install list.
 Physical-device verification is unavailable because no device is connected.
 
 ## Verification
