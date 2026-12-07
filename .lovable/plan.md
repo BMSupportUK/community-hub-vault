@@ -1,24 +1,20 @@
-# Pay with a PayPoint voucher (paysafecard)
+# BM Support File Manager: new background picture + My downloads open button
 
-## How it works for customers
-- At secure checkout, a new payment option sits beside Pay by bank and Card: "Pay with cash voucher (paysafecard)".
-- The customer buys a paysafecard voucher for cash at any PayPoint shop. They get a printed 16-digit PIN.
-- At checkout they choose that option and go to paysafecard's own secure page, where they enter the PIN. More than one voucher can be combined to cover the price.
-- When paysafecard confirms the payment, the order is marked paid automatically, just like Pay by bank, and staff get the usual paid notification.
-- If they cancel or the vouchers don't cover the price, the order stays unpaid and nothing is taken.
+## 1. New background picture (both Amazon and Google)
+- Generate one new wide picture: a person at a desk sending files from a computer, with a laptop/screen and a TV or streaming stick nearby, files flowing between them. Clean, professional, dark tones so the text stays readable. No logos, no text, no streaming/TV-channel imagery.
+- Show it to you for approval first.
+- Once approved, it replaces the current app background (main screen and opening splash), with a dark overlay so buttons and lists stay easy to read.
 
-## How it works for you
-- You need a paysafecard merchant account from Paysafe. They review your business before they approve it. Once approved, they give you an API key.
-- Admin can turn the option on or off in the payment settings. It only shows to customers once the key is saved and a £1 test payment has gone through.
-- Profit & costs shows paysafecard as its own payment method, with its fee taken off net profit.
+## 2. "Open" on a file in My downloads (Amazon)
+Our Amazon app cannot install files itself: Amazon approved it as install-free, and adding hidden or undeclared installing risks the developer account (BM Player included). So the button will do the allowed version:
+- Tapping a downloaded app file shows an "Open with…" choice, so the customer picks File Commander (or another installer app already on the device), which then installs it.
+- If no app on the device can open it, a clear message says to get File Commander from the Amazon Appstore.
+- The Google version keeps its existing Install button unchanged.
 
-## Waiting on you
-- Paysafe merchant approval and the API key. Nothing goes live until both exist.
+## 3. Release
+- Amazon version goes to 2.5, Google to 2.4 (picture change only), signed store files saved in your Files with release notes that openly describe the Open with… button.
 
 ## Technical details
-- Paysafecard REST API: create a payment (amount, GBP, success/failure URLs, notification URL, customer id = profile id) and redirect to auth_url. On the webhook or return, retrieve the payment, then capture it when status is AUTHORIZED, then mark the order paid through the shared order-paid path.
-- Public route `/api/public/paysafecard-notify`: never trusts the body; it re-fetches the payment by id with the API key and checks amount, currency and order before capturing. Capture is idempotent.
-- Secret `PAYSAFECARD_API_KEY` (plus test/live mode in app_settings). The option is hidden when the secret is missing, matching how GoCardless is handled.
-- `order_payments` row with method "paysafecard" and fee.
-- Tests: an amount mismatch is rejected, a repeated notification doesn't double-pay, and the option is hidden without the key.
-- Save to memory: customers can pay with PayPoint-bought paysafecard vouchers.
+- Picture: replaces `main/res/drawable-nodpi/bm_background.jpg` (used by FileManagerActivity frame and splash), compressed for TV memory.
+- Open: Amazon flavor only, ACTION_VIEW with a content URI from a scoped provider for the Download/BM File Manager folder, `FLAG_GRANT_READ_URI_PERMISSION`, chooser intent; no REQUEST_INSTALL_PACKAGES, no PackageInstaller. Update tv-downloader/AGENTS.md rule ("no FileProvider" stays true for Google; Amazon gains a read-only share provider).
+- Test the chooser intent in the Amazon unit tests and confirm the merged Amazon manifest still has no install permission.
