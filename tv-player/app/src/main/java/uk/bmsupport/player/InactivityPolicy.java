@@ -10,5 +10,7 @@ final class InactivityPolicy {
     static long closeAt(long lastInput) { return promptAt(lastInput) + RESPONSE_MS; }
     static boolean overdue(long lastInput, long now) { return now >= closeAt(lastInput); }
     static boolean exit(long promptedAt, long now) { return now - promptedAt >= RESPONSE_MS; }
+    /** The home screen may only be opened by a BM Player that is showing on an awake box (not asleep, screensaver or background). */
+    static boolean showHome(boolean onPicture, boolean awake, boolean screensaver) { return onPicture && awake && !screensaver; }
     static boolean hideControls(long lastPress, long now) { return now - lastPress >= CONTROLS_MS; }
 }

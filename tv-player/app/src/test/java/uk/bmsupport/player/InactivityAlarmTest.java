@@ -49,6 +49,46 @@ public class InactivityAlarmTest {
         }
     }
 
+    @Test public void backgroundOrSleepingBoxClosesWithoutOpeningHome() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            PlayerApplication app = (PlayerApplication) controller.get().getApplication();
+            controller.pause();
+            Shadows.shadowOf(app).clearNextStartedActivities();
+            long deadline = SystemClock.elapsedRealtime();
+            InactivityAlarm.arm(app, deadline);
+            try {
+                new InactivityAlarm().onReceive(app,
+                        new Intent(app, InactivityAlarm.class).putExtra("inactivity_close_at", deadline));
+                assertTrue(ReflectionHelpers.getField(app, "exiting"));
+                assertNull(Shadows.shadowOf(app).getNextStartedActivity());
+            } finally {
+                ((InactivityWatchdog) ReflectionHelpers.getField(app, "inactivityExit")).cancel();
+            }
+        }
+    }
+
+    @Test public void playerOnThePictureStillClosesToHome() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            PlayerApplication app = (PlayerApplication) controller.get().getApplication();
+            Shadows.shadowOf(app).clearNextStartedActivities();
+            try {
+                app.exitToHome();
+                Intent home = Shadows.shadowOf(app).getNextStartedActivity();
+                assertNotNull(home);
+                assertTrue(home.hasCategory(Intent.CATEGORY_HOME));
+            } finally {
+                ((InactivityWatchdog) ReflectionHelpers.getField(app, "inactivityExit")).cancel();
+            }
+        }
+    }
+
+    @Test public void homeOnlyOpensFromAnAwakeVisiblePlayer() {
+        assertTrue(InactivityPolicy.showHome(true, true, false));
+        assertFalse(InactivityPolicy.showHome(false, true, false));
+        assertFalse(InactivityPolicy.showHome(true, false, false));
+        assertFalse(InactivityPolicy.showHome(true, true, true));
+    }
+
     @Test public void oldAlarmCannotCloseAContinuedSession() {
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             PlayerApplication app = (PlayerApplication) controller.get().getApplication();

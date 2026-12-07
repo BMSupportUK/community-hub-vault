@@ -44,6 +44,9 @@ public final class PlayerApplication extends Application implements Application.
     private final InactivityWatchdog inactivityExit = new InactivityWatchdog();
     private long lastInput = SystemClock.elapsedRealtime(), promptedAt = -1;
     private boolean exiting;
+    /** Set once per close: whether BM Player was actually on the picture when it closed. */
+    private volatile Boolean homeOnExit;
+    private volatile boolean dreaming;
     private boolean inactivityStarted;
     // Admin announcement shown along the bottom of whichever screen is open, refreshed every 15s.
     private final java.util.concurrent.ExecutorService annIo = java.util.concurrent.Executors.newSingleThreadExecutor();
@@ -74,6 +77,13 @@ public final class PlayerApplication extends Application implements Application.
     @Override public void onCreate() {
         super.onCreate(); registerActivityLifecycleCallbacks(this);
         instance = this; DeviceLock.init(this);
+        try {
+            android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_DREAMING_STARTED);
+            f.addAction(Intent.ACTION_DREAMING_STOPPED); f.addAction(Intent.ACTION_SCREEN_ON);
+            registerReceiver(new android.content.BroadcastReceiver() {
+                @Override public void onReceive(android.content.Context c, Intent i) { dreaming = Intent.ACTION_DREAMING_STARTED.equals(i.getAction()); }
+            }, f);
+        } catch (Throwable ignored) {}
         // Keep the last crash so the next open can send it to BM Support as a ticket.
         final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
@@ -458,16 +468,32 @@ public final class PlayerApplication extends Application implements Application.
             android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
             if (am != null) for (android.app.ActivityManager.AppTask t : am.getAppTasks()) { try { t.finishAndRemoveTask(); } catch (Throwable ignored) {} }
         } catch (Throwable ignored) {}
-        try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+        if (mayOpenHome()) try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
         catch (Throwable ignored) {}
         try { Thread.sleep(300); } catch (InterruptedException ignored) {}
         // Our own full close ends in a kill signal; note it so the next start doesn't report it as a crash.
         getSharedPreferences("bmplayer", MODE_PRIVATE).edit().putLong("self_close_at", System.currentTimeMillis()).commit();
         android.os.Process.killProcess(android.os.Process.myPid());
     }
+    /**
+     * Opening the home screen wakes a sleeping box, and its HDMI then takes the TV over from whatever
+     * else is being watched. Only a BM Player that is on the picture may open it; a box that is asleep,
+     * on its screensaver or in another app closes silently.
+     */
+    private boolean mayOpenHome() {
+        Boolean decided = homeOnExit;
+        if (decided != null) return decided;
+        boolean awake = true;
+        try { android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE); awake = pm == null || pm.isInteractive(); }
+        catch (Throwable ignored) {}
+        boolean on = InactivityPolicy.showHome(foreground != null, awake, dreaming);
+        homeOnExit = on;
+        return on;
+    }
     void exitToHome() {
         if (exiting) return;
         exiting = true;
+        boolean home = mayOpenHome();
         InactivityAlarm.cancel(this);
         // Arm before touching activities: native video cleanup can block the main thread.
         inactivityExit.cancel();
@@ -477,7 +503,7 @@ public final class PlayerApplication extends Application implements Application.
         dismissPrompt();
         for (Activity activity : new ArrayList<>(activities)) activity.finishAndRemoveTask();
         getSharedPreferences("bmplayer", MODE_PRIVATE).edit().putLong("np_since", 0).apply();
-        try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+        if (home) try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
         catch (Exception ignored) {}
     }
     @Override public void onActivityCreated(Activity a, Bundle b) {
