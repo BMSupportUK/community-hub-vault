@@ -8,7 +8,7 @@
 ## 2. "Open" on a file in My downloads (Amazon)
 Our Amazon app cannot install files itself: Amazon approved it as install-free, and adding hidden or undeclared installing risks the developer account (BM Player included). So the button will do the allowed version:
 - Tapping a downloaded app file shows an "Open with…" choice, so the customer picks File Commander (or another installer app already on the device), which then installs it.
-- If no app on the device can open it, a "Get File Commander" button opens File Commander's Amazon Appstore page so the customer can install it, then come back and tap Open again.
+- If no app on the device can open it, a "Get File Commander" button opens File Commander's Amazon Appstore page so the customer can install it, then press Back. When they return to our app, it checks for File Commander and opens the same file in it straight away, without another tap. The first time only, Fire TV asks the customer to allow File Commander to install apps. After that, installs go straight through.
 - The Google version keeps its existing Install button unchanged.
 
 ## 3. Release
