@@ -11,8 +11,8 @@ android {
         applicationId "uk.bmsupport.player"
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 505
-        versionName "6.94"
+        versionCode 506
+        versionName "6.95"
         // Android TV, Fire TV and phones are ARM; the backup engine's native libraries stay ARM-only to keep the download small.
         ndk { abiFilters "armeabi-v7a", "arm64-v8a" }
     }
@@ -51,7 +51,14 @@ tasks.register('prepareIntro', Exec) {
     doFirst { output.get().asFile.parentFile.mkdirs() }
     commandLine 'lovable-assets', 'get', '--overwrite', '--file', file('../../src/assets/player-family-intro.mp4.asset.json').absolutePath, '-o', output.get().asFile.absolutePath
 }
-tasks.named('preBuild').configure { dependsOn('prepareIntro') }
+tasks.register('prepareChristmasIntro', Exec) {
+    def output = layout.buildDirectory.file('generated/intro-res/raw/player_intro_christmas.mp4')
+    inputs.file('../../src/assets/player-christmas-intro.mp4.asset.json')
+    outputs.file(output)
+    doFirst { output.get().asFile.parentFile.mkdirs() }
+    commandLine 'lovable-assets', 'get', '--overwrite', '--file', file('../../src/assets/player-christmas-intro.mp4.asset.json').absolutePath, '-o', output.get().asFile.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn('prepareIntro', 'prepareChristmasIntro') }
 
 dependencies {
     def m3 = '1.5.1'

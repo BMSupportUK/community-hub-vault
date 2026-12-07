@@ -26,7 +26,7 @@ public class IntroActivity extends Activity {
         video = new VideoView(this);
         root.addView(video, new FrameLayout.LayoutParams(-1, -1, android.view.Gravity.CENTER));
         setContentView(root);
-        video.setVideoURI(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.player_intro));
+        video.setVideoURI(Uri.parse("android.resource://" + getPackageName() + "/" + IntroSeason.filmFor(java.util.Calendar.getInstance())));
         video.setOnPreparedListener(player -> {
             player.setLooping(false);
             player.setVolume(0.65f, 0.65f);

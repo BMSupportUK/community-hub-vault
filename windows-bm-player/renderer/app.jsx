@@ -25,6 +25,7 @@ import {filterCatalog,hideChosen} from '../parental.cjs';
 import {ThemeSetting} from './theme-setting';
 import {VpnBadge,VpnSetting,VpnLocations,GetVpnPill,DnsPill} from './vpn-controls';
 import {homeStyle as themeStyle,stillOffered as themeOffered} from '../theme.cjs';
+import {introFilm} from '../intro-season.cjs';
 const bm=window.bm;
 const stamp=value=>value?'Updated '+new Date(value).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Not updated yet';
 const clock=value=>new Date(value).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
@@ -180,7 +181,7 @@ async function keepCatalogues(){const user=stateRef.current?.user;for(const k of
  async function changeReminder(m){if(m.old){const s=await act(()=>bm.reminder({remove:true,id:m.old.id}));if(s)setState(s);}else{const s=await act(()=>bm.reminder({...m.p,item:m.item}));if(s)setState(s);}setModal(null);}
  const inApp=!intro&&linkGo&&!!state&&!!state.linked&&!state.locked&&!!state.signedIn;useEffect(()=>{setInApp(inApp);},[inApp]);
  if(state?.unlinked)return <main className="link-screen"><h1>This device has been unlinked</h1><button className="primary" autoFocus onClick={()=>bm.relink().then(next=>{revoked.current=false;setState(next);}).catch(e=>toast(e.message||'Something went wrong. Try again.'))}>Link this device again</button>{notice&&<p role="alert">{notice}</p>}</main>;
- if(intro)return <main className="opening"><video src="player-intro.mp4" autoPlay playsInline onEnded={()=>setIntro(false)} onError={()=>setIntro(false)} aria-label="BM Player family opening intro"/></main>;
+ if(intro)return <main className="opening"><video src={introFilm()} autoPlay playsInline onEnded={()=>setIntro(false)} onError={()=>setIntro(false)} aria-label="BM Player family opening intro"/></main>;
  if(!state)return <main className="link-screen"><img src="logo.png" width="90"/><h1>BM Player</h1><p>Connecting…</p></main>;
  if(!state.linked||state.locked)return <SigninScreen bm={bm} platformName={state.platformName} code={state.code}/>;
  if(!linkGo)return <LinkCheckScreen bm={bm} verified={!!state.linkVerified} platformName={state.platformName} onGo={()=>setLinkGo(true)}/>;
