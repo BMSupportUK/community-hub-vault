@@ -56,6 +56,8 @@ public abstract class FileManagerActivity extends Activity {
     /** Folder shared by Wi-Fi transfer; the Amazon version uses a folder inside the device Download folder. */
     protected File transferFolder() { return appDownloads(); }
     protected String transferLabel() { return "My downloads"; }
+    /** Optional second folder whose files are also listed in My downloads (Amazon's public transfer folder). */
+    protected File sharedDownloads() { return null; }
     /** Storage permission needed before writing the transfer folder (Amazon on Android 6–10 only). */
     protected String transferPermission() { return null; }
 
@@ -208,7 +210,7 @@ public abstract class FileManagerActivity extends Activity {
         boolean narrow = places.getOrientation() == LinearLayout.HORIZONTAL;
         List<Button> bs = new ArrayList<>();
         Button dl = button("My downloads", BTN); dl.setOnClickListener(v -> open(appDownloads())); bs.add(dl);
-        if (!transferFolder().equals(appDownloads())) {
+        if (!transferFolder().equals(appDownloads()) && !transferFolder().equals(sharedDownloads())) {
             Button tf = button(transferLabel(), BTN); tf.setOnClickListener(v -> open(transferFolder())); bs.add(tf);
         }
         Button dev = button("Download folder", BTN); dev.setOnClickListener(v -> openShared(deviceDownloads())); bs.add(dev);
@@ -267,6 +269,11 @@ public abstract class FileManagerActivity extends Activity {
         list.removeAllViews();
         File[] all = dir.listFiles();
         List<File> files = all == null ? new ArrayList<>() : new ArrayList<>(Arrays.asList(all));
+        File extra = sharedDownloads();
+        if (extra != null && dir.equals(appDownloads()) && !extra.equals(dir)) {
+            File[] more = extra.listFiles();
+            if (more != null) for (File m : more) if (m.isFile()) files.add(m);
+        }
         for (int i = files.size() - 1; i >= 0; i--) if (files.get(i).getName().startsWith(".")) files.remove(i);
         java.util.Collections.sort(files, (a, c) -> a.isDirectory() != c.isDirectory() ? (a.isDirectory() ? -1 : 1) : a.getName().compareToIgnoreCase(c.getName()));
         if (!isRoot(dir) && dir.getParentFile() != null) list.addView(row("⬱  Up one folder", null, () -> open(dir.getParentFile()), null, null));
@@ -325,7 +332,7 @@ public abstract class FileManagerActivity extends Activity {
         try {
             started = new WifiTransferServer(folder, label, file -> ui.post(() -> {
                 toast("Received " + file.getName() + " in " + label + ".");
-                if (current != null && current.equals(folder)) open(current);
+                if (current != null && (current.equals(folder) || current.equals(appDownloads()))) open(current);
             }));
             started.start();
             transfer = started;

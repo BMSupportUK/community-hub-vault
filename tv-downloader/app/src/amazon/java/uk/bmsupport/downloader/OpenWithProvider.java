@@ -46,9 +46,15 @@ public class OpenWithProvider extends ContentProvider {
     }
 
     @Override public boolean onCreate() { return true; }
-    @Override public String getType(Uri uri) {
-        return uri.getLastPathSegment() != null && uri.getLastPathSegment().toLowerCase(java.util.Locale.ROOT).endsWith(".apk") ? APK : "application/octet-stream";
+    /** Type used to find an app for the file; unknown kinds stay generic. */
+    static String typeOf(String name) {
+        String lower = name == null ? "" : name.toLowerCase(java.util.Locale.ROOT);
+        if (lower.endsWith(".apk")) return APK;
+        int dot = lower.lastIndexOf('.');
+        String known = dot < 0 ? null : android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(lower.substring(dot + 1));
+        return known == null ? "application/octet-stream" : known;
     }
+    @Override public String getType(Uri uri) { return typeOf(uri.getLastPathSegment()); }
     @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         if (!"r".equals(mode)) throw new FileNotFoundException("Read only");
         return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_ONLY);
