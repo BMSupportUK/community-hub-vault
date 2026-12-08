@@ -449,7 +449,7 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
               <aside className="min-w-0 lg:sticky lg:top-4">
                 <section className="rounded-2xl border border-border bg-card p-5">
                   <h2 className="font-semibold">Is your bank not listed?</h2>
-                  <p className="mt-1 text-xs text-muted-foreground">{bankNotListed ? "Our bank details are showing. Use the order number as your payment reference." : "If your bank isn't in the Pay by bank list, you can send a normal bank transfer using our account details instead."}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{bankNotListed ? "Our bank details are showing. Use the order number as your payment reference." : "If your bank isn't offered by Pay by bank, you can send a normal bank transfer using our account details instead."}</p>
                   <button type="button" onClick={() => setBankNotListed((v) => !v)} className="mt-3 w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl border border-border bg-card text-sm font-semibold hover:bg-surface-2">
                     <Landmark className="size-4" /> {bankNotListed ? "Back to Pay by bank" : "My bank isn't listed — show bank details"}
                   </button>

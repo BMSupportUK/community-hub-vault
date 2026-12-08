@@ -472,5 +472,6 @@ export const cancelBankTransferOrder = createServerFn({ method: "POST" })
       .eq("id", data.orderId)
       .is("paid_at", null);
     if (error) throw new Error(error.message);
+    try { const { closeWiseLink } = await import("@/lib/wise-pay.server"); await closeWiseLink(supabaseAdmin, data.orderId); } catch { /* best effort */ }
     return { success: true };
   });

@@ -122,6 +122,7 @@ export async function vpnCreateOrder(device: Device) {
 export async function vpnFinish(orderId: string): Promise<{ paid: boolean; completed: boolean }> {
   const { syncStripeSession } = await import("./checkout-pay.functions");
   try { await syncStripeSession(supabaseAdmin, orderId); } catch { /* checked again next time */ }
+  try { const { syncWiseOrder } = await import("./wise-pay.server"); await syncWiseOrder(supabaseAdmin, orderId); } catch { /* checked again next time */ }
   const loc = process.env.SQUARE_LOCATION_ID;
   if (loc) { try { const { syncSquareCheckout } = await import("./square-checkout.server"); await syncSquareCheckout(supabaseAdmin, orderId, loc); } catch { /* ignore */ } }
   const { data: o } = await supabaseAdmin.from("orders").select("paid_at, completed_at, customer_type, status").eq("id", orderId).maybeSingle();

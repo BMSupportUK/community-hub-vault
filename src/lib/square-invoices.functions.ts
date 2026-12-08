@@ -357,6 +357,15 @@ export const cancelOrderAndSquareInvoice = createServerFn({ method: "POST" })
       );
     }
 
+    // A Wise bank link for this order: refuse if it was just paid, otherwise cancel it so it can't be paid later.
+    {
+      const { supabaseAdmin: wiseAdmin } = await import("@/integrations/supabase/client.server");
+      const wisePay = await import("@/lib/wise-pay.server");
+      const wise = await wisePay.syncWiseOrder(wiseAdmin, data.orderId).catch(() => ({ paid: false }));
+      if (wise.paid) throw new Error("This order has just been paid by bank, so it can't be cancelled.");
+      await wisePay.closeWiseLink(wiseAdmin, data.orderId).catch(() => undefined);
+    }
+
     if (order.status !== "cancelled") {
       const { error } = await supabase
         .from("orders")
