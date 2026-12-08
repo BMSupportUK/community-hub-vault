@@ -144,7 +144,7 @@ public class MainActivity extends FileManagerActivity {
     }
 
     @Override protected String websiteDescription() {
-        return "BM Support download accepts only BM Support app-file links and saves the file to " + transferLabel()
+        return "BM Support download accepts only a download code from the BM Support website and saves the file to " + transferLabel()
                 + ". Downloads begin only when you press Download. Other websites are not accepted. The app does not open web pages, install apps itself, stream media or convert media.";
     }
 
@@ -155,10 +155,11 @@ public class MainActivity extends FileManagerActivity {
             requestPermissions(new String[]{permission}, 10); return;
         }
         EditText input = new EditText(this);
-        input.setHint("bmsupport.uk/di/ab23cd"); input.setSingleLine(true);
-        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        input.setHint("Download code, e.g. AB23CD"); input.setSingleLine(true);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setPadding(dp(16), dp(12), dp(16), dp(12));
         AlertDialog dialog = new AlertDialog.Builder(this).setTitle("BM Support download")
+                .setMessage("Enter the download code shown on the BM Support website. The file is fetched for you — no address to type.")
                 .setView(input).setPositiveButton("Download", null).setNegativeButton("Cancel", null).create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String link = input.getText().toString();

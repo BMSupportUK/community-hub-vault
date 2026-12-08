@@ -344,9 +344,9 @@ function FileCommanderParts({ part, setPart, url, fmUrl, fcUrl, downloaded, onBa
     amazon(fmUrl, "BM Support File Manager"),
     amazon(fcUrl, "File Commander"),
     <div key="send" className="space-y-2 text-sm text-muted-foreground">
-      <p>Open <strong className="text-foreground">BM Support File Manager</strong> on the Device, choose <strong className="text-foreground">BM Support download</strong> and type this link exactly:</p>
-      {url ? <p className="select-all break-all rounded-md bg-muted px-3 py-2 font-mono text-xl font-bold text-primary">{url}</p> : <p className="text-destructive">Couldn't make your link. Go back and choose File Commander again.</p>}
-      <p className="text-xs">This link is just for you and lasts 24 hours. The file saves to <strong className="text-foreground">Download › BM File Manager</strong>.</p>
+      <p>Open <strong className="text-foreground">BM Support File Manager</strong> on the Device, choose <strong className="text-foreground">BM Support download</strong> and enter this code:</p>
+      {url ? <p className="select-all rounded-md bg-muted px-3 py-2 font-mono text-3xl font-bold tracking-widest text-primary">{url.replace(/\/+$/, "").split("/").pop()?.toUpperCase()}</p> : <p className="text-destructive">Couldn't make your code. Go back and choose File Commander again.</p>}
+      <p className="text-xs">This code is just for you and lasts 24 hours. The file saves to <strong className="text-foreground">My downloads</strong>.</p>
       {!downloaded && <p className="flex items-center gap-2 text-xs"><Loader2 className="size-3 animate-spin" />Waiting for the Device to download BM Direct Install…</p>}
     </div>,
     <p key="allow" className="text-sm text-muted-foreground">On the Fire TV go to <strong className="text-foreground">Settings › My Fire TV › Developer options › Install unknown apps › File Commander › On</strong>. If Developer options is missing: <strong className="text-foreground">Settings › My Fire TV › About</strong>, press OK on your device name 7 times, then go back.</p>,

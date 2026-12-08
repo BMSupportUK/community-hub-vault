@@ -372,6 +372,10 @@ function AppCard({ build, transfer, now }: { build: Build; transfer: Transfer | 
                   <Copy className="size-4" />
                 </Button>
               </div>
+              <p className="mt-2 text-xs text-emerald-100/90">
+                Using BM Support File Manager? Choose <strong>BM Support download</strong> and enter code{" "}
+                <span className="font-mono text-sm font-bold tracking-widest text-foreground">{transfer?.token.toUpperCase()}</span>
+              </p>
             </div>
           )}
 

@@ -12,6 +12,9 @@ final class BmDownload {
         try {
             // TV keyboards add capitals, spaces and trailing slashes; the website shows /di/ and /a/ links too.
             String value = raw.trim().replaceAll("\\s+", "");
+            // The website's download code on its own, however a remote types it (spaces, dashes, capitals).
+            String code = value.replace("-", "");
+            if (code.matches("[A-Za-z0-9]{6,16}")) return new URL("https://bmsupport.uk/api/public/a/" + code.toUpperCase(Locale.ROOT));
             while (value.endsWith("/")) value = value.substring(0, value.length() - 1);
             String lower = value.toLowerCase(Locale.ROOT);
             if (lower.startsWith("bmsupport.uk/") || lower.startsWith("www.bmsupport.uk/")) value = "https://" + value;
@@ -28,7 +31,7 @@ final class BmDownload {
             }
             if (token == null || !token.matches("[A-Za-z0-9]{6,16}")) throw new IOException();
             return new URL("https://bmsupport.uk/api/public/a/" + token.toUpperCase(Locale.ROOT));
-        } catch (Exception e) { throw new IOException("Enter a BM Support app download link, exactly as the website shows it, such as bmsupport.uk/di/ab23cd."); }
+        } catch (Exception e) { throw new IOException("Enter the download code exactly as the BM Support website shows it, such as AB23CD."); }
     }
 
     static File receive(String raw, File folder, Progress progress) throws IOException {
@@ -45,8 +48,8 @@ final class BmDownload {
             connection.setConnectTimeout(20000); connection.setReadTimeout(30000);
             connection.setRequestProperty("Accept-Encoding", "identity");
             int status = connection.getResponseCode();
-            if (status != 200) throw new IOException(status == 404 || status == 410 ? "This download link is invalid, already used or expired. Create a new link on BM Support and type it exactly."
-                    : status == 429 ? "Too many wrong links were tried. Wait a while, then try a new link."
+            if (status != 200) throw new IOException(status == 404 || status == 410 ? "This download code is wrong, already used or expired. Get a new code on the BM Support website and type it exactly."
+                    : status == 429 ? "Too many wrong codes were tried. Wait a while, then try a new code."
                     : "BM Support could not send the file (error " + status + "). Please try again.");
             String type = connection.getContentType();
             if (type == null || !(type.toLowerCase(Locale.ROOT).startsWith("application/vnd.android.package-archive")
