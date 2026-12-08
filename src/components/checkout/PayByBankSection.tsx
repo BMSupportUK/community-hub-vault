@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
-import { Landmark, Loader2 } from "lucide-react";
+import { ExternalLink, Landmark, Loader2, Smartphone } from "lucide-react";
+import QRCode from "react-qr-code";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { checkoutStripeSession, checkoutPayByBankProvider, checkoutGoCardlessBank, checkoutWiseBank } from "@/lib/checkout-pay.functions";
+import { wisePhoneJourney, wisePhoneQrValue } from "@/lib/wise-pay";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { PAY_BY_BANK_BANKS, PAY_BY_BANK_INTRO, PAY_BY_BANK_NOTE } from "@/lib/pay-by-bank";
 
@@ -41,6 +43,7 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
   const startWise = useServerFn(checkoutWiseBank);
   const [provider, setProvider] = useState<"stripe" | "gocardless" | "wise">("stripe");
   const [wiseUrl, setWiseUrl] = useState<string | null>(null);
+  const [wiseHandoff, setWiseHandoff] = useState<"phone" | "computer" | null>(null);
   // GoCardless is paused until the account is verified: Stripe unless Wise is switched on.
   const GOCARDLESS_ENABLED = false;
   useEffect(() => {
@@ -55,7 +58,15 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
       if (provider === "wise") {
         const r = await startWise({ data: { token, password } });
         if ("error" in r) setErr(r.error);
-        else { setWiseUrl(r.url); window.open(r.url, "_blank", "noopener,noreferrer"); }
+        else {
+          const url = wisePhoneQrValue(r.url);
+          const handoff = wisePhoneJourney(navigator.userAgent, navigator.maxTouchPoints) ? "phone" : "computer";
+          setWiseUrl(url);
+          setWiseHandoff(handoff);
+          // Wise does not retain a merchant return URL, so keep this checkout
+          // tab alive behind Wise and let its existing polling detect payment.
+          if (handoff === "phone") window.open(url, "_blank", "noopener,noreferrer");
+        }
         return;
       }
       if (provider === "gocardless") {
@@ -94,7 +105,7 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
         </div>
       </div>
       {provider === "wise" ? (
-        <p className="text-xs text-muted-foreground">A secure Wise page opens in a new tab. Choose <span className="font-semibold text-foreground">Easy bank transfer</span>, pick your bank there and approve the payment in your banking app.{hideCardNote ? "" : " If your bank isn't offered there, choose Card (Square) instead."}</p>
+        <p className="text-xs text-muted-foreground">Choose <span className="font-semibold text-foreground">Easy bank transfer</span> on Wise’s secure page, then approve in your banking app. On a computer, we’ll show a QR code for your phone.{hideCardNote ? "" : " If your bank isn't offered there, choose Card (Square) instead."}</p>
       ) : (
       <div>
         <p className="text-xs font-medium text-muted-foreground mb-1.5">Supported banks:</p>
@@ -108,11 +119,29 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
       )}
       <button type="button" onClick={() => (clientSecret ? setOpen(true) : start())} disabled={paying || preview} className="w-full h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60">
         {paying ? <Loader2 className="size-4 animate-spin" /> : <Landmark className="size-4" />}
-        {paying ? "Opening your bank…" : "Pay by bank"}
+        {paying ? "Preparing bank payment…" : wiseUrl && wiseHandoff === "computer" ? "Show phone payment code" : "Pay by bank"}
       </button>
-      {wiseUrl && (
+      {wiseUrl && wiseHandoff === "computer" && (
+        <div className="rounded-xl border border-border bg-surface-2 p-4 space-y-3 text-sm">
+          <div className="flex items-start gap-3">
+            <Smartphone className="size-5 shrink-0 text-primary" />
+            <div>
+              <p className="font-semibold text-foreground">Finish on your phone</p>
+              <p className="text-xs text-muted-foreground">Open your phone’s normal camera and point it at this code. Tap the Wise link, choose <strong className="text-foreground">Easy bank transfer</strong>, then approve in your banking app.</p>
+            </div>
+          </div>
+          <div className="mx-auto w-fit rounded-xl bg-primary-foreground p-4" aria-label="Wise phone payment QR code">
+            <QRCode value={wiseUrl} size={208} level="M" />
+          </div>
+          <p className="text-xs text-muted-foreground">Keep this page open — it updates by itself once your payment arrives.</p>
+          <a href={wiseUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-semibold text-primary underline underline-offset-2">
+            <ExternalLink className="size-3.5" /> Open Wise on this computer instead
+          </a>
+        </div>
+      )}
+      {wiseUrl && wiseHandoff === "phone" && (
         <div className="rounded-xl border border-border bg-surface-2 p-3 space-y-2 text-sm">
-          <p className="text-foreground">Your secure bank payment has opened in a new tab. Keep this page open — it updates by itself once the payment arrives.</p>
+          <p className="text-foreground">Wise has opened in a new tab. Approve in your banking app, then come back to this page — it updates by itself once payment arrives.</p>
           <a href={wiseUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-primary underline underline-offset-2">Open the bank payment again</a>
         </div>
       )}

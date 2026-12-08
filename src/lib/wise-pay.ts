@@ -3,6 +3,23 @@ export const WISE_PAY_PROVIDER = "wise_pay";
 /** Easy bank transfer only: never the manual domestic or international transfer options. */
 export const WISE_PAY_METHODS = ["PISP"] as const;
 
+/** Phones continue directly through Wise; computers offer a QR phone handoff. */
+export function wisePhoneJourney(userAgent: string, maxTouchPoints = 0) {
+  const ua = userAgent.toLowerCase();
+  return /android|iphone|ipod|ipad|windows phone/.test(ua) || (ua.includes("macintosh") && maxTouchPoints > 1);
+}
+
+/** The QR contains Wise's payment URL only — never checkout credentials. */
+export function wisePhoneQrValue(raw: string) {
+  const url = new URL(raw);
+  const host = url.hostname.toLowerCase();
+  const wiseHost = host === "wise.com" || host.endsWith(".wise.com") || host === "wise-sandbox.com" || host.endsWith(".wise-sandbox.com");
+  if (url.protocol !== "https:" || !wiseHost || url.username || url.password || url.searchParams.has("pw") || url.searchParams.has("password")) {
+    throw new Error("Wise returned an invalid payment link");
+  }
+  return raw;
+}
+
 export type WisePayRequest = { id?: string; status?: string | null; link?: string | null; reference?: string | null; amount?: { value?: number | string | null; currency?: string | null } | null };
 
 /** The order number the customer and the Wise statement both show (bank references allow 18 characters). */
