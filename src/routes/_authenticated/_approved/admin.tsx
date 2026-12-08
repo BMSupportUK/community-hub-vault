@@ -20,7 +20,7 @@ import { permissionSection } from "@/lib/permission-sections";
 import { LayoutGrid } from "lucide-react";
 import { StaffPinAdminCard } from "@/components/app/StaffPinAdminCard";
 import { CardPaymentsAdminCard } from "@/components/app/CardPaymentsAdminCard";
-// GoCardless switch (PayByBankProviderCard) hidden until the account is verified.
+import { PayByBankProviderCard } from "@/components/app/PayByBankProviderCard";
 import { OrderStatusAdminCard } from "@/components/app/OrderStatusAdminCard";
 import { CustomerSubscriptionsAdminCard } from "@/components/app/CustomerSubscriptionsAdminCard";
 import { CustomerMemberManagement } from "@/components/app/CustomerMemberManagement";
@@ -707,7 +707,7 @@ function DashboardBody({ zone }: { zone: "bm" | "fanzone" }) {
       ) : tab === "square" && canSeePins ? (
         <OrdersUnlockGate><CardPaymentsAdminCard provider="square" /></OrdersUnlockGate>
       ) : tab === "stripe" && canSeePins ? (
-        <div className="space-y-4"><OrdersUnlockGate><CardPaymentsAdminCard provider="stripe" /></OrdersUnlockGate></div>
+        <div className="space-y-4"><PayByBankProviderCard /><OrdersUnlockGate><CardPaymentsAdminCard provider="stripe" /></OrdersUnlockGate></div>
       ) : tab === "cash" && canSeePins ? (
         <OrdersUnlockGate><CardPaymentsAdminCard provider="cash" /></OrdersUnlockGate>
       ) : tab === "bank-transfer-orders" && canSeePins ? (

@@ -44,6 +44,10 @@ export const getCheckout = createServerFn({ method: "POST" })
       const { syncCryptoPayment } = await import("@/lib/checkout-pay.functions");
       await syncCryptoPayment(supabaseAdmin, link.order_id).catch(() => undefined);
     }
+    if (!order.paid_at) {
+      const { syncWiseOrder } = await import("@/lib/wise-pay.server");
+      await syncWiseOrder(supabaseAdmin, link.order_id).catch(() => undefined);
+    }
     const { syncProviderInvoice } = await import('@/lib/provider-invoices.server');
     await syncProviderInvoice(supabaseAdmin, link.order_id).catch(error => console.error('[checkout-invoice-sync]', link.order_id, error instanceof Error ? error.message : 'failed'));
     const invoice = null;

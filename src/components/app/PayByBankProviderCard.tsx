@@ -8,14 +8,14 @@ import { getPayByBankSetup, setPayByBankProvider } from "@/lib/gocardless.functi
 export function PayByBankProviderCard() {
   const load = useServerFn(getPayByBankSetup);
   const save = useServerFn(setPayByBankProvider);
-  const [s, setS] = useState<{ saved: string; goCardlessEnv: string | null; webhookReady: boolean } | null>(null);
+  const [s, setS] = useState<{ saved: string; goCardlessEnv: string | null; webhookReady: boolean; wiseReady: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { load().then(setS).catch(() => setS(null)); }, [load]);
   if (!s) return null;
-  const gcReady = !!s.goCardlessEnv && s.webhookReady;
-  const choose = async (provider: "stripe" | "gocardless") => {
+  const NAMES = { stripe: "Stripe", gocardless: "GoCardless", wise: "Wise" } as const;
+  const choose = async (provider: "stripe" | "gocardless" | "wise") => {
     setBusy(true);
-    try { await save({ data: { provider } }); setS({ ...s, saved: provider }); toast.success(`Pay by bank now uses ${provider === "stripe" ? "Stripe" : "GoCardless"}`); }
+    try { await save({ data: { provider } }); setS({ ...s, saved: provider }); toast.success(`Pay by bank now uses ${NAMES[provider]}`); }
     catch (e) { toast.error((e as Error).message); }
     finally { setBusy(false); }
   };
@@ -23,15 +23,16 @@ export function PayByBankProviderCard() {
     <section className="rounded-2xl border border-border bg-card p-5 space-y-3">
       <div className="flex items-center gap-2"><Landmark className="size-5 text-primary" /><h2 className="font-semibold">Pay by bank provider</h2>{busy && <Loader2 className="size-4 animate-spin" />}</div>
       <div className="flex gap-2">
-        {(["stripe", "gocardless"] as const).map((p) => (
-          <button key={p} type="button" disabled={busy || (p === "gocardless" && !gcReady)} onClick={() => choose(p)}
+        {(["stripe", "wise"] as const).map((p) => (
+          <button key={p} type="button" disabled={busy || (p === "wise" && !s.wiseReady)} onClick={() => choose(p)}
             className={`h-9 px-4 rounded-lg text-sm border disabled:opacity-50 ${s.saved === p ? "bg-primary text-primary-foreground border-primary" : "bg-surface-2 border-border text-muted-foreground"}`}>
-            {p === "stripe" ? "Stripe" : "GoCardless"}
+            {NAMES[p]}
           </button>
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        {gcReady ? `GoCardless is set up (${s.goCardlessEnv === "live" ? "live" : "test"} mode).` : "GoCardless is waiting for its keys and webhook secret, so it stays greyed out."}
+        Wise makes an Easy bank transfer link for each order automatically and marks that order paid when the link is paid.
+        {s.saved === "gocardless" ? " GoCardless is saved as the choice but is paused, so customers currently pay through Stripe." : ""}
       </p>
     </section>
   );

@@ -1,12 +1,13 @@
 /** Browser-safe GoCardless helpers (shared by server code and tests). */
-export type PayByBankProvider = "stripe" | "gocardless";
+export type PayByBankProvider = "stripe" | "gocardless" | "wise";
 export type GoCardlessEnv = "live" | "sandbox";
 
 export const PAY_BY_BANK_PROVIDER_KEY = "pay_by_bank_provider";
 
-/** GoCardless is only used when chosen AND its token is saved; otherwise Stripe. */
-export function resolvePayByBankProvider(saved: unknown, goCardlessReady: boolean): PayByBankProvider {
+/** GoCardless or Wise is only used when chosen AND its access is saved; otherwise Stripe. */
+export function resolvePayByBankProvider(saved: unknown, goCardlessReady: boolean, wiseReady = false): PayByBankProvider {
   const v = saved && typeof saved === "object" && "provider" in saved ? (saved as { provider: unknown }).provider : saved;
+  if (v === "wise" && wiseReady) return "wise";
   return v === "gocardless" && goCardlessReady ? "gocardless" : "stripe";
 }
 

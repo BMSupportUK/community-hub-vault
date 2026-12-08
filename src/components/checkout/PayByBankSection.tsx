@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { Landmark, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { checkoutStripeSession, checkoutPayByBankProvider, checkoutGoCardlessBank } from "@/lib/checkout-pay.functions";
+import { checkoutStripeSession, checkoutPayByBankProvider, checkoutGoCardlessBank, checkoutWiseBank } from "@/lib/checkout-pay.functions";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { PAY_BY_BANK_BANKS, PAY_BY_BANK_INTRO, PAY_BY_BANK_NOTE } from "@/lib/pay-by-bank";
 
@@ -38,18 +38,26 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
   }, []);
   const getProvider = useServerFn(checkoutPayByBankProvider);
   const startGoCardless = useServerFn(checkoutGoCardlessBank);
-  const [provider, setProvider] = useState<"stripe" | "gocardless">("stripe");
-  // GoCardless is paused until the account is verified: always use Stripe.
+  const startWise = useServerFn(checkoutWiseBank);
+  const [provider, setProvider] = useState<"stripe" | "gocardless" | "wise">("stripe");
+  const [wiseUrl, setWiseUrl] = useState<string | null>(null);
+  // GoCardless is paused until the account is verified: Stripe unless Wise is switched on.
   const GOCARDLESS_ENABLED = false;
   useEffect(() => {
-    if (preview || !GOCARDLESS_ENABLED) return;
-    getProvider({ data: { token, password } }).then((r) => setProvider(r.provider)).catch(() => {});
+    if (preview) return;
+    getProvider({ data: { token, password } }).then((r) => setProvider(r.provider === "gocardless" && !GOCARDLESS_ENABLED ? "stripe" : r.provider)).catch(() => {});
   }, [token, password, preview, getProvider]);
 
   const start = async () => {
     setPaying(true); setErr(null);
     const returnUrl = `${window.location.origin}${window.location.pathname}${window.location.search}`;
     try {
+      if (provider === "wise") {
+        const r = await startWise({ data: { token, password } });
+        if ("error" in r) setErr(r.error);
+        else { setWiseUrl(r.url); window.open(r.url, "_blank", "noopener,noreferrer"); }
+        return;
+      }
       if (provider === "gocardless") {
         const r = await startGoCardless({ data: { token, password, returnUrl } });
         if ("error" in r) setErr(r.error);
@@ -74,7 +82,7 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
     }
   };
 
-  if (!stripeReady && provider !== "gocardless") return null;
+  if (!stripeReady && provider === "stripe") return null;
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5 space-y-3">
@@ -98,6 +106,12 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
         {paying ? <Loader2 className="size-4 animate-spin" /> : <Landmark className="size-4" />}
         {paying ? "Opening your bank…" : "Pay by bank"}
       </button>
+      {wiseUrl && (
+        <div className="rounded-xl border border-border bg-surface-2 p-3 space-y-2 text-sm">
+          <p className="text-foreground">Your secure bank payment has opened in a new tab. Keep this page open — it updates by itself once the payment arrives.</p>
+          <a href={wiseUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-primary underline underline-offset-2">Open the bank payment again</a>
+        </div>
+      )}
       <Dialog open={open && !!clientSecret} onOpenChange={setOpen}>
         <DialogContent className="max-w-md w-[calc(100vw-1.5rem)] max-h-[90dvh] overflow-y-auto p-4">
           <DialogHeader>

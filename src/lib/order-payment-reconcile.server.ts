@@ -115,6 +115,13 @@ export async function reconcileUnpaidOrders(): Promise<{ scanned: number; repair
         continue;
       }
 
+      // Path 1c: ask Wise about this order's own Easy bank transfer link.
+      if (payment?.provider === "wise_pay") {
+        const { syncWiseOrder } = await import("@/lib/wise-pay.server");
+        if ((await syncWiseOrder(supabaseAdmin, order.id)).paid) repaired++;
+        continue;
+      }
+
       // Path 2: ask Stripe about an incomplete checkout session.
       const sessionId = payment?.provider === "stripe" ? String(payment.provider_payment_id ?? "") : "";
       const createdMs = order.created_at ? new Date(order.created_at).getTime() : 0;

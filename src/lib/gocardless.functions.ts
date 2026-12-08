@@ -14,17 +14,19 @@ export const getPayByBankSetup = createServerFn({ method: "POST" })
     await assertManager(context.supabase, context.userId);
     const { goCardlessEnv } = await import("@/lib/gocardless.server");
     const { data } = await context.supabase.from("app_settings").select("value").eq("key", PAY_BY_BANK_PROVIDER_KEY).maybeSingle();
-    const saved = (data?.value as { provider?: string } | null)?.provider === "gocardless" ? "gocardless" : "stripe";
-    return { saved, goCardlessEnv: goCardlessEnv(), webhookReady: !!process.env.GOCARDLESS_WEBHOOK_SECRET };
+    const chosen = (data?.value as { provider?: string } | null)?.provider;
+    const saved = chosen === "gocardless" || chosen === "wise" ? chosen : "stripe";
+    return { saved, goCardlessEnv: goCardlessEnv(), webhookReady: !!process.env.GOCARDLESS_WEBHOOK_SECRET, wiseReady: !!(process.env["WISE_API_TOKEN"] ?? "").trim() };
   });
 
 export const setPayByBankProvider = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ provider: z.enum(["stripe", "gocardless"]) }).parse(d))
+  .inputValidator((d) => z.object({ provider: z.enum(["stripe", "gocardless", "wise"]) }).parse(d))
   .handler(async ({ data, context }) => {
     await assertManager(context.supabase, context.userId);
     const { goCardlessEnv } = await import("@/lib/gocardless.server");
     if (data.provider === "gocardless" && (!goCardlessEnv() || !process.env.GOCARDLESS_WEBHOOK_SECRET)) throw new Error("GoCardless keys aren't saved yet");
+    if (data.provider === "wise" && !(process.env["WISE_API_TOKEN"] ?? "").trim()) throw new Error("Wise access isn't saved yet");
     const { error } = await context.supabase.from("app_settings").upsert({ key: PAY_BY_BANK_PROVIDER_KEY, value: { provider: data.provider }, updated_by: context.userId, updated_at: new Date().toISOString() });
     if (error) throw new Error(error.message);
     return { ok: true };

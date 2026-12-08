@@ -42,9 +42,13 @@ export function manualLockedMethod(order: { customer_type?: unknown; manual_pay_
 }
 const GUARD_TO_METHOD: Record<string, string> = { square: "square", stripe: "stripe", nowpayments: "crypto" };
 
-async function guardAgainstDoublePayment(supabaseAdmin: any, orderId: string, method: "square" | "stripe" | "nowpayments") {
+async function guardAgainstDoublePayment(supabaseAdmin: any, orderId: string, method: "square" | "stripe" | "nowpayments", opts: { keepWiseLink?: boolean } = {}) {
   try { await syncStripeSession(supabaseAdmin, orderId); } catch { /* ignore */ }
   try { await syncCryptoPayment(supabaseAdmin, orderId); } catch { /* ignore */ }
+  // A Wise bank link for this order: settle it if it was paid, otherwise cancel it before another method starts.
+  const wisePay = await import("@/lib/wise-pay.server");
+  const wisePaid = await wisePay.syncWiseOrder(supabaseAdmin, orderId).catch(() => ({ paid: false }));
+  if (!wisePaid.paid && !opts.keepWiseLink) await wisePay.closeWiseLink(supabaseAdmin, orderId).catch(() => undefined);
   const order = await loadOrder(supabaseAdmin, orderId);
   const locked = manualLockedMethod(order);
   if (locked && GUARD_TO_METHOD[method] !== locked) {
@@ -342,7 +346,7 @@ export async function syncCryptoPayment(supabaseAdmin: any, orderId: string) {
 /** Which open-banking provider Pay by bank uses right now (Stripe unless GoCardless is switched on and set up). */
 export const checkoutPayByBankProvider = createServerFn({ method: "POST" })
   .inputValidator((d) => creds.parse(d))
-  .handler(async ({ data }): Promise<{ provider: "stripe" | "gocardless" }> => {
+  .handler(async ({ data }): Promise<{ provider: "stripe" | "gocardless" | "wise" }> => {
     const u = await unlock(data.token, data.password);
     if (!u) return { provider: "stripe" };
     const { getPayByBankProvider } = await import("@/lib/gocardless.server");
@@ -369,6 +373,29 @@ export const checkoutGoCardlessBank = createServerFn({ method: "POST" })
           status: "PENDING", amount_cents: order.total_cents, currency: "GBP", created_by: order.user_id,
         }, { onConflict: "order_id" });
         return { url: flow.url };
+      });
+    } catch (e) {
+      const m = (e as Error)?.message ?? "";
+      if (/already|in progress|bank transfer|crypto payment|cancelled|Pay by bank/i.test(m)) return { error: m };
+      return { error: "Pay by bank couldn't start — please try again or pay by card." };
+    }
+  });
+
+/** Wise Easy bank transfer: returns this order's own payment link (created automatically, reused while open). */
+export const checkoutWiseBank = createServerFn({ method: "POST" })
+  .inputValidator((d) => creds.parse(d))
+  .handler(async ({ data }): Promise<{ url: string } | { error: string }> => {
+    try {
+      const u = await unlock(data.token, data.password);
+      if (!u) throw new Error("Not authorized");
+      const { supabaseAdmin, link } = u;
+      const gcs = await import("@/lib/gocardless.server");
+      if ((await gcs.getPayByBankProvider(supabaseAdmin)) !== "wise") throw new Error("Pay by bank isn't available right now — please pay by card.");
+      return await withPaymentLock(supabaseAdmin, link.order_id, async () => {
+        const order = await guardAgainstDoublePayment(supabaseAdmin, link.order_id, "stripe", { keepWiseLink: true });
+        await expireOpenStripeSession(supabaseAdmin, order.id);
+        const { getOrCreateWiseLink } = await import("@/lib/wise-pay.server");
+        return await getOrCreateWiseLink(supabaseAdmin, order);
       });
     } catch (e) {
       const m = (e as Error)?.message ?? "";

@@ -24,7 +24,7 @@ async function gc(path: string, init: RequestInit = {}) {
 
 export async function getPayByBankProvider(supabaseAdmin: any): Promise<PayByBankProvider> {
   const { data } = await supabaseAdmin.from("app_settings").select("value").eq("key", PAY_BY_BANK_PROVIDER_KEY).maybeSingle();
-  return resolvePayByBankProvider(data?.value, !!goCardlessEnv());
+  return resolvePayByBankProvider(data?.value, !!goCardlessEnv(), !!(process.env["WISE_API_TOKEN"] ?? "").trim());
 }
 
 export async function createGoCardlessBankFlow(order: { id: string; order_ref: string | null; total_cents: number }, returnUrl: string) {
