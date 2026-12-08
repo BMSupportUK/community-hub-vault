@@ -93,6 +93,9 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
           <p className="text-xs text-muted-foreground">{PAY_BY_BANK_INTRO}</p>
         </div>
       </div>
+      {provider === "wise" ? (
+        <p className="text-xs text-muted-foreground">A secure Wise page opens in a new tab. Choose <span className="font-semibold text-foreground">Easy bank transfer</span>, pick your bank there and approve the payment in your banking app.{hideCardNote ? "" : " If your bank isn't offered there, choose Card (Square) instead."}</p>
+      ) : (
       <div>
         <p className="text-xs font-medium text-muted-foreground mb-1.5">Supported banks:</p>
         <ul className="flex flex-wrap gap-1.5" aria-label="Banks supported by Pay by Bank">
@@ -102,6 +105,7 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
         </ul>
         {hideCardNote ? null : <p className="mt-2 text-xs text-muted-foreground">{PAY_BY_BANK_NOTE}</p>}
       </div>
+      )}
       <button type="button" onClick={() => (clientSecret ? setOpen(true) : start())} disabled={paying || preview} className="w-full h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60">
         {paying ? <Loader2 className="size-4 animate-spin" /> : <Landmark className="size-4" />}
         {paying ? "Opening your bank…" : "Pay by bank"}
