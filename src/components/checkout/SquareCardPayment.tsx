@@ -9,7 +9,7 @@ import { billingCountries } from '@/lib/billing-countries';
 import { loadSquareCardSdk, warmSquareCardEntry, type SquareCard } from '@/lib/square-card-sdk';
 import { checkoutSquareCharge, checkoutSquareConfig, checkoutSquareStatus } from '@/lib/checkout-pay.functions';
 
-export function SquareCardPayment({ token, password, onPaid }: { token: string; password: string; onPaid: () => void | Promise<void> }) {
+export function SquareCardPayment({ token, password, onPaid, onSubmissionChange }: { token: string; password: string; onPaid: () => void | Promise<void>; onSubmissionChange?: (submitted: boolean) => void }) {
   const config = useServerFn(checkoutSquareConfig);
   const charge = useServerFn(checkoutSquareCharge);
   const checkStatus = useServerFn(checkoutSquareStatus);

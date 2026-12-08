@@ -1,18 +1,17 @@
 /**
- * A customer pays an order one way only. Once they pick the card invoice, the
- * open-banking option is locked off for that order so they can't start both.
+ * Customers can browse either payment method. The choices lock only after
+ * card details are submitted or the customer approves their bank payment.
  */
 export type PayMethodChoice = "card" | "bank";
 
-/** Picking card is final for this order — it can't be undone back to open banking. */
-export function nextPayChoice(current: PayMethodChoice, picked: PayMethodChoice): PayMethodChoice {
-  if (current === "card") return "card";
+/** Choosing a method never commits the order to it. */
+export function nextPayChoice(_current: PayMethodChoice, picked: PayMethodChoice): PayMethodChoice {
   return picked;
 }
 
-/** Pay by bank is greyed out while the card invoice is the customer's choice. */
-export function bankOptionDisabled(current: PayMethodChoice): boolean {
-  return current === "card";
+/** Both choices share one submission lock to prevent a second payment attempt. */
+export function paymentOptionsDisabled(paymentDetailsSubmitted: boolean): boolean {
+  return paymentDetailsSubmitted;
 }
 
 const key = (ref: string) => `bm-pay-choice-${ref}`;

@@ -41,11 +41,9 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
   const startWise = useServerFn(checkoutWiseBank);
   const [provider, setProvider] = useState<"stripe" | "gocardless" | "wise">("stripe");
   const [wiseUrl, setWiseUrl] = useState<string | null>(null);
-  // GoCardless is paused until the account is verified: Stripe unless Wise is switched on.
-  const GOCARDLESS_ENABLED = false;
   useEffect(() => {
     if (preview) return;
-    getProvider({ data: { token, password } }).then((r) => setProvider(r.provider === "gocardless" && !GOCARDLESS_ENABLED ? "stripe" : r.provider)).catch(() => {});
+    getProvider({ data: { token, password } }).then((r) => setProvider(r.provider)).catch(() => {});
   }, [token, password, preview, getProvider]);
 
   const start = async () => {
