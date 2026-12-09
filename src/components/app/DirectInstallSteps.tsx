@@ -23,7 +23,7 @@ import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/
 const STEP_TITLES = ["Already installed?", "Phone or computer", "Send with BM Support Installer", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
 const PARTS = ["Turn on debugging", "Get BM Support Installer", "Send installer to Device"];
 const PARTS_NEXT = ["Debugging is on — next", "I'm logged in — next", "It's on my Device — next"];
-const FC_PARTS = ["Get BM Support File Manager", "Get Total Commander", "Send the app to the Device", "Allow Total Commander", "Install with Total Commander"];
+const FC_PARTS = ["Get BM Support File Manager", "Get Total Commander or X-plore", "Send the app to the Device", "Allow unknown apps", "Install with your file manager"];
 const FC_NEXT = ["It's on my Device — next", "It's on my Device — next", "It's downloaded — next", "It's switched on — next", "It's installed — next"];
 type Sender = "phone" | "windows" | "mac" | "downloader" | "filemanager";
 type Progress = Awaited<ReturnType<typeof getDirectInstallProgress>>;
@@ -51,6 +51,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   const [dlUrl, setDlUrl] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [part, setPart] = useState(0);
+  const [fileManagerPrepared, setFileManagerPrepared] = useState(false);
   const fmRoute = useFileManagerRoute();
   const showFm = fileManagerRouteReady(fmRoute);
   useEffect(() => { QRCode.toDataURL(TV_ENABLER_URL, { width: 320, margin: 1 }).then(setQr).catch(() => setQr(null)); }, []);
@@ -68,7 +69,8 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
   const done = [...fromTv];
   if (answered) done[0] = true;
   const completed = !!progress?.completed_at;
-  const accessible = directStepAccess(fromTv, answered, completed);
+  const preparationReady = sender !== "filemanager" || fileManagerPrepared;
+  const accessible = directStepAccess(fromTv, answered, completed, preparationReady);
   const navigate = (i: number) => { if (!busy && accessible[i]) setStep(i); };
 
   // Jump forward only when the TV itself reports a step finished — never just because a link exists.
@@ -82,15 +84,19 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     setAnswered(null);
     setTv(null);
     setSender(null);
+    setFileManagerPrepared(false);
     setStep(0);
   };
   useEffect(() => {
-    const key = fromTv.join(",");
+    const key = `${fromTv.join(",")}:${preparationReady}`;
     if (lastReports.current === key) return;
     lastReports.current = key;
-    if (answered) setStep((current) => nextDirectStep(fromTv, answered === "yes", current));
+    if (answered) setStep((current) => {
+      const next = nextDirectStep(fromTv, answered === "yes", current);
+      return accessible[next] ? next : current;
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fromTv.join()]);
+  }, [fromTv.join(), preparationReady]);
 
   const chooseSender = async (s: Sender) => {
     setBusy(true);
@@ -103,6 +109,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
       setProgress(null);
       lastReports.current = "";
       setSender(s);
+      setFileManagerPrepared(false);
       setPart(0);
       setStep(2);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't start Direct Install."); }
@@ -203,9 +210,9 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     </section>}
 
     {step === 2 && <section className="space-y-4">
-      <h3 className="text-lg font-semibold text-foreground">Step 3 · {sender === "downloader" ? "Get the installer with Downloader" : sender === "filemanager" ? "Get the installer with Total Commander" : "Send the installer with BM Support Installer"}</h3>
+      <h3 className="text-lg font-semibold text-foreground">Step 3 · {sender === "downloader" ? "Get the installer with Downloader" : sender === "filemanager" ? "Get the installer with Total Commander or X-plore" : "Send the installer with BM Support Installer"}</h3>
       {sender === "filemanager" ? <FileCommanderParts part={part} setPart={setPart} url={dlUrl} fmUrl={fmRoute.fileManagerUrl}
-        downloaded={done[2]} onBack={() => setStep(1)} onDone={() => setStep(3)} /> : sender === "downloader" ? <>
+        downloaded={done[2]} onBack={() => setStep(1)} onDone={() => { setFileManagerPrepared(true); setStep(3); }} /> : sender === "downloader" ? <>
         <div className="rounded-xl border border-border bg-card/90 p-5 shadow-lg backdrop-blur sm:p-6">
           <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
             <li>On the Device, open the app store, search for <strong className="text-foreground">Downloader</strong> (orange icon, by AFTVnews) and install it.</li>
@@ -353,7 +360,8 @@ function FileCommanderParts({ part, setPart, url, fmUrl, downloaded, onBack, onD
     </div>,
     <div key="commander" className="space-y-3">
       {amazon("https://www.amazon.co.uk/gp/mas/dl/android?p=com.ghisler.android.TotalCommander", "Total Commander")}
-      <p className="text-sm text-muted-foreground">Check that Amazon offers it for your Device before continuing. File Commander is unavailable on some Fire TVs. If Total Commander is also unavailable, go back and choose BM Support Installer on your phone or computer.</p>
+      {amazon("https://www.amazon.co.uk/gp/mas/dl/android?p=com.lonelycatgames.Xplore", "X-plore")}
+      <p className="text-sm text-muted-foreground">Install either Total Commander or X-plore. If one is unavailable for your Device, try the other. If neither is available, go back and choose BM Support Installer on your phone or computer.</p>
     </div>,
     <div key="send" className="space-y-2 text-sm text-muted-foreground">
       <p>Open <strong className="text-foreground">BM Support File Manager</strong> on the Device, choose <strong className="text-foreground">BM Support download</strong> and enter this code:</p>
@@ -361,8 +369,12 @@ function FileCommanderParts({ part, setPart, url, fmUrl, downloaded, onBack, onD
       <p className="text-xs">This code is just for you and lasts 24 hours. The file saves to <strong className="text-foreground">My downloads</strong>.</p>
       {!downloaded && <p className="flex items-center gap-2 text-xs"><Loader2 className="size-3 animate-spin" />Waiting for the Device to download BM Direct Install…</p>}
     </div>,
-    <p key="allow" className="text-sm text-muted-foreground">On the Fire TV go to <strong className="text-foreground">Settings › My Fire TV › Developer options › Install unknown apps › Total Commander › On</strong>. If Developer options is missing: <strong className="text-foreground">Settings › My Fire TV › About</strong>, press OK on your device name 7 times, then go back.</p>,
-    <p key="install" className="text-sm text-muted-foreground">Open <strong className="text-foreground">Total Commander</strong> directly from your apps, go to <strong className="text-foreground">Internal shared storage › Download › BM File Manager</strong>, choose the <strong className="text-foreground">BM Direct Install</strong> file, press <strong className="text-foreground">Install</strong>, then <strong className="text-foreground">Open</strong>.</p>,
+    <div key="allow" className="space-y-2 text-sm text-muted-foreground">
+      <p>Before installing BM Direct Install or signing in with your PIN, go to <strong className="text-foreground">Settings › My Fire TV › Developer options › Install unknown apps</strong>.</p>
+      <p>Switch <strong className="text-foreground">Total Commander › On</strong> or <strong className="text-foreground">X-plore › On</strong>, matching the app you installed.</p>
+      <p>If Developer options is missing: <strong className="text-foreground">Settings › My Fire TV › About</strong>, press OK on your Device name 7 times, then go back.</p>
+    </div>,
+    <p key="install" className="text-sm text-muted-foreground">Open <strong className="text-foreground">Total Commander or X-plore</strong> directly from your apps, go to <strong className="text-foreground">Internal shared storage › Download › BM File Manager</strong>, choose the <strong className="text-foreground">BM Direct Install</strong> file, press <strong className="text-foreground">Install</strong>, then <strong className="text-foreground">Open</strong>. Continue to the next step to sign in with your PIN.</p>,
   ];
   return <div className="space-y-4">
     <ol className="grid grid-cols-5 gap-2" aria-label="File manager steps">

@@ -16,3 +16,7 @@ test("existing installs skip download but wait for PIN sign-in before permission
 test("permission confirmation unlocks code entry without blocking earlier steps", () => {
   expect(directStepAccess([false, true, true, true, true, false], "no")).toEqual([true, true, true, true, true, true]);
 });
+test("file-manager download cannot skip unknown-app instructions to PIN sign-in", () => {
+  expect(directStepAccess([false, true, true, false, false, false], "no", false, false)).toEqual([true, true, true, false, false, false]);
+  expect(directStepAccess([false, true, true, false, false, false], "no", false, true)).toEqual([true, true, true, true, false, false]);
+});
