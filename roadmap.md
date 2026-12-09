@@ -1,5 +1,6 @@
 # Roadmap
-- [ ] Release signed Amazon File Manager 2.9 with both file-manager choices and update the website download.
+- [x] Prepare and upload signed Amazon File Manager 2.9 (13), verify byte-identical readback and permanent signature, and update the website download; 27 native and 17 focused guide tests pass. Website publication requested; Amazon store submission and physical-device checks remain external.
+- [x] Activate BM Support File Manager in website Install Guides: enabled setting and Amazon listing links saved and read back.
 - [x] Fix Amazon File Manager's File Commander loop and prepare signed 2.8 (12): installed Total Commander/X-plore fallback and refused-URI recovery, explicit package visibility, 24 native tests and 17 focused website tests pass; signed download byte-identical. Direct Install guide offers the update and Total Commander instructions; existing settings and Google installs unchanged.
 - [ ] Amazon File Manager 2.8 store submission and physical Fire TV handoff check: needs Amazon console submission and the user's device; existing Amazon installs remain unchanged until updated.
 - [x] Review monitoring payment findings: missing checkout helper already repaired; restore GoCardless in admin provider choices with existing setup safeguards, retaining Stripe and Wise.
