@@ -6,7 +6,7 @@ import installGuideIllustration from "@/assets/manual-order-install-guide.jpg";
 import { Button } from "@/components/ui/button";
 import { requiresManualRegistration } from "@/lib/manual-registration";
 import { downloadReceipt, type InvoiceTemplateSettings } from "@/lib/receipt";
-import { bankOptionDisabled, nextPayChoice, readStoredPayChoice, storePayChoice, type PayMethodChoice } from "@/lib/pay-choice-lock";
+import { paymentOptionsDisabled, nextPayChoice, readStoredPayChoice, storePayChoice, type PayMethodChoice } from "@/lib/pay-choice-lock";
 
 export type CheckoutView = {
   order: {
@@ -102,11 +102,11 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
   const [payChoice, setPayChoice] = useState<PayMethodChoice>("bank");
   const [continuing, setContinuing] = useState(false);
   const { order, items, invoice, bank } = view;
-  // The card choice survives a refresh, so Pay by bank can't be reopened on an
-  // order the customer has already committed to paying by card.
+  const optionsDisabled = paymentOptionsDisabled(Boolean(view.squareLocked));
+  // Remember the selected tab without treating browsing as payment submission.
   useEffect(() => {
     if (preview) return;
-    if (readStoredPayChoice(order.ref) === "card") setPayChoice("card");
+    setPayChoice(readStoredPayChoice(order.ref) ?? "bank");
   }, [order.ref, preview]);
   const step = checkoutStep(order);
   const subtotal = items.reduce((s, i) => s + i.unitCents * i.qty, 0);
@@ -389,21 +389,21 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
               <h2 className="font-semibold">Choose how to pay</h2>
               <div className={`grid gap-2 ${[payByBank, onSwitchPayMethod].filter(Boolean).length === 2 ? "grid-cols-3" : [payByBank, onSwitchPayMethod].some(Boolean) ? "grid-cols-2" : "grid-cols-1"}`} role="tablist" aria-label="Payment options">
                 {payByBank ? (
-                  <button type="button" role="tab" aria-selected={payChoice === "bank"} disabled={bankOptionDisabled(payChoice)} title={bankOptionDisabled(payChoice) ? "You have chosen to pay by card — Pay by bank is unavailable for this order" : undefined} onClick={() => setPayChoice(nextPayChoice(payChoice, "bank"))} className={`min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "bank" ? "border-primary bg-primary/10 text-foreground" : bankOptionDisabled(payChoice) ? "border-border bg-surface-2 text-muted-foreground/50 cursor-not-allowed" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
+                  <Button variant="outline" type="button" role="tab" aria-selected={payChoice === "bank"} disabled={optionsDisabled} onClick={() => { storePayChoice(order.ref, "bank"); setPayChoice(nextPayChoice(payChoice, "bank")); }} className={`h-auto min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "bank" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
                     <Landmark className="size-4" /> Pay by bank
-                  </button>
+                  </Button>
                 ) : null}
-                <button type="button" role="tab" aria-selected={payChoice === "card"} onClick={() => { storePayChoice(order.ref, "card"); setPayChoice(nextPayChoice(payChoice, "card")); }} className={`min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "card" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
+                <Button variant="outline" type="button" role="tab" aria-selected={payChoice === "card"} disabled={optionsDisabled} onClick={() => { storePayChoice(order.ref, "card"); setPayChoice(nextPayChoice(payChoice, "card")); }} className={`h-auto min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "card" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
                   <CreditCard className="size-4" /> Card (Square)
-                </button>
+                </Button>
                 {onSwitchPayMethod ? (
                   <button type="button" role="tab" aria-selected={false} disabled={switching} onClick={async () => { setSwitching(true); try { await onSwitchPayMethod("crypto"); } finally { setSwitching(false); } }} className="min-h-16 rounded-xl border border-border bg-card px-2 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-2 inline-flex flex-col items-center justify-center gap-1 text-center disabled:opacity-60">
                     {switching ? <Loader2 className="size-4 animate-spin" /> : <Bitcoin className="size-4" />} Crypto (USDT)
                   </button>
                 ) : null}
               </div>
-              {payChoice === "card" && payByBank ? (
-                <p className="text-xs text-muted-foreground">You've chosen to pay by card, so Pay by bank is unavailable — an order can only be paid one way.</p>
+              {optionsDisabled ? (
+                <p className="text-xs text-muted-foreground">Your payment is being checked. Payment options are locked to prevent a second payment.</p>
               ) : null}
               {payChoice === "bank" && payByBank ? payByBank : (
                 <>

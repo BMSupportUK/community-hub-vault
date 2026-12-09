@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Fix checkout's removed payment-helper import and update its payment-choice tests; choosing Card no longer disables the bank tab.
 - [ ] Let checkout customers swap between Pay by bank and Card until card submission or bank approval, with server-side duplicate-payment protection.
 - [x] Removed the PC/Mac Wise QR at the owner's request: Pay by bank opens Wise's Easy bank transfer page in a new tab on every device again, as in the £1-tested version.
 - [ ] Parked by the owner (resume only when asked): open the customer's own banking app without a Wise page. Wise cannot; GoCardless can via its own bank picker plus bank-authorisation link/QR, but the live account returned 403 on the restricted call, matching the paid "Fully custom checkout" add-on requirement. A real £1 demo must pass before any switch.

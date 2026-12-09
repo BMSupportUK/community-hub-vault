@@ -1,17 +1,18 @@
 import { describe, expect, it } from "bun:test";
-import { bankOptionDisabled, nextPayChoice, readStoredPayChoice, storePayChoice } from "@/lib/pay-choice-lock";
+import { paymentOptionsDisabled, nextPayChoice, readStoredPayChoice, storePayChoice } from "@/lib/pay-choice-lock";
 
-// Dane's rule: choosing to pay by card must grey out Pay by bank — a customer
-// can't pay the same order both ways.
-describe("card choice locks off pay by bank", () => {
-  it("greys out Pay by bank once the card invoice is chosen", () => {
-    expect(bankOptionDisabled("card")).toBe(true);
-    expect(bankOptionDisabled("bank")).toBe(false);
+describe("payment choices lock only after submission", () => {
+  it("allows switching before payment details are submitted", () => {
+    expect(paymentOptionsDisabled(false)).toBe(false);
   });
 
-  it("keeps the card choice when Pay by bank is clicked afterwards", () => {
+  it("locks payment options after submission", () => {
+    expect(paymentOptionsDisabled(true)).toBe(true);
+  });
+
+  it("allows switching from card back to bank while browsing", () => {
     expect(nextPayChoice("bank", "card")).toBe("card");
-    expect(nextPayChoice("card", "bank")).toBe("card");
+    expect(nextPayChoice("card", "bank")).toBe("bank");
     expect(nextPayChoice("bank", "bank")).toBe("bank");
   });
 
@@ -29,6 +30,8 @@ describe("card choice locks off pay by bank", () => {
     try {
       storePayChoice("ABC123", "card");
       expect(readStoredPayChoice("ABC123")).toBe("card");
+      storePayChoice("ABC123", "bank");
+      expect(readStoredPayChoice("ABC123")).toBe("bank");
       expect(readStoredPayChoice("XYZ789")).toBeNull();
     } finally {
       if (had) Object.defineProperty(globalThis, "sessionStorage", { ...had, configurable: true, writable: true });
