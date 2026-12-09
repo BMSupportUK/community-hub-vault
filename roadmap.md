@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Review monitoring payment findings: missing checkout helper already repaired; restore GoCardless in admin provider choices with existing setup safeguards, retaining Stripe and Wise.
 - [x] Fix checkout's removed payment-helper import and update its payment-choice tests; choosing Card no longer disables the bank tab.
 - [ ] Let checkout customers swap between Pay by bank and Card until card submission or bank approval, with server-side duplicate-payment protection.
 - [x] Removed the PC/Mac Wise QR at the owner's request: Pay by bank opens Wise's Easy bank transfer page in a new tab on every device again, as in the £1-tested version.
