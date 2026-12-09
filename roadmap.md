@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Put Total Commander/X-plore unknown-app permission before sending BM Direct Install to the Device in the File Manager route.
 - [x] Keep Total Commander/X-plore unknown-app setup before PIN sign-in and prevent download reports from skipping those instructions.
 - [x] Make Amazon Appstore search the primary BM Support File Manager instruction, retain its Amazon listing button underneath as backup, and remove the APK download link from the customer guide.
 - [x] Prepare and upload signed Amazon File Manager 2.9 (13), verify byte-identical readback and permanent signature, and update the website download; 27 native and 17 focused guide tests pass. Website publication requested; Amazon store submission and physical-device checks remain external.

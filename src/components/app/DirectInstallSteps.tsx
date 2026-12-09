@@ -15,7 +15,7 @@ import QRCode from "qrcode";
 import { AccountEnablerPinSettings } from "@/components/app/AccountEnablerPinSettings";
 import { Download, Monitor, Smartphone, Wifi } from "lucide-react";
 import { useFileManagerRoute } from "@/hooks/use-file-manager-route";
-import { fileManagerRouteReady } from "@/lib/file-manager-route";
+import { FILE_MANAGER_PARTS, fileManagerRouteReady, type FileManagerPartId } from "@/lib/file-manager-route";
 import { FolderOpen } from "lucide-react";
 import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
 import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/app/SendInstallerPanel";
@@ -23,8 +23,6 @@ import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/
 const STEP_TITLES = ["Already installed?", "Phone or computer", "Send with BM Support Installer", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
 const PARTS = ["Turn on debugging", "Get BM Support Installer", "Send installer to Device"];
 const PARTS_NEXT = ["Debugging is on — next", "I'm logged in — next", "It's on my Device — next"];
-const FC_PARTS = ["Get BM Support File Manager", "Get Total Commander or X-plore", "Send the app to the Device", "Allow unknown apps", "Install with your file manager"];
-const FC_NEXT = ["It's on my Device — next", "It's on my Device — next", "It's downloaded — next", "It's switched on — next", "It's installed — next"];
 type Sender = "phone" | "windows" | "mac" | "downloader" | "filemanager";
 type Progress = Awaited<ReturnType<typeof getDirectInstallProgress>>;
 
@@ -353,43 +351,44 @@ function FileCommanderParts({ part, setPart, url, fmUrl, downloaded, onBack, onD
     </> : <Button asChild><a href={href} target="_blank" rel="noopener noreferrer">Open {name} on Amazon</a></Button>}
     <p>On a phone or computer, sign in with the same Amazon account as your Fire TV, then choose your Fire TV under <strong className="text-foreground">Deliver to</strong>.</p>
   </div>;
-  const body = [
-    <div key="manager" className="space-y-3">
+  const body: Record<FileManagerPartId, ReactNode> = {
+    manager: <div className="space-y-3">
       {amazon(fmUrl, "BM Support File Manager", true)}
       <p className="text-sm text-muted-foreground">Version 2.9 offers “Get Total Commander” and “Get X-plore” if neither app is installed. If one is unavailable on your Device, try the other.</p>
     </div>,
-    <div key="commander" className="space-y-3">
+    commander: <div className="space-y-3">
       {amazon("https://www.amazon.co.uk/gp/mas/dl/android?p=com.ghisler.android.TotalCommander", "Total Commander")}
       {amazon("https://www.amazon.co.uk/gp/mas/dl/android?p=com.lonelycatgames.Xplore", "X-plore")}
       <p className="text-sm text-muted-foreground">Install either Total Commander or X-plore. If one is unavailable for your Device, try the other. If neither is available, go back and choose BM Support Installer on your phone or computer.</p>
     </div>,
-    <div key="send" className="space-y-2 text-sm text-muted-foreground">
+    allow: <div className="space-y-2 text-sm text-muted-foreground">
+      <p>Before sending BM Direct Install to the Device, go to <strong className="text-foreground">Settings › My Fire TV › Developer options › Install unknown apps</strong>.</p>
+      <p>Switch <strong className="text-foreground">Total Commander › On</strong> or <strong className="text-foreground">X-plore › On</strong>, matching the app you installed.</p>
+      <p>If Developer options is missing: <strong className="text-foreground">Settings › My Fire TV › About</strong>, press OK on your Device name 7 times, then go back.</p>
+    </div>,
+    send: <div className="space-y-2 text-sm text-muted-foreground">
       <p>Open <strong className="text-foreground">BM Support File Manager</strong> on the Device, choose <strong className="text-foreground">BM Support download</strong> and enter this code:</p>
       {url ? <p className="select-all rounded-md bg-muted px-3 py-2 font-mono text-3xl font-bold tracking-widest text-primary">{url.replace(/\/+$/, "").split("/").pop()?.toUpperCase()}</p> : <p className="text-destructive">Couldn't make your code. Go back and choose the file manager option again.</p>}
       <p className="text-xs">This code is just for you and lasts 24 hours. The file saves to <strong className="text-foreground">My downloads</strong>.</p>
       {!downloaded && <p className="flex items-center gap-2 text-xs"><Loader2 className="size-3 animate-spin" />Waiting for the Device to download BM Direct Install…</p>}
     </div>,
-    <div key="allow" className="space-y-2 text-sm text-muted-foreground">
-      <p>Before installing BM Direct Install or signing in with your PIN, go to <strong className="text-foreground">Settings › My Fire TV › Developer options › Install unknown apps</strong>.</p>
-      <p>Switch <strong className="text-foreground">Total Commander › On</strong> or <strong className="text-foreground">X-plore › On</strong>, matching the app you installed.</p>
-      <p>If Developer options is missing: <strong className="text-foreground">Settings › My Fire TV › About</strong>, press OK on your Device name 7 times, then go back.</p>
-    </div>,
-    <p key="install" className="text-sm text-muted-foreground">Open <strong className="text-foreground">Total Commander or X-plore</strong> directly from your apps, go to <strong className="text-foreground">Internal shared storage › Download › BM File Manager</strong>, choose the <strong className="text-foreground">BM Direct Install</strong> file, press <strong className="text-foreground">Install</strong>, then <strong className="text-foreground">Open</strong>. Continue to the next step to sign in with your PIN.</p>,
-  ];
+    install: <p className="text-sm text-muted-foreground">Open <strong className="text-foreground">Total Commander or X-plore</strong> directly from your apps, go to <strong className="text-foreground">Internal shared storage › Download › BM File Manager</strong>, choose the <strong className="text-foreground">BM Direct Install</strong> file, press <strong className="text-foreground">Install</strong>, then <strong className="text-foreground">Open</strong>. Continue to the next step to sign in with your PIN.</p>,
+  };
+  const currentPart = FILE_MANAGER_PARTS[part] ?? FILE_MANAGER_PARTS[0];
   return <div className="space-y-4">
     <ol className="grid grid-cols-5 gap-2" aria-label="File manager steps">
-      {FC_PARTS.map((t, k) => <li key={t} className="flex min-w-0 flex-col items-center gap-2 text-center">
+      {FILE_MANAGER_PARTS.map((item, k) => <li key={item.id} className="flex min-w-0 flex-col items-center gap-2 text-center">
         <span className={`flex size-9 items-center justify-center rounded-full border-2 text-sm font-bold ${k < part ? "border-primary bg-primary text-primary-foreground" : k === part ? "border-primary text-primary ring-4 ring-primary/20" : "border-border text-muted-foreground"}`}>{k < part ? <Check className="size-4" /> : k + 1}</span>
-        <span className={`text-xs ${k === part ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{t}</span>
+        <span className={`text-xs ${k === part ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{item.label}</span>
       </li>)}
     </ol>
     <div className="rounded-xl border border-border bg-card/90 p-5 shadow-lg backdrop-blur sm:p-6">
-      <p className="text-xs font-semibold uppercase tracking-wide text-primary">Part {part + 1} of {FC_PARTS.length}</p>
-      <p className="mb-3 text-lg font-semibold text-foreground">{FC_PARTS[part]}</p>
-      {body[part]}
+      <p className="text-xs font-semibold uppercase tracking-wide text-primary">Part {part + 1} of {FILE_MANAGER_PARTS.length}</p>
+      <p className="mb-3 text-lg font-semibold text-foreground">{currentPart.label}</p>
+      {body[currentPart.id]}
     </div>
-    <WizardNav onBack={() => (part === 0 ? onBack() : setPart(part - 1))} onNext={() => (part === FC_PARTS.length - 1 ? onDone() : setPart(part + 1))}
-      nextLabel={FC_NEXT[part]} nextDisabled={part === 2 && !downloaded} />
+    <WizardNav onBack={() => (part === 0 ? onBack() : setPart(part - 1))} onNext={() => (part === FILE_MANAGER_PARTS.length - 1 ? onDone() : setPart(part + 1))}
+      nextLabel={currentPart.next} nextDisabled={currentPart.id === "send" && !downloaded} />
   </div>;
 }
 

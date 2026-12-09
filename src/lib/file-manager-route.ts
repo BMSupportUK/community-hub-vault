@@ -3,6 +3,15 @@ export const FILE_MANAGER_ROUTE_KEY = "file_manager_route";
 
 export type FileManagerRoute = { enabled: boolean; fileManagerUrl: string; fileCommanderUrl: string };
 
+export const FILE_MANAGER_PARTS = [
+  { id: "manager", label: "Get BM Support File Manager", next: "It's on my Device — next" },
+  { id: "commander", label: "Get Total Commander or X-plore", next: "It's on my Device — next" },
+  { id: "allow", label: "Allow unknown apps", next: "It's switched on — next" },
+  { id: "send", label: "Send the app to the Device", next: "It's downloaded — next" },
+  { id: "install", label: "Install with your file manager", next: "It's installed — next" },
+] as const;
+export type FileManagerPartId = (typeof FILE_MANAGER_PARTS)[number]["id"];
+
 export const EMPTY_FILE_MANAGER_ROUTE: FileManagerRoute = { enabled: false, fileManagerUrl: "", fileCommanderUrl: "" };
 
 /** Only https Amazon store pages are accepted as listing addresses. */
