@@ -26,7 +26,7 @@ android {
     }
     flavorDimensions "store"
     productFlavors {
-        amazon { dimension "store"; versionCode 12; versionName "2.8" }
+        amazon { dimension "store"; versionCode 13; versionName "2.9" }
         google { dimension "store" }
     }
     buildTypes {

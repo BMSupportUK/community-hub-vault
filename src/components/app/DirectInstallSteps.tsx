@@ -1,5 +1,5 @@
 import { AppPickCards } from "@/components/app/AppDemos";
-import fileManagerUpdate from "@/assets/bm-file-manager-amazon-2.8.apk.asset.json";
+import fileManagerUpdate from "@/assets/bm-file-manager-amazon-2.9.apk.asset.json";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, Check, Loader2, KeyRound, PartyPopper, PlayCircle, RefreshCw, Tv } from "lucide-react";
@@ -344,8 +344,8 @@ function FileCommanderParts({ part, setPart, url, fmUrl, downloaded, onBack, onD
   const body = [
     <div key="manager" className="space-y-3">
       {amazon(fmUrl, "BM Support File Manager")}
-      <p className="text-sm text-muted-foreground">If your copy keeps saying “Get File Commander”, use version 2.8 or later. Until updated, open Total Commander directly and browse to Download › BM File Manager.</p>
-      <Button asChild variant="outline"><a href={fileManagerUpdate.url} download="BM-Support-File-Manager-Amazon-2.8.apk"><Download className="size-4" />Download Amazon 2.8 update</a></Button>
+      <p className="text-sm text-muted-foreground">Version 2.9 offers “Get Total Commander” and “Get X-plore” if neither app is installed. If one is unavailable on your Device, try the other.</p>
+      <Button asChild variant="outline"><a href={fileManagerUpdate.url} download="BM-Support-File-Manager-Amazon-2.9.apk"><Download className="size-4" />Download Amazon 2.9 update</a></Button>
     </div>,
     <div key="commander" className="space-y-3">
       {amazon("https://www.amazon.co.uk/gp/mas/dl/android?p=com.ghisler.android.TotalCommander", "Total Commander")}
