@@ -1,5 +1,4 @@
 import { AppPickCards } from "@/components/app/AppDemos";
-import fileManagerUpdate from "@/assets/bm-file-manager-amazon-2.9.apk.asset.json";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, Check, Loader2, KeyRound, PartyPopper, PlayCircle, RefreshCw, Tv } from "lucide-react";
@@ -337,15 +336,20 @@ function DirectCodePicker({ device }: { device: "amazon" | "android" }) {
 function FileCommanderParts({ part, setPart, url, fmUrl, downloaded, onBack, onDone }: {
   part: number; setPart: (n: number) => void; url: string | null; fmUrl: string; downloaded: boolean; onBack: () => void; onDone: () => void;
 }) {
-  const amazon = (href: string, name: string) => <div className="space-y-2 text-sm text-muted-foreground">
-    <Button asChild><a href={href} target="_blank" rel="noopener noreferrer">Open {name} on Amazon</a></Button>
-    <p>On the Fire TV, press <strong className="text-foreground">Get</strong>. On a phone or computer, sign in with the same Amazon account as your Fire TV, then choose your Fire TV under <strong className="text-foreground">Deliver to</strong>.</p>
+  const amazon = (href: string, name: string, searchOnDevice = false) => <div className="space-y-3 text-sm text-muted-foreground">
+    {searchOnDevice ? <>
+      <p>On your Fire TV, open the <strong className="text-foreground">Amazon Appstore</strong>, search for <strong className="text-foreground">{name}</strong>, then press <strong className="text-foreground">Get</strong>.</p>
+      <div className="space-y-2">
+        <p className="text-xs">Can't find it? Open the Amazon listing as a backup:</p>
+        <Button asChild variant="outline"><a href={href} target="_blank" rel="noopener noreferrer">Open {name} on Amazon</a></Button>
+      </div>
+    </> : <Button asChild><a href={href} target="_blank" rel="noopener noreferrer">Open {name} on Amazon</a></Button>}
+    <p>On a phone or computer, sign in with the same Amazon account as your Fire TV, then choose your Fire TV under <strong className="text-foreground">Deliver to</strong>.</p>
   </div>;
   const body = [
     <div key="manager" className="space-y-3">
-      {amazon(fmUrl, "BM Support File Manager")}
+      {amazon(fmUrl, "BM Support File Manager", true)}
       <p className="text-sm text-muted-foreground">Version 2.9 offers “Get Total Commander” and “Get X-plore” if neither app is installed. If one is unavailable on your Device, try the other.</p>
-      <Button asChild variant="outline"><a href={fileManagerUpdate.url} download="BM-Support-File-Manager-Amazon-2.9.apk"><Download className="size-4" />Download Amazon 2.9 update</a></Button>
     </div>,
     <div key="commander" className="space-y-3">
       {amazon("https://www.amazon.co.uk/gp/mas/dl/android?p=com.ghisler.android.TotalCommander", "Total Commander")}
