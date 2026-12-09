@@ -24,7 +24,6 @@ public class MainActivity extends FileManagerActivity {
         buttons.add(receive);
     }
 
-    private static final String FILE_COMMANDER = "com.mobisystems.fileman";
     private File pendingOpen;
 
     @Override protected String installLabel() { return "Open with"; }
@@ -33,7 +32,7 @@ public class MainActivity extends FileManagerActivity {
     @Override protected Runnable installAction(File file) { return () -> openWith(file); }
 
     @Override protected String installDescription() {
-        return "Files show an \"Open with\" button that passes the file to another app on this device. App files go to an app you choose, such as File Commander, which installs them. This app does not install apps itself. ";
+        return "Files show an \"Open with\" button that passes the file to another app on this device. App files go to an app you choose, such as Total Commander. That app needs permission to install unknown apps. This app does not install apps itself. ";
     }
 
     private static boolean isApk(File file) { return file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".apk"); }
@@ -83,7 +82,6 @@ public class MainActivity extends FileManagerActivity {
             pendingOpen = null;
             try {
                 android.content.pm.ResolveInfo pick = found.size() == 1 ? found.get(0) : null;
-                if (apk) for (android.content.pm.ResolveInfo r : found) if (FILE_COMMANDER.equals(r.activityInfo.packageName)) pick = r;
                 if (pick != null) {
                     i.setClassName(pick.activityInfo.packageName, pick.activityInfo.name);
                     startActivity(i);
@@ -93,24 +91,33 @@ public class MainActivity extends FileManagerActivity {
                         chooser.putExtra(android.content.Intent.EXTRA_EXCLUDE_COMPONENTS, skipped.toArray(new android.content.ComponentName[0]));
                     startActivity(chooser);
                 }
-            } catch (Exception e) { message("Couldn't open the file", "The other app refused " + file.getName() + ". Please try again."); }
+            } catch (Exception e) {
+                if (apk) openSavedApp(file);
+                else message("Couldn't open the file", "The other app refused " + file.getName() + ". Please try again.");
+            }
             return;
         }
         if (!apk) {
             message("Nothing can open this file", "No app on this device can open " + file.getName() + ". Use Wi-Fi transfer to copy it to your computer, or install an app that opens this kind of file.");
             return;
         }
-        if (installed(FILE_COMMANDER)) {
+        openSavedApp(file);
+    }
+
+    private void openSavedApp(File file) {
+        String manager = OpenWithApps.installedManager(this::installed);
+        if (manager != null) {
+            String name = OpenWithApps.name(manager);
             String place = file.getAbsolutePath().startsWith(appDownloads().getAbsolutePath()) ? "Android › data › uk.bmsupport.downloader › files › Downloads" : "Download › " + FOLDER;
-            new AlertDialog.Builder(this).setTitle("Open it in File Commander")
-                    .setMessage("File Commander is installed. Open it, go to " + place + " and choose " + file.getName() + ".")
-                    .setPositiveButton("Open File Commander", (d, w) -> launch(FILE_COMMANDER))
+            new AlertDialog.Builder(this).setTitle("Open it in " + name)
+                    .setMessage(name + " is installed. Open it, go to " + place + " and choose " + file.getName() + ". Allow that app to install unknown apps if asked.")
+                    .setPositiveButton("Open " + name, (d, w) -> launch(manager))
                     .setNegativeButton("Cancel", null).show();
             return;
         }
-        new AlertDialog.Builder(this).setTitle("Get File Commander")
-                .setMessage("No app on this device can open " + file.getName() + ". Get File Commander from the Amazon Appstore, then press Back to return here and the file will open in it.")
-                .setPositiveButton("Get File Commander", (d, w) -> { pendingOpen = file; openAppstore(); })
+        new AlertDialog.Builder(this).setTitle("Choose a file manager")
+                .setMessage("No installed app can open " + file.getName() + ". Check Total Commander in the Amazon Appstore. If it is available for your device, install it, then return here. You can also open the saved file directly in another file manager at Download › " + FOLDER + ".")
+                .setPositiveButton("Find Total Commander", (d, w) -> { pendingOpen = file; openAppstore(); })
                 .setNegativeButton("Cancel", null).show();
     }
 
@@ -122,14 +129,14 @@ public class MainActivity extends FileManagerActivity {
         android.content.Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
         if (i == null) i = getPackageManager().getLaunchIntentForPackage(pkg);
         try { if (i == null) throw new IllegalStateException(); startActivity(i); }
-        catch (Exception e) { toast("Open File Commander from your apps."); }
+        catch (Exception e) { toast("Open " + OpenWithApps.name(pkg) + " from your apps."); }
     }
 
     private void openAppstore() {
-        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("amzn://apps/android?p=" + FILE_COMMANDER))); }
+        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("amzn://apps/android?p=" + OpenWithApps.TOTAL_COMMANDER))); }
         catch (Exception e) {
-            try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.amazon.co.uk/gp/mas/dl/android?p=" + FILE_COMMANDER))); }
-            catch (Exception e2) { pendingOpen = null; toast("Open the Amazon Appstore and search for File Commander."); }
+            try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.amazon.co.uk/gp/mas/dl/android?p=" + OpenWithApps.TOTAL_COMMANDER))); }
+            catch (Exception e2) { pendingOpen = null; toast("Open the Amazon Appstore and search for Total Commander."); }
         }
     }
 
@@ -138,7 +145,7 @@ public class MainActivity extends FileManagerActivity {
         File f = pendingOpen;
         if (f == null) return;
         if (!f.isFile()) { pendingOpen = null; return; }
-        if (!installed(FILE_COMMANDER)) return; // still not installed; keep waiting
+        if (OpenWithApps.installedManager(this::installed) == null) return;
         pendingOpen = null;
         openWith(f);
     }

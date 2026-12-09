@@ -1,4 +1,5 @@
 import { AppPickCards } from "@/components/app/AppDemos";
+import fileManagerUpdate from "@/assets/bm-file-manager-amazon-2.8.apk.asset.json";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, Check, Loader2, KeyRound, PartyPopper, PlayCircle, RefreshCw, Tv } from "lucide-react";
@@ -23,7 +24,7 @@ import { DEBUG_STEPS, MAC_ENABLER_URL, WINDOWS_ENABLER_URL } from "@/components/
 const STEP_TITLES = ["Already installed?", "Phone or computer", "Send with BM Support Installer", "Sign in with your PIN", "Allow unknown apps", "Website code & install"];
 const PARTS = ["Turn on debugging", "Get BM Support Installer", "Send installer to Device"];
 const PARTS_NEXT = ["Debugging is on — next", "I'm logged in — next", "It's on my Device — next"];
-const FC_PARTS = ["Get BM Support File Manager", "Get File Commander", "Send the app to the Device", "Allow File Commander", "Install with File Commander"];
+const FC_PARTS = ["Get BM Support File Manager", "Get Total Commander", "Send the app to the Device", "Allow Total Commander", "Install with Total Commander"];
 const FC_NEXT = ["It's on my Device — next", "It's on my Device — next", "It's downloaded — next", "It's switched on — next", "It's installed — next"];
 type Sender = "phone" | "windows" | "mac" | "downloader" | "filemanager";
 type Progress = Awaited<ReturnType<typeof getDirectInstallProgress>>;
@@ -188,7 +189,7 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
           { key: "windows", icon: Monitor, title: "My Windows computer", note: "Download BM Support Installer for Windows." },
           { key: "mac", icon: Monitor, title: "My Mac", note: "Download BM Support Installer for Mac." },
           { key: "downloader", icon: Download, title: "Downloader app on the Device", note: "No phone or computer — type a link into Downloader instead." },
-          ...(showFm ? [{ key: "filemanager", icon: FolderOpen, title: "File Commander on a Fire TV", note: "If Downloader won't work — use BM Support File Manager and File Commander from Amazon." }] as const : []),
+          ...(showFm ? [{ key: "filemanager", icon: FolderOpen, title: "File manager on a Fire TV", note: "If Downloader won't work — check Total Commander is available for your Device, then use it with BM Support File Manager." }] as const : []),
         ] as const).map(({ key, icon: Icon, title, note }) => (
           <Button key={key} type="button" variant="outline" disabled={busy} onClick={() => chooseSender(key)}
             className={`h-auto flex-col items-start gap-2 whitespace-normal p-5 text-left ${sender === key ? "border-primary bg-primary/10" : ""}`}>
@@ -203,8 +204,8 @@ export function DirectInstallSteps(_props: { pin?: ReactNode } = {}) {
     </section>}
 
     {step === 2 && <section className="space-y-4">
-      <h3 className="text-lg font-semibold text-foreground">Step 3 · {sender === "downloader" ? "Get the installer with Downloader" : sender === "filemanager" ? "Get the installer with File Commander" : "Send the installer with BM Support Installer"}</h3>
-      {sender === "filemanager" ? <FileCommanderParts part={part} setPart={setPart} url={dlUrl} fmUrl={fmRoute.fileManagerUrl} fcUrl={fmRoute.fileCommanderUrl}
+      <h3 className="text-lg font-semibold text-foreground">Step 3 · {sender === "downloader" ? "Get the installer with Downloader" : sender === "filemanager" ? "Get the installer with Total Commander" : "Send the installer with BM Support Installer"}</h3>
+      {sender === "filemanager" ? <FileCommanderParts part={part} setPart={setPart} url={dlUrl} fmUrl={fmRoute.fileManagerUrl}
         downloaded={done[2]} onBack={() => setStep(1)} onDone={() => setStep(3)} /> : sender === "downloader" ? <>
         <div className="rounded-xl border border-border bg-card/90 p-5 shadow-lg backdrop-blur sm:p-6">
           <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
@@ -332,28 +333,35 @@ function DirectCodePicker({ device }: { device: "amazon" | "android" }) {
   </div>;
 }
 
-/** File Commander route: one part at a time; BM Support File Manager only saves the file, File Commander installs it. */
-function FileCommanderParts({ part, setPart, url, fmUrl, fcUrl, downloaded, onBack, onDone }: {
-  part: number; setPart: (n: number) => void; url: string | null; fmUrl: string; fcUrl: string; downloaded: boolean; onBack: () => void; onDone: () => void;
+/** File-manager route: one part at a time; BM Support File Manager only saves the file. */
+function FileCommanderParts({ part, setPart, url, fmUrl, downloaded, onBack, onDone }: {
+  part: number; setPart: (n: number) => void; url: string | null; fmUrl: string; downloaded: boolean; onBack: () => void; onDone: () => void;
 }) {
   const amazon = (href: string, name: string) => <div className="space-y-2 text-sm text-muted-foreground">
     <Button asChild><a href={href} target="_blank" rel="noopener noreferrer">Open {name} on Amazon</a></Button>
     <p>On the Fire TV, press <strong className="text-foreground">Get</strong>. On a phone or computer, sign in with the same Amazon account as your Fire TV, then choose your Fire TV under <strong className="text-foreground">Deliver to</strong>.</p>
   </div>;
   const body = [
-    amazon(fmUrl, "BM Support File Manager"),
-    amazon(fcUrl, "File Commander"),
+    <div key="manager" className="space-y-3">
+      {amazon(fmUrl, "BM Support File Manager")}
+      <p className="text-sm text-muted-foreground">If your copy keeps saying “Get File Commander”, use version 2.8 or later. Until updated, open Total Commander directly and browse to Download › BM File Manager.</p>
+      <Button asChild variant="outline"><a href={fileManagerUpdate.url} download="BM-Support-File-Manager-Amazon-2.8.apk"><Download className="size-4" />Download Amazon 2.8 update</a></Button>
+    </div>,
+    <div key="commander" className="space-y-3">
+      {amazon("https://www.amazon.co.uk/gp/mas/dl/android?p=com.ghisler.android.TotalCommander", "Total Commander")}
+      <p className="text-sm text-muted-foreground">Check that Amazon offers it for your Device before continuing. File Commander is unavailable on some Fire TVs. If Total Commander is also unavailable, go back and choose BM Support Installer on your phone or computer.</p>
+    </div>,
     <div key="send" className="space-y-2 text-sm text-muted-foreground">
       <p>Open <strong className="text-foreground">BM Support File Manager</strong> on the Device, choose <strong className="text-foreground">BM Support download</strong> and enter this code:</p>
-      {url ? <p className="select-all rounded-md bg-muted px-3 py-2 font-mono text-3xl font-bold tracking-widest text-primary">{url.replace(/\/+$/, "").split("/").pop()?.toUpperCase()}</p> : <p className="text-destructive">Couldn't make your code. Go back and choose File Commander again.</p>}
+      {url ? <p className="select-all rounded-md bg-muted px-3 py-2 font-mono text-3xl font-bold tracking-widest text-primary">{url.replace(/\/+$/, "").split("/").pop()?.toUpperCase()}</p> : <p className="text-destructive">Couldn't make your code. Go back and choose the file manager option again.</p>}
       <p className="text-xs">This code is just for you and lasts 24 hours. The file saves to <strong className="text-foreground">My downloads</strong>.</p>
       {!downloaded && <p className="flex items-center gap-2 text-xs"><Loader2 className="size-3 animate-spin" />Waiting for the Device to download BM Direct Install…</p>}
     </div>,
-    <p key="allow" className="text-sm text-muted-foreground">On the Fire TV go to <strong className="text-foreground">Settings › My Fire TV › Developer options › Install unknown apps › File Commander › On</strong>. If Developer options is missing: <strong className="text-foreground">Settings › My Fire TV › About</strong>, press OK on your device name 7 times, then go back.</p>,
-    <p key="install" className="text-sm text-muted-foreground">Open <strong className="text-foreground">File Commander</strong>, go to <strong className="text-foreground">Download › BM File Manager</strong>, choose the <strong className="text-foreground">BM Direct Install</strong> file, press <strong className="text-foreground">Install</strong>, then <strong className="text-foreground">Open</strong>.</p>,
+    <p key="allow" className="text-sm text-muted-foreground">On the Fire TV go to <strong className="text-foreground">Settings › My Fire TV › Developer options › Install unknown apps › Total Commander › On</strong>. If Developer options is missing: <strong className="text-foreground">Settings › My Fire TV › About</strong>, press OK on your device name 7 times, then go back.</p>,
+    <p key="install" className="text-sm text-muted-foreground">Open <strong className="text-foreground">Total Commander</strong> directly from your apps, go to <strong className="text-foreground">Internal shared storage › Download › BM File Manager</strong>, choose the <strong className="text-foreground">BM Direct Install</strong> file, press <strong className="text-foreground">Install</strong>, then <strong className="text-foreground">Open</strong>.</p>,
   ];
   return <div className="space-y-4">
-    <ol className="grid grid-cols-5 gap-2" aria-label="File Commander steps">
+    <ol className="grid grid-cols-5 gap-2" aria-label="File manager steps">
       {FC_PARTS.map((t, k) => <li key={t} className="flex min-w-0 flex-col items-center gap-2 text-center">
         <span className={`flex size-9 items-center justify-center rounded-full border-2 text-sm font-bold ${k < part ? "border-primary bg-primary text-primary-foreground" : k === part ? "border-primary text-primary ring-4 ring-primary/20" : "border-border text-muted-foreground"}`}>{k < part ? <Check className="size-4" /> : k + 1}</span>
         <span className={`text-xs ${k === part ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{t}</span>

@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Fix Amazon File Manager's File Commander loop and prepare signed 2.8 (12): installed Total Commander/X-plore fallback and refused-URI recovery, explicit package visibility, 24 native tests and 17 focused website tests pass; signed download byte-identical. Direct Install guide offers the update and Total Commander instructions; existing settings and Google installs unchanged.
+- [ ] Amazon File Manager 2.8 store submission and physical Fire TV handoff check: needs Amazon console submission and the user's device; existing Amazon installs remain unchanged until updated.
 - [x] Review monitoring payment findings: missing checkout helper already repaired; restore GoCardless in admin provider choices with existing setup safeguards, retaining Stripe and Wise.
 - [x] Fix checkout's removed payment-helper import and update its payment-choice tests; choosing Card no longer disables the bank tab.
 - [ ] Let checkout customers swap between Pay by bank and Card until card submission or bank approval, with server-side duplicate-payment protection.

@@ -13,6 +13,8 @@
             <data android:mimeType="*/*" />
         </intent>
         <package android:name="com.mobisystems.fileman" />
+        <package android:name="com.ghisler.android.TotalCommander" />
+        <package android:name="com.lonelycatgames.Xplore" />
     </queries>
     <application>
         <provider android:name=".OpenWithProvider" android:authorities="uk.bmsupport.downloader.openwith"
