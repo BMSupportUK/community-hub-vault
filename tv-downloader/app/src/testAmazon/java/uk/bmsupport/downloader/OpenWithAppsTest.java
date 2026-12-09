@@ -23,4 +23,22 @@ public class OpenWithAppsTest {
     @Test public void noInstalledManagerReturnsNoLaunchTarget() {
         assertNull(OpenWithApps.installedManager(pkg -> false));
     }
+
+    @Test public void totalCommanderChoiceOpensItsOwnStoreListing() {
+        assertEquals("amzn://apps/android?p=com.ghisler.android.TotalCommander",
+                OpenWithApps.storeUrl(OpenWithApps.TOTAL_COMMANDER, false));
+        assertEquals("https://www.amazon.co.uk/gp/mas/dl/android?p=com.ghisler.android.TotalCommander",
+                OpenWithApps.storeUrl(OpenWithApps.TOTAL_COMMANDER, true));
+    }
+
+    @Test public void xploreChoiceOpensItsOwnStoreListing() {
+        assertEquals("amzn://apps/android?p=com.lonelycatgames.Xplore",
+                OpenWithApps.storeUrl(OpenWithApps.X_PLORE, false));
+        assertEquals("https://www.amazon.co.uk/gp/mas/dl/android?p=com.lonelycatgames.Xplore",
+                OpenWithApps.storeUrl(OpenWithApps.X_PLORE, true));
+    }
+
+    @Test(expected = IllegalArgumentException.class) public void unavailableLegacyManagerIsNotAStoreChoice() {
+        OpenWithApps.storeUrl("com.mobisystems.fileman", false);
+    }
 }

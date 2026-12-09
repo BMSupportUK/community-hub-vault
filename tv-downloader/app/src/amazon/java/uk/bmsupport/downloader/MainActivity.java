@@ -116,8 +116,9 @@ public class MainActivity extends FileManagerActivity {
             return;
         }
         new AlertDialog.Builder(this).setTitle("Choose a file manager")
-                .setMessage("No installed app can open " + file.getName() + ". Check Total Commander in the Amazon Appstore. If it is available for your device, install it, then return here. You can also open the saved file directly in another file manager at Download › " + FOLDER + ".")
-                .setPositiveButton("Find Total Commander", (d, w) -> { pendingOpen = file; openAppstore(); })
+                .setMessage("No installed app can open " + file.getName() + ". Choose Total Commander or X-plore in the Amazon Appstore. If one is unavailable for your device, try the other. Install it, then return here. Your file stays saved at Download › " + FOLDER + ".")
+                .setPositiveButton("Get Total Commander", (d, w) -> { pendingOpen = file; openAppstore(OpenWithApps.TOTAL_COMMANDER); })
+                .setNeutralButton("Get X-plore", (d, w) -> { pendingOpen = file; openAppstore(OpenWithApps.X_PLORE); })
                 .setNegativeButton("Cancel", null).show();
     }
 
@@ -132,11 +133,11 @@ public class MainActivity extends FileManagerActivity {
         catch (Exception e) { toast("Open " + OpenWithApps.name(pkg) + " from your apps."); }
     }
 
-    private void openAppstore() {
-        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("amzn://apps/android?p=" + OpenWithApps.TOTAL_COMMANDER))); }
+    private void openAppstore(String pkg) {
+        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(OpenWithApps.storeUrl(pkg, false)))); }
         catch (Exception e) {
-            try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.amazon.co.uk/gp/mas/dl/android?p=" + OpenWithApps.TOTAL_COMMANDER))); }
-            catch (Exception e2) { pendingOpen = null; toast("Open the Amazon Appstore and search for Total Commander."); }
+            try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(OpenWithApps.storeUrl(pkg, true)))); }
+            catch (Exception e2) { pendingOpen = null; toast("Open the Amazon Appstore and search for " + OpenWithApps.name(pkg) + "."); }
         }
     }
 

@@ -15,6 +15,13 @@ final class OpenWithApps {
         return null;
     }
 
+    static String storeUrl(String pkg, boolean webFallback) {
+        if (!TOTAL_COMMANDER.equals(pkg) && !X_PLORE.equals(pkg)) {
+            throw new IllegalArgumentException("Unsupported file manager store target");
+        }
+        return (webFallback ? "https://www.amazon.co.uk/gp/mas/dl/android?p=" : "amzn://apps/android?p=") + pkg;
+    }
+
     static String name(String pkg) {
         if (TOTAL_COMMANDER.equals(pkg)) return "Total Commander";
         if (X_PLORE.equals(pkg)) return "X-plore";
