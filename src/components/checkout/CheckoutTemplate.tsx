@@ -388,7 +388,7 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
           ) : paymentSidebar && (method === "stripe" || method === "square") ? (
             <aside className="min-w-0 rounded-2xl border border-border bg-card p-5 space-y-4 lg:sticky lg:top-4">
               <h2 className="font-semibold">Choose how to pay</h2>
-              <div className={`grid gap-2 ${[payByBank, onSwitchPayMethod].filter(Boolean).length === 2 ? "grid-cols-3" : [payByBank, onSwitchPayMethod].some(Boolean) ? "grid-cols-2" : "grid-cols-1"}`} role="tablist" aria-label="Payment options">
+              <div className={`grid gap-2 ${[payByBank, !view.squareLocked && onSwitchPayMethod].filter(Boolean).length === 2 ? "grid-cols-3" : [payByBank, !view.squareLocked && onSwitchPayMethod].some(Boolean) ? "grid-cols-2" : "grid-cols-1"}`} role="tablist" aria-label="Payment options">
                 {payByBank ? (
                   <Button variant="outline" type="button" role="tab" aria-selected={payChoice === "bank"} disabled={optionsDisabled} onClick={() => { storePayChoice(order.ref, "bank"); setPayChoice(nextPayChoice(payChoice, "bank")); }} className={`h-auto min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "bank" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
                     <Landmark className="size-4" /> Pay by bank

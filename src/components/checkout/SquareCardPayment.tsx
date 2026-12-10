@@ -89,6 +89,11 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
       chargeStarted = true;
       submissionCallback.current?.(true);
       const result = await charge({ data: { token, password, sourceId: source.current } });
+      if ('error' in result) {
+        if (!result.submitted) source.current = null;
+        setPending(result.submitted); submissionCallback.current?.(result.submitted);
+        setError(result.error); return;
+      }
       if (result.paid) await callback.current();
       else { setPending(true); setError('Square is confirming your payment. Do not pay again.'); }
     } catch (e) {

@@ -128,13 +128,19 @@ export const checkoutSquareCharge = createServerFn({ method: "POST" })
     const token = process.env.SQUARE_ACCESS_TOKEN;
     const locationId = process.env.SQUARE_LOCATION_ID;
     if (!token || !locationId) throw new Error("Card payments are not configured");
-    return withPaymentLock(supabaseAdmin, link.order_id, async () => {
+    try {
+    return await withPaymentLock(supabaseAdmin, link.order_id, async () => {
     const order = await guardAgainstDoublePayment(supabaseAdmin, link.order_id, "square");
     await expireOpenStripeSession(supabaseAdmin, order.id);
     const { retireCheckoutInvoice, takeSquareCheckoutPayment } = await import('@/lib/square-checkout.server');
     await retireCheckoutInvoice(supabaseAdmin, order.id);
     return takeSquareCheckoutPayment(supabaseAdmin, order, data.sourceId, token, locationId, process.env['SQUARE_ENVIRONMENT'] ?? 'production');
     });
+    } catch (error) {
+      const { readCheckoutPaymentState } = await import('./checkout-payment-state.server');
+      const state = await readCheckoutPaymentState(supabaseAdmin, link.order_id).catch(() => ({ locked: true, method: 'card' as const }));
+      return { error: error instanceof Error ? error.message : 'Could not confirm payment', submitted: state.locked && state.method === 'card' };
+    }
   });
 
 export const checkoutSquareStatus = createServerFn({ method: 'POST' })

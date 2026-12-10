@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Repair checkout submission state across secure orders and VPN checkout: keep manual restrictions separate, restore unresolved attempts, guard alternative switches, and verify without live charges.
+- [x] Repair checkout submission state across secure orders and VPN checkout: manual restrictions kept separate, unresolved attempts restored, alternative switches/invoices guarded; 47 tests pass and password-gated desktop/phone journeys verified with controlled responses and no live charges.
 - [x] Put Total Commander/X-plore unknown-app permission before sending BM Direct Install to the Device in the File Manager route.
 - [x] Keep Total Commander/X-plore unknown-app setup before PIN sign-in and prevent download reports from skipping those instructions.
 - [x] Make Amazon Appstore search the primary BM Support File Manager instruction, retain its Amazon listing button underneath as backup, and remove the APK download link from the customer guide.
@@ -9,7 +9,7 @@
 - [ ] Amazon File Manager 2.8 store submission and physical Fire TV handoff check: needs Amazon console submission and the user's device; existing Amazon installs remain unchanged until updated.
 - [x] Review monitoring payment findings: missing checkout helper already repaired; restore GoCardless in admin provider choices with existing setup safeguards, retaining Stripe and Wise.
 - [x] Fix checkout's removed payment-helper import and update its payment-choice tests; choosing Card no longer disables the bank tab.
-- [ ] Let checkout customers swap between Pay by bank and Card until card submission or bank approval, with server-side duplicate-payment protection.
+- [x] Let checkout customers swap between Pay by bank and Card until card submission or bank approval, with server-side duplicate-payment protection.
 - [x] Removed the PC/Mac Wise QR at the owner's request: Pay by bank opens Wise's Easy bank transfer page in a new tab on every device again, as in the £1-tested version.
 - [ ] Parked by the owner (resume only when asked): open the customer's own banking app without a Wise page. Wise cannot; GoCardless can via its own bank picker plus bank-authorisation link/QR, but the live account returned 403 on the restricted call, matching the paid "Fully custom checkout" add-on requirement. A real £1 demo must pass before any switch.
 - [x] Added Wise Pay by bank phone handoff for PC/Mac checkouts: customer scans an order-specific Wise QR code and approves in their banking app while the computer order refreshes. Real secure-checkout browser checks passed on desktop and Android-phone layouts; the QR contains no checkout credentials. Live £1 drafts confirmed Wise discards redirectUrl, returnUrl, redirectUri and successUrl, so automatic return cannot be promised; the original checkout stays open and polls. Temporary order and Wise links were cancelled and removed.
