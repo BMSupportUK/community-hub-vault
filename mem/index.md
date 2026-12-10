@@ -31,3 +31,4 @@ Boro score predictions = Championship (league) fixtures ONLY. Never let cup ties
 - [Breaks auto-start](mem://features/breaks-auto-start.md) — Breaks start automatically at scheduled times; no manual start buttons
 - [Order screen share customer-started](mem://features/order-screen-share-customer-start.md) — Secure checkout: customer always has Share my TV screen button; tickets need staff request
 - [Admin card icons on one line](mem://design/admin-card-icon-line.md) — Member and staff card action icons stay on a single row, sliding sideways instead of wrapping
+- [Scheduled maintenance](features/scheduled-maintenance.md) — System Status upcoming maintenance; outage message posted automatically 5 minutes before start

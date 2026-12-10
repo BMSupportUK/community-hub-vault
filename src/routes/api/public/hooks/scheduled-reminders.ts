@@ -6,6 +6,7 @@ import { broadcastToUser } from "@/lib/push.functions";
 import { toMinutes, fromMinutes } from "@/lib/break-plan";
 import { pendingBreakAllocations } from "@/lib/break-plan-allocation";
 import { reconcileUnpaidOrders } from "@/lib/order-payment-reconcile.server";
+import { MAINTENANCE_LEAD_MINUTES } from "@/lib/status-maintenance";
 
 
 // POST /api/public/hooks/scheduled-reminders
@@ -530,6 +531,19 @@ export const Route = createFileRoute("/api/public/hooks/scheduled-reminders")({
               kind: b.kind === "lunch" ? "main_break_ending" : "break_ending",
             });
           }
+        }
+
+        // --- Scheduled maintenance -----------------------------------------
+        // Turns each planned maintenance entry into an outage message shortly
+        // before it starts. The database routine claims each entry once, and
+        // the new outage's own trigger sends the usual alert.
+        try {
+          const { error: maintErr } = await supabaseAdmin.rpc("activate_due_status_maintenance", {
+            _lead_minutes: MAINTENANCE_LEAD_MINUTES,
+          });
+          if (maintErr) console.error("[scheduled-reminders] maintenance activation failed", maintErr.message);
+        } catch (e) {
+          console.error("[scheduled-reminders] maintenance activation failed", e);
         }
 
         // --- Payment reconciliation safety net ------------------------------

@@ -28,6 +28,8 @@ import {
   postIncidentUpdateWithPush,
   updateIncidentWithPush,
 } from "@/lib/push.functions";
+import { MaintenanceList, useUpcomingMaintenance } from "@/components/app/StatusMaintenance";
+import { formatMaintenanceTime } from "@/lib/status-maintenance";
 
 export const Route = createFileRoute("/_authenticated/_approved/status")({
   component: StatusPage,
@@ -195,12 +197,16 @@ function StatusPage() {
   const { hasAny } = useAuth();
   const canManage = hasAny(["admin", "management", "staff"]);
   const [incidents, setIncidents] = useState<Incident[] | null>(null);
-  const [tab, setTab] = useState<"active" | "completed">("active");
+  const [tab, setTab] = useState<"active" | "completed" | "maintenance">("active");
   const [archiveYear, setArchiveYear] = useState<number | null>(null);
   const [archiveMonth, setArchiveMonth] = useState<number | null>(null);
   const [editor, setEditor] = useState<{ open: boolean; incident?: Incident }>({ open: false });
 
+  const maintenance = useUpcomingMaintenance();
+  const upcoming = maintenance.items ?? [];
+
   const load = async () => {
+    void maintenance.reload();
     const { data } = await supabase
       .from("status_incidents")
       .select("id, title, description, status, created_at, updated_at, resolved_at, attachments")
@@ -280,7 +286,7 @@ function StatusPage() {
 
         {/* Tabs */}
         <div className="flex gap-2 border-b border-border">
-          {(["active", "completed"] as const).map((t) => (
+          {(["active", "completed", "maintenance"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -290,7 +296,7 @@ function StatusPage() {
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              {t === "active" ? "Active Issues" : "Completed"} ({t === "active" ? active.length : completed.length})
+              {t === "active" ? "Active Issues" : t === "completed" ? "Completed" : "Upcoming maintenance"} ({t === "active" ? active.length : t === "completed" ? completed.length : upcoming.length})
             </button>
           ))}
         </div>
@@ -349,7 +355,9 @@ function StatusPage() {
         )}
 
         {/* List */}
-        {incidents === null ? (
+        {tab === "maintenance" ? (
+          <MaintenanceList items={maintenance.items} canManage={canManage} reload={maintenance.reload} />
+        ) : incidents === null ? (
           <div className="grid place-items-center py-16 text-muted-foreground">
             <Loader2 className="size-5 animate-spin" />
           </div>
@@ -403,6 +411,18 @@ function StatusPage() {
                 </div>
               </div>
             </div>
+
+            {upcoming.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setTab("maintenance")}
+                className="w-full rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-left hover:border-amber-300"
+              >
+                <div className="text-xs font-semibold uppercase tracking-wide text-amber-200">Upcoming maintenance</div>
+                <div className="mt-1 font-display font-semibold">{upcoming[0].title}</div>
+                <div className="text-xs text-muted-foreground">{formatMaintenanceTime(upcoming[0].starts_at)} UK time</div>
+              </button>
+            )}
 
             <h2 className="font-display text-base font-semibold">Get notified about outages</h2>
             <p className="text-sm text-muted-foreground">Push alerts when an outage is created or updated. Works on Android Chrome (add to home screen for app-like alerts).</p>

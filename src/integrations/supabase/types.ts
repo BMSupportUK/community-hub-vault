@@ -9136,6 +9136,51 @@ export type Database = {
         }
         Relationships: []
       }
+      status_maintenance: {
+        Row: {
+          activated_at: string | null
+          created_at: string
+          created_by: string | null
+          details: string | null
+          id: string
+          incident_id: string | null
+          starts_at: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          details?: string | null
+          id?: string
+          incident_id?: string | null
+          starts_at: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          activated_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          details?: string | null
+          id?: string
+          incident_id?: string | null
+          starts_at?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "status_maintenance_incident_id_fkey"
+            columns: ["incident_id"]
+            isOneToOne: false
+            referencedRelation: "status_incidents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       streaming_device_prices: {
         Row: {
           availability: string | null
@@ -10795,6 +10840,10 @@ export type Database = {
       account_helper_reply: {
         Args: { _choice: string; _ticket_id: string }
         Returns: string
+      }
+      activate_due_status_maintenance: {
+        Args: { _lead_minutes?: number }
+        Returns: number
       }
       active_enabler_login_pin: {
         Args: { _id: string; _scope: string }

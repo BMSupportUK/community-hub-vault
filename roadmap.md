@@ -355,3 +355,5 @@
 - [x] Direct Install wizard: last option "Use Downloader app" to install BM Direct Install without BM Support Installer
 
 - [x] Issued installer codes: separate 24-hour tab, encrypted reload-safe displays and reported stages refreshing every five seconds; nine tests pass, preview build OK. Full signed-in screen verification blocked by required owner 2FA.
+
+- [x] System Status: Upcoming maintenance tab (staff schedule what/when in UK time); outage message posted automatically 5 minutes before start via the existing every-minute job
