@@ -12,8 +12,8 @@
 
 ### 1. Return after the file manager is installed
 - While the Appstore is open from one of the two Get buttons, BM Support File Manager watches for Total Commander or X-plore finishing its install (only those two apps, nothing else).
-- As soon as one is installed, it brings itself back to the front and continues with the file the customer was opening.
-- Limit to be honest about: newer Fire TV models (Fire OS 8) stop an app putting itself in front of the Appstore. On those, the app cannot jump back by itself, so the fallback is: the moment the customer presses Back or Home and reopens it, it carries on with the file immediately, with no extra questions. The Get dialog wording will say "it returns here when the install finishes; if it doesn't, press Back".
+- As soon as one is installed, BM Support File Manager re-opens itself over the Appstore and carries on with the file the customer was opening.
+- Limit to be honest about: newer Fire TV models (Fire OS 8) stop an app re-opening itself while another app (the Appstore) is on screen. Re-opening and coming to the front are the same thing to the Fire TV, so there is no way around that block. On those, the app cannot re-open by itself, so the fallback is: the moment the customer presses Back or Home and reopens it, it carries on with the file immediately, with no extra questions. The Get dialog wording will say "it returns here when the install finishes; if it doesn't, press Back".
 - No new permissions, and it only watches while the customer is in that Get step.
 
 ### 2. Open the file manager at the saved folder
