@@ -41,4 +41,48 @@ public class OpenWithAppsTest {
     @Test(expected = IllegalArgumentException.class) public void unavailableLegacyManagerIsNotAStoreChoice() {
         OpenWithApps.storeUrl("com.mobisystems.fileman", false);
     }
+
+    private static final String SHARED = "/storage/emulated/0/Download/BM File Manager";
+
+    @Test public void totalCommanderOpensAtTheSavedFolderThroughItsDocumentedExtra() {
+        java.util.List<OpenWithApps.FolderRequest> r = OpenWithApps.folderRequests(OpenWithApps.TOTAL_COMMANDER, SHARED, null);
+        assertEquals(1, r.size());
+        assertEquals("com.ghisler.android.TotalCommander.TotalCommander", r.get(0).activity);
+        assertEquals("ghisler_fileName", r.get(0).extra);
+        assertEquals(SHARED, r.get(0).data);
+    }
+
+    @Test public void xploreTriesFolderTypesInOrderWithoutFileAddresses() {
+        java.util.List<OpenWithApps.FolderRequest> r = OpenWithApps.folderRequests(OpenWithApps.X_PLORE, SHARED, "content://docs/x");
+        assertEquals(3, r.size());
+        assertEquals("resource/folder", r.get(0).type);
+        assertEquals("vnd.android.document/directory", r.get(1).type);
+        assertEquals("content://docs/x", r.get(1).data);
+        assertEquals("inode/directory", r.get(2).type);
+        for (OpenWithApps.FolderRequest f : r) assertFalse(f.data.startsWith("file:"));
+    }
+
+    @Test public void legacyOrUnknownManagerGetsNoFolderRequest() {
+        assertTrue(OpenWithApps.folderRequests("com.mobisystems.fileman", SHARED, null).isEmpty());
+        assertTrue(OpenWithApps.folderRequests(OpenWithApps.TOTAL_COMMANDER, "", null).isEmpty());
+    }
+
+    @Test public void onlyTheSharedDownloadFolderIsOpenedInAnotherApp() {
+        assertTrue(OpenWithApps.folderReachable(SHARED + "/app.apk", SHARED));
+        assertFalse(OpenWithApps.folderReachable("/storage/emulated/0/Android/data/uk.bmsupport.downloader/files/Downloads/app.apk", SHARED));
+        assertFalse(OpenWithApps.folderReachable(SHARED + " copy/app.apk", SHARED));
+    }
+
+    @Test public void documentIdCoversOnlyFoldersUnderMainStorage() {
+        assertEquals("primary:Download/BM File Manager", OpenWithApps.documentId("/storage/emulated/0", SHARED));
+        assertNull(OpenWithApps.documentId("/storage/emulated/0", "/storage/1234-ABCD/Download"));
+        assertNull(OpenWithApps.documentId("/storage/emulated/0", "/storage/emulated/0/"));
+    }
+
+    @Test public void onlyTheTwoOfferedManagersTriggerTheReturn() {
+        assertTrue(OpenWithApps.returnsAfterInstall(OpenWithApps.TOTAL_COMMANDER));
+        assertTrue(OpenWithApps.returnsAfterInstall(OpenWithApps.X_PLORE));
+        assertFalse(OpenWithApps.returnsAfterInstall("com.mobisystems.fileman"));
+        assertFalse(OpenWithApps.returnsAfterInstall("com.example.other"));
+    }
 }

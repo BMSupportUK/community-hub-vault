@@ -108,18 +108,77 @@ public class MainActivity extends FileManagerActivity {
         String manager = OpenWithApps.installedManager(this::installed);
         if (manager != null) {
             String name = OpenWithApps.name(manager);
-            String place = file.getAbsolutePath().startsWith(appDownloads().getAbsolutePath()) ? "Android › data › uk.bmsupport.downloader › files › Downloads" : "Download › " + FOLDER;
-            new AlertDialog.Builder(this).setTitle("Open it in " + name)
-                    .setMessage(name + " is installed. Open it, go to " + place + " and choose " + file.getName() + ". Allow that app to install unknown apps if asked.")
-                    .setPositiveButton("Open " + name, (d, w) -> launch(manager))
+            File shared = new File(deviceDownloads(), FOLDER);
+            boolean reachable = OpenWithApps.folderReachable(file.getAbsolutePath(), shared.getAbsolutePath());
+            String place = reachable ? "Download › " + FOLDER : "Android › data › uk.bmsupport.downloader › files › Downloads";
+            String text = reachable
+                    ? name + " is installed. Press Open and it should start at " + place + " — choose " + file.getName() + " there. If it starts somewhere else, go to " + place + " yourself. Allow that app to install unknown apps if asked."
+                    : name + " is installed. Open it, go to " + place + " and choose " + file.getName() + ". Allow that app to install unknown apps if asked.";
+            new AlertDialog.Builder(this).setTitle("Open it in " + name).setMessage(text)
+                    .setPositiveButton("Open " + name, (d, w) -> { if (!reachable || !openFolder(manager, shared)) launch(manager); })
                     .setNegativeButton("Cancel", null).show();
             return;
         }
         new AlertDialog.Builder(this).setTitle("Choose a file manager")
-                .setMessage("No installed app can open " + file.getName() + ". Choose Total Commander or X-plore in the Amazon Appstore. If one is unavailable for your device, try the other. Install it, then return here. Your file stays saved at Download › " + FOLDER + ".")
+                .setMessage("No installed app can open " + file.getName() + ". Choose Total Commander or X-plore in the Amazon Appstore. If one is unavailable for your device, try the other. When it has installed, this app reopens by itself; if it doesn't, press Back to return here. Your file stays saved at Download › " + FOLDER + ".")
                 .setPositiveButton("Get Total Commander", (d, w) -> { pendingOpen = file; openAppstore(OpenWithApps.TOTAL_COMMANDER); })
                 .setNeutralButton("Get X-plore", (d, w) -> { pendingOpen = file; openAppstore(OpenWithApps.X_PLORE); })
                 .setNegativeButton("Cancel", null).show();
+    }
+
+    /** Starts the file manager at the shared folder when it accepts one of the known folder requests. */
+    private boolean openFolder(String pkg, File folder) {
+        String path = folder.getAbsolutePath();
+        String docId = OpenWithApps.documentId(android.os.Environment.getExternalStorageDirectory().getAbsolutePath(), path);
+        String docUri = docId == null ? null : "content://com.android.externalstorage.documents/document/" + android.net.Uri.encode(docId);
+        for (OpenWithApps.FolderRequest r : OpenWithApps.folderRequests(pkg, path, docUri)) {
+            try {
+                android.content.Intent i;
+                if (r.activity != null) {
+                    i = new android.content.Intent(android.content.Intent.ACTION_MAIN).setClassName(pkg, r.activity).putExtra(r.extra, r.data);
+                } else {
+                    i = new android.content.Intent(android.content.Intent.ACTION_VIEW).setPackage(pkg)
+                            .setDataAndType(android.net.Uri.parse(r.data), r.type);
+                }
+                i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                if (getPackageManager().resolveActivity(i, 0) == null) continue;
+                startActivity(i);
+                return true;
+            } catch (Exception ignored) { }
+        }
+        return false;
+    }
+
+    private android.content.BroadcastReceiver installWatch;
+
+    /** While the Appstore is open from a Get button, reopen this app once Total Commander or X-plore has installed. */
+    private void watchForInstall() {
+        stopInstallWatch();
+        android.content.IntentFilter f = new android.content.IntentFilter(android.content.Intent.ACTION_PACKAGE_ADDED);
+        f.addDataScheme("package");
+        installWatch = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(android.content.Context c, android.content.Intent in) {
+                String pkg = in.getData() == null ? null : in.getData().getSchemeSpecificPart();
+                if (!OpenWithApps.returnsAfterInstall(pkg)) return;
+                stopInstallWatch();
+                if (pendingOpen == null || hasWindowFocus()) return;
+                // Newer Fire OS may refuse an app reopening itself over another; onResume then continues when the user returns.
+                try {
+                    startActivity(new android.content.Intent(MainActivity.this, MainActivity.class)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
+                } catch (Exception ignored) { }
+            }
+        };
+        try {
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(installWatch, f, android.content.Context.RECEIVER_NOT_EXPORTED);
+            else registerReceiver(installWatch, f);
+        } catch (Exception e) { installWatch = null; }
+    }
+
+    private void stopInstallWatch() {
+        android.content.BroadcastReceiver r = installWatch;
+        installWatch = null;
+        if (r != null) try { unregisterReceiver(r); } catch (Exception ignored) { }
     }
 
     private void message(String title, String text) {
@@ -134,20 +193,22 @@ public class MainActivity extends FileManagerActivity {
     }
 
     private void openAppstore(String pkg) {
+        watchForInstall();
         try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(OpenWithApps.storeUrl(pkg, false)))); }
         catch (Exception e) {
             try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(OpenWithApps.storeUrl(pkg, true)))); }
-            catch (Exception e2) { pendingOpen = null; toast("Open the Amazon Appstore and search for " + OpenWithApps.name(pkg) + "."); }
+            catch (Exception e2) { pendingOpen = null; stopInstallWatch(); toast("Open the Amazon Appstore and search for " + OpenWithApps.name(pkg) + "."); }
         }
     }
 
     @Override protected void onResume() {
         super.onResume();
         File f = pendingOpen;
-        if (f == null) return;
-        if (!f.isFile()) { pendingOpen = null; return; }
+        if (f == null) { stopInstallWatch(); return; }
+        if (!f.isFile()) { pendingOpen = null; stopInstallWatch(); return; }
         if (OpenWithApps.installedManager(this::installed) == null) return;
         pendingOpen = null;
+        stopInstallWatch();
         openWith(f);
     }
 
@@ -214,6 +275,7 @@ public class MainActivity extends FileManagerActivity {
 
     @Override protected void onDestroy() {
         if (download != null) download.interrupt();
+        stopInstallWatch();
         super.onDestroy();
     }
 

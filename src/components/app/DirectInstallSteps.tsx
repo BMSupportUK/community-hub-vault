@@ -354,7 +354,7 @@ function FileCommanderParts({ part, setPart, url, fmUrl, downloaded, onBack, onD
   const body: Record<FileManagerPartId, ReactNode> = {
     manager: <div className="space-y-3">
       {amazon(fmUrl, "BM Support File Manager", true)}
-      <p className="text-sm text-muted-foreground">Version 2.9 offers “Get Total Commander” and “Get X-plore” if neither app is installed. If one is unavailable on your Device, try the other.</p>
+      <p className="text-sm text-muted-foreground">It offers “Get Total Commander” and “Get X-plore” if neither app is installed, and from version 3.0 reopens by itself once one has installed. If one is unavailable on your Device, try the other.</p>
     </div>,
     commander: <div className="space-y-3">
       {amazon("https://www.amazon.co.uk/gp/mas/dl/android?p=com.ghisler.android.TotalCommander", "Total Commander")}
@@ -372,7 +372,7 @@ function FileCommanderParts({ part, setPart, url, fmUrl, downloaded, onBack, onD
       <p className="text-xs">This code is just for you and lasts 24 hours. The file saves to <strong className="text-foreground">My downloads</strong>.</p>
       {!downloaded && <p className="flex items-center gap-2 text-xs"><Loader2 className="size-3 animate-spin" />Waiting for the Device to download BM Direct Install…</p>}
     </div>,
-    install: <p className="text-sm text-muted-foreground">Open <strong className="text-foreground">Total Commander or X-plore</strong> directly from your apps, go to <strong className="text-foreground">Internal shared storage › Download › BM File Manager</strong>, choose the <strong className="text-foreground">BM Direct Install</strong> file, press <strong className="text-foreground">Install</strong>, then <strong className="text-foreground">Open</strong>. Continue to the next step to sign in with your PIN.</p>,
+    install: <p className="text-sm text-muted-foreground">In <strong className="text-foreground">BM Support File Manager › My downloads</strong>, press <strong className="text-foreground">Open with</strong> on the file, then <strong className="text-foreground">Open Total Commander</strong> or <strong className="text-foreground">Open X-plore</strong>. From version 3.0 it opens at the folder for you; if it starts somewhere else, go to <strong className="text-foreground">Internal shared storage › Download › BM File Manager</strong>. Choose the <strong className="text-foreground">BM Direct Install</strong> file, press <strong className="text-foreground">Install</strong>, then <strong className="text-foreground">Open</strong>. Continue to the next step to sign in with your PIN.</p>,
   };
   const currentPart = FILE_MANAGER_PARTS[part] ?? FILE_MANAGER_PARTS[0];
   return <div className="space-y-4">

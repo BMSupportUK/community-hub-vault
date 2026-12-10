@@ -358,3 +358,4 @@
 - [x] Issued installer codes: separate 24-hour tab, encrypted reload-safe displays and reported stages refreshing every five seconds; nine tests pass, preview build OK. Full signed-in screen verification blocked by required owner 2FA.
 
 - [x] System Status: Upcoming maintenance tab (staff schedule what/when in UK time); outage message posted automatically 5 minutes before start via the existing every-minute job
+- [x] BM Support File Manager Amazon 3.0: reopens itself after Total Commander/X-plore installs (where Fire OS allows) and opens the manager at Download › BM File Manager. Built, signed (33 native tests pass) and handed over. [ ] Owner uploads to Amazon and tries both on a real Fire TV.
