@@ -1,54 +1,24 @@
-# BM Support branded payment checkout
+# Correct checkout payment warnings and locking
 
-## Goal
-Customers pay by card or by bank on a checkout that reads as BM Support from start to finish. Square (card) and GoCardless (bank) keep handling the money securely behind the scenes; BM Support never holds card or bank details.
+## Confirmed issue
+Checkout treats a manual customer's card-only restriction as though they have submitted a payment. That produces a false “payment is being checked” warning before payment. Conversely, the card form's submission callback is unused, so ordinary customers can leave it while a charge is being confirmed. Existing server safeguards reject some duplicate attempts, but do not correct the misleading page state.
 
-## What exists today (checked)
-- The secure order page already has one "Choose how to pay" box with two tabs: "Pay by bank" and "Card (Square)".
-- Card details are already typed on the BM Support page.
-- Pay by bank is set to GoCardless. Pressing the button sends the customer away to a GoCardless page to pick their bank.
-- Provider names show to customers ("Card (Square)", Wise wording in the bank text).
-- Customers can swap between bank and card, but the swap is not yet locked once card details are submitted or the bank payment is approved. That work was started and left unfinished.
+## Proposed repair
+- Separate which payment methods an order permits from whether a payment has been submitted. Manual card customers keep their existing card-only restriction, with no checking warning until a real submission.
+- Give the payment tabs and forms one shared payment status. Card submission locks other choices; invalid details before submission do not lock them. Definitive rejection releases the lock; an uncertain result retains it and keeps **Check payment status** visible.
+- Restore unresolved payment status when checkout is reopened, using existing saved attempts and provider-verified bank approval. Merely browsing a bank page must not be presented as approval.
+- Apply the same lock to alternative payment switches, preserving server-side duplicate-payment checks independently of the page.
+- Keep Stripe selected for Pay by bank while GoCardless is under review. Do not redesign checkout, change permitted manual-order methods, or alter existing customer orders.
 
-## What customers will see
-```text
-+--------------------------------------------------+
-|  BM Support Secure Payment        Order A6DDCCEC |
-|  Total to pay  £xx.xx                            |
-|                                                  |
-|  [ Pay by bank ]        [ Pay by card ]          |
-|                                                  |
-|  (bank)  Short steps + "Continue to your bank"   |
-|  (card)  Card form on this page + "Pay £xx.xx"   |
-|                                                  |
-|  Padlock line: "Payments are processed securely  |
-|  by regulated UK payment partners."              |
-+--------------------------------------------------+
-```
-1. One BM Support payment panel with the order reference and total at the top.
-2. Tabs renamed "Pay by bank" and "Pay by card" – no provider names on the tabs, buttons, progress text or error messages.
-3. Card: same on-page form, restyled to match the panel, with plain BM Support wording for declines and "checking your payment".
-4. Bank: three short steps (choose your bank, approve in your banking app, come back here), then one "Continue to your bank" button. On return, a BM Support "Payment received" or "We're checking your payment" screen.
-5. Both tabs stay switchable until card details are submitted or the bank payment is approved; then both lock with the existing "Your payment is being checked" message.
-6. A small footer line names the regulated partners, so the bank statement name is not a surprise.
-
-## Build steps
-1. Rename and restyle the payment panel and tabs; remove provider names from all customer-facing payment text. Staff and admin screens keep the real provider names.
-2. Finish the swap lock: the card form reports "submitted" to the page, bank approval is read from the order's payment record, and the server refuses a second method once either is in progress. An unapproved bank payment is cancelled when the customer moves to card.
-3. Add the BM Support return screen for bank payments (received, still checking, cancelled – with "Try again").
-4. Tests for the rules: swap allowed before submission, locked after card submission, locked after bank approval, second method refused by the server.
-5. Check on the real secure checkout with a £1 demo order: card tab, bank tab, swap, lock, and return screen. No customer orders touched.
-
-## Limit to know about
-The bank-picking page itself still belongs to GoCardless. Earlier in this project, GoCardless refused access to the feature that lets BM Support show its own bank list (their paid "custom checkout" add-on). Step 1 of the build re-checks that; if it is still refused, the customer sees BM Support up to "Continue to your bank", a GoCardless page for choosing the bank, then BM Support again. Nothing else in this plan depends on the add-on.
+## Verification
+Add focused tests for manual card-only orders before submission, ordinary orders before submission, card submission, definitive rejection, uncertain confirmation, bank approval and reopening an unresolved attempt. Check the password-protected checkout with controlled payment responses, without charging customers or creating live payment links.
 
 ## Technical details
-- Files: `CheckoutTemplate.tsx`, `PayByBankSection.tsx`, `SquareCardPayment.tsx`, `CheckoutCardPayment.tsx`, `pay.$token.tsx`, `pay-choice-lock.ts`, `checkout-pay.functions.ts`, `checkout.functions.ts`, `gocardless.server.ts`.
-- `onSubmissionChange` already exists on the card form but nothing consumes it; `paymentOptionsDisabled` is currently fed only by `squareLocked`. Wire a `paymentDetailsSubmitted` state in `pay.$token.tsx` and return a server `paymentChoiceLocked` flag from the unlock read (card attempt key present, or GoCardless billing request fulfilled/payment pending).
-- Keep `guardAgainstDoublePayment` and the webhook as the only paths that mark an order paid; tabs are presentation only.
-- No schema change expected; payment state comes from existing `order_payments` rows.
-- Gotcha 1 in project notes (shared submission state between tabs and forms) is resolved by step 2.
+- Keep `squareLocked` (or rename it explicitly) as a method-availability restriction only; it must never drive the submission warning.
+- Wire `SquareCardPayment` → `CheckoutCardPayment` → `pay.$token` submission reporting and pass shared status into `CheckoutTemplate`.
+- Extend the existing token/password-protected checkout read to return unresolved payment state from saved card attempts and verified bank state; fail closed on uncertain payment reads.
+- Preserve existing payment guards, settlement checks and webhook behaviour. Cancelling unapproved bank attempts before changing methods must use provider-supported cancellation and cannot release a lock if approval is uncertain.
+- No schema changes expected. Review server-runtime and server-function rules before implementation.
 
-## Optional ideas
-- GoCardless custom checkout add-on: BM Support's own bank list and a QR that opens the customer's banking app.
-- Receipt email in BM Support branding after payment.
+## Scope and approval
+This is a coordinated payment-state repair across the page, forms and protected payment reads, not a one-line text fix. No checkout code or payment data has been changed in this review; approval is needed before implementation.
