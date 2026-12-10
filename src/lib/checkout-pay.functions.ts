@@ -48,7 +48,13 @@ async function guardAgainstDoublePayment(supabaseAdmin: any, orderId: string, me
   // A Wise bank link for this order: settle it if it was paid, otherwise cancel it before another method starts.
   const wisePay = await import("@/lib/wise-pay.server");
   const wisePaid = await wisePay.syncWiseOrder(supabaseAdmin, orderId).catch(() => ({ paid: false }));
-  if (!wisePaid.paid && !opts.keepWiseLink) await wisePay.closeWiseLink(supabaseAdmin, orderId).catch(() => undefined);
+  const { readCheckoutPaymentState } = await import('./checkout-payment-state.server');
+  const paymentState = await readCheckoutPaymentState(supabaseAdmin, orderId);
+  // Only the same Square attempt may be retried; never open a second bank flow.
+  if (paymentState.locked && !(method === 'square' && paymentState.method === 'card')) throw new Error('A payment is awaiting confirmation. Do not pay another way.');
+  if (!wisePaid.paid && !opts.keepWiseLink) await wisePay.closeWiseLink(supabaseAdmin, orderId);
+  const { cancelUnapprovedGoCardlessCheckout } = await import('./gocardless.server');
+  await cancelUnapprovedGoCardlessCheckout(supabaseAdmin, orderId);
   const order = await loadOrder(supabaseAdmin, orderId);
   const locked = manualLockedMethod(order);
   if (locked && GUARD_TO_METHOD[method] !== locked) {
@@ -73,19 +79,8 @@ async function guardAgainstDoublePayment(supabaseAdmin: any, orderId: string, me
 }
 
 async function expireOpenStripeSession(supabaseAdmin: any, orderId: string) {
-  const { data: p } = await supabaseAdmin.from("order_payments").select("provider,provider_payment_id").eq("order_id", orderId).maybeSingle();
-  if (p?.provider !== "stripe" || !String(p.provider_payment_id ?? "").startsWith("cs_")) return;
-  const { createStripeClient } = await import("@/lib/stripe.server");
-  for (const env of ["live", "sandbox"] as const) {
-    try {
-      const s = await createStripeClient(env).checkout.sessions.retrieve(String(p.provider_payment_id));
-      if (s.payment_status === "paid") throw new Error("A Stripe payment has already been taken for this order.");
-      if (s.status === "open") await createStripeClient(env).checkout.sessions.expire(s.id);
-      return;
-    } catch (e) {
-      if (/already been taken/.test((e as Error).message)) throw e;
-    }
-  }
+  const { expireUnapprovedStripeCheckout } = await import('./checkout-payment-state.server');
+  await expireUnapprovedStripeCheckout(supabaseAdmin, orderId);
 }
 
 async function withPaymentLock<T>(supabaseAdmin: any, orderId: string, fn: () => Promise<T>): Promise<T> {
@@ -164,9 +159,17 @@ export const switchCheckoutPayMethod = createServerFn({ method: "POST" })
     const u = await unlock(data.token, data.password);
     if (!u) throw new Error("Not authorized");
     const { supabaseAdmin, link } = u;
+    return withPaymentLock(supabaseAdmin, link.order_id, async () => {
     const order = await loadOrder(supabaseAdmin, link.order_id);
     if (String(order.manual_pay_method ?? "").toLowerCase() === data.method) return { ok: true as const };
     if (manualLockedMethod(order)) throw new Error("This order can only be paid using the payment option shown on this page.");
+    const { readCheckoutPaymentState } = await import('./checkout-payment-state.server');
+    if ((await readCheckoutPaymentState(supabaseAdmin, link.order_id)).locked) throw new Error('A payment is awaiting confirmation. Do not pay another way.');
+    await expireOpenStripeSession(supabaseAdmin, order.id);
+    const { cancelUnapprovedGoCardlessCheckout } = await import('./gocardless.server');
+    await cancelUnapprovedGoCardlessCheckout(supabaseAdmin, order.id);
+    const { closeWiseLink } = await import('./wise-pay.server');
+    await closeWiseLink(supabaseAdmin, order.id);
     const { data: linkRow } = await supabaseAdmin
       .from("order_checkout_links")
       .select("payment_sent_at")
@@ -187,6 +190,7 @@ export const switchCheckoutPayMethod = createServerFn({ method: "POST" })
       .is("paid_at", null);
     if (error) throw new Error("Could not switch the payment method — please try again");
     return { ok: true as const };
+    });
   });
 
 /** Payment completion may only return to BM Support's own pages. */
@@ -292,6 +296,7 @@ export const checkoutCryptoInvoice = createServerFn({ method: "POST" })
       const u = await unlock(data.token, data.password);
       if (!u) throw new Error("Not authorized");
       const { supabaseAdmin, link } = u;
+      return await withPaymentLock(supabaseAdmin, link.order_id, async () => {
       const order = await guardAgainstDoublePayment(supabaseAdmin, link.order_id, "nowpayments");
       await expireOpenStripeSession(supabaseAdmin, order.id);
       const { data: existing } = await supabaseAdmin.from("order_payments").select("provider,status,receipt_url").eq("order_id", order.id).maybeSingle();
@@ -319,6 +324,7 @@ export const checkoutCryptoInvoice = createServerFn({ method: "POST" })
         receipt_url: String(invoice.invoice_url), created_by: order.user_id,
       }, { onConflict: "order_id" });
       return { invoiceUrl: String(invoice.invoice_url) };
+      });
     } catch (e) {
       return { error: (e as Error).message };
     }

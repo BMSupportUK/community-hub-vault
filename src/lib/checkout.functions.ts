@@ -52,6 +52,8 @@ export const getCheckout = createServerFn({ method: "POST" })
     await syncProviderInvoice(supabaseAdmin, link.order_id).catch(error => console.error('[checkout-invoice-sync]', link.order_id, error instanceof Error ? error.message : 'failed'));
     const invoice = null;
     const { data: fresh } = await supabaseAdmin.from("orders").select("paid_at,completed_at,status").eq("id", link.order_id).maybeSingle();
+    const { readCheckoutPaymentState } = await import('./checkout-payment-state.server');
+    const paymentState = await readCheckoutPaymentState(supabaseAdmin, link.order_id);
     let bank: null | { account_name: string | null; sort_code: string | null; account_number: string | null; iban: string | null; bic: string | null } = null;
     if (method === "wise") {
       const { data: b } = await supabaseAdmin.from("bank_transfer_details").select("account_name,sort_code,account_number,iban,bic").limit(1).maybeSingle();
@@ -108,6 +110,7 @@ export const getCheckout = createServerFn({ method: "POST" })
       bank,
       canPayByBank,
       squareLocked,
+      paymentState,
       qdCode,
       invoiceTemplate: (invoiceSetting?.value as Record<string, string> | null) ?? undefined,
     };

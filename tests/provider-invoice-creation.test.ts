@@ -20,7 +20,7 @@ function database(paid = false) {
   from: (table: string) => {
    const chain: any = {
     select: () => chain, eq: () => chain,
-    maybeSingle: async () => ({data:null,error:null}),
+    maybeSingle: async () => ({data:table === 'orders' ? {id:'test-order',total_cents:6500,status:'pending',paid_at:paid?'2026-10-17T00:00:00Z':null} : null,error:null}),
     single: async () => ({data:{id:'test-order',total_cents:6500,user_id:null,email:'customer@example.com',shipping_name:'Invoice test',status:'pending',paid_at:paid?'2026-10-17T00:00:00Z':null},error:null}),
     insert: async (row: any) => {if(table === 'checkout_chat_messages') chat.push(row); return {error:null};},
     upsert: async (row: any) => {if(table === 'order_invoices') saved = row; return {error:null};},

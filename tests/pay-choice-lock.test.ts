@@ -1,7 +1,35 @@
 import { describe, expect, it } from "bun:test";
-import { paymentOptionsDisabled, nextPayChoice, readStoredPayChoice, storePayChoice } from "@/lib/pay-choice-lock";
+import { paymentOptionsDisabled, nextPayChoice, readStoredPayChoice, storePayChoice, checkoutPaymentState, cardSubmissionStillPending } from "@/lib/pay-choice-lock";
 
 describe("payment choices lock only after submission", () => {
+  it("does not turn a manual card method into a submitted payment", () => {
+    expect(checkoutPaymentState({ provider: 'square', status: '' })).toEqual({ locked: false, method: null });
+  });
+  it("restores an unresolved card attempt after reopening", () => {
+    expect(checkoutPaymentState({ cardAttempt: 'saved-attempt', provider: 'square', status: 'PENDING' })).toEqual({ locked: true, method: 'card' });
+  });
+  it("does not lock merely opening a bank link", () => {
+    expect(checkoutPaymentState({ provider: 'gocardless', status: 'PENDING' }).locked).toBe(false);
+    expect(checkoutPaymentState({ provider: 'stripe', status: 'PENDING' }).locked).toBe(false);
+  });
+  it("locks after bank approval", () => {
+    expect(checkoutPaymentState({ provider: 'gocardless', status: 'APPROVED' })).toEqual({ locked: true, method: 'bank' });
+  });
+  it("does not lock invalid card details before submission", () => {
+    expect(cardSubmissionStillPending(false, 'Invalid card number')).toBe(false);
+  });
+  it("releases a definitive card rejection", () => {
+    expect(cardSubmissionStillPending(true, 'Square 402: Card declined')).toBe(false);
+  });
+  it("retains an uncertain charge outcome", () => {
+    expect(cardSubmissionStillPending(true, 'Network interrupted')).toBe(true);
+    expect(cardSubmissionStillPending(true, 'Square 408: Timeout')).toBe(true);
+    expect(cardSubmissionStillPending(true, 'Square 409: Conflict')).toBe(true);
+    expect(cardSubmissionStillPending(true, 'Square 429: Retry later')).toBe(true);
+  });
+  it("releases a cancelled payment without an unresolved attempt", () => {
+    expect(checkoutPaymentState({ provider: 'square', status: 'CANCELED' }).locked).toBe(false);
+  });
   it("allows switching before payment details are submitted", () => {
     expect(paymentOptionsDisabled(false)).toBe(false);
   });

@@ -7,13 +7,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { checkoutStripeSession, checkoutPayByBankProvider, checkoutGoCardlessBank, checkoutWiseBank } from "@/lib/checkout-pay.functions";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { PAY_BY_BANK_BANKS, PAY_BY_BANK_INTRO, PAY_BY_BANK_NOTE } from "@/lib/pay-by-bank";
+import { Button } from '@/components/ui/button';
 
 /**
  * Pay by Bank (open banking) on the secure checkout card-invoice sidebar.
  * Creates a Stripe Checkout session restricted to pay_by_bank and embeds it
  * inline; the manual bank transfer system is unaffected.
  */
-export function PayByBankSection({ token, password, preview = false, hideCardNote = false }: { token: string; password: string; preview?: boolean; hideCardNote?: boolean }) {
+export function PayByBankSection({ token, password, preview = false, hideCardNote = false, paymentLocked = false, onCheckStatus }: { token: string; password: string; preview?: boolean; hideCardNote?: boolean; paymentLocked?: boolean; onCheckStatus?: () => void | Promise<void> }) {
   const createSession = useServerFn(checkoutStripeSession);
   const [paying, setPaying] = useState(false);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -104,10 +105,10 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
         {hideCardNote ? null : <p className="mt-2 text-xs text-muted-foreground">{PAY_BY_BANK_NOTE}</p>}
       </div>
       )}
-      <button type="button" onClick={() => (clientSecret ? setOpen(true) : start())} disabled={paying || preview} className="w-full h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60">
+      <Button type="button" onClick={() => paymentLocked ? void onCheckStatus?.() : (clientSecret ? setOpen(true) : start())} disabled={paying || preview || paymentLocked && !onCheckStatus} className="w-full h-11 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2">
         {paying ? <Loader2 className="size-4 animate-spin" /> : <Landmark className="size-4" />}
-        {paying ? "Opening your bank…" : "Pay by bank"}
-      </button>
+        {paying ? "Opening your bank…" : paymentLocked ? "Check payment status" : "Pay by bank"}
+      </Button>
       {wiseUrl && (
         <div className="rounded-xl border border-border bg-surface-2 p-3 space-y-2 text-sm">
           <p className="text-foreground">Your secure bank payment has opened in a new tab. Keep this page open — it updates by itself once the payment arrives.</p>

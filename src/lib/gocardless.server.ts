@@ -27,6 +27,32 @@ export async function getPayByBankProvider(supabaseAdmin: any): Promise<PayByBan
   return resolvePayByBankProvider(data?.value, !!goCardlessEnv(), !!(process.env["WISE_API_TOKEN"] ?? "").trim());
 }
 
+export async function goCardlessCheckoutApproved(reference: string): Promise<boolean> {
+  if (!reference.startsWith('BRQ')) {
+    const payment = (await gc(`/payments/${encodeURIComponent(reference)}`)).payments;
+    return !['failed', 'cancelled', 'customer_approval_denied'].includes(payment?.status);
+  }
+  const request = (await gc(`/billing_requests/${encodeURIComponent(reference)}`)).billing_requests;
+  if (!request) throw new Error('Could not check bank approval');
+  if (['cancelled', 'failed'].includes(request.status)) return false;
+  return !!request.links?.payment_request_payment || ['fulfilled', 'fulfilling', 'ready_to_fulfil'].includes(request.status);
+}
+
+/** Cancellation must succeed at the provider before another method can charge. */
+export async function cancelUnapprovedGoCardlessCheckout(db: any, orderId: string) {
+  const { data: row, error } = await db.from('order_payments').select('provider,provider_payment_id,status').eq('order_id', orderId).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (row?.provider !== 'gocardless' || !row.provider_payment_id || ['FAILED', 'CANCELLED', 'CANCELED'].includes(String(row.status).toUpperCase())) return;
+  const reference = String(row.provider_payment_id);
+  if (await goCardlessCheckoutApproved(reference)) throw new Error('A bank payment is awaiting confirmation. Do not pay another way.');
+  const request = (await gc(`/billing_requests/${encodeURIComponent(reference)}`)).billing_requests;
+  if (request.status !== 'cancelled') await gc(`/billing_requests/${encodeURIComponent(reference)}/actions/cancel`, { method: 'POST', body: JSON.stringify({ data: {} }) });
+  const cancelled = (await gc(`/billing_requests/${encodeURIComponent(reference)}`)).billing_requests;
+  if (cancelled?.status !== 'cancelled') throw new Error('Could not cancel the previous bank payment. Do not pay another way.');
+  const { error: saveError } = await db.from('order_payments').update({ status: 'CANCELLED' }).eq('order_id', orderId).eq('provider_payment_id', reference);
+  if (saveError) throw new Error(saveError.message);
+}
+
 export async function createGoCardlessBankFlow(order: { id: string; order_ref: string | null; total_cents: number }, returnUrl: string) {
   const ref = order.order_ref ?? String(order.id).slice(0, 8);
   const br = await gc("/billing_requests", {

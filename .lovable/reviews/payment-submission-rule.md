@@ -1,0 +1,22 @@
+# Payment submission rule review
+
+Rule: Customers can change between permitted payment methods until they submit card details or approve a bank payment. A manual-order restriction never means a payment has been submitted. Uncertain payments stay visible with a status-check action and cannot be replaced by another charge.
+
+| Place | Code read / result |
+| --- | --- |
+| Secure order checkout, including manual customers | `CheckoutTemplate`, `pay.$token`, `CheckoutCardPayment`, `SquareCardPayment`: manual restriction incorrectly drove submission warning; callback unused. Repaired with shared state, restored active method, pending status action and definitive-rejection release. Password-gated browser journey exercised with controlled responses on desktop and phone; no live charges. |
+| VPN checkout | `vpn-pay.$token`, `vpn-pay.functions`, `vpn-purchase.server`: tabs ignored submission. Repaired tabs and restored state through the existing summary. `vpnFinish` continues using existing provider settlement checks; no settled data changed. |
+| Pay by bank | `PayByBankSection`: an approved/restored attempt could offer another new link. Repaired to offer Check payment status while locked; opening a link alone does not lock. |
+| Card attempt creation/status | `checkout-pay.functions`, `square-checkout.server`, `square-checkout-policy`, `checkout.server`: persisted attempt and token/password guards already existed. Shared read now guards alternative methods, while the same Square attempt can retry. Definitive provider failure/cancellation clears an unresolved attempt; ambiguous results retain it. Charge errors return authoritative unresolved state rather than losing the reason to generic errors. |
+| Alternative order-method switches and crypto starts | `switchCheckoutPayMethod`, `checkoutCryptoInvoice`: switch lacked pending card/bank checks; crypto lacked the shared claim lock. Repaired with shared status and the existing claim/release lock. |
+| Stripe bank session replacement | `expireOpenStripeSession`, `stripe-payment-lookup`: old expiry path swallowed unrelated failures. Shared helper checks expanded approval/processing and requires successful expiry; unknown/failed expiry blocks replacement. |
+| GoCardless bank links | `gocardless.server`, `checkoutGoCardlessBank`: opened link and approved payment were conflated by PENDING rows. Shared read verifies approval; cancellation must be confirmed before replacing unapproved links. Existing direct provider integration retained. |
+| Wise bank links | `wise-pay.server`, `checkoutWiseBank`: old cancellation swallowed errors. Replacement now verifies an unapproved/invalidated link and successful cancellation. Existing Easy bank transfer and settlement logic retained. |
+| Provider invoice screens | `ProviderInvoicePayment`, `provider-invoices.functions`, `provider-invoices.server`: Square leads to the secure checkout or same card form; invoice UI has a status-check action and does not claim payment just because an invoice exists. New invoice creation now checks shared state and safely retires unapproved bank links. Existing payable invoice reuse and settlement remain unchanged. |
+| Admin checkout previews and sample checkout | `admin-checkout-templates`, `DemoPayPage`: previews do not submit payments; no manual restriction now drives a false warning. |
+| Background payment reconciliation and staff Check payment | `order-payment-reconcile.server`, `order-payment-check.functions`: these verify/repair settlement, not method availability; neither derives submission from manual order type. No changes. Existing bounded scans and provider/accounting differences remain outside this repair. |
+| Square webhook | `api/public/hooks/square-invoice`: signature verified and provider payment re-read; uses shared `recordSquarePayment`, so cancellation release follows the same verified status. No webhook edits. |
+| GoCardless webhook | `api/public/hooks/gocardless`: signature verified and provider payment re-read; no manual-order submission inference. No edits. |
+| Database payment claim/release | `0055_checkout_payment_lock.sql`: service-only, atomic timed claim prevents concurrent creation; retained and reused for method switching/crypto. No migration or permission change. |
+
+Settings remain unchanged: Stripe is still the selected Pay by bank provider during the GoCardless review. No customer orders, paid/closed records or demo data were changed during verification.

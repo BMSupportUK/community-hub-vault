@@ -119,17 +119,16 @@ export async function createProviderInvoice(db: any, orderId: string, requestedP
     // Keep the customer's existing payable link rather than switching providers
     // and potentially exposing two invoices for the same order.
     if (existing && invoiceCanBeReused(existing.status, existing.amount_cents, order.total_cents, existing.public_url)) return { public_url: existing.public_url, status: existing.status };
+    const { readCheckoutPaymentState, expireUnapprovedStripeCheckout } = await import('./checkout-payment-state.server');
+    if ((await readCheckoutPaymentState(db, orderId)).locked) throw new Error('A payment is awaiting confirmation. Do not create another invoice.');
+    const { cancelUnapprovedGoCardlessCheckout } = await import('./gocardless.server');
+    await cancelUnapprovedGoCardlessCheckout(db, orderId);
+    const { closeWiseLink } = await import('./wise-pay.server');
+    await closeWiseLink(db, orderId);
+    await expireUnapprovedStripeCheckout(db, orderId);
     if (existing && invoiceCanBeReused(existing.status, existing.amount_cents, existing.amount_cents, existing.public_url)) {
       if (existing.provider === 'square') await squareRequest(`/v2/invoices/${existing.square_invoice_id}/cancel`, { version: existing.invoice.version });
       else await createStripeClient(environment).invoices.voidInvoice(existing.stripe_invoice_id);
-    }
-    // Retire any old embedded Stripe session before exposing a new invoice.
-    const { data: oldPayment } = await db.from('order_payments').select('provider,provider_payment_id').eq('order_id', orderId).maybeSingle();
-    if (oldPayment?.provider === 'stripe' && String(oldPayment.provider_payment_id).startsWith('cs_')) {
-      const stripe = createStripeClient(environment);
-      const session = await stripe.checkout.sessions.retrieve(oldPayment.provider_payment_id);
-      if (session.payment_status === 'paid') throw new Error('A Stripe payment has already been taken.');
-      if (session.status === 'open') await stripe.checkout.sessions.expire(session.id);
     }
     const key = crypto.randomUUID();
     let row: any;

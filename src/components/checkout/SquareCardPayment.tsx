@@ -8,8 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { billingCountries } from '@/lib/billing-countries';
 import { loadSquareCardSdk, warmSquareCardEntry, type SquareCard } from '@/lib/square-card-sdk';
 import { checkoutSquareCharge, checkoutSquareConfig, checkoutSquareStatus } from '@/lib/checkout-pay.functions';
+import { cardSubmissionStillPending } from '@/lib/pay-choice-lock';
 
-export function SquareCardPayment({ token, password, onPaid, onSubmissionChange }: { token: string; password: string; onPaid: () => void | Promise<void>; onSubmissionChange?: (submitted: boolean) => void }) {
+export function SquareCardPayment({ token, password, onPaid, onSubmissionChange, submitted = false }: { token: string; password: string; onPaid: () => void | Promise<void>; onSubmissionChange?: (submitted: boolean) => void; submitted?: boolean }) {
   const config = useServerFn(checkoutSquareConfig);
   const charge = useServerFn(checkoutSquareCharge);
   const checkStatus = useServerFn(checkoutSquareStatus);
@@ -18,10 +19,12 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange 
   const source = useRef<string | null>(null);
   const inFlight = useRef(false);
   const callback = useRef(onPaid); callback.current = onPaid;
+  const submissionCallback = useRef(onSubmissionChange); submissionCallback.current = onSubmissionChange;
   const [ready, setReady] = useState(false);
   const [amount, setAmount] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState(submitted);
+  useEffect(() => { if (submitted) setPending(true); }, [submitted]);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const [givenName, setGivenName] = useState('');
@@ -54,7 +57,11 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange 
     try {
       const result = await checkStatus({ data: { token, password } });
       if (result.paid) await callback.current();
-      else { setPending(['APPROVED', 'PENDING', 'CONFIRMATION_PENDING'].includes(result.status)); setError('Payment is not confirmed yet. If you already submitted a card, do not pay again.'); }
+      else {
+        const unresolved = ['APPROVED', 'PENDING', 'CONFIRMATION_PENDING'].includes(result.status);
+        setPending(unresolved); submissionCallback.current?.(unresolved);
+        setError(unresolved ? 'Payment is not confirmed yet. Do not pay again.' : 'No card payment is awaiting confirmation. You can choose how to pay.');
+      }
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not check payment'); }
     finally { inFlight.current = false; setBusy(false); }
   }
@@ -68,6 +75,7 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange 
     e.preventDefault();
     if (!card.current || inFlight.current || pending) return;
     inFlight.current = true; setBusy(true); setError(null);
+    let chargeStarted = false;
     try {
       if (!source.current) {
         const result = await card.current.tokenize({
@@ -78,13 +86,16 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange 
         if (result.status !== 'OK' || !result.token) throw new Error(result.errors?.map(e => e.message).filter(Boolean).join(' ') || 'Check your card details and try again.');
         source.current = result.token;
       }
+      chargeStarted = true;
+      submissionCallback.current?.(true);
       const result = await charge({ data: { token, password, sourceId: source.current } });
       if (result.paid) await callback.current();
       else { setPending(true); setError('Square is confirming your payment. Do not pay again.'); }
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Could not confirm the payment. Do not pay again.';
-      // Only a definitive rejection permits collecting a fresh card token.
-      if (/Square 4\d\d:/.test(message) && !/Square (408|409|429):/.test(message)) source.current = null;
+      const unresolved = cardSubmissionStillPending(chargeStarted, message);
+      if (chargeStarted && !unresolved) source.current = null;
+      setPending(unresolved); submissionCallback.current?.(unresolved);
       setError(message);
     } finally { inFlight.current = false; setBusy(false); }
   }

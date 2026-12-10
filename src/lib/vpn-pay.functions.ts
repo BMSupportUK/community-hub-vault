@@ -25,7 +25,9 @@ export const vpnPaySummary = createServerFn({ method: "POST" })
     const { vpnFinish } = await import("@/lib/vpn-purchase.server");
     const done = await vpnFinish(o.id as string);
     const { data: p } = await u.supabaseAdmin.from("vpn_purchases").select("days, paid_until").eq("order_id", String(o.id)).maybeSingle();
-    return { pence: Number(o.total_cents), days: Number(p?.days ?? 0), until: String(p?.paid_until ?? ""), ref: String(o.order_ref ?? ""), paid: done.paid } as const;
+    const { readCheckoutPaymentState } = await import('./checkout-payment-state.server');
+    const paymentState = await readCheckoutPaymentState(u.supabaseAdmin, String(o.id));
+    return { pence: Number(o.total_cents), days: Number(p?.days ?? 0), until: String(p?.paid_until ?? ""), ref: String(o.order_ref ?? ""), paid: done.paid, paymentState } as const;
   });
 
 /** Customer pressed "Yes, buy the VPN": only now is the order created. */

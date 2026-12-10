@@ -24,7 +24,7 @@ export async function recordSquarePayment(db: any, payment: SquarePayment, locat
     const { postOrderPaymentReceivedNotice } = await import('./order-payment-notice.server');
     await postOrderPaymentReceivedNotice({ orderId: order.id, provider: 'Square', reference: payment.id, actorId: order.user_id });
   }
-  if (paid) {
+  if (paid || ['FAILED', 'CANCELED'].includes(payment.status ?? '')) {
     const { error: clearError } = await db.from('order_checkout_links').update({ square_attempt_key: null }).eq('order_id', order.id);
     if (clearError) throw new Error(clearError.message);
   }

@@ -86,6 +86,7 @@ function PayPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [input, setInput] = useState("");
   const [view, setView] = useState<CheckoutView | null>(null);
+  const [cardSubmitted, setCardSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [checkingAccess, setCheckingAccess] = useState(true);
@@ -100,7 +101,7 @@ function PayPage() {
       window.location.replace(`/vpn-pay/${token}#${encodeURIComponent(pw)}`);
       return true;
     }
-    setView({ order: r.order, items: r.items, invoice: r.invoice, bank: r.bank, canPayByBank: Boolean((r as { canPayByBank?: boolean }).canPayByBank), squareLocked: Boolean((r as { squareLocked?: boolean }).squareLocked), qdCode: (r as { qdCode?: { label: string; code: string } | null }).qdCode ?? null });
+    setView({ order: r.order, items: r.items, invoice: r.invoice, bank: r.bank, canPayByBank: Boolean((r as { canPayByBank?: boolean }).canPayByBank), squareLocked: Boolean((r as { squareLocked?: boolean }).squareLocked), paymentState: r.paymentState, qdCode: (r as { qdCode?: { label: string; code: string } | null }).qdCode ?? null });
     return true;
   }, [fetchCheckout, token]);
 
@@ -114,6 +115,7 @@ function PayPage() {
     setPassword(null);
     setUnlocked(false);
     setView(null);
+    setCardSubmitted(false);
     setInput("");
     setCheckingAccess(false);
   }, [token, validToken]);
@@ -198,7 +200,7 @@ function PayPage() {
       )}
       {(() => { const template = (
       <CheckoutTemplate transparent
-        view={view}
+        view={cardSubmitted ? { ...view, paymentState: { locked: true, method: "card" } } : view}
         claimToken={token}
         onPaymentSent={async () => { await sendPaymentSent({ data: { token, password: pw } }); await load(pw); }}
         onSwitchPayMethod={async (method) => {
@@ -242,10 +244,10 @@ function PayPage() {
           </button>
         ) : undefined}
         cardPayment={(view.order.method === "square" || view.order.method === "stripe" || view.order.method === "crypto") && !view.order.paidAt && !view.order.cancelled ? (
-          <CheckoutCardPayment token={token} password={pw} method={view.order.method} amountCents={view.order.totalCents} onPaid={() => { load(pw); }} />
+          <CheckoutCardPayment token={token} password={pw} method={view.order.method} amountCents={view.order.totalCents} submitted={Boolean(view.paymentState?.locked && view.paymentState.method === "card")} onSubmissionChange={(submitted) => { setCardSubmitted(submitted); if (!submitted) void load(pw); }} onPaid={() => { setCardSubmitted(false); void load(pw); }} />
         ) : undefined}
         payByBank={!(view as { squareLocked?: boolean }).squareLocked && ["square", "stripe", "wise"].includes(view.order.method) && !view.order.paidAt && !view.order.cancelled ? (
-          <PayByBankSection token={token} password={pw} hideCardNote={view.order.method === "wise"} />
+          <PayByBankSection token={token} password={pw} hideCardNote={view.order.method === "wise"} paymentLocked={cardSubmitted || Boolean(view.paymentState?.locked)} onCheckStatus={async () => { await load(pw); }} />
         ) : undefined}
         appLogin={view.order.accountSetupAt && !view.order.cancelled ? <OrderAppLogin token={token} password={pw} /> : undefined}
       />);

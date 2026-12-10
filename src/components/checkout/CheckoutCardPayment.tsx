@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { checkoutCryptoInvoice } from '@/lib/checkout-pay.functions';
 import { SquareCardPayment } from '@/components/checkout/SquareCardPayment';
-export function CheckoutCardPayment({ token, password, method, amountCents, onPaid, onSubmissionChange }: {
- token: string; password: string; method: 'square' | 'stripe' | 'crypto'; amountCents: number; onPaid: () => void | Promise<void>; onSubmissionChange?: (submitted: boolean) => void;
+export function CheckoutCardPayment({ token, password, method, amountCents, onPaid, onSubmissionChange, submitted = false }: {
+ token: string; password: string; method: 'square' | 'stripe' | 'crypto'; amountCents: number; onPaid: () => void | Promise<void>; onSubmissionChange?: (submitted: boolean) => void; submitted?: boolean;
 }) {
  if (method === 'crypto') return <CryptoPay token={token} password={password} amountCents={amountCents}/>;
- return <SquareCardPayment key="square" token={token} password={password} onPaid={onPaid} onSubmissionChange={onSubmissionChange}/>;
+ return <SquareCardPayment key="square" token={token} password={password} onPaid={onPaid} onSubmissionChange={onSubmissionChange} submitted={submitted}/>;
 }
 
 function CryptoPay({ token, password, amountCents }: { token: string; password: string; amountCents: number }) {

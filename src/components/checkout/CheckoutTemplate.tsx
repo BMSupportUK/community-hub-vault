@@ -6,7 +6,7 @@ import installGuideIllustration from "@/assets/manual-order-install-guide.jpg";
 import { Button } from "@/components/ui/button";
 import { requiresManualRegistration } from "@/lib/manual-registration";
 import { downloadReceipt, type InvoiceTemplateSettings } from "@/lib/receipt";
-import { paymentOptionsDisabled, nextPayChoice, readStoredPayChoice, storePayChoice, type PayMethodChoice } from "@/lib/pay-choice-lock";
+import { paymentOptionsDisabled, nextPayChoice, readStoredPayChoice, storePayChoice, type PayMethodChoice, type CheckoutPaymentState } from "@/lib/pay-choice-lock";
 
 export type CheckoutView = {
   order: {
@@ -39,6 +39,7 @@ export type CheckoutView = {
   /** The order owner is approved for bank transfer, so a card order can switch to it. */
   canPayByBank?: boolean;
   squareLocked?: boolean;
+  paymentState?: CheckoutPaymentState;
   qdCode?: { label: string; code: string } | null;
   invoiceTemplate?: InvoiceTemplateSettings;
 };
@@ -102,12 +103,12 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
   const [payChoice, setPayChoice] = useState<PayMethodChoice>("bank");
   const [continuing, setContinuing] = useState(false);
   const { order, items, invoice, bank } = view;
-  const optionsDisabled = paymentOptionsDisabled(Boolean(view.squareLocked));
+  const optionsDisabled = paymentOptionsDisabled(Boolean(view.paymentState?.locked));
   // Remember the selected tab without treating browsing as payment submission.
   useEffect(() => {
     if (preview) return;
-    setPayChoice(readStoredPayChoice(order.ref) ?? "bank");
-  }, [order.ref, preview]);
+    setPayChoice(view.paymentState?.locked && view.paymentState.method ? view.paymentState.method : view.squareLocked || !payByBank ? "card" : readStoredPayChoice(order.ref) ?? "bank");
+  }, [order.ref, preview, view.squareLocked, view.paymentState?.locked, view.paymentState?.method, Boolean(payByBank)]);
   const step = checkoutStep(order);
   const subtotal = items.reduce((s, i) => s + i.unitCents * i.qty, 0);
   const paid = step >= 2;
@@ -196,7 +197,7 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
       </section>
       {showCardSwitch && onSwitchPayMethod ? (
         <section className="rounded-2xl border border-border bg-card p-5">
-          <button type="button" disabled={preview || switching} onClick={async () => { if (!onSwitchPayMethod) return; setSwitching(true); try { await onSwitchPayMethod("square"); } finally { setSwitching(false); } }} className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl border border-border bg-card text-sm font-semibold hover:bg-surface-2 disabled:opacity-60">
+          <button type="button" disabled={preview || switching || optionsDisabled} onClick={async () => { if (!onSwitchPayMethod) return; setSwitching(true); try { await onSwitchPayMethod("square"); } finally { setSwitching(false); } }} className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl border border-border bg-card text-sm font-semibold hover:bg-surface-2 disabled:opacity-60">
             {switching ? <Loader2 className="size-4 animate-spin" /> : <CreditCard className="size-4" />} Prefer to pay by card instead
           </button>
           <p className="mt-2 text-xs text-muted-foreground text-center">Switch to a secure card payment on this order — you can go back to bank transfer any time before you pay.</p>
@@ -396,8 +397,8 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
                 <Button variant="outline" type="button" role="tab" aria-selected={payChoice === "card"} disabled={optionsDisabled} onClick={() => { storePayChoice(order.ref, "card"); setPayChoice(nextPayChoice(payChoice, "card")); }} className={`h-auto min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "card" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
                   <CreditCard className="size-4" /> Card (Square)
                 </Button>
-                {onSwitchPayMethod ? (
-                  <button type="button" role="tab" aria-selected={false} disabled={switching} onClick={async () => { setSwitching(true); try { await onSwitchPayMethod("crypto"); } finally { setSwitching(false); } }} className="min-h-16 rounded-xl border border-border bg-card px-2 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-2 inline-flex flex-col items-center justify-center gap-1 text-center disabled:opacity-60">
+                {onSwitchPayMethod && !view.squareLocked ? (
+                  <button type="button" role="tab" aria-selected={false} disabled={switching || optionsDisabled} onClick={async () => { setSwitching(true); try { await onSwitchPayMethod("crypto"); } finally { setSwitching(false); } }} className="min-h-16 rounded-xl border border-border bg-card px-2 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-2 inline-flex flex-col items-center justify-center gap-1 text-center disabled:opacity-60">
                     {switching ? <Loader2 className="size-4 animate-spin" /> : <Bitcoin className="size-4" />} Crypto (USDT)
                   </button>
                 ) : null}
@@ -434,7 +435,7 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
               )}
               <p className="text-xs text-center text-muted-foreground">Crypto payments can take a few minutes to confirm. This page updates automatically.</p>
               {onSwitchPayMethod ? (
-                <button type="button" disabled={switching} onClick={async () => { setSwitching(true); try { await onSwitchPayMethod("square"); } finally { setSwitching(false); } }} className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl border border-border bg-card text-sm font-semibold hover:bg-surface-2 disabled:opacity-60">
+                <button type="button" disabled={switching || optionsDisabled} onClick={async () => { setSwitching(true); try { await onSwitchPayMethod("square"); } finally { setSwitching(false); } }} className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl border border-border bg-card text-sm font-semibold hover:bg-surface-2 disabled:opacity-60">
                   {switching ? <Loader2 className="size-4 animate-spin" /> : <Landmark className="size-4" />} Pay by bank or card instead
                 </button>
               ) : null}

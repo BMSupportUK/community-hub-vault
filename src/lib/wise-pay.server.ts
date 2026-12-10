@@ -32,6 +32,13 @@ async function wiseAccount() {
 
 const reqPath = (profileId: number, id?: string) => `/v2/profiles/${profileId}/acquiring/payment-requests${id ? `/${encodeURIComponent(id)}` : ""}`;
 
+export async function wiseCheckoutApproved(reference: string): Promise<boolean> {
+  const { profileId } = await wiseAccount();
+  const request = await wise(reqPath(profileId, reference));
+  if (!request?.status) throw new Error('Could not check bank approval');
+  return !['DRAFT', 'PUBLISHED', 'INVALIDATED', 'EXPIRED'].includes(String(request.status).toUpperCase());
+}
+
 async function cancelRequest(profileId: number, id: string) {
   try { await wise(`${reqPath(profileId, id)}/status`, { method: "PUT", body: JSON.stringify({ status: "INVALIDATED" }) }); } catch { /* already closed */ }
 }
@@ -72,10 +79,16 @@ export async function syncWiseOrder(supabaseAdmin: any, orderId: string): Promis
 
 /** Cancels an unpaid Wise link so the order cannot be paid twice by another method. */
 export async function closeWiseLink(supabaseAdmin: any, orderId: string) {
-  const { data: row } = await supabaseAdmin.from("order_payments").select("provider,provider_payment_id,status").eq("order_id", orderId).maybeSingle();
+  const { data: row, error: readError } = await supabaseAdmin.from("order_payments").select("provider,provider_payment_id,status").eq("order_id", orderId).maybeSingle();
+  if (readError) throw new Error(readError.message);
   if (row?.provider !== WISE_PAY_PROVIDER || !row.provider_payment_id || String(row.status).toUpperCase() === "COMPLETED") return;
   const { profileId } = await wiseAccount();
-  await cancelRequest(profileId, String(row.provider_payment_id));
+  const path = reqPath(profileId, String(row.provider_payment_id));
+  const request = await wise(path);
+  if (!['DRAFT', 'PUBLISHED', 'INVALIDATED', 'EXPIRED'].includes(String(request.status).toUpperCase())) throw new Error('A bank payment is awaiting confirmation. Do not pay another way.');
+  if (['DRAFT', 'PUBLISHED'].includes(String(request.status).toUpperCase())) await wise(`${path}/status`, { method: 'PUT', body: JSON.stringify({ status: 'INVALIDATED' }) });
+  const cancelled = await wise(path);
+  if (!['INVALIDATED', 'EXPIRED'].includes(String(cancelled.status).toUpperCase())) throw new Error('Could not cancel the previous bank payment. Do not pay another way.');
 }
 
 /** Returns this order's payable Wise link, reusing the open one or creating a fresh one. */

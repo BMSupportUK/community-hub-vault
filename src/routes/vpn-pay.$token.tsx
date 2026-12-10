@@ -7,6 +7,7 @@ import { PayByBankSection } from "@/components/checkout/PayByBankSection";
 import { CheckoutCardPayment } from "@/components/checkout/CheckoutCardPayment";
 import { warmSquareCardEntry } from "@/lib/square-card-sdk";
 import { Button } from "@/components/ui/button";
+import type { CheckoutPaymentState } from '@/lib/pay-choice-lock';
 
 export const Route = createFileRoute("/vpn-pay/$token")({
   head: () => ({
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/vpn-pay/$token")({
   component: VpnPayPage,
 });
 
-type Summary = { pence: number; days: number; until: string; ref: string; paid: boolean; confirm?: boolean };
+type Summary = { pence: number; days: number; until: string; ref: string; paid: boolean; confirm?: boolean; paymentState?: CheckoutPaymentState };
 const money = (p: number) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(p / 100);
 const day = (iso: string) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }) : "");
 
@@ -36,6 +37,9 @@ function VpnPayPage() {
   const [info, setInfo] = useState<Summary | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [method, setMethod] = useState<"bank" | "card">("bank");
+  const [cardSubmitted, setCardSubmitted] = useState(false);
+  const paymentLocked = cardSubmitted || Boolean(info?.paymentState?.locked);
+  useEffect(() => { if (info?.paymentState?.locked && info.paymentState.method) setMethod(info.paymentState.method); }, [info?.paymentState?.locked, info?.paymentState?.method]);
 
   // The box puts the link password after "#"; keep it for this tab so a bank app's return still works.
   useEffect(() => {
@@ -113,12 +117,13 @@ function VpnPayPage() {
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="How to pay">
-                  <Button type="button" variant={method === "bank" ? "default" : "outline"} aria-pressed={method === "bank"} onClick={() => setMethod("bank")}><Landmark className="size-4" />Pay by bank</Button>
-                  <Button type="button" variant={method === "card" ? "default" : "outline"} aria-pressed={method === "card"} onClick={() => setMethod("card")}><CreditCard className="size-4" />Card (Square)</Button>
+                  <Button type="button" disabled={paymentLocked} variant={method === "bank" ? "default" : "outline"} aria-pressed={method === "bank"} onClick={() => setMethod("bank")}><Landmark className="size-4" />Pay by bank</Button>
+                  <Button type="button" disabled={paymentLocked} variant={method === "card" ? "default" : "outline"} aria-pressed={method === "card"} onClick={() => setMethod("card")}><CreditCard className="size-4" />Card (Square)</Button>
                 </div>
+                {paymentLocked && <p className="text-sm text-muted-foreground">Your payment is being checked. Do not pay another way.</p>}
                 {method === "bank"
-                  ? <PayByBankSection token={token} password={password ?? ""} hideCardNote />
-                  : <CheckoutCardPayment token={token} password={password ?? ""} method="square" amountCents={info.pence} onPaid={load} />}
+                  ? <PayByBankSection token={token} password={password ?? ""} hideCardNote paymentLocked={paymentLocked} onCheckStatus={load} />
+                  : <CheckoutCardPayment token={token} password={password ?? ""} method="square" amountCents={info.pence} submitted={Boolean(info.paymentState?.locked && info.paymentState.method === 'card')} onSubmissionChange={submitted => { setCardSubmitted(submitted); if (!submitted) void load(); }} onPaid={async () => { setCardSubmitted(false); await load(); }} />}
               </>
             )}
           </section>
