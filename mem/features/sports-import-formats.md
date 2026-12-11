@@ -127,3 +127,6 @@ Every fixture in this guide gets the exact channel label `Under Team Channels`; 
 
 ## Stan Sport guide (permanent)
 Guide title matching /\bstan\b/i: the same event listed once per channel (e.g. "Stan 1 HD" and "Stan event 01"), same day, start times within 30 min, is ONE card carrying every channel; most-listed start time wins. Applied on import merge and editor save. Other guides keep same-event/different-channel entries separate. Test: tests/sports-stan-combine.test.ts.
+
+## Boxing triple-pipe rows
+`Boxing NN | Fight | Start - End Session` keeps the fight and session as the event name, the two clocks as start/end, and only `Boxing NN` as its channel. Notes beginning "Please note" are not events. Preserve every numbered feed, including the separate early prelims and prelims, through save and player read-back.

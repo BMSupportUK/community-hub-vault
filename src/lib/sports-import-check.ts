@@ -127,7 +127,7 @@ export function checkSportsImport(
   const timedRows = joinWrappedSlotDates(raw)
     .split(/\n/)
     .map((l) => l.trim().replace(/\([^)]*\)/g, ""))
-    .filter((l) => l && CLOCK_RE.test(l) && !/^(all\s+times|times\s+(are|in))/i.test(l)).length;
+    .filter((l) => l && CLOCK_RE.test(l) && !/^[*_`\s]*(all\s+times|times\s+(are|in)|please\s+note\b|(?:main\s+event\s+)?ring\s*-?\s*walks?\b)/i.test(l)).length;
   if (timedRows > events.length) {
     issues.push({
       level: "warning",

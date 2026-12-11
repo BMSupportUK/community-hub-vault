@@ -1314,6 +1314,16 @@ export function parseSportsListingBlock(raw: string | null | undefined): SportsL
       // "Coupang 1 | Race // UK Sat 26 Sep 11:15am // ET ..." rows carry
       // their own zoned slots — never split them as Rugby Pass rows.
       if (line.includes("//")) return [line];
+      // Boxing uses three pipe-separated fields. Its optional time range and
+      // session label belong to this fight, never to the preceding feed.
+      const boxing = line.match(new RegExp(
+        String.raw`^(Boxing\s+\d{1,3}(?:\s*HD)?)\s*\|\s*([^|]+?)\s*\|\s*(${TIME_WITH_ZONE_SOURCE})(?:\s*[-–—]\s*(${TIME_WITH_ZONE_SOURCE}))?(?:\s+(.+?))?\s*$`,
+        "i",
+      ));
+      if (boxing) {
+        const title = [boxing[2].trim(), boxing[5]?.trim()].filter(Boolean).join(": ");
+        return [boxing[3], title, ...(boxing[4] ? [`End: ${boxing[4]}`] : []), boxing[1].trim()];
+      }
       const m = line.match(
         new RegExp(String.raw`^([A-Za-z][A-Za-z+&' ]*?\s\d{1,3}(?:\s*HD)?)\s*\|\s*(.+?)\s+(${TIME_SOURCE})\s*$`, "i"),
       );

@@ -20,6 +20,7 @@
 - UFC multi-time imports attach all listed channels to every slot. Triller `Event N` becomes channel `Triller TV N`.
 - NHL Center Ice treats its listing clock as ET and converts to the correct UK date/time, ignoring supplied UK clocks; NFL Sunday Ticket and NBA League Pass use stated UK times.
 - Sports formats need split/safety/read-back tests; normalize dual-clock typos before title pairing; DAZN inline slots stay separate, qualifiers extend titles.
+- Boxing triple-pipe rows keep the fight, session label and optional end clock on their own numbered feed before generic pipe parsing, so prelim ranges cannot become channels.
 - Manual sports splits preserve both halves; only adjacent headings move, and shared headings copy to the second half.
 - Live-channel fault tickets use a device-verified transactional RPC and channel-key database lock; terminal transitions advance the health-clear boundary for earlier failures/stalls without deleting history or suppressing later failures, while active-ticket overlays stay outside caches and chat/video remain unchanged.
 - Buffering diagnostics store bounded device-reported format/decoder/event metadata; admin/management summaries filter before limiting and do not turn cause labels into definitive diagnoses.
