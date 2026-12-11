@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { cryptoCurrencyLabel, cryptoFundsSeen, cryptoPaymentOpen, cryptoUnderpaid, type CryptoCheckout } from "@/lib/crypto-checkout";
 import { z } from "zod";
 import { unlock } from "@/lib/checkout.server";
 
@@ -72,7 +73,7 @@ async function guardAgainstDoublePayment(supabaseAdmin: any, orderId: string, me
   const { data: p } = await supabaseAdmin.from("order_payments").select("provider,status").eq("order_id", orderId).maybeSingle();
   const st = String(p?.status ?? "").toUpperCase();
   if (p && ["COMPLETED", "APPROVED", "FINISHED"].includes(st)) throw new Error("A payment has already been taken for this order.");
-  if (p?.provider === "nowpayments" && method !== "nowpayments" && ["WAITING", "CONFIRMING", "CONFIRMED", "SENDING", "PARTIALLY_PAID"].includes(st)) {
+  if (p?.provider === "nowpayments" && method !== "nowpayments" && cryptoFundsSeen(st)) {
     throw new Error("A crypto payment for this order is already being processed. Please wait for it to confirm.");
   }
   return order;
@@ -301,10 +302,39 @@ async function npFetch(path: string, init: RequestInit = {}) {
   return body;
 }
 
-/** Create (or reuse) a NOWPayments USDT invoice for the secure checkout page. */
-export const checkoutCryptoInvoice = createServerFn({ method: "POST" })
+function cryptoView(pay: any): CryptoCheckout {
+  const label = cryptoCurrencyLabel(pay?.pay_currency);
+  return {
+    paymentId: String(pay?.payment_id ?? ""), address: String(pay?.pay_address ?? ""), amount: String(pay?.pay_amount ?? ""),
+    currency: label.currency, network: label.network, status: String(pay?.payment_status ?? "waiting").toLowerCase(),
+    actuallyPaid: Number(pay?.actually_paid ?? 0), expiresAt: pay?.valid_until ? String(pay.valid_until) : null,
+  };
+}
+
+/** The order's current crypto payment as the provider reports it, or null when there is none to read. */
+async function readCryptoPayment(supabaseAdmin: any, orderId: string): Promise<any | null> {
+  if (!process.env.NOWPAYMENTS_API_KEY) return null;
+  const { data: p } = await supabaseAdmin.from("order_payments").select("provider,provider_payment_id").eq("order_id", orderId).maybeSingle();
+  if (!p || p.provider !== "nowpayments" || !p.provider_payment_id) return null;
+  // Older rows hold a hosted-invoice id, which this lookup rejects; the payment callback still settles those.
+  const pay = await npFetch(`/payment/${encodeURIComponent(String(p.provider_payment_id))}`).catch(() => null);
+  if (!pay?.payment_id || String(pay.order_id ?? "") !== orderId) return null;
+  return pay;
+}
+
+async function settleCryptoPayment(supabaseAdmin: any, orderId: string, pay: any) {
+  const status = String(pay.payment_status ?? "waiting").toLowerCase();
+  await supabaseAdmin.from("order_payments").update({ status }).eq("order_id", orderId).eq("provider", "nowpayments");
+  if (status !== "finished") return;
+  if (cryptoUnderpaid(Number(pay.actually_paid ?? 0), Number(pay.pay_amount ?? 0))) return;
+  const { data: order } = await supabaseAdmin.from("orders").select("id,paid_at,status").eq("id", orderId).maybeSingle();
+  if (order && !order.paid_at) await markPaid(supabaseAdmin, order, "NOWPayments", String(pay.payment_id ?? ""));
+}
+
+/** Create (or reuse) the USDT payment shown inside the secure order page: address, exact amount and status. */
+export const checkoutCryptoPayment = createServerFn({ method: "POST" })
   .inputValidator((d) => creds.parse(d))
-  .handler(async ({ data }): Promise<{ invoiceUrl: string } | { error: string }> => {
+  .handler(async ({ data }): Promise<{ payment: CryptoCheckout } | { error: string }> => {
     try {
       const u = await unlock(data.token, data.password);
       if (!u) throw new Error("Not authorized");
@@ -312,12 +342,9 @@ export const checkoutCryptoInvoice = createServerFn({ method: "POST" })
       return await withPaymentLock(supabaseAdmin, link.order_id, async () => {
       const order = await guardAgainstDoublePayment(supabaseAdmin, link.order_id, "nowpayments");
       await expireOpenStripeSession(supabaseAdmin, order.id);
-      const { data: existing } = await supabaseAdmin.from("order_payments").select("provider,status,receipt_url").eq("order_id", order.id).maybeSingle();
-      if (existing?.provider === "nowpayments" && existing.receipt_url && ["invoice_created", "waiting", "confirming", "partially_paid"].includes(String(existing.status))) {
-        return { invoiceUrl: String(existing.receipt_url) };
-      }
-      const minutes = Math.max(20, Math.min(1440, Number(process.env.NOWPAYMENTS_EXPIRY_MINUTES) || 1440));
-      const invoice = await npFetch("/invoice", {
+      const current = await readCryptoPayment(supabaseAdmin, order.id);
+      if (current && cryptoPaymentOpen(current.payment_status) && current.pay_address) return { payment: cryptoView(current) };
+      const created = await npFetch("/payment", {
         method: "POST",
         body: JSON.stringify({
           price_amount: +(order.total_cents / 100).toFixed(2),
@@ -327,39 +354,38 @@ export const checkoutCryptoInvoice = createServerFn({ method: "POST" })
           order_description: `Order ${order.order_ref ?? String(order.id).slice(0, 8)}`,
           ipn_callback_url: process.env.NOWPAYMENTS_IPN_URL || "https://bmsupport.uk/api/public/hooks/nowpayments",
           is_fee_paid_by_user: false,
-          expiration_estimate_date: new Date(Date.now() + minutes * 60_000).toISOString(),
         }),
       });
-      if (!invoice?.id || !invoice?.invoice_url) throw new Error("NOWPayments did not return an invoice");
+      if (!created?.payment_id || !created?.pay_address || !created?.pay_amount) throw new Error("The crypto payment could not be prepared. Please try again.");
       await supabaseAdmin.from("order_payments").upsert({
-        order_id: order.id, provider: "nowpayments", provider_payment_id: String(invoice.id), square_payment_id: String(invoice.id),
-        status: "invoice_created", amount_cents: order.total_cents, currency: "GBP", card_brand: "USDT-ERC20",
-        receipt_url: String(invoice.invoice_url), created_by: order.user_id,
+        order_id: order.id, provider: "nowpayments", provider_payment_id: String(created.payment_id), square_payment_id: String(created.payment_id),
+        status: "waiting", amount_cents: order.total_cents, currency: "GBP", card_brand: "USDT-ERC20",
+        receipt_url: null, created_by: order.user_id,
       }, { onConflict: "order_id" });
-      return { invoiceUrl: String(invoice.invoice_url) };
+      return { payment: cryptoView(created) };
       });
     } catch (e) {
       return { error: (e as Error).message };
     }
   });
 
+/** Read the order's crypto payment without creating one, settling the order when it has finished. */
+export const checkoutCryptoStatus = createServerFn({ method: "POST" })
+  .inputValidator((d) => creds.parse(d))
+  .handler(async ({ data }): Promise<{ payment: CryptoCheckout | null }> => {
+    const u = await unlock(data.token, data.password);
+    if (!u) throw new Error("Not authorized");
+    const { supabaseAdmin, link } = u;
+    const pay = await readCryptoPayment(supabaseAdmin, link.order_id);
+    if (!pay) return { payment: null };
+    await settleCryptoPayment(supabaseAdmin, link.order_id, pay);
+    return { payment: pay.pay_address ? cryptoView(pay) : null };
+  });
+
 /** Called by getCheckout: detect a finished NOWPayments payment. */
 export async function syncCryptoPayment(supabaseAdmin: any, orderId: string) {
-  if (!process.env.NOWPAYMENTS_API_KEY) return;
-  const { data: p } = await supabaseAdmin.from("order_payments").select("provider").eq("order_id", orderId).maybeSingle();
-  if (!p || p.provider !== "nowpayments") return;
-  const list = await npFetch(`/payment/?limit=20&order_id=${encodeURIComponent(orderId)}`);
-  const pays: any[] = Array.isArray(list?.data) ? list.data : [];
-  const done = pays.find((x) => x.payment_status === "finished");
-  const best = done ?? pays[0];
-  if (!best) return;
-  await supabaseAdmin.from("order_payments").update({ status: String(best.payment_status ?? "waiting") }).eq("order_id", orderId);
-  if (done) {
-    const paidAmt = Number(done.actually_paid ?? 0), price = Number(done.price_amount ?? 0);
-    if (price > 0 && paidAmt > 0 && paidAmt < price * 0.99) return;
-    const { data: order } = await supabaseAdmin.from("orders").select("id,paid_at").eq("id", orderId).maybeSingle();
-    if (order && !order.paid_at) await markPaid(supabaseAdmin, order, "NOWPayments", String(done.payment_id ?? ""));
-  }
+  const pay = await readCryptoPayment(supabaseAdmin, orderId);
+  if (pay) await settleCryptoPayment(supabaseAdmin, orderId, pay);
 }
 
 /** Which open-banking provider Pay by bank uses right now (Stripe unless GoCardless is switched on and set up). */

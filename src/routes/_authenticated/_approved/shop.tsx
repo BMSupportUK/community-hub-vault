@@ -1,4 +1,5 @@
 import { vpnAddonMonths, vpnAddonPence, vpnAddonLineName } from "@/lib/vpn-addon";
+import { ORDER_PAY_OPTIONS } from "@/lib/crypto-checkout";
 import { formatPounds } from "@/lib/referral-credit";
 import { CustomerOrderCard } from "@/components/checkout/CustomerOrderCard";
 import { ProviderInvoicePayment } from "@/components/checkout/ProviderInvoicePayment";
@@ -2398,7 +2399,8 @@ function Checkout({
   const [name, setName] = useState("");
   const [email, setEmail] = useState(user?.email ?? "");
   const [customerType, setCustomerType] = useState<"new" | "existing">("new");
-  const [payMethod, setPayMethod] = useState<"square" | "stripe" | "wise" | "crypto">("stripe");
+  // Nothing is pre-picked: the customer answers the "How do you want to pay?" question themselves.
+  const [payMethod, setPayMethod] = useState<"square" | "stripe" | "wise" | "crypto" | "">("");
   // Referral credit the customer can put towards this order.
   const [creditPence, setCreditPence] = useState(0);
   const [useCredit, setUseCredit] = useState(false);
@@ -2589,6 +2591,7 @@ function Checkout({
     (!needsUsernameCheck || usernameState === "valid") &&
 
     adultContent !== "" &&
+    payMethod !== "" &&
     (!requiresMulti || agreedMulti) &&
     (!requiresTriple || agreedTriple) &&
     (!askKeepVpn || vpnChoice !== "");
@@ -2918,8 +2921,8 @@ function Checkout({
             </div>
           )}
           <div className="shrink-0 px-3 sm:px-5 pt-3 space-y-2">
-            <div className="text-sm font-medium">Payment method</div>
-            <div className={`grid gap-2 ${bankOnly ? "grid-cols-3" : "grid-cols-2"}`}>
+            <div className="text-sm font-medium">How do you want to pay?</div>
+            <div className={`grid gap-2 ${bankOnly ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
               {bankOnly && (
                 <button key="wise" type="button" onClick={() => setPayMethod("wise")} aria-pressed={payMethod === "wise"}
                   className={`rounded-lg border p-3 text-left text-sm ${payMethod === "wise" ? "border-primary bg-primary/10" : "border-border"}`}>
@@ -2928,14 +2931,18 @@ function Checkout({
                 </button>
               )}
               {/* Square is never offered here: it appears only on manual orders staff set to Square. */}
-              {(["stripe", "crypto"] as const).map((m) => (
-                <button key={m} type="button" onClick={() => setPayMethod(m)} aria-pressed={payMethod === m}
-                  className={`rounded-lg border p-3 text-left text-sm ${payMethod === m ? "border-primary bg-primary/10" : "border-border"}`}>
-                  <span className="font-semibold">{m === "stripe" ? "Card or Pay by bank" : "Crypto (USDT)"}</span>
-                  {m === "stripe" && <span className="ml-2 text-[10px] uppercase tracking-wide rounded bg-primary text-primary-foreground px-1.5 py-0.5">Preferred</span>}
+              {ORDER_PAY_OPTIONS.map((o) => (
+                <button key={o.value} type="button" onClick={() => setPayMethod(o.value)} aria-pressed={payMethod === o.value}
+                  className={`grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 rounded-lg border p-3 text-left text-sm ${payMethod === o.value ? "border-primary bg-primary/10" : "border-border"}`}>
+                  <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${payMethod === o.value ? "bg-primary text-primary-foreground" : "bg-surface-2 text-muted-foreground"}`}>{o.number}</span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold">{o.label}</span>
+                    <span className="block text-xs text-muted-foreground">{o.hint}</span>
+                  </span>
                 </button>
               ))}
             </div>
+            {payMethod === "" && <p className="text-xs text-muted-foreground">Choose option 1 or 2 to place your order.</p>}
           </div>
          <div className="shrink-0 p-3 sm:p-5 border-t border-border flex gap-2 justify-end">
           <button onClick={onClose} className="px-4 py-2 rounded-lg bg-surface-2 text-sm">
@@ -2955,7 +2962,7 @@ function Checkout({
                 owned_logins: myCreds
                   .map((c) => c.app_login_name?.trim())
                   .filter(Boolean) as string[],
-                pay_method: payMethod,
+                pay_method: payMethod === "" ? "stripe" : payMethod,
                 vpn: vpnChoice === "yes",
                 use_credit: useCredit && creditPence > 0,
               })

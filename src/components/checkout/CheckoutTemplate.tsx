@@ -395,7 +395,7 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
           ) : paymentSidebar && (method === "stripe" || method === "square") ? (
             <aside className="min-w-0 rounded-2xl border border-border bg-card p-5 space-y-4 lg:sticky lg:top-4">
               <h2 className="font-semibold">Choose how to pay</h2>
-              <div className={`grid gap-2 ${[payByBank, cryptoOffered].filter(Boolean).length === 2 ? "grid-cols-3" : [payByBank, cryptoOffered].some(Boolean) ? "grid-cols-2" : "grid-cols-1"}`} role="tablist" aria-label="Payment options">
+              <div className={`grid gap-2 ${payByBank ? "grid-cols-2" : "grid-cols-1"}`} role="tablist" aria-label="Payment options">
                 {payByBank ? (
                   <Button variant="outline" type="button" role="tab" aria-selected={payChoice === "bank"} disabled={optionsDisabled} onClick={() => { storePayChoice(order.ref, "bank"); setPayChoice(nextPayChoice(payChoice, "bank")); }} className={`h-auto min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "bank" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
                     <Landmark className="size-4" /> Pay by bank
@@ -404,11 +404,6 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
                 <Button variant="outline" type="button" role="tab" aria-selected={payChoice === "card"} disabled={optionsDisabled} onClick={() => { storePayChoice(order.ref, "card"); setPayChoice(nextPayChoice(payChoice, "card")); }} className={`h-auto min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "card" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
                   <CreditCard className="size-4" /> {view.cardGateway === "square" ? "Card (Square)" : "Card"}
                 </Button>
-                {cryptoOffered ? (
-                  <button type="button" role="tab" aria-selected={false} disabled={switching || optionsDisabled} onClick={async () => { if (!onSwitchPayMethod) return; setSwitching(true); try { await onSwitchPayMethod("crypto"); } finally { setSwitching(false); } }} className="min-h-16 rounded-xl border border-border bg-card px-2 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-2 inline-flex flex-col items-center justify-center gap-1 text-center disabled:opacity-60">
-                    {switching ? <Loader2 className="size-4 animate-spin" /> : <Bitcoin className="size-4" />} Crypto (USDT)
-                  </button>
-                ) : null}
               </div>
               {optionsDisabled ? (
                 <p className="text-xs text-muted-foreground">Your payment is being checked. Payment options are locked to prevent a second payment.</p>
@@ -425,14 +420,22 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
                 </>
               )}
               <p className="text-xs text-center text-muted-foreground">This page updates automatically once your payment goes through.</p>
+              {/* Crypto is its own payment route, kept apart from the bank and card choices. */}
+              {cryptoOffered ? (
+                <div className="border-t border-border pt-3 text-center">
+                  <Button type="button" variant="ghost" size="sm" disabled={switching || optionsDisabled} onClick={async () => { if (!onSwitchPayMethod) return; setSwitching(true); try { await onSwitchPayMethod("crypto"); } finally { setSwitching(false); } }} className="gap-1.5 text-xs text-muted-foreground">
+                    {switching ? <Loader2 className="size-4 animate-spin" /> : <Bitcoin className="size-4" />} Pay with crypto (USDT) instead
+                  </Button>
+                </div>
+              ) : null}
             </aside>
           ) : paymentSidebar && method === "crypto" ? (
             <aside className="min-w-0 rounded-2xl border border-border bg-card p-5 space-y-4 lg:sticky lg:top-4">
               <div className="flex items-center gap-3">
-                <Bitcoin className="size-5 text-primary" />
+                <Bitcoin className="size-5 shrink-0 text-primary" />
                 <div>
                   <h2 className="font-semibold">Pay with crypto (USDT)</h2>
-                  <p className="text-xs text-muted-foreground">Payments are handled securely by NOWPayments.</p>
+                  <p className="text-xs text-muted-foreground">Send from your own wallet. Everything happens on this page.</p>
                 </div>
               </div>
               {cardPayment ? cardPayment : (

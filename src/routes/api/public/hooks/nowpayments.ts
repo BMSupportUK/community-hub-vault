@@ -97,8 +97,10 @@ export const Route = createFileRoute("/api/public/hooks/nowpayments")({
         // Only mark order paid on success and only if not already paid
         if (status === "finished" && !order.paid_at) {
           // Underpayment guard: only mark paid if customer paid at least the price
-          if (priceAmount > 0 && actuallyPaid > 0 && actuallyPaid < priceAmount * 0.99) {
-            console.warn(`[nowpayments] underpayment on order ${orderId}: ${actuallyPaid}/${priceAmount}`);
+          // Compare like with like: coins received against the coins quoted, never against the pound price.
+          const quoted = Number(payload?.pay_amount ?? 0) || priceAmount;
+          if (quoted > 0 && actuallyPaid > 0 && actuallyPaid < quoted * 0.99) {
+            console.warn(`[nowpayments] underpayment on order ${orderId}: ${actuallyPaid}/${quoted}`);
             return new Response("ok");
           }
 
