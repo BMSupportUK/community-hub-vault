@@ -39,13 +39,15 @@ export type CheckoutView = {
   /** The order owner is approved for bank transfer, so a card order can switch to it. */
   canPayByBank?: boolean;
   squareLocked?: boolean;
+  /** Square only on manual orders staff set to Square; Stripe everywhere else. */
+  cardGateway?: "stripe" | "square";
   paymentState?: CheckoutPaymentState;
   qdCode?: { label: string; code: string } | null;
   invoiceTemplate?: InvoiceTemplateSettings;
 };
 
 const GBP = (c: number) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(c / 100);
-const METHOD: Record<string, string> = { stripe: "Square", square: "Square", wise: "bank transfer", cash: "cash", crypto: "crypto (USDT)" };
+const METHOD: Record<string, string> = { stripe: "card or bank", square: "card", wise: "bank transfer", cash: "cash", crypto: "crypto (USDT)" };
 
 export function OrderStatusBar({ step, compact = false, awaitingConfirmation = false, accountSetup = false, renewal = false, selectedStep, onStepSelect }: { step: number; compact?: boolean; awaitingConfirmation?: boolean; accountSetup?: boolean; renewal?: boolean; selectedStep?: number; onStepSelect?: (step: number) => void }) {
   // "Please pay" until the customer finishes checkout, then "Awaiting payment" while it's confirmed.
@@ -109,6 +111,11 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
     if (preview) return;
     setPayChoice(view.paymentState?.locked && view.paymentState.method ? view.paymentState.method : view.squareLocked || !payByBank ? "card" : readStoredPayChoice(order.ref) ?? "bank");
   }, [order.ref, preview, view.squareLocked, view.paymentState?.locked, view.paymentState?.method, Boolean(payByBank)]);
+  // Manual orders keep the method staff picked, so crypto is never offered on them.
+  const cryptoOffered = Boolean(onSwitchPayMethod) && !view.squareLocked && order.customerType !== "manual";
+  // Ordinary orders pay through Stripe by card or bank whatever method they were created with.
+  const onlinePay = order.method === "stripe" || order.method === "square";
+  const methodLabel = onlinePay ? (view.cardGateway === "square" ? "card" : "card or bank") : METHOD[order.method] ?? order.method;
   const step = checkoutStep(order);
   const subtotal = items.reduce((s, i) => s + i.unitCents * i.qty, 0);
   const paid = step >= 2;
@@ -252,7 +259,7 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
             )}
             <h1 className="font-display text-2xl sm:text-3xl font-bold">{heading}</h1>
             <p className="text-sm text-muted-foreground">
-              {paid || order.cancelled ? `Order #${order.ref} · ` : ""}{order.name ? `For ${order.name} · ` : ""}{paid ? `Paid by ${METHOD[method] ?? method}` : sub}
+              {paid || order.cancelled ? `Order #${order.ref} · ` : ""}{order.name ? `For ${order.name} · ` : ""}{paid ? (onlinePay && view.cardGateway !== "square" ? "Paid online" : `Paid by ${methodLabel}`) : sub}
             </p>
           </div>
 
@@ -302,7 +309,7 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
                 ["Email", order.email],
                 ["Customer", order.customerType === "existing" ? "Existing customer" : order.customerType === "new" ? "New customer" : null],
                 ["Username", order.existingUsername],
-                ["Payment", METHOD[method] ?? (method || null)],
+                ["Payment", methodLabel ? methodLabel.charAt(0).toUpperCase() + methodLabel.slice(1) : null],
                 ["Discount code", order.discountCode],
                 ["Adult content", order.adultContent == null ? null : order.adultContent ? "Yes" : "No"],
                 ["Status", order.status ? order.status.charAt(0).toUpperCase() + order.status.slice(1) : null],
@@ -388,17 +395,17 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
           ) : paymentSidebar && (method === "stripe" || method === "square") ? (
             <aside className="min-w-0 rounded-2xl border border-border bg-card p-5 space-y-4 lg:sticky lg:top-4">
               <h2 className="font-semibold">Choose how to pay</h2>
-              <div className={`grid gap-2 ${[payByBank, !view.squareLocked && onSwitchPayMethod].filter(Boolean).length === 2 ? "grid-cols-3" : [payByBank, !view.squareLocked && onSwitchPayMethod].some(Boolean) ? "grid-cols-2" : "grid-cols-1"}`} role="tablist" aria-label="Payment options">
+              <div className={`grid gap-2 ${[payByBank, cryptoOffered].filter(Boolean).length === 2 ? "grid-cols-3" : [payByBank, cryptoOffered].some(Boolean) ? "grid-cols-2" : "grid-cols-1"}`} role="tablist" aria-label="Payment options">
                 {payByBank ? (
                   <Button variant="outline" type="button" role="tab" aria-selected={payChoice === "bank"} disabled={optionsDisabled} onClick={() => { storePayChoice(order.ref, "bank"); setPayChoice(nextPayChoice(payChoice, "bank")); }} className={`h-auto min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "bank" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
                     <Landmark className="size-4" /> Pay by bank
                   </Button>
                 ) : null}
                 <Button variant="outline" type="button" role="tab" aria-selected={payChoice === "card"} disabled={optionsDisabled} onClick={() => { storePayChoice(order.ref, "card"); setPayChoice(nextPayChoice(payChoice, "card")); }} className={`h-auto min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "card" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
-                  <CreditCard className="size-4" /> Card (Square)
+                  <CreditCard className="size-4" /> {view.cardGateway === "square" ? "Card (Square)" : "Card"}
                 </Button>
-                {onSwitchPayMethod && !view.squareLocked ? (
-                  <button type="button" role="tab" aria-selected={false} disabled={switching || optionsDisabled} onClick={async () => { setSwitching(true); try { await onSwitchPayMethod("crypto"); } finally { setSwitching(false); } }} className="min-h-16 rounded-xl border border-border bg-card px-2 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-2 inline-flex flex-col items-center justify-center gap-1 text-center disabled:opacity-60">
+                {cryptoOffered ? (
+                  <button type="button" role="tab" aria-selected={false} disabled={switching || optionsDisabled} onClick={async () => { if (!onSwitchPayMethod) return; setSwitching(true); try { await onSwitchPayMethod("crypto"); } finally { setSwitching(false); } }} className="min-h-16 rounded-xl border border-border bg-card px-2 py-2 text-xs font-semibold text-muted-foreground hover:bg-surface-2 inline-flex flex-col items-center justify-center gap-1 text-center disabled:opacity-60">
                     {switching ? <Loader2 className="size-4 animate-spin" /> : <Bitcoin className="size-4" />} Crypto (USDT)
                   </button>
                 ) : null}

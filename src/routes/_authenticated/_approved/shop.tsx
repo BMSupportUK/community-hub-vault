@@ -1510,7 +1510,7 @@ function Storefront() {
     // Every order uses its own secure checkout page (no support ticket).
     const { data: link, error: le } = await supabase.rpc("create_my_checkout_link" as never, {
       p_order_id: order.id,
-      p_method: info.pay_method ?? "square",
+      p_method: info.pay_method ?? "stripe",
     } as never);
     setCart({});
     setShowCheckout(false);
@@ -2398,7 +2398,7 @@ function Checkout({
   const [name, setName] = useState("");
   const [email, setEmail] = useState(user?.email ?? "");
   const [customerType, setCustomerType] = useState<"new" | "existing">("new");
-  const [payMethod, setPayMethod] = useState<"square" | "stripe" | "wise" | "crypto">("square");
+  const [payMethod, setPayMethod] = useState<"square" | "stripe" | "wise" | "crypto">("stripe");
   // Referral credit the customer can put towards this order.
   const [creditPence, setCreditPence] = useState(0);
   const [useCredit, setUseCredit] = useState(false);
@@ -2919,7 +2919,7 @@ function Checkout({
           )}
           <div className="shrink-0 px-3 sm:px-5 pt-3 space-y-2">
             <div className="text-sm font-medium">Payment method</div>
-            <div className={`grid gap-2 ${bankOnly ? "grid-cols-2" : "grid-cols-3"}`}>
+            <div className={`grid gap-2 ${bankOnly ? "grid-cols-3" : "grid-cols-2"}`}>
               {bankOnly && (
                 <button key="wise" type="button" onClick={() => setPayMethod("wise")} aria-pressed={payMethod === "wise"}
                   className={`rounded-lg border p-3 text-left text-sm ${payMethod === "wise" ? "border-primary bg-primary/10" : "border-border"}`}>
@@ -2927,11 +2927,12 @@ function Checkout({
                   <span className="block text-xs text-muted-foreground">UK bank accounts only. Your bank details and reference will be shown on your secure checkout page.</span>
                 </button>
               )}
-              {(["square", "stripe", "crypto"] as const).filter((m) => m !== "stripe" || STRIPE_CHECKOUT_ENABLED).map((m) => (
+              {/* Square is never offered here: it appears only on manual orders staff set to Square. */}
+              {(["stripe", "crypto"] as const).map((m) => (
                 <button key={m} type="button" onClick={() => setPayMethod(m)} aria-pressed={payMethod === m}
                   className={`rounded-lg border p-3 text-left text-sm ${payMethod === m ? "border-primary bg-primary/10" : "border-border"}`}>
-                  <span className="font-semibold">{m === "square" ? "Square (card)" : m === "stripe" ? "Stripe (card or bank)" : "Crypto (USDT)"}</span>
-                  {m === "square" && <span className="ml-2 text-[10px] uppercase tracking-wide rounded bg-primary text-primary-foreground px-1.5 py-0.5">Preferred</span>}
+                  <span className="font-semibold">{m === "stripe" ? "Card or Pay by bank" : "Crypto (USDT)"}</span>
+                  {m === "stripe" && <span className="ml-2 text-[10px] uppercase tracking-wide rounded bg-primary text-primary-foreground px-1.5 py-0.5">Preferred</span>}
                 </button>
               ))}
             </div>
@@ -4815,7 +4816,7 @@ function PayOrderDialog({
               </TabsContent>}
             </Tabs>
           ) : (
-          <Tabs defaultValue="square" className="pt-2">
+          <Tabs defaultValue="stripe" className="pt-2">
             <TabsList className={`grid w-full ${STRIPE_CHECKOUT_ENABLED ? "grid-cols-3" : "grid-cols-2"}`}>
               <TabsTrigger value="square">Square</TabsTrigger>
               <TabsTrigger value="usdt">USDT</TabsTrigger>

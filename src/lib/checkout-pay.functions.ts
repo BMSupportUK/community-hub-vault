@@ -112,6 +112,11 @@ export const checkoutSquareConfig = createServerFn({ method: "POST" })
     const u = await unlock(data.token, data.password);
     if (!u) throw new Error("Not authorized");
     const order = await loadOrder(u.supabaseAdmin, u.link.order_id);
+    // Square is offered only on manual orders where staff picked it; an unresolved attempt may still be checked.
+    const { checkoutCardGateway } = await import("@/lib/payment-methods");
+    if (checkoutCardGateway(order) !== "square" && !(u.link as { square_attempt_key?: string | null }).square_attempt_key) {
+      throw new Error("Card payments for this order are taken on the secure Stripe page. Refresh this page and choose Card.");
+    }
     const appId = process.env.SQUARE_APPLICATION_ID;
     const locationId = process.env.SQUARE_LOCATION_ID;
     if (!appId || !locationId) throw new Error("Card payments are not configured");
@@ -210,7 +215,7 @@ export function isOwnReturnUrl(raw: string): boolean {
 }
 
 export const checkoutStripeSession = createServerFn({ method: "POST" })
-  .inputValidator((d) => creds.extend({ environment: z.enum(["sandbox", "live"]), returnUrl: z.string().url(), bank: z.boolean().optional() }).parse(d))
+  .inputValidator((d) => creds.extend({ environment: z.enum(["sandbox", "live"]), returnUrl: z.string().url(), bank: z.boolean().optional(), card: z.boolean().optional() }).parse(d))
   .handler(async ({ data }): Promise<{ clientSecret: string } | { error: string }> => {
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
     try {
@@ -227,12 +232,14 @@ export const checkoutStripeSession = createServerFn({ method: "POST" })
         mode: "payment",
         ui_mode: "embedded_page",
         return_url: data.returnUrl,
-        ...(data.bank ? { payment_method_types: ["pay_by_bank"] } : {}),
+        ...(data.bank ? { payment_method_types: ["pay_by_bank"] } : data.card ? { payment_method_types: ["card"] } : {}),
+        // Card payments finish on the page and return straight to the secure order; bank approvals come back through return_url.
+        redirect_on_completion: "if_required",
         line_items: [{ price_data: { currency: "gbp", product_data: { name: `Order ${ref}` }, unit_amount: order.total_cents }, quantity: 1 }],
         // BM Support issues its own invoices/receipts — never ask Stripe to create one.
         invoice_creation: { enabled: false },
         payment_intent_data: { description: `Order ${ref}`, metadata: { order_id: String(order.id) } },
-        metadata: { order_id: String(order.id), ...(order.user_id ? { user_id: String(order.user_id) } : {}) },
+        metadata: { order_id: String(order.id), pay_choice: data.bank ? "bank" : "card", ...(order.user_id ? { user_id: String(order.user_id) } : {}) },
       } as any).catch((e: unknown) => {
         if (data.bank && /pay_by_bank|payment method/i.test((e as Error)?.message ?? "")) {
           throw new Error("Pay by bank isn't available right now — please pay by card.");

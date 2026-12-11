@@ -25,7 +25,8 @@ export async function readCheckoutPaymentState(db: any, orderId: string): Promis
       const session = await lookupAcrossStripeEnvironments(ref, process.env['STRIPE_ENVIRONMENT'], env => createStripeClient(env).checkout.sessions.retrieve(ref, { expand: ['payment_intent'] }));
       if (session.metadata?.['order_id'] !== orderId) return { locked: true, method: 'bank' };
       const intent = typeof session.payment_intent === 'object' ? session.payment_intent : null;
-      return { locked: session.payment_status === 'paid' || session.status === 'complete' || ['processing', 'succeeded', 'requires_capture'].includes(intent?.status ?? ''), method: 'bank' };
+      // Stripe takes both cards and bank payments; keep the tab the customer actually used.
+      return { locked: session.payment_status === 'paid' || session.status === 'complete' || ['processing', 'succeeded', 'requires_capture'].includes(intent?.status ?? ''), method: session.metadata?.['pay_choice'] === 'card' ? 'card' : 'bank' };
     }
     if (pay.provider === 'gocardless') {
       const { goCardlessCheckoutApproved } = await import('./gocardless.server');
@@ -52,7 +53,7 @@ export async function expireUnapprovedStripeCheckout(db: any, orderId: string) {
     const stripe = createStripeClient(env);
     const session = await stripe.checkout.sessions.retrieve(String(pay.provider_payment_id), { expand: ['payment_intent'] });
     const intent = typeof session.payment_intent === 'object' ? session.payment_intent : null;
-    if (session.payment_status === 'paid' || session.status === 'complete' || ['processing', 'succeeded', 'requires_capture'].includes(intent?.status ?? '')) throw new Error('A bank payment is awaiting confirmation. Do not pay another way.');
+    if (session.payment_status === 'paid' || session.status === 'complete' || ['processing', 'succeeded', 'requires_capture'].includes(intent?.status ?? '')) throw new Error('A payment is awaiting confirmation. Do not pay another way.');
     if (session.status === 'open') {
       const cancelled = await stripe.checkout.sessions.expire(session.id);
       if (cancelled.status !== 'expired') throw new Error('Could not cancel the previous bank payment. Do not pay another way.');

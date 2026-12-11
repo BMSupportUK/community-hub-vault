@@ -1,24 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
-import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { Landmark, Loader2 } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { StripeCheckoutPage } from "@/components/checkout/StripeCheckoutPage";
+import { checkoutReturnUrl } from "@/components/checkout/CheckoutCardPayment";
 import { checkoutStripeSession, checkoutPayByBankProvider, checkoutGoCardlessBank, checkoutWiseBank } from "@/lib/checkout-pay.functions";
-import { getStripe, getStripeEnvironment } from "@/lib/stripe";
+import { getStripeEnvironment } from "@/lib/stripe";
 import { PAY_BY_BANK_BANKS, PAY_BY_BANK_INTRO, PAY_BY_BANK_NOTE } from "@/lib/pay-by-bank";
 import { Button } from '@/components/ui/button';
 
 /**
  * Pay by Bank (open banking) on the secure checkout card-invoice sidebar.
- * Creates a Stripe Checkout session restricted to pay_by_bank and embeds it
- * inline; the manual bank transfer system is unaffected.
+ * Creates a Stripe Checkout session restricted to pay_by_bank and shows it on
+ * the full-page Stripe checkout; the manual bank transfer system is unaffected.
  */
 export function PayByBankSection({ token, password, preview = false, hideCardNote = false, paymentLocked = false, onCheckStatus }: { token: string; password: string; preview?: boolean; hideCardNote?: boolean; paymentLocked?: boolean; onCheckStatus?: () => void | Promise<void> }) {
   const createSession = useServerFn(checkoutStripeSession);
   const [paying, setPaying] = useState(false);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [banks, setBanks] = useState<string[]>([...PAY_BY_BANK_BANKS]);
   useEffect(() => {
@@ -49,7 +48,7 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
 
   const start = async () => {
     setPaying(true); setErr(null);
-    const returnUrl = `${window.location.origin}${window.location.pathname}${window.location.search}`;
+    const returnUrl = checkoutReturnUrl();
     try {
       if (provider === "wise") {
         const r = await startWise({ data: { token, password } });
@@ -73,7 +72,7 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
         },
       });
       if ("error" in r) setErr(r.error);
-      else { setClientSecret(r.clientSecret); setOpen(true); }
+      else setClientSecret(r.clientSecret);
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -93,7 +92,7 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
         </div>
       </div>
       {provider === "wise" ? (
-        <p className="text-xs text-muted-foreground">A secure Wise page opens in a new tab. Choose <span className="font-semibold text-foreground">Easy bank transfer</span>, pick your bank there and approve the payment in your banking app.{hideCardNote ? "" : " If your bank isn't offered there, choose Card (Square) instead."}</p>
+        <p className="text-xs text-muted-foreground">A secure Wise page opens in a new tab. Choose <span className="font-semibold text-foreground">Easy bank transfer</span>, pick your bank there and approve the payment in your banking app.{hideCardNote ? "" : " If your bank isn't offered there, choose Card instead."}</p>
       ) : (
       <div>
         <p className="text-xs font-medium text-muted-foreground mb-1.5">Supported banks:</p>
@@ -105,7 +104,7 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
         {hideCardNote ? null : <p className="mt-2 text-xs text-muted-foreground">{PAY_BY_BANK_NOTE}</p>}
       </div>
       )}
-      <Button type="button" onClick={() => paymentLocked ? void onCheckStatus?.() : (clientSecret ? setOpen(true) : start())} disabled={paying || preview || paymentLocked && !onCheckStatus} className="w-full h-11 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2">
+      <Button type="button" onClick={() => paymentLocked ? void onCheckStatus?.() : void start()} disabled={paying || preview || paymentLocked && !onCheckStatus} className="w-full h-11 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2">
         {paying ? <Loader2 className="size-4 animate-spin" /> : <Landmark className="size-4" />}
         {paying ? "Opening your bank…" : paymentLocked ? "Check payment status" : "Pay by bank"}
       </Button>
@@ -115,20 +114,7 @@ export function PayByBankSection({ token, password, preview = false, hideCardNot
           <a href={wiseUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-primary underline underline-offset-2">Open the bank payment again</a>
         </div>
       )}
-      <Dialog open={open && !!clientSecret} onOpenChange={setOpen}>
-        <DialogContent className="max-w-md w-[calc(100vw-1.5rem)] max-h-[90dvh] overflow-y-auto p-4">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><Landmark className="size-5 text-primary" />Pay by bank</DialogTitle>
-          </DialogHeader>
-          {clientSecret && (
-            <div id="pay-by-bank-checkout" className="rounded-xl overflow-hidden">
-              <EmbeddedCheckoutProvider stripe={getStripe()} options={{ fetchClientSecret: () => Promise.resolve(clientSecret) }}>
-                <EmbeddedCheckout />
-              </EmbeddedCheckoutProvider>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      {clientSecret && <StripeCheckoutPage clientSecret={clientSecret} title="Pay by bank" onClose={() => { setClientSecret(null); void onCheckStatus?.(); }} onComplete={() => { setClientSecret(null); void onCheckStatus?.(); }} />}
       {err && <p className="text-sm text-destructive">{err}</p>}
     </section>
   );

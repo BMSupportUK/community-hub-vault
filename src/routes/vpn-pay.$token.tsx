@@ -5,7 +5,6 @@ import { ArrowLeft, CheckCircle2, Landmark, CreditCard, Loader2, ShieldCheck } f
 import { vpnPayConfirm, vpnPaySummary } from "@/lib/vpn-pay.functions";
 import { PayByBankSection } from "@/components/checkout/PayByBankSection";
 import { CheckoutCardPayment } from "@/components/checkout/CheckoutCardPayment";
-import { warmSquareCardEntry } from "@/lib/square-card-sdk";
 import { Button } from "@/components/ui/button";
 import type { CheckoutPaymentState } from '@/lib/pay-choice-lock';
 
@@ -47,7 +46,6 @@ function VpnPayPage() {
     const fromHash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
     if (fromHash) { sessionStorage.setItem(key, fromHash); history.replaceState(null, "", window.location.pathname + window.location.search); }
     setPassword(fromHash || sessionStorage.getItem(key) || "");
-    warmSquareCardEntry();
   }, [token]);
 
   const load = useCallback(async () => {
@@ -118,12 +116,12 @@ function VpnPayPage() {
               <>
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="How to pay">
                   <Button type="button" disabled={paymentLocked} variant={method === "bank" ? "default" : "outline"} aria-pressed={method === "bank"} onClick={() => setMethod("bank")}><Landmark className="size-4" />Pay by bank</Button>
-                  <Button type="button" disabled={paymentLocked} variant={method === "card" ? "default" : "outline"} aria-pressed={method === "card"} onClick={() => setMethod("card")}><CreditCard className="size-4" />Card (Square)</Button>
+                  <Button type="button" disabled={paymentLocked} variant={method === "card" ? "default" : "outline"} aria-pressed={method === "card"} onClick={() => setMethod("card")}><CreditCard className="size-4" />Card</Button>
                 </div>
                 {paymentLocked && <p className="text-sm text-muted-foreground">Your payment is being checked. Do not pay another way.</p>}
                 {method === "bank"
                   ? <PayByBankSection token={token} password={password ?? ""} hideCardNote paymentLocked={paymentLocked} onCheckStatus={load} />
-                  : <CheckoutCardPayment token={token} password={password ?? ""} method="square" amountCents={info.pence} submitted={Boolean(info.paymentState?.locked && info.paymentState.method === 'card')} onSubmissionChange={submitted => { setCardSubmitted(submitted); if (!submitted) void load(); }} onPaid={async () => { setCardSubmitted(false); await load(); }} />}
+                  : <CheckoutCardPayment token={token} password={password ?? ""} method="stripe" amountCents={info.pence} submitted={Boolean(info.paymentState?.locked && info.paymentState.method === 'card')} onSubmissionChange={submitted => { setCardSubmitted(submitted); if (!submitted) void load(); }} onPaid={async () => { setCardSubmitted(false); await load(); }} />}
               </>
             )}
           </section>

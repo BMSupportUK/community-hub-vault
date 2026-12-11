@@ -36,7 +36,8 @@ export const getCheckout = createServerFn({ method: "POST" })
       const { syncSquareCheckout } = await import('@/lib/square-checkout.server');
       await syncSquareCheckout(supabaseAdmin, link.order_id, process.env['SQUARE_LOCATION_ID']).catch(error => console.error('[square-checkout-sync]', error instanceof Error ? error.message : 'failed'));
     }
-    if (!order.paid_at && method === "stripe") {
+    // Stripe is the default gateway whatever method the order was created with.
+    if (!order.paid_at) {
       const { syncStripeSession } = await import("@/lib/checkout-pay.functions");
       await syncStripeSession(supabaseAdmin, link.order_id).catch(() => undefined);
     }
@@ -61,6 +62,8 @@ export const getCheckout = createServerFn({ method: "POST" })
     }
     // Card orders owned by a bank-approved customer can still switch to bank
     // transfer on this page — the method is never a one-way door.
+    const { checkoutCardGateway } = await import("@/lib/payment-methods");
+    const cardGateway = checkoutCardGateway({ customer_type: (order as any).customer_type, manual_pay_method: method });
     let canPayByBank = false;
     const squareLocked = (order as any).customer_type === "manual" && !!method && method !== "stripe";
     if (!squareLocked && !order.paid_at && ["square", "stripe", "crypto", ""].includes(method) && (order as any).user_id) {
@@ -110,6 +113,7 @@ export const getCheckout = createServerFn({ method: "POST" })
       bank,
       canPayByBank,
       squareLocked,
+      cardGateway,
       paymentState,
       qdCode,
       invoiceTemplate: (invoiceSetting?.value as Record<string, string> | null) ?? undefined,

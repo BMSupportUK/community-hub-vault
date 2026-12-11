@@ -101,7 +101,7 @@ function PayPage() {
       window.location.replace(`/vpn-pay/${token}#${encodeURIComponent(pw)}`);
       return true;
     }
-    setView({ order: r.order, items: r.items, invoice: r.invoice, bank: r.bank, canPayByBank: Boolean((r as { canPayByBank?: boolean }).canPayByBank), squareLocked: Boolean((r as { squareLocked?: boolean }).squareLocked), paymentState: r.paymentState, qdCode: (r as { qdCode?: { label: string; code: string } | null }).qdCode ?? null });
+    setView({ order: r.order, items: r.items, invoice: r.invoice, bank: r.bank, canPayByBank: Boolean((r as { canPayByBank?: boolean }).canPayByBank), squareLocked: Boolean((r as { squareLocked?: boolean }).squareLocked), cardGateway: (r as { cardGateway?: "stripe" | "square" }).cardGateway ?? "stripe", paymentState: r.paymentState, qdCode: (r as { qdCode?: { label: string; code: string } | null }).qdCode ?? null });
     return true;
   }, [fetchCheckout, token]);
 
@@ -111,7 +111,8 @@ function PayPage() {
       return;
     }
     warmSquareCardEntry();
-    // Require a fresh entry whenever the customer opens this order page.
+    // Require a fresh entry whenever the customer opens this order page, including
+    // when a bank approval sends them back here: the order never unlocks by itself.
     setPassword(null);
     setUnlocked(false);
     setView(null);
@@ -244,7 +245,7 @@ function PayPage() {
           </button>
         ) : undefined}
         cardPayment={(view.order.method === "square" || view.order.method === "stripe" || view.order.method === "crypto") && !view.order.paidAt && !view.order.cancelled ? (
-          <CheckoutCardPayment token={token} password={pw} method={view.order.method} amountCents={view.order.totalCents} submitted={Boolean(view.paymentState?.locked && view.paymentState.method === "card")} onSubmissionChange={(submitted) => { setCardSubmitted(submitted); if (!submitted) void load(pw); }} onPaid={() => { setCardSubmitted(false); void load(pw); }} />
+          <CheckoutCardPayment token={token} password={pw} method={view.order.method === "crypto" ? "crypto" : view.cardGateway ?? "stripe"} amountCents={view.order.totalCents} submitted={Boolean(view.paymentState?.locked && view.paymentState.method === "card")} onSubmissionChange={(submitted) => { setCardSubmitted(submitted); if (!submitted) void load(pw); }} onPaid={() => { setCardSubmitted(false); void load(pw); }} />
         ) : undefined}
         payByBank={!(view as { squareLocked?: boolean }).squareLocked && ["square", "stripe", "wise"].includes(view.order.method) && !view.order.paidAt && !view.order.cancelled ? (
           <PayByBankSection token={token} password={pw} hideCardNote={view.order.method === "wise"} paymentLocked={cardSubmitted || Boolean(view.paymentState?.locked)} onCheckStatus={async () => { await load(pw); }} />

@@ -32,12 +32,15 @@ function database(paid = false) {
 }
 
 describe('invoice creation instead of inline cards', () => {
- test('a Stripe request creates no Stripe invoice while Stripe is hidden', async () => {
+ test('a Stripe request creates a Stripe invoice and never reaches Square', async () => {
   calls.length=0;
   const prior=process.env.SQUARE_LOCATION_ID; delete process.env.SQUARE_LOCATION_ID;
-  try { await expect(createProviderInvoice(database().db,'test-order','stripe','sandbox',null)).rejects.toThrow('Square location'); }
+  try {
+   const result=await createProviderInvoice(database().db,'test-order','stripe','sandbox',null);
+   expect(result.public_url).toBe('https://invoice.stripe.com/test');
+  }
   finally { if(prior!==undefined) process.env.SQUARE_LOCATION_ID=prior; }
-  expect(calls.length).toBe(0);
+  expect(calls.map(c=>c.operation)).toEqual(['customer','invoice','item']);
  });
  test('paid orders cannot generate another Stripe invoice', async () => {
   calls.length=0;
