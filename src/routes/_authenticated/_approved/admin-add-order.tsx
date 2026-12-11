@@ -237,7 +237,7 @@ function AddOrderPage() {
               <option value="wise">Wise (bank transfer, UK only)</option>
               <option value="cash">Cash</option>
             </select>
-            <p className="text-xs text-muted-foreground">Stripe opens the secure card or Pay by bank page; Square takes the card on the checkout page; Wise shows your bank details (UK customers only); Cash shows a thank-you page.</p>
+            <p className="text-xs text-muted-foreground">{STRIPE_CHECKOUT_ENABLED ? "Stripe opens the secure card or Pay by bank page; " : ""}Square takes the card on the checkout page; Wise shows your bank details (UK customers only); Cash shows a thank-you page.</p>
           </div>
           <div className="space-y-2 pt-2 border-t border-border">
             <label className="text-sm font-medium" htmlFor="order-date">Order date</label>

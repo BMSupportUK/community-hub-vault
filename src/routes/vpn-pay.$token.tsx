@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, CheckCircle2, Landmark, CreditCard, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { vpnPayConfirm, vpnPaySummary } from "@/lib/vpn-pay.functions";
-import { PayByBankSection } from "@/components/checkout/PayByBankSection";
 import { CheckoutCardPayment } from "@/components/checkout/CheckoutCardPayment";
 import { Button } from "@/components/ui/button";
 import type { CheckoutPaymentState } from '@/lib/pay-choice-lock';
@@ -35,10 +34,8 @@ function VpnPayPage() {
   const [password, setPassword] = useState<string | null>(null);
   const [info, setInfo] = useState<Summary | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [method, setMethod] = useState<"bank" | "card">("bank");
   const [cardSubmitted, setCardSubmitted] = useState(false);
   const paymentLocked = cardSubmitted || Boolean(info?.paymentState?.locked);
-  useEffect(() => { if (info?.paymentState?.locked && info.paymentState.method) setMethod(info.paymentState.method); }, [info?.paymentState?.locked, info?.paymentState?.method]);
 
   // The box puts the link password after "#"; keep it for this tab so a bank app's return still works.
   useEffect(() => {
@@ -114,14 +111,8 @@ function VpnPayPage() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="How to pay">
-                  <Button type="button" disabled={paymentLocked} variant={method === "bank" ? "default" : "outline"} aria-pressed={method === "bank"} onClick={() => setMethod("bank")}><Landmark className="size-4" />Pay by bank</Button>
-                  <Button type="button" disabled={paymentLocked} variant={method === "card" ? "default" : "outline"} aria-pressed={method === "card"} onClick={() => setMethod("card")}><CreditCard className="size-4" />Card</Button>
-                </div>
-                {paymentLocked && <p className="text-sm text-muted-foreground">Your payment is being checked. Do not pay another way.</p>}
-                {method === "bank"
-                  ? <PayByBankSection token={token} password={password ?? ""} hideCardNote paymentLocked={paymentLocked} onCheckStatus={load} />
-                  : <CheckoutCardPayment token={token} password={password ?? ""} method="stripe" amountCents={info.pence} submitted={Boolean(info.paymentState?.locked && info.paymentState.method === 'card')} onSubmissionChange={submitted => { setCardSubmitted(submitted); if (!submitted) void load(); }} onPaid={async () => { setCardSubmitted(false); await load(); }} />}
+                {paymentLocked && <p className="text-sm text-muted-foreground">Your payment is being checked. Do not pay again.</p>}
+                <CheckoutCardPayment token={token} password={password ?? ""} method="square" amountCents={info.pence} submitted={Boolean(info.paymentState?.locked && info.paymentState.method === 'card')} onSubmissionChange={submitted => { setCardSubmitted(submitted); if (!submitted) void load(); }} onPaid={async () => { setCardSubmitted(false); await load(); }} />
               </>
             )}
           </section>

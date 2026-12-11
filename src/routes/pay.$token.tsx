@@ -10,6 +10,7 @@ import { CheckoutTemplate, type CheckoutView } from "@/components/checkout/Check
 import { CustomerCheckoutChat } from "@/components/checkout/CheckoutChat";
 import { CheckoutCardPayment } from "@/components/checkout/CheckoutCardPayment";
 import { PayByBankSection } from "@/components/checkout/PayByBankSection";
+import { PAY_BY_BANK_ENABLED } from "@/lib/payment-methods";
 import { useAuth } from "@/hooks/use-auth";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { SecureLinkPanel } from "@/components/checkout/ManualOrderLinkDialog";
@@ -65,7 +66,7 @@ function DemoPayPage({ unpaid = false }: { unpaid?: boolean }) {
           <ArrowLeft className="size-4" /> Back to my orders
         </Link>
       </div>
-      <CheckoutTemplate transparent view={(unpaid ? { ...DEMO_CHECKOUT_VIEW, canPayByBank: true, order: { ...DEMO_CHECKOUT_VIEW.order, method: "square", paidAt: null, paymentSentAt: null, status: "pending" } } : DEMO_CHECKOUT_VIEW) as CheckoutView} preview onSwitchPayMethod={demoOnly} onPaymentSent={demoOnly} onContinueToSetup={demoOnly} payByBank={<PayByBankSection token="demo" password="" preview />} />
+      <CheckoutTemplate transparent view={(unpaid ? { ...DEMO_CHECKOUT_VIEW, canPayByBank: true, order: { ...DEMO_CHECKOUT_VIEW.order, method: "square", paidAt: null, paymentSentAt: null, status: "pending" } } : DEMO_CHECKOUT_VIEW) as CheckoutView} preview onSwitchPayMethod={demoOnly} onPaymentSent={demoOnly} onContinueToSetup={demoOnly} payByBank={PAY_BY_BANK_ENABLED ? <PayByBankSection token="demo" password="" preview /> : undefined} />
     </main>
   );
 }
@@ -245,9 +246,9 @@ function PayPage() {
           </button>
         ) : undefined}
         cardPayment={(view.order.method === "square" || view.order.method === "stripe" || view.order.method === "crypto") && !view.order.paidAt && !view.order.cancelled ? (
-          <CheckoutCardPayment token={token} password={pw} method={view.order.method === "crypto" ? "crypto" : view.cardGateway ?? "stripe"} amountCents={view.order.totalCents} submitted={Boolean(view.paymentState?.locked && view.paymentState.method === "card")} onSubmissionChange={(submitted) => { setCardSubmitted(submitted); if (!submitted) void load(pw); }} onPaid={() => { setCardSubmitted(false); void load(pw); }} />
+          <CheckoutCardPayment token={token} password={pw} method={view.order.method === "crypto" ? "crypto" : view.cardGateway ?? "square"} amountCents={view.order.totalCents} submitted={Boolean(view.paymentState?.locked && view.paymentState.method === "card")} onSubmissionChange={(submitted) => { setCardSubmitted(submitted); if (!submitted) void load(pw); }} onPaid={() => { setCardSubmitted(false); void load(pw); }} />
         ) : undefined}
-        payByBank={!(view as { squareLocked?: boolean }).squareLocked && ["square", "stripe", "wise"].includes(view.order.method) && !view.order.paidAt && !view.order.cancelled ? (
+        payByBank={PAY_BY_BANK_ENABLED && !(view as { squareLocked?: boolean }).squareLocked && ["square", "stripe", "wise"].includes(view.order.method) && !view.order.paidAt && !view.order.cancelled ? (
           <PayByBankSection token={token} password={pw} hideCardNote={view.order.method === "wise"} paymentLocked={cardSubmitted || Boolean(view.paymentState?.locked)} onCheckStatus={async () => { await load(pw); }} />
         ) : undefined}
         appLogin={view.order.accountSetupAt && !view.order.cancelled ? <OrderAppLogin token={token} password={pw} /> : undefined}

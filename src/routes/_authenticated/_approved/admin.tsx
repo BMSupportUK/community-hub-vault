@@ -21,6 +21,7 @@ import { LayoutGrid } from "lucide-react";
 import { StaffPinAdminCard } from "@/components/app/StaffPinAdminCard";
 import { CardPaymentsAdminCard } from "@/components/app/CardPaymentsAdminCard";
 import { PayByBankProviderCard } from "@/components/app/PayByBankProviderCard";
+import { PAY_BY_BANK_ENABLED } from "@/lib/payment-methods";
 import { OrderStatusAdminCard } from "@/components/app/OrderStatusAdminCard";
 import { CustomerSubscriptionsAdminCard } from "@/components/app/CustomerSubscriptionsAdminCard";
 import { CustomerMemberManagement } from "@/components/app/CustomerMemberManagement";
@@ -707,7 +708,7 @@ function DashboardBody({ zone }: { zone: "bm" | "fanzone" }) {
       ) : tab === "square" && canSeePins ? (
         <OrdersUnlockGate><CardPaymentsAdminCard provider="square" /></OrdersUnlockGate>
       ) : tab === "stripe" && canSeePins ? (
-        <div className="space-y-4"><PayByBankProviderCard /><OrdersUnlockGate><CardPaymentsAdminCard provider="stripe" /></OrdersUnlockGate></div>
+        <div className="space-y-4">{PAY_BY_BANK_ENABLED && <PayByBankProviderCard />}<OrdersUnlockGate><CardPaymentsAdminCard provider="stripe" /></OrdersUnlockGate></div>
       ) : tab === "cash" && canSeePins ? (
         <OrdersUnlockGate><CardPaymentsAdminCard provider="cash" /></OrdersUnlockGate>
       ) : tab === "bank-transfer-orders" && canSeePins ? (

@@ -113,10 +113,10 @@ export const checkoutSquareConfig = createServerFn({ method: "POST" })
     const u = await unlock(data.token, data.password);
     if (!u) throw new Error("Not authorized");
     const order = await loadOrder(u.supabaseAdmin, u.link.order_id);
-    // Square is offered only on manual orders where staff picked it; an unresolved attempt may still be checked.
+    // Square takes every card while it is the checkout gateway; an unresolved attempt may always be checked.
     const { checkoutCardGateway } = await import("@/lib/payment-methods");
     if (checkoutCardGateway(order) !== "square" && !(u.link as { square_attempt_key?: string | null }).square_attempt_key) {
-      throw new Error("Card payments for this order are taken on the secure Stripe page. Refresh this page and choose Card.");
+      throw new Error("Card payments for this order are taken another way. Refresh this page and choose Card.");
     }
     const appId = process.env.SQUARE_APPLICATION_ID;
     const locationId = process.env.SQUARE_LOCATION_ID;
@@ -220,6 +220,8 @@ export const checkoutStripeSession = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<{ clientSecret: string } | { error: string }> => {
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
     try {
+      const { STRIPE_CHECKOUT_ENABLED } = await import("@/lib/payment-methods");
+      if (!STRIPE_CHECKOUT_ENABLED) return { error: "This payment option is no longer available. Refresh this page and pay by card." };
       if (!isOwnReturnUrl(data.returnUrl)) throw new Error("Invalid return address");
       const u = await unlock(data.token, data.password);
       if (!u) throw new Error("Not authorized");

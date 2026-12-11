@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { requiresManualRegistration } from "@/lib/manual-registration";
 import { downloadReceipt, type InvoiceTemplateSettings } from "@/lib/receipt";
 import { paymentOptionsDisabled, nextPayChoice, readStoredPayChoice, storePayChoice, type PayMethodChoice, type CheckoutPaymentState } from "@/lib/pay-choice-lock";
+import { PAY_BY_BANK_ENABLED } from "@/lib/payment-methods";
 
 export type CheckoutView = {
   order: {
@@ -115,7 +116,7 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
   const cryptoOffered = Boolean(onSwitchPayMethod) && !view.squareLocked && order.customerType !== "manual";
   // Ordinary orders pay through Stripe by card or bank whatever method they were created with.
   const onlinePay = order.method === "stripe" || order.method === "square";
-  const methodLabel = onlinePay ? (view.cardGateway === "square" ? "card" : "card or bank") : METHOD[order.method] ?? order.method;
+  const methodLabel = onlinePay ? (view.cardGateway === "stripe" && PAY_BY_BANK_ENABLED ? "card or bank" : "card") : METHOD[order.method] ?? order.method;
   const step = checkoutStep(order);
   const subtotal = items.reduce((s, i) => s + i.unitCents * i.qty, 0);
   const paid = step >= 2;
@@ -394,15 +395,15 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
             </aside>
           ) : paymentSidebar && (method === "stripe" || method === "square") ? (
             <aside className="min-w-0 rounded-2xl border border-border bg-card p-5 space-y-4 lg:sticky lg:top-4">
-              <h2 className="font-semibold">Choose how to pay</h2>
-              <div className={`grid gap-2 ${payByBank ? "grid-cols-2" : "grid-cols-1"}`} role="tablist" aria-label="Payment options">
+              <h2 className="font-semibold">{payByBank ? "Choose how to pay" : "Pay by card"}</h2>
+              <div hidden={!payByBank} className={`grid gap-2 ${payByBank ? "grid-cols-2" : "grid-cols-1"}`} role="tablist" aria-label="Payment options">
                 {payByBank ? (
                   <Button variant="outline" type="button" role="tab" aria-selected={payChoice === "bank"} disabled={optionsDisabled} onClick={() => { storePayChoice(order.ref, "bank"); setPayChoice(nextPayChoice(payChoice, "bank")); }} className={`h-auto min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "bank" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
                     <Landmark className="size-4" /> Pay by bank
                   </Button>
                 ) : null}
                 <Button variant="outline" type="button" role="tab" aria-selected={payChoice === "card"} disabled={optionsDisabled} onClick={() => { storePayChoice(order.ref, "card"); setPayChoice(nextPayChoice(payChoice, "card")); }} className={`h-auto min-h-16 rounded-xl border px-2 py-2 text-xs font-semibold inline-flex flex-col items-center justify-center gap-1 text-center ${payChoice === "card" ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:bg-surface-2"}`}>
-                  <CreditCard className="size-4" /> {view.cardGateway === "square" ? "Card (Square)" : "Card"}
+                  <CreditCard className="size-4" /> Card
                 </Button>
               </div>
               {optionsDisabled ? (
@@ -446,7 +447,7 @@ export function CheckoutTemplate({ view, preview = false, claimToken, cardPaymen
               <p className="text-xs text-center text-muted-foreground">Crypto payments can take a few minutes to confirm. This page updates automatically.</p>
               {onSwitchPayMethod ? (
                 <button type="button" disabled={switching || optionsDisabled} onClick={async () => { setSwitching(true); try { await onSwitchPayMethod("square"); } finally { setSwitching(false); } }} className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl border border-border bg-card text-sm font-semibold hover:bg-surface-2 disabled:opacity-60">
-                  {switching ? <Loader2 className="size-4 animate-spin" /> : <Landmark className="size-4" />} Pay by bank or card instead
+                  {switching ? <Loader2 className="size-4 animate-spin" /> : <CreditCard className="size-4" />} {PAY_BY_BANK_ENABLED ? "Pay by bank or card instead" : "Pay by card instead"}
                 </button>
               ) : null}
             </aside>

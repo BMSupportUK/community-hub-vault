@@ -2930,7 +2930,7 @@ function Checkout({
                   <span className="block text-xs text-muted-foreground">UK bank accounts only. Your bank details and reference will be shown on your secure checkout page.</span>
                 </button>
               )}
-              {/* Square is never offered here: it appears only on manual orders staff set to Square. */}
+              {/* Option 1 is the card paid on the built-in Square form; option 2 is crypto. */}
               {ORDER_PAY_OPTIONS.map((o) => (
                 <button key={o.value} type="button" onClick={() => setPayMethod(o.value)} aria-pressed={payMethod === o.value}
                   className={`grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 rounded-lg border p-3 text-left text-sm ${payMethod === o.value ? "border-primary bg-primary/10" : "border-border"}`}>
@@ -2962,7 +2962,7 @@ function Checkout({
                 owned_logins: myCreds
                   .map((c) => c.app_login_name?.trim())
                   .filter(Boolean) as string[],
-                pay_method: payMethod === "" ? "stripe" : payMethod,
+                pay_method: payMethod === "" ? "square" : payMethod,
                 vpn: vpnChoice === "yes",
                 use_credit: useCredit && creditPence > 0,
               })
@@ -4823,7 +4823,7 @@ function PayOrderDialog({
               </TabsContent>}
             </Tabs>
           ) : (
-          <Tabs defaultValue="stripe" className="pt-2">
+          <Tabs defaultValue={STRIPE_CHECKOUT_ENABLED ? "stripe" : "square"} className="pt-2">
             <TabsList className={`grid w-full ${STRIPE_CHECKOUT_ENABLED ? "grid-cols-3" : "grid-cols-2"}`}>
               <TabsTrigger value="square">Square</TabsTrigger>
               <TabsTrigger value="usdt">USDT</TabsTrigger>

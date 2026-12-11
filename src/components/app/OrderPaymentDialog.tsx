@@ -271,7 +271,7 @@ export function PayOrderDialog({
               </TabsContent>
             </Tabs>
           ) : (
-            <Tabs defaultValue="stripe" className="pt-2">
+            <Tabs defaultValue={STRIPE_CHECKOUT_ENABLED ? "stripe" : "square"} className="pt-2">
               <TabsList className={`grid w-full ${STRIPE_CHECKOUT_ENABLED ? "grid-cols-3" : "grid-cols-2"}`}>
                 <TabsTrigger value="square">Square</TabsTrigger>
                 {STRIPE_CHECKOUT_ENABLED && <TabsTrigger value="stripe">Stripe</TabsTrigger>}

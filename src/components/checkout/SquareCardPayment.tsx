@@ -95,7 +95,7 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
         setError(result.error); return;
       }
       if (result.paid) await callback.current();
-      else { setPending(true); setError('Square is confirming your payment. Do not pay again.'); }
+      else { setPending(true); setError('We are confirming your payment. Do not pay again.'); }
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Could not confirm the payment. Do not pay again.';
       const unresolved = cardSubmissionStillPending(chargeStarted, message);
@@ -104,7 +104,7 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
       setError(message);
     } finally { inFlight.current = false; setBusy(false); }
   }
-  return <form onSubmit={pay} className="space-y-4" aria-label="Square card payment">
+  return <form onSubmit={pay} className="space-y-4" aria-label="Card payment">
     <h3 className="flex items-center gap-2 font-semibold"><CreditCard className="size-5 text-primary" />Card payment</h3>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div className="space-y-1"><Label htmlFor={`${id}-first`}>First name on card</Label><Input id={`${id}-first`} value={givenName} onChange={e => setGivenName(e.target.value)} autoComplete="cc-given-name" maxLength={100} required disabled={busy || pending} /></div>
@@ -117,6 +117,6 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {error && !ready && <Button type="button" variant="outline" onClick={() => setRetry(n => n + 1)}><RefreshCw className="size-4" />Reload card entry</Button>}
     {(pending || error && ready) && <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => void check()}><RefreshCw className="size-4" />Check payment status</Button>}
-    <p className="flex items-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="size-3.5 shrink-0" />Secured by Square</p>
+    <p className="flex items-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="size-3.5 shrink-0" />Your card details are encrypted and never stored by BM Support.</p>
   </form>;
 }

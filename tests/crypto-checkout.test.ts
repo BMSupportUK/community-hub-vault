@@ -2,7 +2,7 @@ import { test, expect } from "bun:test";
 import { ORDER_PAY_OPTIONS, cryptoCurrencyLabel, cryptoFundsSeen, cryptoPaymentOpen, cryptoUnderpaid } from "../src/lib/crypto-checkout";
 
 test("placing an order asks bank or card as option 1 and crypto as option 2", () => {
-  expect(ORDER_PAY_OPTIONS.map((o) => [o.number, o.value, o.label])).toEqual([[1, "stripe", "Bank or card"], [2, "crypto", "Crypto (USDT)"]]);
+  expect(ORDER_PAY_OPTIONS.map((o) => [o.number, o.value, o.label])).toEqual([[1, "square", "Card"], [2, "crypto", "Crypto (USDT)"]]);
 });
 test("a payment address is reused only while it can still be paid", () => {
   expect(cryptoPaymentOpen("waiting")).toBe(true);

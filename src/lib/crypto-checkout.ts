@@ -11,9 +11,9 @@ export type CryptoCheckout = {
   expiresAt: string | null;
 };
 
-/** The two questions asked when an order is placed: option 1 bank or card, option 2 crypto. */
+/** The two questions asked when an order is placed: option 1 card, option 2 crypto. */
 export const ORDER_PAY_OPTIONS = [
-  { value: "stripe", number: 1, label: "Bank or card", hint: "Pay by bank or by card on your secure order page." },
+  { value: "square", number: 1, label: "Card", hint: "Pay by card on your secure order page." },
   { value: "crypto", number: 2, label: "Crypto (USDT)", hint: "Send USDT from your own wallet on your secure order page." },
 ] as const;
 export type OrderPayOption = (typeof ORDER_PAY_OPTIONS)[number]["value"];
