@@ -22,8 +22,6 @@ import { AppBuildAdmin } from "@/components/app/AppBuildAdmin";
 import { GuideAccessApprovals } from "@/components/app/GuideAccessApprovals";
 import downloadIllustration from "@/assets/app-download-illustration.jpg";
 
-import { useServerFn } from "@tanstack/react-start";
-import { getMyAppTransfer } from "@/lib/app-transfer.functions";
 
 import { toast } from "sonner";
 import installHero from "@/assets/install-guides-bg.jpg";
@@ -187,24 +185,6 @@ function InstallGuidesPage() {
   const canSeeAppTab = true;
   void isDemo;
 
-
-  // Live transfer state drives the tab label, flipping back on expiry.
-  const fetchMyTransfer = useServerFn(getMyAppTransfer);
-  const myTransferQuery = useQuery({
-    queryKey: ["app-transfer"],
-    queryFn: () => fetchMyTransfer(),
-    enabled: canSeeAppTab,
-    refetchInterval: 60_000,
-    staleTime: 30_000,
-  });
-  const [nowTick, setNowTick] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNowTick(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  const hasLiveTransfer =
-    !!myTransferQuery.data?.expiresAt &&
-    new Date(myTransferQuery.data.expiresAt).getTime() > nowTick;
 
   useEffect(() => {
     const isRestrictedAdminTab = tab === "categories" || tab === "app-apk" || tab === "download-log";
@@ -648,7 +628,7 @@ function InstallGuidesPage() {
               </div>
               <TabsList className="scrollbar-hide grid h-auto w-full min-w-0 max-w-full grid-cols-2 justify-start gap-1 rounded-lg border border-border bg-surface/70 p-1 sm:flex sm:flex-wrap lg:w-fit lg:max-w-full lg:rounded-full">
                 {tabOrder.map((k) => (
-                  <TabsTrigger key={k} value={k} className="min-w-0 whitespace-normal break-words rounded-full px-3 py-2 text-center text-xs leading-tight data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:shrink-0 lg:text-sm">{k === "setup" && hasLiveTransfer ? "View Your Download URL" : installTabLabel(k, tabLabels)}</TabsTrigger>
+                  <TabsTrigger key={k} value={k} className="min-w-0 whitespace-normal break-words rounded-full px-3 py-2 text-center text-xs leading-tight data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:shrink-0 lg:text-sm">{installTabLabel(k, tabLabels)}</TabsTrigger>
                 ))}
                 {canManageCategories && (
                   <TabsTrigger value="categories" className="min-w-0 whitespace-normal break-words rounded-full px-3 py-2 text-center text-xs leading-tight data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:shrink-0 lg:text-sm">Categories</TabsTrigger>
