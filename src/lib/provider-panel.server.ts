@@ -109,8 +109,8 @@ export const selectOptions = (html: string, id: string) => {
   const box = new RegExp(`<select[^>]*id="${id}"[^>]*>([\\s\\S]*?)</select>`).exec(html)?.[1] ?? "";
   return [...box.matchAll(/<option[^>]*value="([^"]*)"/g)].map((m) => unescape(m[1] ?? "").trim()).filter(Boolean);
 };
-// The form's own script always contains the "add IP / add user-agent" toasts, so those are never the panel's answer.
-const FORM_TOASTS = /^please enter a (valid ip address|user-agent)\.?$/i;
+// The form's own script always contains these toasts (add IP, add user-agent, package lookup), so they are never the panel's answer.
+const FORM_TOASTS = /^(please enter a (valid ip address|user-agent)\.?|could not find user's current package\b.*)$/i;
 export const panelError = (html: string) => [...html.matchAll(/\$\.toast\("([^"]{3,200})"\)/g)].map((m) => m[1] ?? "").find((t) => !FORM_TOASTS.test(t.trim())) ?? null;
 
 async function packageBouquets(panel: Panel, packageId: number) {
@@ -138,6 +138,26 @@ export async function panelFindRow(panel: Panel, username: string): Promise<{ id
     if (!d.data?.length || start + 100 >= Number(d.recordsFiltered ?? 0)) break;
   }
   return null;
+}
+
+/** True when a line on the panel already carries this email (the panel refuses a second line with the same one). */
+export const rowHasEmail = (row: unknown[], email: string) => {
+  const want = email.trim().toLowerCase();
+  if (!want) return false;
+  const text = JSON.stringify(row).toLowerCase();
+  for (let i = text.indexOf(want); i >= 0; i = text.indexOf(want, i + 1)) {
+    if (!/[a-z0-9._+-]/.test(text[i - 1] ?? "")) return true;
+  }
+  return false;
+};
+async function panelEmailInUse(panel: Panel, email: string) {
+  for (let start = 0; start < 5000; start += 100) {
+    const q = new URLSearchParams({ draw: "1", start: String(start), length: "100", id: "users" });
+    const d = JSON.parse((await panel.req(`/table_search.php?${q}`)).text) as { data?: unknown[][]; recordsFiltered?: number | string };
+    if ((d.data ?? []).some((row) => rowHasEmail(row, email))) return true;
+    if (!d.data?.length || start + 100 >= Number(d.recordsFiltered ?? 0)) break;
+  }
+  return false;
 }
 
 export async function readLine(panel: Panel, id: string) {
@@ -169,11 +189,13 @@ export async function panelCreateLine(panel: Panel, o: { username: string; email
   const { bouquets } = await packageBouquets(panel, o.packageId);
   const buy = (email: string) => panel.req("/user_reseller.php", new URLSearchParams({ username: o.username, email, member_id: MEMBER_ID, package: String(o.packageId), bouquets_selected: JSON.stringify(bouquets), reseller_notes: o.note, submit_user: "Purchase" }));
   let email = o.email;
+  let emailBumped = false;
+  // The panel's own "email in use" answer isn't reliably readable, so check its user list before buying.
+  for (let i = 0; i < 5 && (await panelEmailInUse(panel, email)); i++) { email = bumpEmail(email); emailBumped = true; }
   let r = await buy(email);
   let id = await panelFindLine(panel, o.username);
-  let emailBumped = false;
   if (!id && emailTaken(panelError(r.text))) {
-    email = bumpEmail(o.email);
+    email = bumpEmail(email);
     emailBumped = true;
     r = await buy(email);
     id = await panelFindLine(panel, o.username);
