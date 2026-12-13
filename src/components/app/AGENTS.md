@@ -27,3 +27,5 @@
 
 - OrdersUnlockGate is a role-only compatibility wrapper; order reads retain database role/profile checks without a separate page PIN grant.
 - The guide's BM Support File Manager choice shows only under the `file_manager_route` setting. Searching the Amazon Appstore on the Device is the primary instruction, with the Amazon listing button underneath as a backup and no APK download link; BM Support File Manager only saves the download and Total Commander or X-plore installs it. Why: the Amazon build stays install-free.
+
+- InstallUnknownAppsHelp shares version-aware per-source installation permission instructions across both BM Player routes and admin customer-copy instructions; distinguish file-access permission and allow prompt-only Android layouts without claiming permission is enabled. Why: newer Android menus and prompts differ from legacy Unknown sources.

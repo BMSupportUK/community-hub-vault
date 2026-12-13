@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Update install-guide permission instructions for newer Android per-app settings, older Android and Fire TV, including copied no-account customer instructions. Shared help browser-checked for both methods; 19 related tests pass, build OK. Physical-device permission screens not checked.
 - [x] Replace no-account customer BM Direct Install link creation with independent 24-hour direct BM Player downloads, preserving support and historical codes; focused issuance, expiry and guide tests pass. Dashboard viewing is blocked by owner 2FA; physical-device install not checked.
 - [x] Android/Amazon install guide shows named already-linked Devices for the current profile and ready-to-watch wording only with a current subscription; refreshes every five seconds and retains another-Device setup. Thirteen focused tests pass and build OK; browser verification stopped at the owner's required 2FA.
 - [x] Fix BM Player download completion reporting before final response bytes, automatically open installation instructions on completion, and explain the explicit Device installation confirmation; focused tests cover final-byte ordering and both guide routes.

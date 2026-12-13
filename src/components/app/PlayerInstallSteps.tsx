@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Download, FolderOpen, Loader2, PartyPopper, RefreshCw, Tv } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { InstallUnknownAppsHelp } from "./InstallUnknownAppsHelp";
 import { listMyAppTransfers } from "@/lib/app-transfer.functions";
 import { checkPlayerInstallOpened, createPlayerInstallLink } from "@/lib/player-install.functions";
 import {
@@ -142,10 +143,7 @@ export function PlayerInstallSteps() {
       <p>{strong("Android / Google TV:")} Settings › System › About, scroll to {strong("Android TV OS build")} and press OK {strong("7 times")} until it says you are a developer.</p>
       <p>Already says “No need, you are already a developer”? It's on — carry on.</p>
     </div>,
-    allow: <div className="space-y-2 text-sm text-muted-foreground">
-      <p>{strong("Amazon Fire TV:")} Settings › My Fire TV › Developer options › Install unknown apps › {strong("Downloader › On")}.</p>
-      <p>{strong("Android / Google TV:")} Settings › Apps › Security &amp; restrictions › Unknown sources › {strong("Downloader › On")}.</p>
-    </div>,
+    allow: <InstallUnknownAppsHelp source="Downloader" />,
     send: <div className="space-y-3 text-sm text-muted-foreground">
       <p>Open {strong("Downloader")}, select the address box, type this exactly, then press {strong("Go")}:</p>
       {link && <p className="select-all break-all rounded-md bg-muted px-3 py-2 font-mono text-2xl font-bold text-primary">{playerDownloaderAddress(link.token)}</p>}
@@ -167,10 +165,7 @@ export function PlayerInstallSteps() {
       <p>{strong("Android / Google TV:")} Settings › System › About, scroll to {strong("Android TV OS build")} and press OK {strong("7 times")} until it says you are a developer.</p>
       <p>Already says “No need, you are already a developer”? It's on — carry on.</p>
     </div>,
-    allow: <div className="space-y-2 text-sm text-muted-foreground">
-      <p>Go to {strong("Settings › My Fire TV › Developer options › Install unknown apps")}.</p>
-      <p>Switch {strong("Total Commander › On")} or {strong("X-plore › On")}, matching the app you installed.</p>
-    </div>,
+    allow: <InstallUnknownAppsHelp source="Total Commander or X-plore" fileManager />,
     send: <div className="space-y-3 text-sm text-muted-foreground">
       <p>Open {strong("BM Support File Manager")} on the Device, choose {strong("BM Support download")} and enter this code:</p>
       {link && <p className="select-all rounded-md bg-muted px-3 py-2 font-mono text-3xl font-bold tracking-widest text-primary">{link.token}</p>}

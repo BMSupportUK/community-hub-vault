@@ -21,7 +21,7 @@ export function playerInstallSubscriptionActive(expiryAt: string | null, now = D
 export const DOWNLOADER_PARTS = [
   { id: "manager", label: "Get Downloader", next: "It's on my Device — next" },
   { id: "developer", label: "Turn on developer options", next: "It's turned on — next" },
-  { id: "allow", label: "Allow unknown apps", next: "It's switched on — next" },
+  { id: "allow", label: "Allow unknown apps", next: "I've checked this — next" },
   { id: "access", label: "Let Downloader save files", next: "I pressed Allow — next" },
   { id: "send", label: "Download BM Player", next: "It's downloaded — next" },
   { id: "install", label: "Install BM Player", next: "It's installed — next" },

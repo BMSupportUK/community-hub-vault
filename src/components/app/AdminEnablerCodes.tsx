@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Check, Copy, KeyRound, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InstallUnknownAppsHelp, unknownAppsHelp } from "./InstallUnknownAppsHelp";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { issuedCodeVisible, installerStages } from "@/lib/admin-installer-progress";
 import { issueAdminEnablerCode, listAdminEnablerIssues, type AdminEnablerIssueRow } from "@/lib/admin-enabler-issue.functions";
@@ -201,7 +202,8 @@ function PlayerDownloadCard({ row, copy }: { row: AdminEnablerIssueRow; copy: (v
   const url = row.display?.downloaderUrl;
   const instructions = `Install BM Player on your Device:
 1. Use Downloader, or search the Amazon Appstore for BM Support File Manager and install Total Commander or X-plore.
-2. Turn on developer options, then allow unknown apps for Downloader or your chosen file manager.
+2. Turn on developer options, then check installation permission for Downloader or your chosen file manager.
+${unknownAppsHelp("Downloader or your chosen Total Commander / X-plore app").map(item => `${item.title}: ${item.text}`).join("\n")}
 3. In Downloader, press Allow when it asks for file access, then enter this link: ${url ?? ""}
    In BM Support File Manager, open BM Support download and enter this code: ${row.display?.code ?? ""}.
 4. Download BM Player, press Install, then Open and send staff the Device code.
@@ -214,7 +216,7 @@ This download expires ${fmt(row.expiresAt)}. No Installer PIN or website code is
       <div className="flex items-center justify-between gap-3"><span className="min-w-0 break-all text-sm">BM Support File Manager code: <b className="font-mono">{row.display?.code}</b></span><Button size="icon" variant="ghost" className="shrink-0" onClick={() => copy(row.display?.code ?? "")} aria-label="Copy BM Player download code"><Copy className="h-4 w-4" /></Button></div>
       <ol className="list-decimal space-y-2 pl-5 text-sm">
         <li>Use Downloader, or BM Support File Manager with Total Commander or X-plore.</li>
-        <li>Turn on developer options, then allow unknown apps for Downloader or the chosen file manager.</li>
+        <li>Turn on developer options, then check installation permission.<div className="mt-2"><InstallUnknownAppsHelp source="Downloader or your chosen Total Commander / X-plore app" /></div></li>
         <li>In Downloader, press <b>Allow</b> for file access and enter the download link. In BM Support File Manager, open <b>BM Support download</b> and enter the code above.</li>
         <li>Download BM Player, press <b>Install</b>, then <b>Open</b>.</li>
       </ol>
