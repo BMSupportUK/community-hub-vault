@@ -1,0 +1,71 @@
+import { describe, expect, test } from "bun:test";
+import { DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked } from "../src/lib/player-install";
+import { FILE_MANAGER_PARTS } from "../src/lib/file-manager-route";
+import { issuePlayerInstallTransfer } from "../src/lib/player-install.server";
+
+describe("BM Player install guide", () => {
+  test("both routes allow unknown apps before downloading, then install BM Player", () => {
+    expect(DOWNLOADER_PARTS.map((p) => p.id)).toEqual(["manager", "allow", "send", "install"]);
+    for (const parts of [DOWNLOADER_PARTS, FILE_MANAGER_PARTS]) {
+      const ids = parts.map((p) => p.id as string);
+      expect(ids.indexOf("allow")).toBeLessThan(ids.indexOf("send"));
+      expect(ids.at(-1)).toBe("install");
+    }
+  });
+  test("no step names the installer app", () => {
+    for (const p of [...DOWNLOADER_PARTS, ...FILE_MANAGER_PARTS]) expect(`${p.label} ${p.next}`).not.toMatch(/Direct Install|Installer/i);
+  });
+  test("the download part stays locked until the Device starts downloading", () => {
+    expect(playerPartLocked("send", false)).toBe(true);
+    expect(playerPartLocked("send", true)).toBe(false);
+    expect(playerPartLocked("allow", false)).toBe(false);
+    expect(playerDownloadSeen(null)).toBe(false);
+    expect(playerDownloadSeen({ status: null, downloads: 0 })).toBe(false);
+    expect(playerDownloadSeen({ status: "downloading", downloads: 0 })).toBe(true);
+    expect(playerDownloadSeen({ status: null, downloads: 1 })).toBe(true);
+    expect(playerDownloadFinished({ status: "downloading" })).toBe(false);
+    expect(playerDownloadFinished({ status: "completed" })).toBe(true);
+  });
+  test("Downloader address is the short typed form", () => {
+    expect(playerDownloaderAddress("4839201")).toBe("bmsupport.uk/4839201");
+  });
+});
+
+function fakeDb(build: { id: string; version_name: string } | null) {
+  const calls: any[] = [];
+  const db = {
+    calls,
+    from(table: string) {
+      const q: any = { table, filters: {} as Record<string, unknown> };
+      const chain: any = {
+        select: () => chain, order: () => chain, limit: () => chain,
+        eq: (k: string, v: unknown) => { q.filters[k] = v; return chain; },
+        delete: () => { q.op = "delete"; calls.push(q); return chain; },
+        insert: (row: unknown) => { q.op = "insert"; q.row = row; calls.push(q); return chain; },
+        maybeSingle: async () => { calls.push({ ...q, op: "read" }); return { data: build }; },
+        single: async () => ({ data: { id: "t1" }, error: null }),
+        then: (r: (v: unknown) => unknown) => r({ error: null }),
+      };
+      return chain;
+    },
+  };
+  return db;
+}
+
+describe("BM Player download code", () => {
+  test("serves BM Player, never the installer app, as a 7-digit 24-hour code", async () => {
+    const db = fakeDb({ id: "b1", version_name: "6.97" });
+    const now = Date.parse("2026-12-13T15:00:00Z");
+    const r = await issuePlayerInstallTransfer(db, "u1", now);
+    expect(db.calls.find((c) => c.op === "read").filters["app_name"]).toBe("BM Player");
+    expect(r.token).toMatch(/^\d{7}$/);
+    expect(r.expiresAt).toBe("2026-12-14T15:00:00.000Z");
+    expect(r.version).toBe("6.97");
+    const insert = db.calls.find((c) => c.op === "insert");
+    expect(insert.row).toMatchObject({ user_id: "u1", build_id: "b1", token: r.token });
+    expect(db.calls.find((c) => c.op === "delete").filters).toEqual({ user_id: "u1", build_id: "b1" });
+  });
+  test("refuses when BM Player is not available", async () => {
+    await expect(issuePlayerInstallTransfer(fakeDb(null), "u1")).rejects.toThrow("BM Player isn't available");
+  });
+});

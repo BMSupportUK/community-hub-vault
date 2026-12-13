@@ -1,0 +1,198 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, Check, Download, FolderOpen, Loader2, PartyPopper, RefreshCw, Tv } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { listMyAppTransfers } from "@/lib/app-transfer.functions";
+import { createPlayerInstallLink } from "@/lib/player-install.functions";
+import {
+  DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, type PlayerInstallMethod,
+} from "@/lib/player-install";
+import { FILE_MANAGER_PARTS, fileManagerRouteReady } from "@/lib/file-manager-route";
+import { useFileManagerRoute } from "@/hooks/use-file-manager-route";
+
+const STEP_TITLES = ["Choose how to install", "Install BM Player", "Open BM Player"];
+type InstallLink = Awaited<ReturnType<typeof createPlayerInstallLink>>;
+type Transfer = Awaited<ReturnType<typeof listMyAppTransfers>>[number];
+const strong = (t: string) => <strong className="text-foreground">{t}</strong>;
+
+/** BM Player | Android or Amazon: BM Player is downloaded on the Device itself with Downloader or BM Support File Manager. */
+export function PlayerInstallSteps() {
+  const linkFn = useServerFn(createPlayerInstallLink);
+  const transfersFn = useServerFn(listMyAppTransfers);
+  const fmRoute = useFileManagerRoute();
+  const showFm = fileManagerRouteReady(fmRoute);
+  const [step, setStep] = useState(0);
+  const [method, setMethod] = useState<PlayerInstallMethod | null>(null);
+  const [part, setPart] = useState(0);
+  const [link, setLink] = useState<InstallLink | null>(null);
+  const [transfer, setTransfer] = useState<Transfer | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const transferId = link?.transferId ?? null;
+  useEffect(() => {
+    if (!transferId || step !== 1) return;
+    let live = true;
+    const poll = async () => {
+      try { const rows = await transfersFn(); if (live) setTransfer(rows.find((r) => r.id === transferId) ?? null); } catch { /* keep last */ }
+    };
+    void poll();
+    const t = setInterval(poll, 4000);
+    return () => { live = false; clearInterval(t); };
+  }, [transfersFn, transferId, step]);
+
+  const makeLink = async () => {
+    const next = await linkFn();
+    setLink(next);
+    setTransfer(null);
+  };
+  const choose = async (m: PlayerInstallMethod) => {
+    setBusy(true);
+    try {
+      await makeLink();
+      setMethod(m);
+      setPart(0);
+      setStep(1);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't make your download code. Try again."); }
+    finally { setBusy(false); }
+  };
+  const newCode = async () => {
+    setBusy(true);
+    try { await makeLink(); } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't make a new code. Try again."); }
+    finally { setBusy(false); }
+  };
+  const reset = () => { setStep(0); setMethod(null); setPart(0); setLink(null); setTransfer(null); };
+
+  const seen = playerDownloadSeen(transfer);
+  const finished = playerDownloadFinished(transfer);
+  const parts = method === "filemanager" ? FILE_MANAGER_PARTS : DOWNLOADER_PARTS;
+  const current = parts[part] ?? parts[0];
+  // Later steps open only once the one before is finished; finished steps stay open to revisit.
+  const reachable = [true, !!method && !!link, step === 2];
+
+  const downloadState = <p className="flex items-center gap-2 text-xs text-muted-foreground">
+    {finished ? <><Check className="size-3 text-green-600" />BM Player has downloaded to the Device.</>
+      : seen ? <><Loader2 className="size-3 animate-spin" />The Device is downloading BM Player…</>
+      : <><Loader2 className="size-3 animate-spin" />Waiting for the Device to start the download…</>}
+  </p>;
+  const codeNote = <div className="flex flex-wrap items-center gap-3">
+    <p className="text-xs text-muted-foreground">Just for you — lasts 24 hours.</p>
+    <Button variant="outline" size="sm" disabled={busy} onClick={newCode}><RefreshCw className="size-4" />Problem? Get a new code</Button>
+  </div>;
+  const amazon = (href: string, name: string) => <div className="space-y-2 text-sm text-muted-foreground">
+    <p>On your Fire TV, open the {strong("Amazon Appstore")}, search for {strong(name)}, then press {strong("Get")}.</p>
+    <p className="text-xs">Can't find it? Open the Amazon listing as a backup, sign in with the same Amazon account as your Fire TV and choose it under {strong("Deliver to")}:</p>
+    <Button asChild variant="outline" size="sm"><a href={href} target="_blank" rel="noopener noreferrer">Open {name} on Amazon</a></Button>
+  </div>;
+
+  const downloaderBody: Record<(typeof DOWNLOADER_PARTS)[number]["id"], ReactNode> = {
+    manager: <p className="text-sm text-muted-foreground">On the Device, open the app store, search for {strong("Downloader")} (orange icon, by AFTVnews) and install it.</p>,
+    allow: <div className="space-y-2 text-sm text-muted-foreground">
+      <p>{strong("Amazon Fire TV:")} Settings › My Fire TV › Developer options › Install unknown apps › {strong("Downloader › On")}.</p>
+      <p>{strong("Android / Google TV:")} Settings › Apps › Security &amp; restrictions › Unknown sources › {strong("Downloader › On")}.</p>
+      <p>Developer options missing on a Fire TV? Go to {strong("Settings › My Fire TV › About")}, press OK on your Device name 7 times, then go back.</p>
+    </div>,
+    send: <div className="space-y-3 text-sm text-muted-foreground">
+      <p>Open {strong("Downloader")}, select the address box, type this exactly, then press {strong("Go")}:</p>
+      {link && <p className="select-all break-all rounded-md bg-muted px-3 py-2 font-mono text-2xl font-bold text-primary">{playerDownloaderAddress(link.token)}</p>}
+      {codeNote}
+      {downloadState}
+    </div>,
+    install: <p className="text-sm text-muted-foreground">When the download finishes, Downloader asks what to do. Press {strong("Install")}, then {strong("Done")}. Downloader then offers to delete the downloaded file — press {strong("Delete")} to free up space.</p>,
+  };
+  const fileManagerBody: Record<(typeof FILE_MANAGER_PARTS)[number]["id"], ReactNode> = {
+    manager: amazon(fmRoute.fileManagerUrl, "BM Support File Manager"),
+    commander: <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">BM Support File Manager saves the file; one of these apps installs it. You only need one — if one is unavailable for your Device, use the other.</p>
+      {amazon("https://www.amazon.co.uk/gp/mas/dl/android?p=com.ghisler.android.TotalCommander", "Total Commander")}
+      {amazon("https://www.amazon.co.uk/gp/mas/dl/android?p=com.lonelycatgames.Xplore", "X-plore")}
+      <p className="text-sm text-muted-foreground">If neither is available, go back and choose Downloader.</p>
+    </div>,
+    allow: <div className="space-y-2 text-sm text-muted-foreground">
+      <p>Go to {strong("Settings › My Fire TV › Developer options › Install unknown apps")}.</p>
+      <p>Switch {strong("Total Commander › On")} or {strong("X-plore › On")}, matching the app you installed.</p>
+      <p>Developer options missing? Go to {strong("Settings › My Fire TV › About")}, press OK on your Device name 7 times, then go back.</p>
+    </div>,
+    send: <div className="space-y-3 text-sm text-muted-foreground">
+      <p>Open {strong("BM Support File Manager")} on the Device, choose {strong("BM Support download")} and enter this code:</p>
+      {link && <p className="select-all rounded-md bg-muted px-3 py-2 font-mono text-3xl font-bold tracking-widest text-primary">{link.token}</p>}
+      {codeNote}
+      <p className="text-xs">The file saves to {strong("My downloads")}.</p>
+      {downloadState}
+    </div>,
+    install: <p className="text-sm text-muted-foreground">In {strong("BM Support File Manager › My downloads")}, press {strong("Open with")} on the BM Player file, then {strong("Open Total Commander")} or {strong("Open X-plore")}. It opens at the right folder; if it starts somewhere else, go to {strong("Internal shared storage › Download › BM File Manager")}. Choose the {strong("BM Player")} file and press {strong("Install")}.</p>,
+  };
+  const body = method === "filemanager"
+    ? fileManagerBody[current.id as keyof typeof fileManagerBody]
+    : downloaderBody[current.id as keyof typeof downloaderBody];
+
+  return <div className="space-y-6">
+    <p className="text-sm text-muted-foreground">BM Player{link?.version ? ` ${link.version}` : ""} downloads straight onto your Fire TV, Android box or Google TV. There is nothing to install on a phone or computer.</p>
+
+    <ol className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {STEP_TITLES.map((t, i) => {
+        const complete = i < step;
+        const active = i === step;
+        return <li key={t}><Button type="button" variant="ghost" disabled={busy || !reachable[i] || (i > step)} onClick={() => setStep(i)} className="h-auto gap-2 p-0">
+          <span className={`flex size-7 items-center justify-center rounded-full border text-xs font-bold ${complete ? "border-green-600 bg-green-600 text-white" : active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted text-muted-foreground"}`}>
+            {complete ? <Check className="size-4" /> : i + 1}
+          </span>
+          <span className={`text-sm ${active ? "font-semibold text-foreground" : complete ? "text-foreground" : "text-muted-foreground"}`}>{t}</span>
+        </Button></li>;
+      })}
+    </ol>
+
+    {step === 0 && <section className="space-y-3">
+      <h3 className="text-lg font-semibold text-foreground">Step 1 · How do you want to install BM Player?</h3>
+      <p className="text-sm text-muted-foreground">Both ways put BM Player on the Device. Pick one and we'll take you through it one part at a time.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {([
+          { key: "downloader", icon: Download, title: "Downloader app", note: "Fire TV, Android box or Google TV. Type a short address into Downloader." },
+          ...(showFm ? [{ key: "filemanager", icon: FolderOpen, title: "BM Support File Manager", note: "Amazon Fire TV. Enter a code in our app from the Amazon Appstore." }] as const : []),
+        ] as const).map(({ key, icon: Icon, title, note }) => (
+          <Button key={key} type="button" variant="outline" disabled={busy} onClick={() => choose(key)}
+            className={`h-auto flex-col items-start gap-2 whitespace-normal p-5 text-left ${method === key ? "border-primary bg-primary/10" : ""}`}>
+            {busy ? <Loader2 className="size-8 animate-spin text-primary" /> : <Icon className="size-8 text-primary" />}
+            <span className="text-base font-semibold text-foreground">{title}</span>
+            <span className="text-xs text-muted-foreground">{note}</span>
+          </Button>
+        ))}
+      </div>
+    </section>}
+
+    {step === 1 && method && <section className="space-y-4">
+      <h3 className="text-lg font-semibold text-foreground">Step 2 · Install BM Player with {method === "filemanager" ? "BM Support File Manager" : "Downloader"}</h3>
+      <ol className="grid gap-2" style={{ gridTemplateColumns: `repeat(${parts.length}, minmax(0, 1fr))` }} aria-label="Install parts">
+        {parts.map((item, k) => <li key={item.id} className="flex min-w-0 flex-col items-center gap-2 text-center">
+          <div className="flex w-full items-center">
+            <span className={`h-0.5 flex-1 ${k === 0 ? "opacity-0" : k <= part ? "bg-primary" : "bg-border"}`} />
+            <span className={`flex size-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold ${k < part ? "border-primary bg-primary text-primary-foreground" : k === part ? "border-primary bg-background text-primary ring-4 ring-primary/20" : "border-border bg-background text-muted-foreground"}`}>{k < part ? <Check className="size-4" /> : k + 1}</span>
+            <span className={`h-0.5 flex-1 ${k === parts.length - 1 ? "opacity-0" : k < part ? "bg-primary" : "bg-border"}`} />
+          </div>
+          <span className={`text-xs leading-tight ${k === part ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{item.label}</span>
+        </li>)}
+      </ol>
+      <div className="rounded-xl border border-border bg-card/90 p-5 shadow-lg backdrop-blur sm:p-6">
+        <p className="text-xs font-semibold uppercase tracking-wide text-primary">Part {part + 1} of {parts.length}</p>
+        <p className="mb-3 text-lg font-semibold text-foreground">{current.label}</p>
+        {body}
+      </div>
+      <div className="flex flex-wrap gap-2 pt-1">
+        <Button variant="ghost" size="sm" onClick={() => (part === 0 ? setStep(0) : setPart(part - 1))}><ArrowLeft className="size-4" />Back</Button>
+        <Button size="sm" disabled={playerPartLocked(current.id, seen)} onClick={() => (part === parts.length - 1 ? setStep(2) : setPart(part + 1))}>{current.next}<ArrowRight className="size-4" /></Button>
+      </div>
+    </section>}
+
+    {step === 2 && <section className="space-y-3 rounded-lg border border-green-600/40 bg-green-600/10 p-5 text-center">
+      <PartyPopper className="mx-auto size-10 text-green-600" />
+      <h3 className="text-lg font-semibold text-foreground">Step 3 · Open BM Player</h3>
+      <p className="text-sm text-muted-foreground">Open BM Player on the Device. It shows a device code — enter that code on the Link Device page to finish.</p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button asChild size="sm"><Link to="/send-to-app"><Tv className="size-4" />Go to Link Device</Link></Button>
+        <Button variant="outline" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back to the steps</Button>
+        <Button variant="ghost" size="sm" onClick={reset}>Start again</Button>
+      </div>
+    </section>}
+  </div>;
+}

@@ -2,7 +2,7 @@ import { AppPickCards } from "@/components/app/AppDemos";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
 import { MonitorDown, ArrowLeft, ArrowRight, CheckCircle2, Download, KeyRound, Loader2, PlayCircle, Tv } from "lucide-react";
-import { DirectInstallSteps } from "@/components/app/DirectInstallSteps";
+import { PlayerInstallSteps } from "@/components/app/PlayerInstallSteps";
 import { useAlternativeInstallEnabled } from "@/hooks/use-alternative-install";
 import { SetupStepVideo } from "@/components/app/SetupStepVideo";
 import { useServerFn } from "@tanstack/react-start";
@@ -20,7 +20,7 @@ import { createEnablerHandoff } from "@/lib/enabler-handoff.functions";
 export type SetupDeviceKey = "amazon" | "android" | "direct" | "alternative";
 
 const DEVICES: { key: SetupDeviceKey; label: string; note: string; icon: typeof Tv }[] = [
-  { key: "direct", label: "BM Direct Install", note: "Install straight on the TV, no phone or PC", icon: MonitorDown },
+  { key: "direct", label: "Install BM Player", note: "Install straight on the Device with Downloader or BM Support File Manager", icon: MonitorDown },
   { key: "amazon", label: "Amazon Fire TV", note: "Fire Stick, Cube or Fire TV — installs using our Phone or Windows app", icon: Tv },
   { key: "android", label: "Android / Google TV", note: "Android boxes and Google TV — installs using our Phone or Windows app", icon: Tv },
   { key: "alternative", label: "Alternative Install methods", note: "Other ways to get the apps", icon: Download },
@@ -221,9 +221,9 @@ export function DeviceInstallSetup({ alternative, device, onPick, section = "dir
     <div className="rounded-lg border border-border bg-surface/70 p-5 sm:p-7">
       {directBypass ? <>
         <div className="mb-4">
-          <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-foreground"><MonitorDown className="size-6 text-primary" />BM Direct Install</h2>
+          <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-foreground"><MonitorDown className="size-6 text-primary" />Install BM Player</h2>
         </div>
-        <DirectInstallSteps />
+        <PlayerInstallSteps />
       </> : !chosen ? <>
         <h2 className="font-display text-2xl font-bold text-foreground">What are you setting up?</h2>
         <p className="mt-1 text-sm text-muted-foreground">Pick your device and we'll walk you through it one step at a time.</p>
@@ -243,7 +243,7 @@ export function DeviceInstallSetup({ alternative, device, onPick, section = "dir
         </div>
         {chosen.key === "amazon" || chosen.key === "android"
           ? <TvSteps device={chosen.key} />
-          : chosen.key === "direct" ? <DirectInstallSteps /> : alternative}
+          : chosen.key === "direct" ? <PlayerInstallSteps /> : alternative}
       </>}
     </div>
   </div>;
