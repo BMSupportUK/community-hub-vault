@@ -150,11 +150,14 @@ async function handleDownload({ params, request }: DownloadHandlerArgs) {
   const progress = new TransformStream<Uint8Array, Uint8Array>({
     async transform(chunk, controller) {
       sent += chunk.byteLength;
-      controller.enqueue(chunk);
-      if (sent - lastReported >= 256 * 1024) {
+      // Persist the final status before releasing the last bytes. On a Worker,
+      // the response can end before an asynchronous flush update finishes.
+      const complete = totalBytes !== null && sent >= totalBytes;
+      if (complete || sent - lastReported >= 256 * 1024) {
         lastReported = sent;
-        await reportProgress("downloading", sent);
+        await reportProgress(complete ? "completed" : "downloading", sent);
       }
+      controller.enqueue(chunk);
     },
     async flush() {
       await reportProgress(totalBytes !== null && sent < totalBytes ? "incomplete" : "completed", sent);

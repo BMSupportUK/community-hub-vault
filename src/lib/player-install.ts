@@ -24,6 +24,11 @@ export function playerPartLocked(partId: string, downloadSeen: boolean): boolean
   return partId === "send" && !downloadSeen;
 }
 
+/** Download reports may advance only the currently visible download part. */
+export function playerNextPart(partId: string, part: number, finished: boolean): number {
+  return partId === "send" && finished ? part + 1 : part;
+}
+
 /** The shortest address to type with a remote: bmsupport.uk/4839201 */
 export function playerDownloaderAddress(token: string, host = "bmsupport.uk"): string {
   return `${host}/${token}`;

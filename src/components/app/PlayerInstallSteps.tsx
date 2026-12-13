@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Download, FolderOpen, Loader2, PartyPopper, RefreshCw, Tv } from "lucide-react";
@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { listMyAppTransfers } from "@/lib/app-transfer.functions";
 import { createPlayerInstallLink } from "@/lib/player-install.functions";
 import {
-  DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, type PlayerInstallMethod,
+  DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, playerNextPart, type PlayerInstallMethod,
 } from "@/lib/player-install";
 import { FILE_MANAGER_PARTS, fileManagerRouteReady } from "@/lib/file-manager-route";
 import { useFileManagerRoute } from "@/hooks/use-file-manager-route";
@@ -29,6 +29,7 @@ export function PlayerInstallSteps() {
   const [link, setLink] = useState<InstallLink | null>(null);
   const [transfer, setTransfer] = useState<Transfer | null>(null);
   const [busy, setBusy] = useState(false);
+  const advancedTransfer = useRef<string | null>(null);
 
   const transferId = link?.transferId ?? null;
   useEffect(() => {
@@ -68,14 +69,21 @@ export function PlayerInstallSteps() {
   const finished = playerDownloadFinished(transfer);
   const parts = method === "filemanager" ? FILE_MANAGER_PARTS : DOWNLOADER_PARTS;
   const current = parts[part] ?? parts[0];
+  useEffect(() => {
+    if (!finished || !transferId || advancedTransfer.current === transferId) return;
+    advancedTransfer.current = transferId;
+    if (step === 1) setPart(playerNextPart(current.id, part, finished));
+  }, [step, current.id, part, finished, transferId]);
   // Later steps open only once the one before is finished; finished steps stay open to revisit.
   const reachable = [true, !!method && !!link, step === 2];
 
-  const downloadState = <p className="flex items-center gap-2 text-xs text-muted-foreground">
+  const downloadState = <div className="space-y-2"><p className="flex items-center gap-2 text-xs text-muted-foreground">
     {finished ? <><Check className="size-3 text-green-600" />BM Player has downloaded to the Device.</>
       : seen ? <><Loader2 className="size-3 animate-spin" />The Device is downloading BM Player…</>
       : <><Loader2 className="size-3 animate-spin" />Waiting for the Device to start the download…</>}
-  </p>;
+  </p>
+    {seen && !finished && <p className="text-xs text-muted-foreground">The website has detected the download{transfer?.totalBytes ? ` (${Math.min(100, Math.floor(transfer.bytes / transfer.totalBytes * 100))}%)` : ""}. If the Device already shows it finished, press “It's downloaded — next”.</p>}
+  </div>;
   const codeNote = <div className="flex flex-wrap items-center gap-3">
     <p className="text-xs text-muted-foreground">Just for you — lasts 24 hours.</p>
     <Button variant="outline" size="sm" disabled={busy} onClick={newCode}><RefreshCw className="size-4" />Problem? Get a new code</Button>
@@ -177,6 +185,10 @@ export function PlayerInstallSteps() {
         <p className="text-xs font-semibold uppercase tracking-wide text-primary">Part {part + 1} of {parts.length}</p>
         <p className="mb-3 text-lg font-semibold text-foreground">{current.label}</p>
         {body}
+        {current.id === "install" && <div className="mt-4 space-y-2 text-xs text-muted-foreground">
+          {finished && <p className="flex items-center gap-2"><Check className="size-3 text-green-600" />BM Player download detected.</p>}
+          <p>The website cannot detect the Device's Install button. Once the Device says “App installed”, press “It's installed — next” below. This confirms your step; it does not install the app for you.</p>
+        </div>}
       </div>
       <div className="flex flex-wrap gap-2 pt-1">
         <Button variant="ghost" size="sm" onClick={() => (part === 0 ? setStep(0) : setPart(part - 1))}><ArrowLeft className="size-4" />Back</Button>

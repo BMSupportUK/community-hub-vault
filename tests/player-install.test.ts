@@ -1,9 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked } from "../src/lib/player-install";
+import { DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, playerNextPart } from "../src/lib/player-install";
 import { FILE_MANAGER_PARTS } from "../src/lib/file-manager-route";
 import { issuePlayerInstallTransfer } from "../src/lib/player-install.server";
 
 describe("BM Player install guide", () => {
+  test("completed download advances only the download part, never permissions or installation", () => {
+    expect(playerNextPart("send", 2, true)).toBe(3);
+    expect(playerNextPart("send", 3, true)).toBe(4);
+    expect(playerNextPart("send", 2, false)).toBe(2);
+    expect(playerNextPart("allow", 1, true)).toBe(1);
+    expect(playerNextPart("install", 3, true)).toBe(3);
+  });
   test("both routes allow unknown apps before downloading, then install BM Player", () => {
     expect(DOWNLOADER_PARTS.map((p) => p.id)).toEqual(["manager", "allow", "send", "install"]);
     for (const parts of [DOWNLOADER_PARTS, FILE_MANAGER_PARTS]) {

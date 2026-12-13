@@ -7,6 +7,7 @@ const updates: Record<string, unknown>[] = [];
 const logged: unknown[] = [];
 const originalFetch = globalThis.fetch;
 let fetchMock: ReturnType<typeof mock>;
+let storedSize = 4;
 
 mock.module("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
@@ -41,7 +42,7 @@ mock.module("@/integrations/supabase/client.server", () => ({
     storage: {
       from: () => ({
         createSignedUrl: async () => ({ data: { signedUrl: "https://files.test/test.apk" } }),
-        info: async () => ({ data: { size: 4 } }),
+        info: async () => ({ data: { size: storedSize } }),
       }),
     },
   },
@@ -63,6 +64,7 @@ const options = Route.options as unknown as {
 };
 
 beforeEach(() => {
+  storedSize = 4;
   updates.length = 0;
   logged.length = 0;
   fetchMock = mock(async () => new Response(new Uint8Array([0, 1, 2, 3]), {
@@ -88,9 +90,25 @@ test("a completed APK download records every byte instead of remaining at zero",
   expect(logged).toHaveLength(1);
 });
 
+test("completion is saved before the final bytes reach the Device, without relying on flush", async () => {
+  const response = await options.server.handlers.GET({ params: { token: "1234567" }, request: request() });
+  const reader = response.body!.getReader();
+  const chunk = await reader.read();
+  expect(chunk.value).toEqual(new Uint8Array([0, 1, 2, 3]));
+  expect(updates.some((patch) => patch.last_download_status === "completed" && patch.last_download_bytes === 4)).toBe(true);
+  await reader.cancel();
+});
+
 test("a large download reports live progress before it finishes", async () => {
   const bytes = new Uint8Array(600 * 1024);
-  fetchMock.mockImplementation(async () => new Response(bytes, {
+  storedSize = bytes.length;
+  fetchMock.mockImplementation(async () => new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes.subarray(0, 300 * 1024));
+      controller.enqueue(bytes.subarray(300 * 1024));
+      controller.close();
+    },
+  }), {
     status: 200,
     headers: { "Content-Length": String(bytes.length) },
   }));
