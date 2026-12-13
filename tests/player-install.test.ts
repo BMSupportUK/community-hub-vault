@@ -1,9 +1,27 @@
 import { describe, expect, test } from "bun:test";
-import { DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, playerNextPart, playerOpenedAfterDownload, sameConnection } from "../src/lib/player-install";
+import { DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, playerNextPart, playerOpenedAfterDownload, sameConnection, playerInstallLinkedDevices, playerInstallSubscriptionActive } from "../src/lib/player-install";
 import { FILE_MANAGER_PARTS } from "../src/lib/file-manager-route";
 import { issuePlayerInstallTransfer } from "../src/lib/player-install.server";
 
 describe("BM Player install guide", () => {
+  test("already-linked notice includes only confirmed Android/Amazon Devices on the selected profile", () => {
+    const linked = { platform: "firetv", linked_at: "2026-12-13T15:00:00Z", credential_id: "p1", iptv_username: "login1" };
+    const devices = [linked, { ...linked, platform: "android" }, { ...linked, platform: "windows" }, { ...linked, platform: "phone" }, { ...linked, linked_at: null }, { ...linked, credential_id: "p2" }, { ...linked, iptv_username: null }];
+    expect(playerInstallLinkedDevices(devices, { id: "p1", login: "login1" })).toEqual([linked, { ...linked, platform: "android" }]);
+    expect(playerInstallLinkedDevices(devices, null)).toEqual([]);
+  });
+  test("legacy links match the selected login but explicit other-profile ownership never falls back", () => {
+    const legacy = { platform: "android", linked_at: "2026-12-13T15:00:00Z", credential_id: null, iptv_username: " login1 " };
+    expect(playerInstallLinkedDevices([legacy, { ...legacy, credential_id: "p2" }, { ...legacy, iptv_username: "login2" }], { id: "p1", login: "login1" })).toEqual([legacy]);
+  });
+  test("ready to watch requires a current subscription, not an expired or unknown one", () => {
+    const now = Date.parse("2026-12-13T16:31:00Z");
+    expect(playerInstallSubscriptionActive("2026-12-14T00:00:00Z", now)).toBe(true);
+    expect(playerInstallSubscriptionActive("2026-12-13T16:31:00Z", now)).toBe(false);
+    expect(playerInstallSubscriptionActive("2026-12-12T00:00:00Z", now)).toBe(false);
+    expect(playerInstallSubscriptionActive(null, now)).toBe(false);
+    expect(playerInstallSubscriptionActive("invalid", now)).toBe(false);
+  });
   test("completed download advances only the download part, never permissions or installation", () => {
     expect(playerNextPart("send", 2, true)).toBe(3);
     expect(playerNextPart("send", 3, true)).toBe(4);

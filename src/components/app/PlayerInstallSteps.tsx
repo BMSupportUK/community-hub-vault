@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Download, FolderOpen, Loader2, PartyPopper, RefreshCw, Tv } from "lucide-react";
 import { toast } from "sonner";
@@ -7,11 +8,14 @@ import { Button } from "@/components/ui/button";
 import { listMyAppTransfers } from "@/lib/app-transfer.functions";
 import { checkPlayerInstallOpened, createPlayerInstallLink } from "@/lib/player-install.functions";
 import {
-  DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, playerNextPart, type PlayerInstallMethod,
+  DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, playerNextPart, playerInstallLinkedDevices, playerInstallSubscriptionActive, type PlayerInstallMethod,
 } from "@/lib/player-install";
 import { FILE_MANAGER_PARTS, fileManagerRouteReady } from "@/lib/file-manager-route";
 import downloaderAllowPrompt from "@/assets/downloader-allow-prompt.png.asset.json";
 import { useFileManagerRoute } from "@/hooks/use-file-manager-route";
+import { useAccountProfiles } from "./AccountProfiles";
+import { supabase } from "@/integrations/supabase/client";
+import type { PlayerDevice } from "@/hooks/use-player-devices";
 
 const STEP_TITLES = ["Choose how to install", "Install BM Player", "BM Player installed"];
 type InstallLink = Awaited<ReturnType<typeof createPlayerInstallLink>>;
@@ -20,6 +24,23 @@ const strong = (t: string) => <strong className="text-foreground">{t}</strong>;
 
 /** BM Player | Android or Amazon: BM Player is downloaded on the Device itself with Downloader or BM Support File Manager. */
 export function PlayerInstallSteps() {
+  const { userId, activeProfile, loaded: profileLoaded } = useAccountProfiles();
+  const { data: linkedDevices = [] } = useQuery({
+    queryKey: ["player-install-linked-devices", userId, activeProfile?.id ?? null],
+    enabled: Boolean(userId && activeProfile && profileLoaded),
+    queryFn: async () => {
+      if (!userId || !activeProfile) return [];
+      const { data, error } = await supabase.from("player_devices")
+        .select("id, name, platform, linked_at, credential_id, iptv_username")
+        .eq("user_id", userId).in("platform", ["android", "firetv"])
+        .not("linked_at", "is", null);
+      if (error) throw error;
+      return playerInstallLinkedDevices((data ?? []) as PlayerDevice[], activeProfile);
+    },
+    refetchInterval: 5000,
+    gcTime: 0,
+  });
+  const readyToWatch = playerInstallSubscriptionActive(activeProfile?.expiryAt ?? null);
   const linkFn = useServerFn(createPlayerInstallLink);
   const transfersFn = useServerFn(listMyAppTransfers);
   const openedFn = useServerFn(checkPlayerInstallOpened);
@@ -164,6 +185,13 @@ export function PlayerInstallSteps() {
     : downloaderBody[current.id as keyof typeof downloaderBody];
 
   return <div className="space-y-6">
+    {linkedDevices.length > 0 && <section role="status" aria-label="Already linked Devices" className="space-y-3 rounded-lg border border-green-600/40 bg-green-600/10 p-5">
+      <h3 className="flex items-center gap-2 text-lg font-semibold text-foreground"><Check className="size-5 text-green-600" />BM Player already installed and linked</h3>
+      <ul className="space-y-1 text-sm text-foreground">{linkedDevices.map((device) => <li key={device.id}>{device.name?.trim() || (device.platform === "firetv" ? "Fire TV Device" : "Android Device")}</li>)}</ul>
+      <p className="text-sm text-muted-foreground">{readyToWatch ? "You're ready to start watching. Open BM Player on the linked Device — there's no need to install or link it again." : "There's no need to install or link this Device again. Check your subscription before you start watching."}</p>
+      <Button asChild size="sm" variant="outline"><Link to="/send-to-app"><Tv className="size-4" />View linked Devices</Link></Button>
+      <p className="text-xs text-muted-foreground">Installing on another Device? Follow the steps below.</p>
+    </section>}
     <p className="text-sm text-muted-foreground">BM Player{link?.version ? ` ${link.version}` : ""} downloads straight onto your Fire TV, Android box or Google TV. There is nothing to install on a phone or computer.</p>
 
     <ol className="flex flex-wrap items-center gap-x-4 gap-y-2">

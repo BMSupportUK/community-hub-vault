@@ -3,6 +3,21 @@ export type PlayerInstallMethod = "downloader" | "filemanager";
 
 export const PLAYER_INSTALL_APP_NAME = "BM Player";
 
+/** Only confirmed Android/Amazon links belonging to the selected profile qualify. */
+export function playerInstallLinkedDevices<T extends { platform: string; linked_at: string | null; credential_id: string | null; iptv_username: string | null }>(
+  devices: T[], profile: { id: string; login: string | null } | null,
+): T[] {
+  if (!profile) return [];
+  return devices.filter((device) => ["android", "firetv"].includes(device.platform)
+    && Boolean(device.linked_at && device.iptv_username?.trim())
+    && (device.credential_id ? device.credential_id === profile.id
+      : Boolean(profile.login?.trim()) && device.iptv_username?.trim() === profile.login?.trim()));
+}
+
+export function playerInstallSubscriptionActive(expiryAt: string | null, now = Date.now()): boolean {
+  return expiryAt !== null && Date.parse(expiryAt) > now;
+}
+
 export const DOWNLOADER_PARTS = [
   { id: "manager", label: "Get Downloader", next: "It's on my Device — next" },
   { id: "developer", label: "Turn on developer options", next: "It's turned on — next" },
