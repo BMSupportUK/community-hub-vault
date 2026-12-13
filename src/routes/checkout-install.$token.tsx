@@ -1,3 +1,4 @@
+import { safeGet, safeSet } from "@/lib/safe-storage";
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -46,7 +47,7 @@ function CheckoutInstallGuidesPage() {
   useEffect(() => {
     // Member (shop) orders unlock with the link alone, so no password is saved;
     // manual orders need the saved password. Trying "" fails safely for manual.
-    const saved = sessionStorage.getItem(`bm-pay-${token}`) ?? "";
+    const saved = safeGet("session", `bm-pay-${token}`) ?? "";
     setPassword(saved);
     fetchGuides({ data: { token, password: saved } }).then((result) => {
       if (!result.ok) { setDenied(true); return; }

@@ -1,3 +1,4 @@
+import { safeGet, safeSet } from "@/lib/safe-storage";
 import { useEffect, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
@@ -28,15 +29,15 @@ function CheckoutAccountPage() {
     setPassword(pw); setRef(result.order.ref); setReady(true);
   }
   useEffect(() => {
-    const saved = sessionStorage.getItem(`bm-pay-${token}`);
+    const saved = safeGet("session", `bm-pay-${token}`);
     if (!saved) { setChecking(false); return; }
     open(saved).catch(cause => setError(cause instanceof Error ? cause.message : 'Your order could not be opened.')).finally(() => setChecking(false));
   }, [token]);
   if (checking) return <ManualAccountBackdrop><Loader2 aria-label="Opening final step" className="size-8 animate-spin text-primary" /></ManualAccountBackdrop>;
-  if (!ready) return <ManualAccountBackdrop><form onSubmit={async e => { e.preventDefault(); if (busy) return; setBusy(true); setError(''); try { await open(input.trim()); sessionStorage.setItem(`bm-pay-${token}`, input.trim()); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Please try again.'); } finally { setBusy(false); } }} className="mt-16 w-full max-w-md space-y-5 rounded-lg border border-border bg-card/95 p-6"><Lock className="size-8 text-primary" /><h1 className="font-display text-2xl font-bold">Finish your account</h1><label className="block text-sm">Secure order password<input required maxLength={64} type="password" autoComplete="off" value={input} onChange={e => setInput(e.target.value)} className="mt-2 h-11 w-full rounded-md border border-border bg-input px-3" /></label>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<Button disabled={busy} type="submit" className="w-full">{busy ? 'Opening…' : 'Open final step'}</Button><Link to="/pay/$token" params={{ token }} className="block text-sm text-primary underline">Back to my order</Link></form></ManualAccountBackdrop>;
+  if (!ready) return <ManualAccountBackdrop><form onSubmit={async e => { e.preventDefault(); if (busy) return; setBusy(true); setError(''); try { await open(input.trim()); safeSet("session", `bm-pay-${token}`, input.trim()); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Please try again.'); } finally { setBusy(false); } }} className="mt-16 w-full max-w-md space-y-5 rounded-lg border border-border bg-card/95 p-6"><Lock className="size-8 text-primary" /><h1 className="font-display text-2xl font-bold">Finish your account</h1><label className="block text-sm">Secure order password<input required maxLength={64} type="password" autoComplete="off" value={input} onChange={e => setInput(e.target.value)} className="mt-2 h-11 w-full rounded-md border border-border bg-input px-3" /></label>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<Button disabled={busy} type="submit" className="w-full">{busy ? 'Opening…' : 'Open final step'}</Button><Link to="/pay/$token" params={{ token }} className="block text-sm text-primary underline">Back to my order</Link></form></ManualAccountBackdrop>;
   return <ManualAccountCreation orderRef={ref} onSubmit={async fields => {
     const result = await createAccount({ data: { token, password, ...fields } });
-    localStorage.setItem('bm-checkout-claim', token);
+    safeSet("local", 'bm-checkout-claim', token);
     return result;
   }} />;
 }

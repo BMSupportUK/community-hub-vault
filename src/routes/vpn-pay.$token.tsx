@@ -1,3 +1,4 @@
+import { safeGet, safeSet } from "@/lib/safe-storage";
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -41,8 +42,8 @@ function VpnPayPage() {
   useEffect(() => {
     const key = `vpn-pay:${token}`;
     const fromHash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
-    if (fromHash) { sessionStorage.setItem(key, fromHash); history.replaceState(null, "", window.location.pathname + window.location.search); }
-    setPassword(fromHash || sessionStorage.getItem(key) || "");
+    if (fromHash) { safeSet("session", key, fromHash); history.replaceState(null, "", window.location.pathname + window.location.search); }
+    setPassword(fromHash || safeGet("session", key) || "");
   }, [token]);
 
   const load = useCallback(async () => {
@@ -66,7 +67,7 @@ function VpnPayPage() {
     try {
       const r = await confirmBuy({ data: { token, password } });
       if ("error" in r) { setErr(r.error ?? "Something went wrong"); setBusy(false); return; }
-      sessionStorage.setItem(`vpn-pay:${r.token}`, r.password);
+      safeSet("session", `vpn-pay:${r.token}`, r.password);
       window.location.replace(`/vpn-pay/${r.token}`);
     } catch { setErr("Couldn't start the purchase. Check your connection and try again."); setBusy(false); }
   };

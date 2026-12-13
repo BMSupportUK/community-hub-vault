@@ -1,3 +1,4 @@
+import { safeGet, safeSet } from "@/lib/safe-storage";
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -138,8 +139,8 @@ function PayPage() {
     try {
       // One quiet retry: a dropped phone connection must not look like a broken order.
       const ok = await load(pw).catch(() => new Promise<boolean>((resolve, reject) => { setTimeout(() => { load(pw).then(resolve, reject); }, 1200); }));
-      // Nothing is saved on the device: phones in private browsing refuse storage, which used to block the order from opening.
-      if (ok) { setPassword(pw); setUnlocked(true); }
+      // Remembering the password for the next order step is optional: a phone that refuses storage must still open the order.
+      if (ok) { safeSet("session", `bm-pay-${token}`, pw); setPassword(pw); setUnlocked(true); }
       else setError("That password is not correct. Check the password you were given with this link.");
     } catch (e) { console.error("[checkout-open]", e instanceof Error ? e.message : e); setError("We couldn't open your order just now. Check your connection, refresh this page and try again."); }
     finally { setBusy(false); }

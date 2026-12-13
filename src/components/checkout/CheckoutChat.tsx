@@ -1,3 +1,4 @@
+import { safeGet, safeSet } from "@/lib/safe-storage";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
@@ -69,7 +70,7 @@ export function CustomerCheckoutChat({ token, password, orderRef }: { token: str
 
   const markStaffMessagesRead = useCallback((items: Msg[]) => {
     const latest = items.filter((m) => m.sender === "staff").at(-1);
-    if (latest && typeof window !== "undefined") window.localStorage.setItem(readKey, latest.created_at);
+    if (latest && typeof window !== "undefined") safeSet("local", readKey, latest.created_at);
     setUnread(0);
   }, [readKey]);
 
@@ -81,7 +82,7 @@ export function CustomerCheckoutChat({ token, password, orderRef }: { token: str
       markStaffMessagesRead(r.messages);
       return;
     }
-    const lastRead = typeof window !== "undefined" ? window.localStorage.getItem(readKey) : null;
+    const lastRead = typeof window !== "undefined" ? safeGet("local", readKey) : null;
     const unreadStaff = r.messages.filter((m) => m.sender === "staff" && (!lastRead || m.created_at > lastRead)).length;
     setUnread(unreadStaff);
   }, [list, token, password, readKey, markStaffMessagesRead]);
@@ -221,7 +222,7 @@ export function StaffCheckoutChatBubble({ orderId, token, orderRef }: { orderId:
 
   const markCustomerMessagesRead = useCallback((items: Msg[]) => {
     const latest = items.filter((m) => m.sender === "customer").at(-1);
-    if (latest && typeof window !== "undefined") window.localStorage.setItem(readKey, latest.created_at);
+    if (latest && typeof window !== "undefined") safeSet("local", readKey, latest.created_at);
     setUnread(0);
   }, [readKey]);
 
@@ -229,7 +230,7 @@ export function StaffCheckoutChatBubble({ orderId, token, orderRef }: { orderId:
   // stays honest as new messages arrive.
   useEffect(() => {
     if (openRef.current) { markCustomerMessagesRead(messages); return; }
-    const lastRead = typeof window !== "undefined" ? window.localStorage.getItem(readKey) : null;
+    const lastRead = typeof window !== "undefined" ? safeGet("local", readKey) : null;
     setUnread(messages.filter((m) => m.sender === "customer" && (!lastRead || m.created_at > lastRead)).length);
   }, [messages, readKey, markCustomerMessagesRead]);
 
