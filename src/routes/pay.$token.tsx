@@ -92,7 +92,6 @@ function PayPage() {
   const [busy, setBusy] = useState(false);
   const [checkingAccess, setCheckingAccess] = useState(true);
   const validToken = /^[a-f0-9]{64}$/.test(token);
-  const key = `bm-pay-${token}`;
 
   const load = useCallback(async (pw: string) => {
     const r = await fetchCheckout({ data: { token, password: pw } });
@@ -137,10 +136,12 @@ function PayPage() {
     setBusy(true); setError(null);
     const pw = input.trim();
     try {
-      const ok = await load(pw);
-      if (ok) { sessionStorage.setItem(key, pw); setPassword(pw); setUnlocked(true); }
+      // One quiet retry: a dropped phone connection must not look like a broken order.
+      const ok = await load(pw).catch(() => new Promise<boolean>((resolve, reject) => { setTimeout(() => { load(pw).then(resolve, reject); }, 1200); }));
+      // Nothing is saved on the device: phones in private browsing refuse storage, which used to block the order from opening.
+      if (ok) { setPassword(pw); setUnlocked(true); }
       else setError("That password is not correct. Check the password you were given with this link.");
-    } catch { setError("Something went wrong. Please try again."); }
+    } catch (e) { console.error("[checkout-open]", e instanceof Error ? e.message : e); setError("We couldn't open your order just now. Check your connection, refresh this page and try again."); }
     finally { setBusy(false); }
   };
 
