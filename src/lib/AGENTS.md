@@ -53,3 +53,4 @@
 - Order, VPN payment, account and install pages touch browser storage only through `safe-storage.ts`; remembering the order password between steps is optional. Why: a phone that refuses storage must still open and pay an order.
 
 - No-account dashboard BM Player downloads use independently issued app_transfers and encrypted admin_enabler_issues metadata behind requireAdminInstallerAccess; never create PINs/handoffs or delete another transfer; self-service transfer reads/resets select only their seven-character tokens, and never call a completed download an installed/linked Device. Why: customer installation no longer uses BM Direct Install.
+- One package per order: basket and staff order page pick through `src/lib/single-purchase.ts`, and the `order_items_single_package` trigger refuses a second product line or quantity above 1 (null-product VPN lines exempt), so quantity can never stack months onto one login.

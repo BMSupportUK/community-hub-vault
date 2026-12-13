@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchInChunks } from "@/lib/chunked-in";
 import { checkExistingUsername } from "@/lib/credential-username-check.functions";
 import { getManualCustomerEmails } from "@/lib/manual-customers.functions";
+import { chooseSinglePurchase, singlePurchaseError } from "@/lib/single-purchase";
 import { useAuth } from "@/hooks/use-auth";
 import { type ChannelGroup } from "@/components/app/ChannelColumn";
 import {
@@ -21,7 +22,6 @@ import {
   Package,
   Settings,
   Plus,
-  Minus,
   X,
   Send,
   Trash2,
@@ -731,15 +731,13 @@ function ProductCard({
             {fmt(p.price_cents)}
           </span>
           {qty ? (
-            <div className="flex items-center gap-1 bg-surface-2 rounded-lg">
-              <button onClick={onSub} className="size-7 grid place-items-center hover:text-sky-400">
-                <Minus className="size-3.5" />
-              </button>
-              <span className="text-sm font-medium w-5 text-center">{qty}</span>
-              <button onClick={onAdd} className="size-7 grid place-items-center hover:text-sky-400">
-                <Plus className="size-3.5" />
-              </button>
-            </div>
+            <button
+              onClick={onSub}
+              aria-label={`Remove ${p.name}`}
+              className="px-3 py-1.5 rounded-lg border text-xs font-medium bg-sky-500/15 border-sky-400/60 text-sky-300 hover:border-destructive hover:text-destructive"
+            >
+              Selected · Remove
+            </button>
           ) : (
             <button
               onClick={onAdd}
@@ -1398,8 +1396,9 @@ function Storefront() {
   const total = cartItems.reduce((s, p) => s + p.price_cents * cart[p.id], 0);
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
 
-  const add = (id: string) => setCart((c) => ({ ...c, [id]: (c[id] ?? 0) + 1 }));
-  const sub = (id: string) => setCart((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) - 1) }));
+  // One package per order: picking another replaces the one already chosen.
+  const add = (id: string) => setCart(() => chooseSinglePurchase(id));
+  const sub = (_id: string) => setCart({});
 
   const placeOrder = async (info: {
     name: string;
@@ -1417,6 +1416,8 @@ function Storefront() {
   }) => {
 
     if (!user || cartItems.length === 0) return;
+    const purchaseError = singlePurchaseError(cartItems.map((p) => ({ quantity: cart[p.id] ?? 0 })));
+    if (purchaseError) { toast.error(purchaseError); return; }
     // Guard against double-submits / accidental duplicate orders.
     if (placingRef.current) return;
     placingRef.current = true;
@@ -1957,23 +1958,6 @@ function CartWidget({
                     <div className="text-xs text-muted-foreground">
                       {_currentFmt(i.price_cents)} each
                     </div>
-                  </div>
-                  <div className="flex items-center gap-1 bg-surface-2 rounded-lg">
-                    <button
-                      onClick={() => onSub(i.id)}
-                      aria-label="Decrease"
-                      className="size-7 grid place-items-center hover:text-sky-400"
-                    >
-                      <Minus className="size-3.5" />
-                    </button>
-                    <span className="text-sm font-medium w-5 text-center">{i.qty}</span>
-                    <button
-                      onClick={() => onAdd(i.id)}
-                      aria-label="Increase"
-                      className="size-7 grid place-items-center hover:text-sky-400"
-                    >
-                      <Plus className="size-3.5" />
-                    </button>
                   </div>
                   <button
                     onClick={() => onRemove(i.id)}
@@ -2610,7 +2594,7 @@ function Checkout({
             {items.map((i) => (
               <div key={i.id} className="flex items-center justify-between gap-2 text-sm group">
                 <span className="min-w-0 truncate">
-                  {i.name} <span className="text-muted-foreground">× {i.qty}</span>
+                  {i.name}
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="font-medium">{fmt(i.price_cents * i.qty)}</span>

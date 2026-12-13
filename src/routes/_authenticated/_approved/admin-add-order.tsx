@@ -12,6 +12,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { customerDate } from "@/lib/customer-date";
+import { chooseSinglePurchase, singlePurchaseError } from "@/lib/single-purchase";
 import { defaultManualOrderDate, manualOrderToday, resolveManualOrderDate } from "@/lib/manual-order-date";
 import { OrderSiteUserPicker, type OrderSiteUser } from "@/components/checkout/OrderSiteUserPicker";
 import { canSelectOrderSiteUser } from "@/lib/customer-account-access";
@@ -126,7 +127,8 @@ function AddOrderPage() {
   const save = async () => {
     const items = Object.entries(qty).filter(([, q]) => q > 0).map(([product_id, quantity]) => ({ product_id, quantity }));
     if (!custName.trim()) return toast.error("Enter the customer name");
-    if (!items.length) return toast.error("Pick at least one product");
+    const purchaseError = singlePurchaseError(items);
+    if (purchaseError) return toast.error(purchaseError);
     if (!customerKind) return toast.error("Is this a new or existing customer?");
     if (!siteUser && customerKind === "existing" && (!customerId || !renewalAccountId)) return toast.error("Choose the manual customer and account to renew");
     if (!payMethod) return toast.error("Pick the payment method");
@@ -234,7 +236,7 @@ function AddOrderPage() {
             {products === null ? <p className="text-sm text-muted-foreground">Loading products…</p> : products.map((p) => (
               <div key={p.id} className="flex items-center justify-between gap-3 text-sm">
                 <span>{p.name} <span className="text-muted-foreground">· {money(p.price_cents)}</span></span>
-                <input type="number" min={0} value={qty[p.id] ?? 0} onChange={(e) => setQty((q) => ({ ...q, [p.id]: Math.max(0, Number(e.target.value) || 0) }))} className="w-20 h-9 rounded-lg border border-border bg-background px-2 text-sm" aria-label={`Quantity of ${p.name}`} />
+                <Button type="button" size="sm" variant={qty[p.id] ? "default" : "outline"} aria-pressed={!!qty[p.id]} aria-label={`${qty[p.id] ? "Selected" : "Select"} ${p.name}`} onClick={() => setQty(qty[p.id] ? {} : chooseSinglePurchase(p.id))} className="h-9 w-24 shrink-0">{qty[p.id] ? "Selected" : "Select"}</Button>
               </div>
             ))}
           </div>
