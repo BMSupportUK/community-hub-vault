@@ -12,7 +12,7 @@ import {
 import { FILE_MANAGER_PARTS, fileManagerRouteReady } from "@/lib/file-manager-route";
 import { useFileManagerRoute } from "@/hooks/use-file-manager-route";
 
-const STEP_TITLES = ["Choose how to install", "Install BM Player", "Open BM Player"];
+const STEP_TITLES = ["Choose how to install", "Install BM Player", "BM Player installed"];
 type InstallLink = Awaited<ReturnType<typeof createPlayerInstallLink>>;
 type Transfer = Awaited<ReturnType<typeof listMyAppTransfers>>[number];
 const strong = (t: string) => <strong className="text-foreground">{t}</strong>;
@@ -196,10 +196,10 @@ export function PlayerInstallSteps() {
       </div>
     </section>}
 
-    {step === 2 && <section className="space-y-3 rounded-lg border border-green-600/40 bg-green-600/10 p-5 text-center">
+    {step === 2 && <section role="status" aria-label="Installation confirmed" className="space-y-3 rounded-lg border border-green-600/40 bg-green-600/10 p-5 text-center">
       <PartyPopper className="mx-auto size-10 text-green-600" />
-      <h3 className="text-lg font-semibold text-foreground">Step 3 · Open BM Player</h3>
-      <p className="text-sm text-muted-foreground">Open BM Player on the Device. It shows a device code — enter that code on the Link Device page to finish.</p>
+      <h3 className="text-lg font-semibold text-foreground">BM Player installed</h3>
+      <p className="text-sm text-muted-foreground">You've confirmed BM Player is installed on your Device. Next, open BM Player to see your device code, then use the button below to link your Device.</p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button asChild size="sm"><Link to="/send-to-app"><Tv className="size-4" />Go to Link Device</Link></Button>
         <Button variant="outline" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back to the steps</Button>
