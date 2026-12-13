@@ -3,10 +3,10 @@ export const INSTALL_TAB_ORDER_KEY = "install_guides_tab_order";
 export const INSTALL_TABS = [
   { key: "welcome", label: "Welcome" },
   { key: "setup", label: "Setup Device | Direct To Device" },
-  { key: "backup-apps", label: "Backup Apps" },
   { key: "ios-setup", label: "Apps For | iOS" },
   { key: "player-windows", label: "BM Player | Windows" },
   { key: "player-mac", label: "BM Player | Mac" },
+  { key: "backup-apps", label: "Backup Apps" },
   { key: "guides", label: "Guides" },
 ] as const;
 
@@ -18,10 +18,10 @@ export function resolveInstallTabOrder(saved: unknown): InstallTabKey[] {
   const list = Array.isArray(saved) ? saved : [];
   const picked = list.filter((k, i): k is InstallTabKey => all.includes(k as InstallTabKey) && list.indexOf(k) === i);
   let order: InstallTabKey[] = [...picked, ...all.filter((k) => !picked.includes(k))];
-  // Older saved orders insert the new section after device setup, not at the end.
+  // Older saved orders place Backup Apps straight after BM Player | Mac, not at the end.
   if (!picked.includes("backup-apps")) {
     order = order.filter((k) => k !== "backup-apps");
-    order.splice(order.indexOf("setup") + 1, 0, "backup-apps");
+    order.splice(order.indexOf("player-mac") + 1, 0, "backup-apps");
   }
   return order;
 }

@@ -27,10 +27,10 @@ import { installTabLabel, resolveInstallTabLabels } from "./install-guide-tab-or
 test("Link Device is its own page, not an Install Guides pill", () => {
   expect(resolveInstallTabOrder(["link-device", "welcome"])).not.toContain("link-device");
 });
-test("Backup Apps follows device setup in defaults and older saved orders", () => {
+test("Backup Apps follows BM Player | Mac in defaults and older saved orders", () => {
   for (const saved of [null, ["guides", "link-device", "welcome", "setup"]]) {
     const order = resolveInstallTabOrder(saved);
-    expect(order[order.indexOf("setup") + 1]).toBe("backup-apps");
+    expect(order[order.indexOf("player-mac") + 1]).toBe("backup-apps");
   }
 });
 test("custom pill name replaces default; blank falls back", () => {
