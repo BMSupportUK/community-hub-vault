@@ -2416,7 +2416,16 @@ public class MainActivity extends Activity {
 
     private boolean isPhone() { return getResources().getConfiguration().smallestScreenWidthDp < 600; }
 
-    private static final java.util.Map<String, JSONObject> heroInfo = new java.util.HashMap<>();
+    // Film/series details already read this session; capped so a long browse cannot grow it without limit.
+    private static final java.util.Map<String, JSONObject> heroInfo = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<String, JSONObject>(64, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, JSONObject> e) { return size() > PictureMemory.DETAILS_KEPT; }
+    });
+    /** Critical memory: drop the parsed playlists and details kept for speed; they are re-read from the saved files on the box, never downloaded again. */
+    static void releaseLists() {
+        synchronized (parsedLists) { parsedLists.clear(); }
+        synchronized (sections) { sections.clear(); }
+        heroInfo.clear();
+    }
 
     /** Films/Series top panel: backdrop on the right, details on the left; details load once per title (cached). */
     private final class MediaHero {

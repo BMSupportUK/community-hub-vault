@@ -17,6 +17,15 @@ final class PictureMemory {
     /** Boxes with this much memory or less (1 GB / 1.5 GB sticks) get half-size picture caches. */
     static final long SMALL_BOX_BYTES = 1700L * 1024 * 1024;
 
+    /** Film/series detail replies kept in memory at once. */
+    static final int DETAILS_KEPT = 150;
+    static final int COMPLETE = 80;
+    /**
+     * Parsed playlists go only when Android says the running app is critically short or is about to
+     * be closed; an ordinary trip to the box's home screen keeps them so sections still open at once.
+     */
+    static boolean dropLists(int level) { return level == RUNNING_CRITICAL || level >= COMPLETE; }
+
     private static volatile boolean smallBox;
     private static final List<WeakReference<LruCache<?, ?>>> CACHES = new ArrayList<>();
 

@@ -354,8 +354,8 @@ public final class PlayerApplication extends Application implements Application.
         @Override protected int sizeOf(String k, android.graphics.Bitmap b) { return b.getByteCount(); }
     });
     /** Android's low-memory warnings: give pictures back before the system closes the app mid-programme. */
-    @Override public void onTrimMemory(int level) { super.onTrimMemory(level); PictureMemory.trim(level); }
-    @Override public void onLowMemory() { super.onLowMemory(); PictureMemory.release(0); }
+    @Override public void onTrimMemory(int level) { super.onTrimMemory(level); PictureMemory.trim(level); if (PictureMemory.dropLists(level)) MainActivity.releaseLists(); }
+    @Override public void onLowMemory() { super.onLowMemory(); PictureMemory.release(0); MainActivity.releaseLists(); }
     private void loadMajorPicture(String url, android.widget.ImageView into) {
         String key = url.contains("?") ? url.substring(0, url.indexOf('?')) : url;
         android.graphics.Bitmap have = majorPics.get(key);
