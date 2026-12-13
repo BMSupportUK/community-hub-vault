@@ -10,6 +10,7 @@ import {
   DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, playerNextPart, type PlayerInstallMethod,
 } from "@/lib/player-install";
 import { FILE_MANAGER_PARTS, fileManagerRouteReady } from "@/lib/file-manager-route";
+import downloaderAllowPrompt from "@/assets/downloader-allow-prompt.png.asset.json";
 import { useFileManagerRoute } from "@/hooks/use-file-manager-route";
 
 const STEP_TITLES = ["Choose how to install", "Install BM Player", "BM Player installed"];
@@ -110,6 +111,11 @@ export function PlayerInstallSteps() {
 
   const downloaderBody: Record<(typeof DOWNLOADER_PARTS)[number]["id"], ReactNode> = {
     manager: <p className="text-sm text-muted-foreground">On the Device, open the app store, search for {strong("Downloader")} (orange icon, by AFTVnews) and install it.</p>,
+    access: <div className="space-y-3 text-sm text-muted-foreground">
+      <p>Open {strong("Downloader")} on the Device. The first time, it asks to access photos, media and files — press {strong("Allow")}. Without this it cannot save BM Player.</p>
+      <img src={downloaderAllowPrompt.url} alt="Downloader asking to access photos, media and files, with Allow highlighted" width={800} height={450} loading="lazy" className="w-full max-w-md rounded-md border border-border" />
+      <p className="text-xs">Pressed Deny by mistake? Go to Settings › Applications › Manage Installed Applications › Downloader › Permissions and switch it on. Then press OK on Downloader's Quick Start Guide.</p>
+    </div>,
     developer: <div className="space-y-2 text-sm text-muted-foreground">
       <p>{strong("Amazon Fire TV:")} Settings › My Fire TV › About, highlight your Device name and press OK {strong("7 times")} until it says you are a developer.</p>
       <p>{strong("Android / Google TV:")} Settings › System › About, scroll to {strong("Android TV OS build")} and press OK {strong("7 times")} until it says you are a developer.</p>
