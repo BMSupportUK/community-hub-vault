@@ -110,10 +110,14 @@ export function PlayerInstallSteps() {
 
   const downloaderBody: Record<(typeof DOWNLOADER_PARTS)[number]["id"], ReactNode> = {
     manager: <p className="text-sm text-muted-foreground">On the Device, open the app store, search for {strong("Downloader")} (orange icon, by AFTVnews) and install it.</p>,
+    developer: <div className="space-y-2 text-sm text-muted-foreground">
+      <p>{strong("Amazon Fire TV:")} Settings › My Fire TV › About, highlight your Device name and press OK {strong("7 times")} until it says you are a developer.</p>
+      <p>{strong("Android / Google TV:")} Settings › System › About, scroll to {strong("Android TV OS build")} and press OK {strong("7 times")} until it says you are a developer.</p>
+      <p>Already says “No need, you are already a developer”? It's on — carry on.</p>
+    </div>,
     allow: <div className="space-y-2 text-sm text-muted-foreground">
       <p>{strong("Amazon Fire TV:")} Settings › My Fire TV › Developer options › Install unknown apps › {strong("Downloader › On")}.</p>
       <p>{strong("Android / Google TV:")} Settings › Apps › Security &amp; restrictions › Unknown sources › {strong("Downloader › On")}.</p>
-      <p>Developer options missing on a Fire TV? Go to {strong("Settings › My Fire TV › About")}, press OK on your Device name 7 times, then go back.</p>
     </div>,
     send: <div className="space-y-3 text-sm text-muted-foreground">
       <p>Open {strong("Downloader")}, select the address box, type this exactly, then press {strong("Go")}:</p>
@@ -131,10 +135,14 @@ export function PlayerInstallSteps() {
       {amazon("https://www.amazon.co.uk/gp/mas/dl/android?p=com.lonelycatgames.Xplore", "X-plore")}
       <p className="text-sm text-muted-foreground">If neither is available, go back and choose Downloader.</p>
     </div>,
+    developer: <div className="space-y-2 text-sm text-muted-foreground">
+      <p>{strong("Amazon Fire TV:")} Settings › My Fire TV › About, highlight your Device name and press OK {strong("7 times")} until it says you are a developer.</p>
+      <p>{strong("Android / Google TV:")} Settings › System › About, scroll to {strong("Android TV OS build")} and press OK {strong("7 times")} until it says you are a developer.</p>
+      <p>Already says “No need, you are already a developer”? It's on — carry on.</p>
+    </div>,
     allow: <div className="space-y-2 text-sm text-muted-foreground">
       <p>Go to {strong("Settings › My Fire TV › Developer options › Install unknown apps")}.</p>
       <p>Switch {strong("Total Commander › On")} or {strong("X-plore › On")}, matching the app you installed.</p>
-      <p>Developer options missing? Go to {strong("Settings › My Fire TV › About")}, press OK on your Device name 7 times, then go back.</p>
     </div>,
     send: <div className="space-y-3 text-sm text-muted-foreground">
       <p>Open {strong("BM Support File Manager")} on the Device, choose {strong("BM Support download")} and enter this code:</p>

@@ -6,7 +6,7 @@ const fc = "https://www.amazon.co.uk/dp/B0TEST0002";
 
 describe("File Commander route visibility", () => {
   test("unknown-app permission comes before sending the installer", () => {
-    expect(FILE_MANAGER_PARTS.map((part) => part.id)).toEqual(["manager", "commander", "allow", "send", "install"]);
+    expect(FILE_MANAGER_PARTS.map((part) => part.id)).toEqual(["manager", "commander", "developer", "allow", "send", "install"]);
   });
   test("hidden until switched on", () => {
     expect(fileManagerRouteReady({ enabled: false, fileManagerUrl: fm, fileCommanderUrl: fc })).toBe(false);

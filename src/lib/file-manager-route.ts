@@ -6,6 +6,7 @@ export type FileManagerRoute = { enabled: boolean; fileManagerUrl: string; fileC
 export const FILE_MANAGER_PARTS = [
   { id: "manager", label: "Get BM Support File Manager", next: "It's on my Device — next" },
   { id: "commander", label: "Get Total Commander or X-plore", next: "It's on my Device — next" },
+  { id: "developer", label: "Turn on developer options", next: "It's turned on — next" },
   { id: "allow", label: "Allow unknown apps", next: "It's switched on — next" },
   { id: "send", label: "Download BM Player", next: "It's downloaded — next" },
   { id: "install", label: "Install BM Player", next: "It's installed — next" },

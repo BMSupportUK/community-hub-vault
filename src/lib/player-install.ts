@@ -5,6 +5,7 @@ export const PLAYER_INSTALL_APP_NAME = "BM Player";
 
 export const DOWNLOADER_PARTS = [
   { id: "manager", label: "Get Downloader", next: "It's on my Device — next" },
+  { id: "developer", label: "Turn on developer options", next: "It's turned on — next" },
   { id: "allow", label: "Allow unknown apps", next: "It's switched on — next" },
   { id: "send", label: "Download BM Player", next: "It's downloaded — next" },
   { id: "install", label: "Install BM Player", next: "It's installed — next" },
