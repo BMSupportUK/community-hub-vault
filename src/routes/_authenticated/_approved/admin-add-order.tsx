@@ -12,6 +12,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { customerDate } from "@/lib/customer-date";
+import { defaultManualOrderDate, manualOrderToday, resolveManualOrderDate } from "@/lib/manual-order-date";
 import { OrderSiteUserPicker, type OrderSiteUser } from "@/components/checkout/OrderSiteUserPicker";
 import { canSelectOrderSiteUser } from "@/lib/customer-account-access";
 import {
@@ -51,7 +52,14 @@ function AddOrderPage() {
   const [qty, setQty] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [payMethod, setPayMethod] = useState("");
-  const [orderDate, setOrderDate] = useState<Date>(new Date());
+  const [orderDate, setOrderDate] = useState<Date>(() => manualOrderToday(new Date()));
+  const [orderDateOverridden, setOrderDateOverridden] = useState(false);
+  const [orderDateExpiry, setOrderDateExpiry] = useState<string | null>(null);
+  const selectOrderDate = (expiry?: string | null) => {
+    setOrderDateExpiry(expiry ?? null);
+    setOrderDateOverridden(false);
+    setOrderDate(defaultManualOrderDate(expiry, new Date()));
+  };
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [discount, setDiscount] = useState("");
@@ -133,10 +141,11 @@ function AddOrderPage() {
       : Math.min(orderSubtotal, Math.max(0, manualCents));
     setBusy(true);
     const now = new Date();
-    const isToday = format(orderDate, "yyyy-MM-dd") === format(now, "yyyy-MM-dd");
+    const resolvedDate = resolveManualOrderDate(orderDate, orderDateOverridden, orderDateExpiry, now);
+    const isToday = format(resolvedDate, "yyyy-MM-dd") === format(manualOrderToday(now), "yyyy-MM-dd");
     const createdAt = isToday
       ? undefined
-      : new Date(orderDate.getFullYear(), orderDate.getMonth(), orderDate.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
+      : new Date(resolvedDate.getFullYear(), resolvedDate.getMonth(), resolvedDate.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
     const { data: id, error } = await supabase.rpc("admin_create_manual_order_v5", {
       _customer_name: custName.trim(),
       _items: items,
@@ -207,18 +216,19 @@ function AddOrderPage() {
         </div>
         <div className="flex gap-2">
           {(["new", "existing"] as const).map((kind) => (
-            <Button key={kind} variant={customerKind === kind ? "default" : "outline"} aria-pressed={customerKind === kind} onClick={() => { setCustomerKind(kind); setCustomerId(""); setRenewalAccountId(""); setAppliedCode(null); }} className="min-w-0 flex-1 h-10 sm:flex-none sm:px-6">{kind === "new" ? "New customer" : "Existing customer"}</Button>
+            <Button key={kind} variant={customerKind === kind ? "default" : "outline"} aria-pressed={customerKind === kind} onClick={() => { setCustomerKind(kind); setCustomerId(""); setRenewalAccountId(""); setAppliedCode(null); selectOrderDate(); }} className="min-w-0 flex-1 h-10 sm:flex-none sm:px-6">{kind === "new" ? "New customer" : "Existing customer"}</Button>
           ))}
         </div>
         <OrderSiteUserPicker selected={siteUser} onSelect={(selected) => {
           setSiteUser(selected); setCustomerId(""); setRenewalAccountId(""); setSkipRegistration(false);
+          selectOrderDate();
           setCustName(selected?.display_name || selected?.username || ""); setEmail(selected?.email || "");
           setAppliedCode(selected ? customerCodes[selected.id] ?? null : null);
           if (selected) setCustomerKind("existing");
         }} />
         <div className="flex min-w-0 flex-row items-start gap-4 sm:gap-6" style={{ display: "flex", flexDirection: "row", alignItems: "flex-start" }}>
         <div className="min-w-0 flex-1 space-y-5" style={{ flex: "1 1 0%", minWidth: 0 }}>
-          <input aria-label="Customer name" value={custName} onChange={(e) => { setCustName(e.target.value); setCustomerId(""); setRenewalAccountId(""); setAppliedCode(null); }} placeholder="Customer name" className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm" />
+          <input aria-label="Customer name" value={custName} onChange={(e) => { setCustName(e.target.value); setCustomerId(""); setRenewalAccountId(""); setAppliedCode(null); selectOrderDate(); }} placeholder="Customer name" className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm" />
           <input type="email" readOnly={!!siteUser} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Customer email (needed for Stripe / Square invoices)" className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm" />
           <div className="space-y-2">
             {products === null ? <p className="text-sm text-muted-foreground">Loading products…</p> : products.map((p) => (
@@ -246,7 +256,7 @@ function AddOrderPage() {
                 <Button id="order-date" variant="outline" className="w-full justify-start text-left font-normal h-10">
                   <CalendarIcon className="mr-2 size-4" />
                   {format(orderDate, "d MMMM yyyy")}
-                  {format(orderDate, "yyyy-MM-dd") !== format(new Date(), "yyyy-MM-dd") && (
+                  {format(orderDate, "yyyy-MM-dd") !== format(manualOrderToday(new Date()), "yyyy-MM-dd") && (
                     <span className="ml-2 text-xs text-muted-foreground">({orderDate < new Date() ? "backdated" : "expiry date"})</span>
                   )}
                 </Button>
@@ -255,13 +265,13 @@ function AddOrderPage() {
                 <Calendar
                   mode="single"
                   selected={orderDate}
-                  onSelect={(d) => { if (d) { setOrderDate(d); setCalendarOpen(false); } }}
+                  onSelect={(d) => { if (d) { setOrderDate(d); setOrderDateOverridden(true); setCalendarOpen(false); } }}
                   initialFocus
                   className="p-3 pointer-events-auto"
                 />
               </PopoverContent>
             </Popover>
-            <p className="text-xs text-muted-foreground">Existing customers default to the date their service expires; new customers default to today. Pick another date to override.</p>
+            <p className="text-xs text-muted-foreground">Active subscriptions default to their expiry date. Expired subscriptions and new customers use the day the order is created (UK time). Pick another date to override.</p>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
             <div className="flex items-center gap-3 flex-wrap">
@@ -305,8 +315,7 @@ function AddOrderPage() {
                       setCustomerId(customer.userId);
                       const onlyAccount = customer.accounts.length === 1 ? customer.accounts[0] : null;
                       setRenewalAccountId(onlyAccount?.id ?? "");
-                      // Existing customers: the order date follows the expiring service, not today.
-                      if (onlyAccount?.expiresAt) setOrderDate(new Date(onlyAccount.expiresAt));
+                      selectOrderDate(onlyAccount?.expiresAt);
                       setCustName(customer.username || customer.displayName || "");
                       if (customerEmails[customer.userId]) setEmail(customerEmails[customer.userId]);
                       setAppliedCode(code ?? null);
@@ -316,7 +325,7 @@ function AddOrderPage() {
                     </Button>
                     {selected && customer.accounts.length > 1 && customer.accounts.map((account, index) => <Button key={account.id} variant={renewalAccountId === account.id ? "default" : "outline"} aria-pressed={renewalAccountId === account.id} className="h-auto w-full justify-start whitespace-normal px-3 py-2 text-left" onClick={() => {
                       setCustomerId(customer.userId); setRenewalAccountId(account.id);
-                      if (account.expiresAt) setOrderDate(new Date(account.expiresAt));
+                      selectOrderDate(account.expiresAt);
                     }}>
                       <span className="min-w-0 space-y-1">
                         <span className="block break-words">Account {index + 1}: {account.login}</span>
