@@ -10,7 +10,8 @@ import { issueAdminEnablerCode, listAdminEnablerIssues, type AdminEnablerIssueRo
 
 const DEVICE_LABEL = { amazon: "Amazon Fire TV", android: "Android / Google TV" } as const;
 const PURPOSE_LABEL = { install: "Install apps", support: "Screen sharing" } as const;
-const INSTALLER_LABEL = { direct: "BM Direct Install · on the Device", enabler: "BM Support Installer · Phone / Mac" } as const;
+const DOWNLOAD_CHOICES = { player: "BM Player · direct download", enabler: "Screen sharing · BM Support Installer" } as const;
+const INSTALLER_LABEL = { player: "BM Player · direct download", direct: "BM Direct Install · on the Device", enabler: "BM Support Installer · Phone / Mac" } as const;
 const fmt = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function Choice<T extends string>({ value, options, onChange }: { value: T | null; options: Record<T, string>; onChange: (v: T) => void }) {
@@ -24,6 +25,11 @@ function Choice<T extends string>({ value, options, onChange }: { value: T | nul
 }
 
 function status(r: AdminEnablerIssueRow) {
+  if (r.installer === "player") {
+    if (r.completedAt) return "Downloaded — installation not confirmed";
+    if (Date.parse(r.expiresAt) <= Date.now()) return "Expired";
+    return r.usedAt ? "Downloading BM Player" : "Waiting for download";
+  }
   if (r.completedAt) return "Apps installed";
   if (r.usedAt) return "Code used";
   if (Date.parse(r.expiresAt) <= Date.now()) return "Expired";
@@ -60,7 +66,7 @@ export function AdminEnablerCodes() {
   const listFn = useServerFn(listAdminEnablerIssues);
   const [name, setName] = useState("");
   const [device, setDevice] = useState<"amazon" | "android" | null>(null);
-  const [installer, setInstaller] = useState<"direct" | "enabler">("direct");
+  const [installer, setInstaller] = useState<"player" | "enabler">("player");
   const [purpose, setPurpose] = useState<"install" | "support">("install");
   const [apps, setApps] = useState<{ name: string; path: string }[]>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -89,10 +95,10 @@ export function AdminEnablerCodes() {
   const issue = async () => {
     if (!name.trim()) return toast.error("Type the person's name.");
     if (!device) return toast.error("Select the device type.");
-    if (purpose === "install" && !picked.size) return toast.error("Tick at least one app to install.");
+    if (installer !== "player" && purpose === "install" && !picked.size) return toast.error("Tick at least one app to install.");
     setBusy(true);
     try {
-      await issueFn({ data: { name: name.trim(), device, installer, purpose, appPaths: purpose === "install" ? [...picked] : [] } });
+      await issueFn({ data: { name: name.trim(), device, installer, purpose, appPaths: installer !== "player" && purpose === "install" ? [...picked] : [] } });
       setName(""); setTab("issued"); await loadLog();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't issue a code."); }
     finally { setBusy(false); }
@@ -105,16 +111,16 @@ export function AdminEnablerCodes() {
       <TabsContent value="issue">
         <section className="space-y-6 rounded-lg border-2 border-primary/70 bg-card p-5 text-card-foreground sm:p-7">
           <div>
-            <h2 className="font-display text-xl font-semibold">Installer PIN & website code</h2>
+            <h2 className="font-display text-xl font-semibold">{installer === "player" ? "BM Player customer download" : "Screen sharing PIN & website code"}</h2>
+            {installer === "player" && <p className="mt-2 text-sm text-muted-foreground">Create a personal 24-hour BM Player download for someone without a website account. No installer app or PIN is needed.</p>}
           </div>
           <label className="block space-y-2"><span className="text-sm font-medium">Reference name (required)</span>
             <Input className="h-11 border-foreground/30 bg-background" required value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder="Who is this for?" /></label>
           <div className="grid gap-6 border-y border-border/70 py-6 sm:grid-cols-2">
-          <div className="space-y-1.5"><span className="text-sm font-medium">Installer app</span><Choice value={installer} options={INSTALLER_LABEL} onChange={(v) => { setInstaller(v); if (v === "direct") setPurpose("install"); }} /></div>
+          <div className="space-y-1.5"><span className="text-sm font-medium">What is it for?</span><Choice value={installer} options={DOWNLOAD_CHOICES} onChange={(v) => { setInstaller(v); setPurpose(v === "player" ? "install" : "support"); }} /></div>
           <div className="space-y-1.5"><span className="text-sm font-medium">Device (required)</span><Choice value={device} options={DEVICE_LABEL} onChange={setDevice} /></div>
           </div>
-          {installer === "enabler" && <div className="space-y-1.5"><span className="text-sm font-medium">What is it for?</span><Choice value={purpose} options={PURPOSE_LABEL} onChange={setPurpose} /></div>}
-          {purpose === "install" && (
+          {installer !== "player" && purpose === "install" && (
             <div className="space-y-1.5"><span className="text-sm font-medium">Apps to install (required)</span>
               {appsLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : !apps.length ? <p className="text-sm text-muted-foreground">No apps available.</p> : null}
               <div className="grid gap-2 sm:grid-cols-2">
@@ -128,7 +134,7 @@ export function AdminEnablerCodes() {
             </div>
           )}
           {purpose === "support" && <p className="text-sm text-muted-foreground">BM Support Installer puts BM Remote Helper on the Device and shows a Device code. Use that code in TV Remote to connect.</p>}
-          <Button className="h-auto min-h-11 w-full whitespace-normal py-3 sm:w-auto" onClick={() => void issue()} disabled={busy || !name.trim() || !device || (purpose === "install" && (appsLoading || !picked.size))}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Generate PIN & website code</Button>
+          <Button className="h-auto min-h-11 w-full whitespace-normal py-3 sm:w-auto" onClick={() => void issue()} disabled={busy || !name.trim() || !device || (installer !== "player" && purpose === "install" && (appsLoading || !picked.size))}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} {installer === "player" ? "Create BM Player download link" : "Generate PIN & website code"}</Button>
 
         </section>
       </TabsContent>
@@ -136,6 +142,7 @@ export function AdminEnablerCodes() {
         <section className="space-y-4 py-3">
           {log === null ? <Loader2 className="m-4 h-5 w-5 animate-spin" /> : log.filter(r => issuedCodeVisible(r, now)).length === 0 ? <p className="py-6 text-sm text-muted-foreground">No issued codes in the last 24 hours.</p> : log.filter(r => issuedCodeVisible(r, now)).map(row => {
             const display = row.display;
+            if (row.installer === "player") return <PlayerDownloadCard key={row.id} row={row} copy={copy} />;
             if (!display) return <div key={row.id} className="rounded-lg border bg-card p-5 space-y-4"><h3 className="font-semibold">{row.name}</h3><p className="text-sm text-muted-foreground">This older code was shown only when issued.</p><ProgressBar row={row} /></div>;
             return <div key={row.id}>
             <div className="space-y-4 rounded-lg border border-primary/40 bg-background/90 p-5">
@@ -187,4 +194,32 @@ export function AdminEnablerCodes() {
       </TabsContent>
     </Tabs>
   );
+}
+
+
+function PlayerDownloadCard({ row, copy }: { row: AdminEnablerIssueRow; copy: (value: string) => void }) {
+  const url = row.display?.downloaderUrl;
+  const instructions = `Install BM Player on your Device:
+1. Use Downloader, or search the Amazon Appstore for BM Support File Manager and install Total Commander or X-plore.
+2. Turn on developer options, then allow unknown apps for Downloader or your chosen file manager.
+3. In Downloader, press Allow when it asks for file access, then enter this link: ${url ?? ""}
+   In BM Support File Manager, open BM Support download and enter this code: ${row.display?.code ?? ""}.
+4. Download BM Player, press Install, then Open and send staff the Device code.
+This download expires ${fmt(row.expiresAt)}. No Installer PIN or website code is needed.`;
+  return <section className="space-y-4 rounded-lg border border-primary/40 bg-background/90 p-5">
+    <h3 className="font-semibold">BM Player download · {row.name}</h3>
+    <p className="text-sm text-muted-foreground">{DEVICE_LABEL[row.device]} · Expires {fmt(row.expiresAt)} (24 hours). This installs BM Player itself, not BM Direct Install.</p>
+    {url ? <>
+      <div className="flex items-center justify-between gap-3 border-y py-3"><span className="min-w-0 break-all font-mono text-sm">{url}</span><Button size="icon" variant="ghost" className="shrink-0" onClick={() => copy(url)} aria-label="Copy BM Player download link"><Copy className="h-4 w-4" /></Button></div>
+      <div className="flex items-center justify-between gap-3"><span className="min-w-0 break-all text-sm">BM Support File Manager code: <b className="font-mono">{row.display?.code}</b></span><Button size="icon" variant="ghost" className="shrink-0" onClick={() => copy(row.display?.code ?? "")} aria-label="Copy BM Player download code"><Copy className="h-4 w-4" /></Button></div>
+      <ol className="list-decimal space-y-2 pl-5 text-sm">
+        <li>Use Downloader, or BM Support File Manager with Total Commander or X-plore.</li>
+        <li>Turn on developer options, then allow unknown apps for Downloader or the chosen file manager.</li>
+        <li>In Downloader, press <b>Allow</b> for file access and enter the download link. In BM Support File Manager, open <b>BM Support download</b> and enter the code above.</li>
+        <li>Download BM Player, press <b>Install</b>, then <b>Open</b>.</li>
+      </ol>
+      <Button variant="outline" onClick={() => copy(instructions)}><Copy className="h-4 w-4" />Copy customer instructions</Button>
+    </> : <p className="text-sm text-muted-foreground">This download code is no longer available.</p>}
+    <div className="space-y-3 border-t pt-4" aria-live="polite"><p className="text-sm font-medium">{status(row)}</p><ProgressBar row={row} /><p className="text-xs text-muted-foreground">Download progress updates automatically. A download does not confirm installation or link a Device. After opening BM Player, send staff the Device code so they can link it.</p></div>
+  </section>;
 }

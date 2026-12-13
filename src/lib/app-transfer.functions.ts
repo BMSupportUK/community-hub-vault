@@ -174,6 +174,7 @@ export const listMyAppTransfers = createServerFn({ method: "GET" })
         "id, build_id, token, issued_at, expires_at, download_count, last_download_status, last_download_bytes, last_download_total_bytes, last_download_device, installed_at, install_device, install_app_version",
       )
       .eq("user_id", context.userId)
+      .like("token", "_______")
       .gt("expires_at", nowIso)
       .order("issued_at", { ascending: false });
     return (data ?? []).map((row: any) => ({
@@ -221,6 +222,7 @@ export const getMyAppTransfer = createServerFn({ method: "GET" })
       .from("app_transfers")
       .select("id, token, issued_at, expires_at, download_count")
       .eq("user_id", context.userId)
+      .like("token", "_______")
       .gt("expires_at", nowIso)
       .order("issued_at", { ascending: false })
       .limit(1)
@@ -256,7 +258,7 @@ export const requestAppTransfer = createServerFn({ method: "POST" })
       .from("app_transfers")
       .delete()
       .eq("user_id", userId)
-      .eq("build_id", build.id);
+      .eq("build_id", build.id).like("token", "_______");
 
     const expiresAt = new Date(Date.now() + TRANSFER_TTL_MS);
     let token = makeToken();
@@ -279,7 +281,7 @@ export const deleteMyAppTransfer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data?: { buildId?: string | null }) => data ?? {})
   .handler(async ({ data, context }) => {
-    let del = context.supabase.from("app_transfers").delete().eq("user_id", context.userId);
+    let del = context.supabase.from("app_transfers").delete().eq("user_id", context.userId).like("token", "_______");
     if (data?.buildId) del = del.eq("build_id", data.buildId);
     const { error } = await del;
     if (error) throw new Error(error.message);

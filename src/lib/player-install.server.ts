@@ -14,7 +14,7 @@ export async function issuePlayerInstallTransfer(db: any, userId: string, now = 
     .eq("app_name", PLAYER_INSTALL_APP_NAME).eq("is_current", true).eq("is_available", true)
     .order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (!build) throw new Error("BM Player isn't available to download right now.");
-  await db.from("app_transfers").delete().eq("user_id", userId).eq("build_id", build.id);
+  await db.from("app_transfers").delete().eq("user_id", userId).eq("build_id", build.id).like("token", "_______");
   const expiresAt = new Date(now + TRANSFER_TTL_MS).toISOString();
   for (let attempt = 0; attempt < 5; attempt++) {
     const token = makeToken();

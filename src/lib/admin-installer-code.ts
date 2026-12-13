@@ -6,10 +6,11 @@ export const adminInstallerCodeSchema = z.object({
   name: z.string().trim().min(1, "Type the person's reference name.").max(120),
   device: z.enum(["amazon", "android"]),
   purpose: z.enum(["install", "support"]),
-  installer: z.enum(["direct", "enabler"]).default("enabler"),
+  installer: z.enum(["direct", "enabler", "player"]).default("enabler"),
   appPaths: z.array(z.string().regex(/^\/api\/public\/tv-install-apk\/[0-9a-f-]{36}$/)).max(40),
 }).superRefine((data, ctx) => {
-  if (data.purpose === "install" && !data.appPaths.length) ctx.addIssue({ code: "custom", path: ["appPaths"], message: "Tick at least one app to install." });
+  if (data.installer !== "player" && data.purpose === "install" && !data.appPaths.length) ctx.addIssue({ code: "custom", path: ["appPaths"], message: "Tick at least one app to install." });
+  if (data.installer === "player" && data.purpose !== "install") ctx.addIssue({ code: "custom", path: ["purpose"], message: "BM Player download only installs BM Player." });
   if (data.installer === "direct" && data.purpose !== "install") ctx.addIssue({ code: "custom", path: ["purpose"], message: "BM Direct Install only installs apps." });
 });
 

@@ -66,6 +66,7 @@ function fakeDb(build: { id: string; version_name: string } | null) {
       const chain: any = {
         select: () => chain, order: () => chain, limit: () => chain,
         eq: (k: string, v: unknown) => { q.filters[k] = v; return chain; },
+        like: (k: string, v: unknown) => { q.filters[k] = v; return chain; },
         delete: () => { q.op = "delete"; calls.push(q); return chain; },
         insert: (row: unknown) => { q.op = "insert"; q.row = row; calls.push(q); return chain; },
         maybeSingle: async () => { calls.push({ ...q, op: "read" }); return { data: build }; },
@@ -89,7 +90,7 @@ describe("BM Player download code", () => {
     expect(r.version).toBe("6.97");
     const insert = db.calls.find((c) => c.op === "insert");
     expect(insert.row).toMatchObject({ user_id: "u1", build_id: "b1", token: r.token });
-    expect(db.calls.find((c) => c.op === "delete").filters).toEqual({ user_id: "u1", build_id: "b1" });
+    expect(db.calls.find((c) => c.op === "delete").filters).toEqual({ user_id: "u1", build_id: "b1", token: "_______" });
   });
   test("refuses when BM Player is not available", async () => {
     await expect(issuePlayerInstallTransfer(fakeDb(null), "u1")).rejects.toThrow("BM Player isn't available");

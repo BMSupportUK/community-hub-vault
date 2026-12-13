@@ -8,13 +8,13 @@ import { issuedCodeVisible } from "@/lib/admin-installer-progress";
 import { adminInstallerCodeSchema, adminInstallerPinTtl, requireAdminInstallerAccess } from "@/lib/admin-installer-code";
 import { beginDirectInstallSession } from "@/lib/direct-install-session.server";
 
-const displaySchema = z.object({ pin: z.string().regex(/^\d{6}$/), code: z.string().regex(/^\d{6}$/), pinExpiresAt: z.string(), downloaderUrl: z.string().nullable(), downloaderExpiresAt: z.string().nullable() });
+const displaySchema = z.object({ pin: z.union([z.literal(""), z.string().regex(/^\d{6}$/)]), code: z.string().regex(/^(?:\d{6}|[A-F0-9]{16})$/), pinExpiresAt: z.string(), downloaderUrl: z.string().nullable(), downloaderExpiresAt: z.string().nullable(), kind: z.literal("player").optional(), transferId: z.string().uuid().optional() });
 export type AdminEnablerIssueRow = {
   id: string; name: string; device: "amazon" | "android"; purpose: "install" | "support";
   issuedBy: string | null; createdAt: string; expiresAt: string;
   usedAt: string | null; completedAt: string | null; completedApps: string[]; pinLoggedIn: boolean;
   signedInAt: string | null; permissionAt: string | null;
-  installer: "direct" | "enabler"; apps: string[];
+  installer: "direct" | "enabler" | "player"; apps: string[];
   display: z.infer<typeof displaySchema> | null;
 };
 
@@ -25,6 +25,10 @@ export const issueAdminEnablerCode = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await requireAdminInstallerAccess(context.supabase as never, context.userId);
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    if (data.installer === "player") {
+      const { issueAdminPlayerDownload } = await import("./admin-player-download.server");
+      return issueAdminPlayerDownload(db, context.userId, data.name, data.device, process.env["ENABLER_PIN_ENCRYPTION_KEY"] ?? "");
+    }
     if (data.purpose === "install") {
       const ids = data.appPaths.map((p) => p.split("/").at(-1) ?? "");
       const { data: available, error: appError } = await db.from("app_builds").select("id").in("id", ids)
@@ -100,20 +104,30 @@ export const listAdminEnablerIssues = createServerFn({ method: "GET" })
     const pinIds = (pins ?? []).map((p) => p.id);
     const { data: toks } = pinIds.length ? await db.from("enabler_device_tokens").select("pin_id").in("pin_id", pinIds) : { data: [] };
     const loggedPins = new Set((toks ?? []).map((t) => t.pin_id));
-    return Promise.all((issues ?? []).map(async (r) => {
-      const h = (hs ?? []).find((x) => x.admin_issue_id === r.id);
-      const p = (pins ?? []).find((x) => x.admin_issue_id === r.id);
-      let display: AdminEnablerIssueRow["display"] = null;
-      if (r.display_encrypted && issuedCodeVisible({ createdAt: r.created_at, expiresAt: r.expires_at })) {
-        try { display = displaySchema.parse(JSON.parse(await decryptPin(r.display_encrypted, process.env["ENABLER_PIN_ENCRYPTION_KEY"] ?? ""))); } catch { /* Older or unavailable encrypted displays never expose partial credentials. */ }
-      }
+    const displays = new Map<string, AdminEnablerIssueRow["display"]>();
+    await Promise.all((issues ?? []).map(async r => {
+      if (!r.display_encrypted) return;
+      try { displays.set(r.id, displaySchema.parse(JSON.parse(await decryptPin(r.display_encrypted, process.env["ENABLER_PIN_ENCRYPTION_KEY"] ?? "")))); }
+      catch { /* Never expose partial credentials. */ }
+    }));
+    const transferIds = [...displays.values()].flatMap(d => d?.kind === "player" && d.transferId ? [d.transferId] : []);
+    const { data: transfers, error: transferError } = transferIds.length
+      ? await db.from("app_transfers").select("id, user_id, last_download_started_at, last_download_status, last_download_at").in("id", transferIds)
+      : { data: [], error: null };
+    if (transferError) throw new Error("Couldn't load download progress. Try again.");
+    return (issues ?? []).map(r => {
+      const h = (hs ?? []).find(x => x.admin_issue_id === r.id);
+      const p = (pins ?? []).find(x => x.admin_issue_id === r.id);
+      const display = displays.get(r.id) ?? null;
+      const player = display?.kind === "player";
+      const transfer = player ? (transfers ?? []).find(t => t.id === display?.transferId && t.user_id === r.issued_by) : null;
       return {
         id: r.id, name: r.name, device: r.device as "amazon" | "android", purpose: r.purpose as "install" | "support",
         issuedBy: (profs ?? []).find((x) => x.id === r.issued_by)?.username ?? null,
-        createdAt: r.created_at, expiresAt: r.expires_at, usedAt: h?.used_at ?? null,
-        completedAt: h?.completed_at ?? null, completedApps: h?.completed_apps ?? [], pinLoggedIn: !!p && loggedPins.has(p.id),
+        createdAt: r.created_at, expiresAt: r.expires_at, usedAt: player ? transfer?.last_download_started_at ?? null : h?.used_at ?? null,
+        completedAt: player ? (transfer?.last_download_status === "completed" ? transfer.last_download_at : null) : h?.completed_at ?? null, completedApps: h?.completed_apps ?? [], pinLoggedIn: !!p && loggedPins.has(p.id),
         signedInAt: h?.signed_in_at ?? null, permissionAt: h?.permission_at ?? null,
-        installer: p?.kind === "direct" ? "direct" : "enabler", apps: h?.app_paths ?? [], display,
+        installer: player ? "player" : p?.kind === "direct" ? "direct" : "enabler", apps: h?.app_paths ?? [], display: issuedCodeVisible({ createdAt: r.created_at, expiresAt: r.expires_at }) ? display : null,
       };
-    }));
+    });
   });

@@ -5,10 +5,15 @@ export function issuedCodeVisible(row: { createdAt: string; expiresAt: string },
 }
 
 export function installerStages(row: {
-  installer: "direct" | "enabler"; purpose: "install" | "support";
+  installer: "direct" | "enabler" | "player"; purpose: "install" | "support";
   pinLoggedIn: boolean; signedInAt: string | null; permissionAt: string | null;
   usedAt: string | null; completedAt: string | null;
 }) {
+  if (row.installer === "player") return [
+    { label: "BM Player link issued", done: true },
+    { label: "Download started", done: !!row.usedAt },
+    { label: "BM Player downloaded", done: !!row.completedAt },
+  ];
   const stages = [{ label: "Signed in", done: !!row.signedInAt || row.pinLoggedIn }];
   if (row.installer === "direct") stages.push({ label: "Unknown apps allowed", done: !!row.permissionAt });
   stages.push({ label: "Website code entered", done: !!row.usedAt });
