@@ -29,9 +29,9 @@ import java.util.concurrent.Executors;
 public final class GuideLogoLoader {
     public interface Ready { void onLogo(String url); }
 
-    private static final LruCache<String, Bitmap> MEM = new LruCache<String, Bitmap>(8 * 1024 * 1024) {
+    private static final LruCache<String, Bitmap> MEM = PictureMemory.track(new LruCache<String, Bitmap>(PictureMemory.budget(8 * 1024 * 1024)) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
-    };
+    });
     private static final Map<String, Long> FAILED = new HashMap<>();
     private static final Set<String> IN_FLIGHT = new HashSet<>();
     private static final ExecutorService IO = Executors.newFixedThreadPool(2);

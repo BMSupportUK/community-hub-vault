@@ -491,7 +491,7 @@ public class MainActivity extends Activity {
         java.util.Set<TextView> rows = multiViews.get(it.id);
         if (rows == null) { rows = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()); multiViews.put(it.id, rows); }
         rows.add(t);
-        if (!multiNow.containsKey(it.id) && multiAsked.add(it.id)) multiIo.execute(() -> {
+        if (!multiNow.containsKey(it.id) && multiAsked.add(it.id)) safeRun(multiIo, () -> {
             String line = "";
             try {
                 long now = System.currentTimeMillis() / 1000;
@@ -711,7 +711,7 @@ public class MainActivity extends Activity {
         }
         return super.dispatchKeyEvent(e);
     }
-    @Override protected void onDestroy() { if (prefs != null) { stopPreview(); stopMulti(); stopPolling(); } ui.removeCallbacksAndMessages(null); guideIo.shutdownNow(); ratingIo.shutdownNow(); super.onDestroy(); io.shutdownNow(); connectionIo.shutdownNow(); }
+    @Override protected void onDestroy() { if (prefs != null) { stopPreview(); stopMulti(); stopPolling(); } ui.removeCallbacksAndMessages(null); guideIo.shutdownNow(); ratingIo.shutdownNow(); posterIo.shutdownNow(); plIo.shutdownNow(); multiIo.shutdownNow(); posterWaiting.clear(); posterCache.evictAll(); super.onDestroy(); io.shutdownNow(); connectionIo.shutdownNow(); }
 
     @Override public boolean onKeyDown(int keyCode, KeyEvent e) {
         if (keyCode == KeyEvent.KEYCODE_BACK) { goBack(); return true; }
@@ -2293,7 +2293,7 @@ public class MainActivity extends Activity {
             if (got != null && !got.isEmpty()) { render.accept(got); return; }
             // List had no category tags for this one – ask the server for just this category.
             epg.setText("Loading " + c[1] + "…");
-            plIo.execute(() -> {
+            safeRun(plIo, () -> {
                 try {
                     List<Item> list = parseItems(kind, new JSONArray(cachedGet(kind, listAction, "&category_id=" + URLEncoder.encode(c[0], "UTF-8"))), c[1]);
                     ui.post(() -> render.accept(list));
@@ -2450,7 +2450,7 @@ public class MainActivity extends Activity {
             if (pending != null) ui.removeCallbacks(pending);
             JSONObject cached = heroInfo.get(key);
             if (cached != null) { fill(it, cached); return; }
-            pending = () -> posterIo.execute(() -> {
+            pending = () -> safeRun(posterIo, () -> {
                 try {
                     String url = it.kind.equals("series") ? api("get_series_info") + "&series_id=" + it.id : api("get_vod_info") + "&vod_id=" + it.id;
                     JSONObject response = new JSONObject(Net.get(url));
@@ -4246,7 +4246,7 @@ public class MainActivity extends Activity {
         renderPlaylistProgress();
         for (String kind : todo) {
             ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText("Updating…"); });
-            plIo.execute(() -> {
+            safeRun(plIo, () -> {
                 String name = sectionName(kind);
                 int steps = 0;
                 try {
@@ -6924,9 +6924,9 @@ public class MainActivity extends Activity {
         return g;
     }
 
-    private final android.util.LruCache<String, android.graphics.Bitmap> posterCache = new android.util.LruCache<String, android.graphics.Bitmap>(24 * 1024 * 1024) {
+    private final android.util.LruCache<String, android.graphics.Bitmap> posterCache = PictureMemory.track(new android.util.LruCache<String, android.graphics.Bitmap>(PictureMemory.budget(24 * 1024 * 1024)) {
         @Override protected int sizeOf(String k, android.graphics.Bitmap b) { return b.getByteCount(); }
-    };
+    });
     private final java.util.concurrent.ExecutorService posterIo = java.util.concurrent.Executors.newFixedThreadPool(4);
 
     private BaseAdapter posterAdapter(List<Item> l) {
@@ -7017,6 +7017,7 @@ public class MainActivity extends Activity {
         waiting = new ArrayList<>(); waiting.add(img);
         posterWaiting.put(url, waiting);
         final int target = dp(180);
+        if (posterIo.isShutdown() || isDestroyed()) { posterWaiting.remove(url); return; }
         posterIo.execute(() -> {
             android.graphics.Bitmap b = null;
             try {
@@ -7047,6 +7048,7 @@ public class MainActivity extends Activity {
             final android.graphics.Bitmap done = b;
             ui.post(() -> {
                 List<android.widget.ImageView> views = posterWaiting.remove(url);
+                if (isDestroyed()) return;
                 if (done == null) { posterFailed.put(url, System.currentTimeMillis()); return; }
                 posterFailed.remove(url);
                 posterCache.put(url, done);

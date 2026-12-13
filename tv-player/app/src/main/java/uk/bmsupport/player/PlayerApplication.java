@@ -24,7 +24,7 @@ public final class PlayerApplication extends Application implements Application.
         pinPassed = false;
         app.ui.post(() -> {
             if (app.revoking) return; app.revoking = true;
-            app.dismissPrompt(); app.annId = null; app.annMsg = null; app.majorItems = new org.json.JSONArray(); app.majorPics.clear();
+            app.dismissPrompt(); app.annId = null; app.annMsg = null; app.majorItems = new org.json.JSONArray(); app.majorPics.evictAll();
             if (app.majorPage != null) { app.majorPage.dismiss(); app.majorPage = null; }
             for (Activity activity : new ArrayList<>(app.activities)) if (!(activity instanceof UnlinkedActivity)) activity.finish();
             PreviewHandoff.drop(); PreviewHandoff.dropBack(); VlcPreview.forward.drop(); VlcPreview.backward.drop();
@@ -78,6 +78,11 @@ public final class PlayerApplication extends Application implements Application.
     @Override public void onCreate() {
         super.onCreate(); registerActivityLifecycleCallbacks(this);
         instance = this; DeviceLock.init(this);
+        try {
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(mi);
+            PictureMemory.deviceMemory(mi.totalMem);
+        } catch (Throwable ignored) {}
         try {
             android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_DREAMING_STARTED);
             f.addAction(Intent.ACTION_DREAMING_STOPPED); f.addAction(Intent.ACTION_SCREEN_ON);
@@ -344,7 +349,13 @@ public final class PlayerApplication extends Application implements Application.
         dlg.show();
         if (first != null) first.requestFocus();
     }
-    private final java.util.Map<String, android.graphics.Bitmap> majorPics = new java.util.HashMap<>();
+    // Bounded, and emptied with the other picture caches when memory runs low (it used to grow without limit).
+    private final android.util.LruCache<String, android.graphics.Bitmap> majorPics = PictureMemory.track(new android.util.LruCache<String, android.graphics.Bitmap>(PictureMemory.budget(8 * 1024 * 1024)) {
+        @Override protected int sizeOf(String k, android.graphics.Bitmap b) { return b.getByteCount(); }
+    });
+    /** Android's low-memory warnings: give pictures back before the system closes the app mid-programme. */
+    @Override public void onTrimMemory(int level) { super.onTrimMemory(level); PictureMemory.trim(level); }
+    @Override public void onLowMemory() { super.onLowMemory(); PictureMemory.release(0); }
     private void loadMajorPicture(String url, android.widget.ImageView into) {
         String key = url.contains("?") ? url.substring(0, url.indexOf('?')) : url;
         android.graphics.Bitmap have = majorPics.get(key);
@@ -516,6 +527,8 @@ public final class PlayerApplication extends Application implements Application.
         activities.add(a);
         if (DeviceLock.locked() && !(a instanceof UnlinkedActivity)) { a.finish(); return; }
         if (!(a instanceof IntroActivity)) FrameRateMatch.prefer50(a);
+        // Full-screen playback needs the memory more than the pictures of the lists behind it.
+        if (a instanceof PlayerActivity || a instanceof BackupPlayerActivity || a instanceof PlayerStageActivity || a instanceof BackupStageActivity) PictureMemory.release(50);
     }
     @Override public void onActivityResumed(Activity a) {
         foreground = a;
