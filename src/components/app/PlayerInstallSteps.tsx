@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Download, FolderOpen, Loader2, PartyPoppe
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { listMyAppTransfers } from "@/lib/app-transfer.functions";
-import { createPlayerInstallLink } from "@/lib/player-install.functions";
+import { checkPlayerInstallOpened, createPlayerInstallLink } from "@/lib/player-install.functions";
 import {
   DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, playerNextPart, type PlayerInstallMethod,
 } from "@/lib/player-install";
@@ -21,6 +21,7 @@ const strong = (t: string) => <strong className="text-foreground">{t}</strong>;
 export function PlayerInstallSteps() {
   const linkFn = useServerFn(createPlayerInstallLink);
   const transfersFn = useServerFn(listMyAppTransfers);
+  const openedFn = useServerFn(checkPlayerInstallOpened);
   const fmRoute = useFileManagerRoute();
   const showFm = fileManagerRouteReady(fmRoute);
   const [step, setStep] = useState(0);
@@ -29,6 +30,7 @@ export function PlayerInstallSteps() {
   const [link, setLink] = useState<InstallLink | null>(null);
   const [transfer, setTransfer] = useState<Transfer | null>(null);
   const [busy, setBusy] = useState(false);
+  const [opened, setOpened] = useState(false);
   const advancedTransfer = useRef<string | null>(null);
 
   const transferId = link?.transferId ?? null;
@@ -47,6 +49,7 @@ export function PlayerInstallSteps() {
     const next = await linkFn();
     setLink(next);
     setTransfer(null);
+    setOpened(false);
   };
   const choose = async (m: PlayerInstallMethod) => {
     setBusy(true);
@@ -63,7 +66,7 @@ export function PlayerInstallSteps() {
     try { await makeLink(); } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't make a new code. Try again."); }
     finally { setBusy(false); }
   };
-  const reset = () => { setStep(0); setMethod(null); setPart(0); setLink(null); setTransfer(null); };
+  const reset = () => { setStep(0); setMethod(null); setPart(0); setLink(null); setTransfer(null); setOpened(false); };
 
   const seen = playerDownloadSeen(transfer);
   const finished = playerDownloadFinished(transfer);
@@ -74,6 +77,17 @@ export function PlayerInstallSteps() {
     advancedTransfer.current = transferId;
     if (step === 1) setPart(playerNextPart(current.id, part, finished));
   }, [step, current.id, part, finished, transferId]);
+  // Once the download has begun, watch for BM Player opening on the same connection and finish the guide by itself.
+  useEffect(() => {
+    if (!transferId || !seen || opened || step !== 1) return;
+    let live = true;
+    const poll = async () => {
+      try { const r = await openedFn({ data: { transferId } }); if (live && r.opened) { setOpened(true); setStep(2); } } catch { /* keep waiting */ }
+    };
+    void poll();
+    const t = setInterval(poll, 5000);
+    return () => { live = false; clearInterval(t); };
+  }, [openedFn, transferId, seen, opened, step]);
   // Later steps open only once the one before is finished; finished steps stay open to revisit.
   const reachable = [true, !!method && !!link, step === 2];
 
@@ -107,7 +121,7 @@ export function PlayerInstallSteps() {
       {codeNote}
       {downloadState}
     </div>,
-    install: <p className="text-sm text-muted-foreground">When the download finishes, Downloader asks what to do. Press {strong("Install")}, then {strong("Done")}. Downloader then offers to delete the downloaded file — press {strong("Delete")} to free up space.</p>,
+    install: <p className="text-sm text-muted-foreground">When the download finishes, Downloader asks what to do. Press {strong("Install")}, then {strong("Open")}.</p>,
   };
   const fileManagerBody: Record<(typeof FILE_MANAGER_PARTS)[number]["id"], ReactNode> = {
     manager: amazon(fmRoute.fileManagerUrl, "BM Support File Manager"),
@@ -129,7 +143,7 @@ export function PlayerInstallSteps() {
       <p className="text-xs">The file saves to {strong("My downloads")}.</p>
       {downloadState}
     </div>,
-    install: <p className="text-sm text-muted-foreground">In {strong("BM Support File Manager › My downloads")}, press {strong("Open with")} on the BM Player file, then {strong("Open Total Commander")} or {strong("Open X-plore")}. It opens at the right folder; if it starts somewhere else, go to {strong("Internal shared storage › Download › BM File Manager")}. Choose the {strong("BM Player")} file and press {strong("Install")}.</p>,
+    install: <p className="text-sm text-muted-foreground">In {strong("BM Support File Manager › My downloads")}, press {strong("Open with")} on the BM Player file, then {strong("Open Total Commander")} or {strong("Open X-plore")}. It opens at the right folder; if it starts somewhere else, go to {strong("Internal shared storage › Download › BM File Manager")}. Choose the {strong("BM Player")} file, press {strong("Install")}, then {strong("Open")}.</p>,
   };
   const body = method === "filemanager"
     ? fileManagerBody[current.id as keyof typeof fileManagerBody]
@@ -187,7 +201,8 @@ export function PlayerInstallSteps() {
         {body}
         {current.id === "install" && <div className="mt-4 space-y-2 text-xs text-muted-foreground">
           {finished && <p className="flex items-center gap-2"><Check className="size-3 text-green-600" />BM Player download detected.</p>}
-          <p>The website cannot detect the Device's Install button. Once the Device says “App installed”, press “It's installed — next” below. This confirms your step; it does not install the app for you.</p>
+          <p className="flex items-center gap-2"><Loader2 className="size-3 animate-spin" />Waiting for BM Player to open on the Device — this page moves on by itself.</p>
+          <p>Nothing happening after you opened BM Player? Press “It's installed — next” below.</p>
         </div>}
       </div>
       <div className="flex flex-wrap gap-2 pt-1">
@@ -199,7 +214,7 @@ export function PlayerInstallSteps() {
     {step === 2 && <section role="status" aria-label="Installation confirmed" className="space-y-3 rounded-lg border border-green-600/40 bg-green-600/10 p-5 text-center">
       <PartyPopper className="mx-auto size-10 text-green-600" />
       <h3 className="text-lg font-semibold text-foreground">BM Player installed</h3>
-      <p className="text-sm text-muted-foreground">You've confirmed BM Player is installed on your Device. Next, open BM Player to see your device code, then use the button below to link your Device.</p>
+      <p className="text-sm text-muted-foreground">{opened ? "BM Player has opened on your Device. It is showing a device code — use the button below to link your Device." : "You've confirmed BM Player is installed on your Device. Next, open BM Player to see your device code, then use the button below to link your Device."}</p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button asChild size="sm"><Link to="/send-to-app"><Tv className="size-4" />Go to Link Device</Link></Button>
         <Button variant="outline" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back to the steps</Button>

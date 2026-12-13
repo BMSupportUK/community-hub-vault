@@ -1,5 +1,5 @@
 import { TRANSFER_TTL_MS } from "./app-transfer";
-import { PLAYER_INSTALL_APP_NAME } from "./player-install";
+import { PLAYER_INSTALL_APP_NAME, playerOpenedAfterDownload } from "./player-install";
 
 function makeToken(len = 7) {
   const bytes = crypto.getRandomValues(new Uint32Array(len));
@@ -24,4 +24,17 @@ export async function issuePlayerInstallTransfer(db: any, userId: string, now = 
     if (!`${error?.message ?? ""}`.toLowerCase().includes("duplicate")) break;
   }
   throw new Error("Couldn't make your download code. Please try again.");
+}
+
+/** Has a new BM Player opened on the connection that used this customer's own download code? */
+export async function playerInstallOpened(db: any, userId: string, transferId: string): Promise<boolean> {
+  const { data: t } = await db.from("app_transfers").select("last_download_ip, last_download_started_at")
+    .eq("id", transferId).eq("user_id", userId).maybeSingle();
+  if (!t?.last_download_ip || !t.last_download_started_at) return false;
+  const { data: rows } = await db.from("player_devices").select("last_ip, created_at, platform")
+    .gte("created_at", t.last_download_started_at).order("created_at", { ascending: false }).limit(200);
+  return playerOpenedAfterDownload(
+    { ip: t.last_download_ip as string, startedAt: t.last_download_started_at as string },
+    ((rows ?? []) as { last_ip: string | null; created_at: string; platform: string }[]).map((r) => ({ ip: r.last_ip, createdAt: r.created_at, platform: r.platform })),
+  );
 }

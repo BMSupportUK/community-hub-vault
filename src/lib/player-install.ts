@@ -33,3 +33,34 @@ export function playerNextPart(partId: string, part: number, finished: boolean):
 export function playerDownloaderAddress(token: string, host = "bmsupport.uk"): string {
   return `${host}/${token}`;
 }
+
+const TV_PLATFORMS = new Set(["android", "firetv", "phone"]);
+
+/** Same internet connection: identical address, or the same IPv6 home network (first four groups). */
+export function sameConnection(a: string | null | undefined, b: string | null | undefined): boolean {
+  if (!a || !b) return false;
+  const x = a.trim().toLowerCase();
+  const y = b.trim().toLowerCase();
+  if (x === y) return true;
+  const net = (ip: string) => {
+    const groups = ip.split(":");
+    const head = groups.slice(0, 4);
+    return groups.length >= 5 && head.every((g) => g.length > 0) ? head.join(":") : null;
+  };
+  const nx = net(x);
+  return nx !== null && nx === net(y);
+}
+
+/**
+ * BM Player counts as opened for this customer's guide when a brand-new Android/Amazon player first
+ * registered after their personal download began, from the connection that downloaded it.
+ * Presentation-only: it never links a Device or grants anything.
+ */
+export function playerOpenedAfterDownload(
+  download: { ip: string | null; startedAt: string | null },
+  devices: { ip: string | null; createdAt: string; platform: string }[],
+): boolean {
+  const started = download.startedAt ? Date.parse(download.startedAt) : NaN;
+  if (!download.ip || Number.isNaN(started)) return false;
+  return devices.some((d) => TV_PLATFORMS.has(d.platform) && Date.parse(d.createdAt) >= started && sameConnection(d.ip, download.ip));
+}

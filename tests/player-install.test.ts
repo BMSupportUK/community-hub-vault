@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, playerNextPart } from "../src/lib/player-install";
+import { DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, playerNextPart, playerOpenedAfterDownload, sameConnection } from "../src/lib/player-install";
 import { FILE_MANAGER_PARTS } from "../src/lib/file-manager-route";
 import { issuePlayerInstallTransfer } from "../src/lib/player-install.server";
 
@@ -74,5 +74,26 @@ describe("BM Player download code", () => {
   });
   test("refuses when BM Player is not available", async () => {
     await expect(issuePlayerInstallTransfer(fakeDb(null), "u1")).rejects.toThrow("BM Player isn't available");
+  });
+});
+
+describe("BM Player opened detection", () => {
+  const download = { ip: "81.2.69.160", startedAt: "2026-12-13T15:00:00Z" };
+  const dev = (o: Partial<{ ip: string | null; createdAt: string; platform: string }>) => ({ ip: "81.2.69.160", createdAt: "2026-12-13T15:04:00Z", platform: "firetv", ...o });
+  test("a new player on the downloading connection after the download counts as opened", () => {
+    expect(playerOpenedAfterDownload(download, [dev({})])).toBe(true);
+  });
+  test("another connection, an older player, a computer player or no download never count", () => {
+    expect(playerOpenedAfterDownload(download, [dev({ ip: "81.2.69.161" })])).toBe(false);
+    expect(playerOpenedAfterDownload(download, [dev({ createdAt: "2026-12-13T14:59:00Z" })])).toBe(false);
+    expect(playerOpenedAfterDownload(download, [dev({ platform: "windows" })])).toBe(false);
+    expect(playerOpenedAfterDownload(download, [dev({ ip: null })])).toBe(false);
+    expect(playerOpenedAfterDownload({ ip: null, startedAt: download.startedAt }, [dev({})])).toBe(false);
+    expect(playerOpenedAfterDownload({ ip: download.ip, startedAt: null }, [dev({})])).toBe(false);
+  });
+  test("IPv6 matches on the home network, not a neighbouring one", () => {
+    expect(sameConnection("2a02:c7c:1234:5600:1::1", "2A02:C7C:1234:5600:abcd::9")).toBe(true);
+    expect(sameConnection("2a02:c7c:1234:5600:1::1", "2a02:c7c:1234:5700:1::1")).toBe(false);
+    expect(sameConnection("2a02::1", "2a02::2")).toBe(false);
   });
 });
