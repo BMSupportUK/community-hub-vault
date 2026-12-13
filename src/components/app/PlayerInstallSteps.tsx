@@ -121,7 +121,7 @@ export function PlayerInstallSteps() {
       {codeNote}
       {downloadState}
     </div>,
-    install: <p className="text-sm text-muted-foreground">When the download finishes, Downloader asks what to do. Press {strong("Install")}, then {strong("Open")}.</p>,
+    install: <p className="text-sm text-muted-foreground">When the download finishes, Downloader asks what to do. Press {strong("Install")}. BM Player opens by itself after an update; on a first install press {strong("Open")} when the Device offers it.</p>,
   };
   const fileManagerBody: Record<(typeof FILE_MANAGER_PARTS)[number]["id"], ReactNode> = {
     manager: amazon(fmRoute.fileManagerUrl, "BM Support File Manager"),
@@ -143,7 +143,7 @@ export function PlayerInstallSteps() {
       <p className="text-xs">The file saves to {strong("My downloads")}.</p>
       {downloadState}
     </div>,
-    install: <p className="text-sm text-muted-foreground">In {strong("BM Support File Manager › My downloads")}, press {strong("Open with")} on the BM Player file, then {strong("Open Total Commander")} or {strong("Open X-plore")}. It opens at the right folder; if it starts somewhere else, go to {strong("Internal shared storage › Download › BM File Manager")}. Choose the {strong("BM Player")} file, press {strong("Install")}, then {strong("Open")}.</p>,
+    install: <p className="text-sm text-muted-foreground">In {strong("BM Support File Manager › My downloads")}, press {strong("Open with")} on the BM Player file, then {strong("Open Total Commander")} or {strong("Open X-plore")}. It opens at the right folder; if it starts somewhere else, go to {strong("Internal shared storage › Download › BM File Manager")}. Choose the {strong("BM Player")} file and press {strong("Install")}. BM Player opens by itself after an update; on a first install press {strong("Open")} when the Device offers it.</p>,
   };
   const body = method === "filemanager"
     ? fileManagerBody[current.id as keyof typeof fileManagerBody]
