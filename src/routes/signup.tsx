@@ -41,59 +41,18 @@ export const Route = createFileRoute("/signup")({
   component: SignupPage,
 });
 
-function IntentChoice({
-  intent,
-  setIntent,
-}: {
-  intent: "bm-support" | "fan-zone" | "";
-  setIntent: (v: "bm-support" | "fan-zone") => void;
-}) {
-  return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-semibold text-foreground mb-2">
-        Which part of the site would you like to register for?{" "}
-        <span className="text-destructive">*</span>
-      </legend>
-      <label
-        className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-          intent === "bm-support"
-            ? "border-primary bg-primary/10"
-            : "border-border hover:border-primary/40 hover:bg-muted/30"
-        }`}
-      >
-        <input
-          type="radio"
-          name="intent"
-          value="bm-support"
-          checked={intent === "bm-support"}
-          onChange={() => setIntent("bm-support")}
-          className="mt-0.5 accent-primary"
-        />
-        <span className="text-sm">
-          <span className="block font-semibold">BM Support</span>
-          <span className="block text-xs text-muted-foreground">
-            Customer support, tickets, devices and orders.
-          </span>
-        </span>
-      </label>
-    </fieldset>
-  );
-}
-
 function BmZoneVpnWarning({
-  intent,
   referralLink,
   status,
   rechecking,
   onRecheck,
 }: {
-  intent: "bm-support" | "fan-zone" | "";
   referralLink: boolean;
   status: VisitorVpnStatus;
   rechecking: boolean;
   onRecheck: () => void;
 }) {
-  if (intent !== "bm-support" || referralLink || status === "unprotected") return null;
+  if (referralLink || status === "unprotected") return null;
 
   const checking = status === "checking" || rechecking;
   return (
@@ -135,7 +94,7 @@ function SignupPage() {
   const [hasCode, setHasCode] = useState<"yes" | "no" | "">(inviteFromUrl?.trim() ? "yes" : "");
   const [busy, setBusy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
-  const [intent, setIntent] = useState<"bm-support" | "fan-zone" | "">("");
+  const intent = "bm-support";
   const [gender, setGender] = useState<"male" | "female" | "">("");
   const [emailTaken, setEmailTaken] = useState(false);
   const vpnStatus = useVisitorVpnStatus();
@@ -174,24 +133,23 @@ function SignupPage() {
   }, [email]);
 
   const needsReferral =
-    intent === "bm-support" && (hasCode === "" || (hasCode === "yes" && !inviteCode.trim()));
+    hasCode === "" || (hasCode === "yes" && !inviteCode.trim());
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!intent) return toast.error("Please choose what you'd like access to.");
-    if (intent === "bm-support" && !hasReferralLink && vpnStatus !== "unprotected") {
+    if (!hasReferralLink && vpnStatus !== "unprotected") {
       return toast.error(
         vpnStatus === "protected"
           ? "Please disable your VPN and re-check your connection."
           : "Please wait for the connection check, then try again.",
       );
     }
-    if (intent === "bm-support" && !gender) return toast.error("Please choose Male or Female.");
+    if (!gender) return toast.error("Please choose Male or Female.");
     if (needsReferral)
       return toast.error(hasCode === "" ? "Please tell us if you have a referral code." : "Please enter your referral code.");
     if (!captchaToken) return toast.error("Please complete the captcha.");
     setBusy(true);
-    if (intent === "bm-support" && !hasReferralLink) {
+    if (!hasReferralLink) {
       const vpnCheck = await assertSignupAllowed({ data: { email: email.trim() } });
       if (!vpnCheck.allowed) {
         setBusy(false);
@@ -243,7 +201,7 @@ function SignupPage() {
       return toast.error(error.message);
     }
     if (inviteCode.trim() && signupData.user?.id) window.sessionStorage.setItem("bm-referral-setup", signupData.user.id);
-    if (intent === "bm-support" && gender && signupData.user?.id && signupData.session) {
+    if (gender && signupData.user?.id && signupData.session) {
       const { error: genderError } = await supabase
         .from("profiles")
         .update({ staff_gender: gender, staff_gender_confirmed_at: new Date().toISOString() })
@@ -291,7 +249,7 @@ function SignupPage() {
         return;
       }
       // Valid invite → user is auto-approved as nonsubscriber; skip the gate for BM Support.
-      if (intent !== "fan-zone") {
+      {
         // Load the newly granted access first, otherwise the app still sees
         // the account as waiting and sends it to the security gate.
         await refreshRoles();
@@ -302,15 +260,8 @@ function SignupPage() {
       }
     }
     setBusy(false);
-    if (intent === "fan-zone") {
-      // The account trigger atomically queues the Fan Zone membership request.
-      toast.success("Account created. A Fan Zone moderator will review your request.");
-
-      navigate({ to: "/gate" });
-    } else {
-      toast.success("Account created. A moderator will review your request.");
-      navigate({ to: "/gate", search: { intent } });
-    }
+    toast.success("Account created. The support team will review your request.");
+    navigate({ to: "/gate", search: { intent } });
   };
 
   return (
@@ -321,7 +272,7 @@ function SignupPage() {
         (lockable
           ? "fixed inset-0 grid h-dvh w-dvw overflow-hidden"
           : "grid min-h-dvh w-full") +
-        " bg-background lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_300px]"
+        " bg-background lg:grid-cols-2"
       }
     >
       {/* Illustration panel */}
@@ -344,14 +295,7 @@ function SignupPage() {
           <p className="text-sm text-muted-foreground mt-2">
             Customers create an account for orders, credentials and support. Staff create one for their portal, shifts and team tools.
           </p>
-          <div className="mt-5 w-full max-w-sm rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-fuchsia-200/80">
-              Boro Fan Zone
-            </p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Want the football forum? Sign up for Boro Fan Zone for match-day banter, transfer talk and the boards.
-            </p>
-          </div>
+
         </div>
       </aside>
 
@@ -364,19 +308,14 @@ function SignupPage() {
           </Link>
           <div className="bg-surface/80 backdrop-blur-sm border border-border rounded-2xl p-5 sm:p-8 shadow-soft">
             <h1 className="font-display text-2xl font-bold">Join BM Support</h1>
-             <p className="text-sm text-muted-foreground mb-6">BM Support referrals get access straight away. Fan Zone requests are reviewed.</p>
+             <p className="text-sm text-muted-foreground mb-6">Referrals get access straight away. Without a referral, the support team will review your request.</p>
             <form onSubmit={submit} className="space-y-3">
-              {/* On small screens the registration choice is part of the form; on lg+ it moves to the sidebar */}
-              <div className="lg:hidden">
-                <IntentChoice intent={intent} setIntent={setIntent} />
-                <BmZoneVpnWarning
-                  intent={intent}
-                  referralLink={hasReferralLink}
-                  status={vpnStatus}
-                  rechecking={vpnRechecking}
-                  onRecheck={recheckVpn}
-                />
-              </div>
+              <BmZoneVpnWarning
+                referralLink={hasReferralLink}
+                status={vpnStatus}
+                rechecking={vpnRechecking}
+                onRecheck={recheckVpn}
+              />
               <Field label="Display name" value={displayName} onChange={setDisplayName} />
               <Field label="Email" type="email" value={email} onChange={setEmail} />
               {emailTaken && (
@@ -395,7 +334,7 @@ function SignupPage() {
                 </div>
               )}
               <Field label="Password" type="password" value={password} onChange={setPassword} />
-              {intent === "bm-support" && (
+              {(
                 <div className="space-y-2">
                   <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Gender <span className="text-destructive">*</span>
@@ -420,7 +359,7 @@ function SignupPage() {
                   </div>
                 </div>
               )}
-              {intent === "bm-support" && (
+              {(
                 <div className="space-y-2">
                   <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Do you have a referral code? <span className="text-destructive">*</span>
@@ -466,19 +405,14 @@ function SignupPage() {
               <button
                 disabled={
                   busy ||
-                  !intent ||
                   needsReferral ||
-                  (intent === "bm-support" && !hasReferralLink && vpnStatus !== "unprotected")
+                  (!hasReferralLink && vpnStatus !== "unprotected")
                 }
                 className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-medium shadow-glow hover:opacity-90 disabled:opacity-50 disabled:shadow-none"
               >
                 {busy ? "Creating…" : "Join BM Support"}
               </button>
-              {!intent && (
-                <p className="text-xs text-muted-foreground text-center -mt-1">
-                  Choose which part of the site you'd like to register for to continue.
-                </p>
-              )}
+
             </form>
             <div className="text-sm text-muted-foreground text-center mt-6">
               Already in?{" "}
@@ -488,25 +422,6 @@ function SignupPage() {
         </div>
       </main>
 
-      {/* Sidebar — which part of the site to register for (advert removed from this page; lg+ only, small screens show it inside the form) */}
-      <aside
-        className={`hidden lg:flex min-h-0 flex-col items-center justify-center px-4 pt-2 pb-5 lg:border-l lg:border-border/60 ${
-          lockable ? "overflow-y-auto" : ""
-        }`}
-      >
-        <div className="w-full max-w-md">
-          <div className="bg-surface/80 backdrop-blur-sm border border-border rounded-2xl p-5 sm:p-6 shadow-soft">
-            <IntentChoice intent={intent} setIntent={setIntent} />
-            <BmZoneVpnWarning
-              intent={intent}
-              referralLink={hasReferralLink}
-              status={vpnStatus}
-              rechecking={vpnRechecking}
-              onRecheck={recheckVpn}
-            />
-          </div>
-        </div>
-      </aside>
 
     </div>
     </>
