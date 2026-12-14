@@ -31,4 +31,4 @@
 - BM Support File Manager appears only with `file_manager_route`: Appstore search first, listing button as backup, no APK link; Total Commander or X-plore performs installation. Why: the Amazon build stays install-free.
 
 - InstallUnknownAppsHelp shares per-source installation instructions across both BM Player routes and admin copies; distinguish file access and prompt-only layouts without claiming permission is enabled. Why: Android versions differ.
-- ScreenLockProvider hides protected content on pagehide/hidden until the current return's access check succeeds, ignoring older replies; pending returns use a plain cover, never the branded splash. Why: Alt-Tab must not flash Home or a checking picture.
+- ScreenLockProvider decides a browser return synchronously from the tab's own idle clock: locked or open, never a cover, splash or blank screen; the server check runs in the background and lock/unlock is broadcast to other tabs. Why: the owner rejected every in-between screen on Alt-Tab.

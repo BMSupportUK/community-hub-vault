@@ -28,12 +28,6 @@ export function shouldLockScreen(
   return savedLocked || (Number.isFinite(lastActivity) && lastActivity > 0 && now - lastActivity >= timeoutMs);
 }
 
-/** Protected content is revealed only after the current access check succeeds. */
-export function screenLockView(locked: boolean, resumeChecking: boolean): "content" | "checking" | "locked" {
-  if (locked) return "locked";
-  return resumeChecking ? "checking" : "content";
-}
-
 /**
  * Wipe every persisted screen-lock flag/idle timestamp.
  *

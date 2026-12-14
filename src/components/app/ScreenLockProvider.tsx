@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import {
   DEFAULT_TIMEOUT_MINUTES,
   STAFF_MAX_TIMEOUT_MINUTES,
-  screenLockView,
   shouldLockScreen,
 } from "@/lib/screen-lock-hash";
 import { ScreenLockOverlay } from "@/components/app/ScreenLockOverlay";
@@ -70,9 +70,9 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
   const [settings, setSettings] = useState<ScreenLockSettings | null>(null);
   const [ready, setReady] = useState(false);
   const [locked, setLocked] = useState(true);
-  const [resumeChecking, setResumeChecking] = useState(false);
   const [liveConnections, setLiveConnections] = useState(0);
   const generation = useRef(0);
+  const tabs = useRef<BroadcastChannel | null>(null);
   const registerLiveConnection = useCallback(() => {
     setLiveConnections(count => count + 1);
     return () => setLiveConnections(count => Math.max(0, count - 1));
@@ -87,8 +87,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       window.dispatchEvent(new CustomEvent(LOCK_STATE_EVENT, { detail: { locked: !result.open } }));
       return result.open;
     } catch {
-      // Ordinary background failures keep the current state. A browser return
-      // stays covered until a later check gets a real answer.
+      // Failed checks keep the current state: locked stays locked, open stays open.
       return null;
     }
   }, [verifyScreen]);
@@ -165,12 +164,14 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
     setLocked(true);
     window.dispatchEvent(new CustomEvent(LOCK_STATE_EVENT, { detail: { locked: true } }));
     if (user) void suspendTalkPresence(user.id);
-    void verifyScreen({ data: { activity: false, lock: true } }).catch(() => {});
+    // Other tabs lock with this one instead of finding out when they are next opened.
+    void verifyScreen({ data: { activity: false, lock: true } }).then(() => tabs.current?.postMessage("lock")).catch(() => {});
     window.dispatchEvent(new Event("bm-access-change"));
   }, [user?.id, verifyScreen]);
   const doUnlock = useCallback(async () => {
     // A callback, storage write or broadcast is not proof of password verification.
     if (await refresh()) {
+      tabs.current?.postMessage("unlock");
       resumeTalkPresence();
       window.dispatchEvent(new Event("bm-access-change"));
     }
@@ -188,66 +189,84 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       if (inFlight) { recheck = true; return; }
       inFlight = true;
       recheck = false;
-      const request = generation.current;
       const touched = activity;
       activity = false;
-      const open = await refresh(touched);
+      await refresh(touched);
       inFlight = false;
-      // Only a real server answer may reveal the page after an app return.
-      // A locked answer swaps the cover for the lock; an error keeps it covered.
-      if (open !== null && request === generation.current && document.visibilityState === "visible") setResumeChecking(false);
       if (recheck) void poll();
     };
+    const expired = () => Boolean(!locked && settings && shouldLockScreen(settings.enabled, false, lastActivity, settings.timeout_minutes));
     const check = () => {
-      if (!locked && settings && shouldLockScreen(settings.enabled, false, lastActivity, settings.timeout_minutes)) doLock();
+      if (expired()) doLock();
       void poll();
     };
-    const conceal = () => {
-      // Invalidate answers started before leaving; they cannot uncover a return.
-      generation.current += 1;
-      // BFCache can freeze the old DOM before React flushes state. Hide the
-      // actual subtree now as well as rendering the cover on the next update.
-      const content = document.querySelector<HTMLElement>("[data-screen-lock-content]");
-      if (content) {
-        content.hidden = true;
-        content.setAttribute("inert", "");
-        content.setAttribute("aria-hidden", "true");
-        content.classList.add("hidden");
-        content.classList.remove("contents");
-      }
-      setResumeChecking(true);
+    const content = () => document.querySelector<HTMLElement>("[data-screen-lock-content]");
+    // Report the last few seconds of use before leaving, so the server's idle
+    // clock matches this tab's and both reach the same answer on return.
+    const leave = () => {
+      if (locked || !activity) return;
+      activity = false;
+      void verifyScreen({ data: { activity: true, lock: false } }).catch(() => {});
     };
-    const visible = () => {
-      if (document.visibilityState !== "visible") { conceal(); return; }
-      // Never repaint a restored page before its current access is confirmed.
-      conceal();
-      check();
+    let frozen = false;
+    const freeze = () => {
+      leave();
+      // BFCache can freeze the old DOM before React renders again, so hide the
+      // real subtree until the return decision below has been made.
+      const el = content();
+      if (!el) return;
+      frozen = true;
+      el.hidden = true;
+      el.setAttribute("inert", "");
+      el.setAttribute("aria-hidden", "true");
+      el.classList.add("hidden");
+      el.classList.remove("contents");
+    };
+    const back = () => {
+      if (document.visibilityState !== "visible") { leave(); return; }
+      // Decide here and now from this tab's own idle clock: the page is either
+      // locked or open, with no cover, picture or blank screen in between.
+      const lock = expired();
+      if (frozen) {
+        frozen = false;
+        const el = content();
+        if (el && !lock && !locked) {
+          el.hidden = false;
+          el.removeAttribute("inert");
+          el.removeAttribute("aria-hidden");
+          el.classList.remove("hidden");
+          el.classList.add("contents");
+        }
+      }
+      if (lock) flushSync(() => doLock());
+      void poll();
     };
     const timer = window.setInterval(check, 5_000);
     ACTIVITY_EVENTS.forEach(e => window.addEventListener(e, mark, { passive: true }));
-    window.addEventListener("focus", visible);
-    window.addEventListener("pageshow", visible);
-    window.addEventListener("pagehide", conceal);
-    document.addEventListener("visibilitychange", visible);
+    window.addEventListener("focus", back);
+    window.addEventListener("pageshow", back);
+    window.addEventListener("pagehide", freeze);
+    document.addEventListener("visibilitychange", back);
     return () => {
       window.clearInterval(timer);
       ACTIVITY_EVENTS.forEach(e => window.removeEventListener(e, mark));
-      window.removeEventListener("focus", visible); window.removeEventListener("pageshow", visible);
-      window.removeEventListener("pagehide", conceal);
-      document.removeEventListener("visibilitychange", visible);
+      window.removeEventListener("focus", back); window.removeEventListener("pageshow", back);
+      window.removeEventListener("pagehide", freeze);
+      document.removeEventListener("visibilitychange", back);
     };
-  }, [user?.id, ready, locked, settings?.enabled, settings?.timeout_minutes, refresh, doLock]);
+  }, [user?.id, ready, locked, settings?.enabled, settings?.timeout_minutes, refresh, doLock, verifyScreen]);
 
   useEffect(() => {
     if (!user) return;
     const handler = () => doLock();
     window.addEventListener(LOCK_NOW_EVENT, handler);
     const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(`screenlock-${user.id}`);
+    tabs.current = channel;
     if (channel) channel.onmessage = () => { void refresh(); };
     // Broadcasts request an authoritative recheck; they never unlock anything.
     const settingsChannel = supabase.channel(`screen-lock-settings-${user.id}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "screen_lock_settings", filter: `user_id=eq.${user.id}` }, () => { void refresh(); }).subscribe();
-    return () => { window.removeEventListener(LOCK_NOW_EVENT, handler); channel?.close(); void supabase.removeChannel(settingsChannel); };
+    return () => { window.removeEventListener(LOCK_NOW_EVENT, handler); tabs.current = null; channel?.close(); void supabase.removeChannel(settingsChannel); };
   }, [user?.id, doLock, refresh]);
 
   useEffect(() => {
@@ -263,8 +282,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
 
   if (user && !ready) return <BmSplash />;
   const showLock = Boolean(user && ready && locked);
-  const view = screenLockView(showLock, resumeChecking);
-  const concealed = view !== "content";
+  const concealed = showLock;
   const keepConnection = liveConnections > 0;
   return (
     <ScreenLockKeepAliveContext.Provider value={registerLiveConnection}>
@@ -272,9 +290,8 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       <div data-screen-lock-content className={concealed ? "hidden" : "contents"} hidden={concealed} inert={concealed} aria-hidden={concealed ? true : undefined}>
         {(!showLock || keepConnection) && children}
       </div>
-      {view === "locked" && <ScreenLockOverlay onUnlock={() => { void doUnlock(); }} />}
-      {view === "locked" && <div data-screen-lock-alerts>{!keepConnection && lockedExtras}</div>}
-      {view === "checking" && <div data-testid="screen-lock-return-cover" aria-busy="true" className="fixed inset-0 z-[300] bg-background" />}
+      {showLock && <ScreenLockOverlay onUnlock={() => { void doUnlock(); }} />}
+      {showLock && <div data-screen-lock-alerts>{!keepConnection && lockedExtras}</div>}
     </ScreenLockKeepAliveContext.Provider>
   );
 }
