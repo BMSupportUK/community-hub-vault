@@ -44,9 +44,20 @@ export function canSeeTvRemoteHistory(roles: readonly string[]): boolean {
   return roles.includes("admin") || roles.includes("management");
 }
 
-/** Entering a customer's six-digit code from the TV Remote page is admin/management only. */
+/** Admin, management and staff can claim the six-digit code shown on a customer's TV. */
 export function canConnectTvByCode(roles: readonly string[]): boolean {
-  return roles.includes("admin") || roles.includes("management");
+  return canUseTvRemote(roles);
+}
+
+/** Direct code sessions stay with the staff member who claimed them; admin retains the global overview. */
+export function canOpenDirectTvSession(
+  roles: readonly string[],
+  staffId: string | null,
+  userId: string | null,
+  status: string,
+): boolean {
+  if (canOpenTvRemoteOverview(roles)) return true;
+  return canConnectTvByCode(roles) && status !== "pending" && !!userId && staffId === userId;
 }
 
 export function normalizePairCode(input: string): string {

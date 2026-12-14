@@ -26,10 +26,10 @@ describe("TV remote rules", () => {
     expect(canSeeTvRemoteHistory(["staff"])).toBe(false);
     expect(canSeeTvRemoteHistory(["management"])).toBe(true);
   });
-  test("only admin and management can connect with a customer's code", () => {
+  test("admin, management and staff can connect with a customer's code", () => {
     expect(canConnectTvByCode(["admin"])).toBe(true);
     expect(canConnectTvByCode(["management"])).toBe(true);
-    expect(canConnectTvByCode(["staff"])).toBe(false);
+    expect(canConnectTvByCode(["staff"])).toBe(true);
     expect(canConnectTvByCode(["moderator"])).toBe(false);
     expect(canConnectTvByCode(["user"])).toBe(false);
     expect(canConnectTvByCode([])).toBe(false);

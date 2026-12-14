@@ -90,7 +90,7 @@ public final class FireSetup {
                 } else {
                     String detail = t.getMessage() == null ? "no details" : t.getMessage();
                     error = "That didn't work (" + t.getClass().getSimpleName() + ": " + detail
-                            + "). Check ADB debugging is on and press Allow, or press Skip.";
+                            + "). Check ADB debugging is on and press Allow. If this Fire TV blocks setup, use BM Support Installer on another device.";
                 }
             }
             if (run != myRun) return;

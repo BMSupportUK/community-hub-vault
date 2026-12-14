@@ -50,14 +50,14 @@
 - Ticket video: staff-only /video command makes a hashed 30-min token QR to public /video/$token, reusing the secure-order host/relay room.
 - Portal: hashed email codes with atomic attempt limits; layout gates content and owns the live timer. User-bound state fails closed; customer portal rail links appear only once unlocked.
 - /home redirects by role (`src/lib/portal-home.ts`): staff to /staff-portal, members to /portal; both render `PortalHome`.
-- TV Remote: the native helper app authenticates only by a hashed device token at /api/public/tv; staff join the random per-session broadcast topic returned by claim_tv_pair_code, so commands never reach other channels.
+- TV Remote: Helper uses hashed device tokens at /api/public/tv; staff join only the per-session topic returned by claim_tv_pair_code.
 - Member-card screen sharing lives in the admin dashboard's member-header slot behind its existing access gates, uses the staff-authorized pairing RPC and RemoteSession viewer, and never appears in Members Directory; order/ticket flows remain unchanged.
-- Screen-share navigation resolves linked orders/tickets before mounting generic sessions; scoped pages join the existing host's relay. Overview access is separate from staff help access, preserving staff support while limiting global navigation.
-- TV history stays in admin-only Owner Tools; TV Remote keeps requests and codes for connection setup.
+- Screen-share navigation resolves order/ticket links first; admin/management/staff can claim TV codes, but non-admin direct sessions open only for their claimer.
+- TV history stays in admin-only Owner Tools.
 - Screen-share request-box actions open the secure checkout Screen share tab for orders and the scoped ticket sharing page for tickets; secure checkout synchronizes its selected tab with navigation search state.
 - Active TV screen-share components register a lock keep-alive; the lock conceals and inerts their stable subtree without closing host or viewer peers, while ordinary locked pages still unmount.
 - Checkout screen share controls derive ongoing state from the order-private status read; locally ended staff sessions cannot auto-rejoin stale polled rows, so subsequent requests remain available without refresh.
-- BM Remote Helper (`tv-remote-helper/`) and BM Remote Control (`tv-remote-control/`) are built in-house on the permanent BM key (the signature-level CONTROL permission links them — keep both on it); Enablers uninstall retired-key pre-2.4/1.1 builds first. Helper is served from `/api/public/remote-helper-apk` via the BM Support app's session installer; the separate control app avoids Android 13+ restricted settings; only the current host forwards commands.
+- BM Remote Helper and BM Remote Control use the permanent BM key and signature-level CONTROL permission; Enablers uninstall retired-key pre-2.4/1.1 builds. Helper requires verified control before a code (no view-only skip), is served from `/api/public/remote-helper-apk`, and only the current host forwards commands.
 - Fire TV blocks self-ADB (Fire OS 7.6.6.9+/8.1.0.3+, 127.0.0.1:5555 EOF), so remote control is switched on from another device over Wi-Fi ADB (BM TV Enabler, or BM Support Settings › TV remote via `TvRemoteSetupPlugin`).
 - Phone APK releases use the permanent signing key and matching Gradle/android-release versions with the bundled asset pointer; the public download proxy is the single destination so existing installs upgrade in place.
 - Nav badge realtime channels use a fresh name per mount (drawer and rail coexist; cleanup is async).

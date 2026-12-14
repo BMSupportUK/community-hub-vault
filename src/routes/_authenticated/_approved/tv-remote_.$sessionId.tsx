@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { LinkPicker, RemoteSession, type Live, type LinkKind } from "@/components/tv/TvRemote";
-import { canUseTvRemote, canOpenTvRemoteOverview, screenShareDestination, screenShareInProgress } from "@/lib/tv-remote";
+import { canUseTvRemote, canOpenDirectTvSession, screenShareDestination, screenShareInProgress } from "@/lib/tv-remote";
 
 export const Route = createFileRoute("/_authenticated/_approved/tv-remote_/$sessionId")({
   component: TvRequestPage,
@@ -63,7 +63,9 @@ function TvRequestPage() {
   if (!canUseTvRemote(roles)) return <Navigate to="/portal" replace />;
   const destination = row ? screenShareDestination(row.link_kind, row.link_id) : null;
   if (destination) return <Navigate {...destination} replace />;
-  if (!canOpenTvRemoteOverview(roles) && row !== undefined) return <Navigate to="/home" replace />;
+  if (row !== undefined && !canOpenDirectTvSession(roles, row?.staff_id ?? null, uid ?? null, row?.status ?? "missing")) {
+    return <Navigate to="/home" replace />;
+  }
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
       <header className="flex items-center gap-3">

@@ -13,7 +13,7 @@ import { LockNowPill } from "@/components/app/ScreenLockProvider";
 import { SwitchProfilePill, useProfilePortal } from "@/components/app/AccountProfiles";
 import { TwoFactorPill, VpnPill } from "@/components/app/TwoFactorBanner";
 import { adminPanelLabel, adminPanelToolAllowed, canOpenAdminPanel } from "@/lib/admin-panel-access";
-import { canOpenTvRemoteOverview } from "@/lib/tv-remote";
+import { canConnectTvByCode, canOpenTvRemoteOverview } from "@/lib/tv-remote";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 
@@ -63,12 +63,12 @@ export function StaffPortalTabs() {
           </Button>
         </TooltipTrigger><TooltipContent>BM Player Admin Dashboard</TooltipContent></Tooltip>
       )}
-      {canOpenTvRemoteOverview(roles) && (
+      {canConnectTvByCode(roles) && (
         <Tooltip><TooltipTrigger asChild>
           <Button asChild variant={p === "/tv-remote" ? "default" : "ghost"} size="icon">
-            <Link to="/tv-remote" aria-label="TV Remote"><Tv className="size-4" /></Link>
+            <Link to="/tv-remote" aria-label={canOpenTvRemoteOverview(roles) ? "TV Remote" : "Connect to a TV"}><Tv className="size-4" /></Link>
           </Button>
-        </TooltipTrigger><TooltipContent>TV Remote</TooltipContent></Tooltip>
+        </TooltipTrigger><TooltipContent>{canOpenTvRemoteOverview(roles) ? "TV Remote" : "Connect to a TV"}</TooltipContent></Tooltip>
       )}
       <div className="ml-1 flex shrink-0 items-center gap-1.5 [&_a]:size-9 [&_a]:rounded-lg [&_button]:size-9 [&_button]:rounded-lg">
         <BmInboxBell />

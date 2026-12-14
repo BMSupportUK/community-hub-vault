@@ -22,8 +22,8 @@ import java.util.List;
 import org.json.JSONObject;
 
 /**
- * The screen the customer sees: shows the pairing code, asks consent, then closes itself
- * once the help session is running (the session service keeps going in the background).
+ * The customer completes remote-control setup before a pairing code is shown, then allows
+ * the help session. The session service keeps running in the background.
  */
 public final class MainActivity extends Activity {
     private TextView title;
@@ -31,11 +31,9 @@ public final class MainActivity extends Activity {
     private TextView info;
     private TextView status;
     private Button action;
-    private Button skip;
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean polling;
     private Session pending;
-    private boolean skipControl;
     private boolean wasRunning;
     private String lastReportedIp = "-";
 
@@ -113,12 +111,6 @@ public final class MainActivity extends Activity {
         action.setTextSize(20.0f);
         panel.addView(action);
 
-        skip = new Button(this);
-        skip.setTextSize(16.0f);
-        skip.setText("Skip – screen share only");
-        skip.setVisibility(View.GONE);
-        panel.addView(skip);
-
         info = new TextView(this);
         info.setTextSize(18.0f);
         info.setGravity(Gravity.CENTER);
@@ -158,7 +150,6 @@ public final class MainActivity extends Activity {
 
     private void render() {
         action.setEnabled(true);
-        skip.setVisibility(View.GONE);
         status.setVisibility(View.GONE);
 
         if (SessionService.isRunning()) {
@@ -181,8 +172,6 @@ public final class MainActivity extends Activity {
             action.setVisibility(View.GONE);
             main.postDelayed(this::finish, 8000L);
             return;
-        } else if (skipControl) {
-            newCode();
         } else if (Control.INSTANCE.isFireTv(this)
                 && (Control.INSTANCE.needsInstall(this) || !Control.INSTANCE.enabled(this))) {
             fireSetup();
@@ -227,7 +216,6 @@ public final class MainActivity extends Activity {
                     }
                 }
             });
-            skipButton();
         } else if (!Control.INSTANCE.enabled(this) && Control.INSTANCE.isFireTv(this)) {
             fireSetup();
         } else if (!Control.INSTANCE.enabled(this)) {
@@ -241,7 +229,6 @@ public final class MainActivity extends Activity {
                 } catch (Throwable ignore) {
                 }
             });
-            skipButton();
         } else {
             newCode();
         }
@@ -276,6 +263,7 @@ public final class MainActivity extends Activity {
         } else if (!FireSetup.INSTANCE.getBusy()) {
             text.append("\n\nPress Turn on remote control. If an \"Allow debugging?\" box appears, choose Allow.");
         }
+        text.append("\n\nIf this Fire TV blocks the setup, use BM Support Installer on your phone or computer to turn on remote control. The code appears here when control is ready.");
         info.setText(text.toString());
         action.setText(FireSetup.INSTANCE.getBusy() ? "Working…" : (adbOn ? "Turn on remote control" : "Check again"));
         action.setEnabled(!FireSetup.INSTANCE.getBusy());
@@ -286,18 +274,13 @@ public final class MainActivity extends Activity {
             }
             FireSetup.INSTANCE.start(this, () -> main.post(this::render));
         });
-        skipButton();
-    }
-
-    private void skipButton() {
-        skip.setVisibility(View.VISIBLE);
-        skip.setOnClickListener(v -> {
-            skipControl = true;
-            render();
-        });
     }
 
     private void newCode() {
+        if (!ControlGate.mayShowPairingCode(Control.INSTANCE.needsInstall(this), Control.INSTANCE.enabled(this))) {
+            render();
+            return;
+        }
         title.setText("Read this code to BM Support");
         code.setText("······");
         code.setVisibility(View.VISIBLE);
@@ -318,15 +301,13 @@ public final class MainActivity extends Activity {
                     info.setText(err == null || err.isEmpty() ? "No internet connection. Try again." : err);
                     return;
                 }
+                if (!ControlGate.mayShowPairingCode(Control.INSTANCE.needsInstall(MainActivity.this), Control.INSTANCE.enabled(MainActivity.this))) {
+                    render();
+                    return;
+                }
                 pending = new Session(fRes.optString("session_id"), fRes.optString("device_token"), fRes.optString("topic"));
                 code.setText(fRes.optString("code"));
-                String extra = "";
-                if (Control.INSTANCE.isFireTv(this) && !Control.INSTANCE.enabled(this)) {
-                    String wifi = Control.INSTANCE.wifiIp(this);
-                    extra = "\n\nRemote control is off on this TV. To switch it on, use the BM TV Enabler app on your phone or computer with this TV's address: "
-                            + (wifi == null ? "not found" : wifi);
-                }
-                info.setText("The code works for 10 minutes." + extra);
+                info.setText("The code works for 10 minutes.");
                 poll();
             });
         }).start();

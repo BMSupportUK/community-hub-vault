@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { screenShareInProgress, screenShareDestination, screenShareRequestDestination, canOpenTvRemoteOverview, canUseTvRemote, orderScreenShareAllowed } from "../src/lib/tv-remote";
+import { screenShareInProgress, screenShareDestination, screenShareRequestDestination, canOpenTvRemoteOverview, canOpenDirectTvSession, canUseTvRemote, orderScreenShareAllowed } from "../src/lib/tv-remote";
 
 describe("screen share destinations and overview access", () => {
   test("request box opens the linked secure order on Screen share", () => {
@@ -22,6 +22,15 @@ describe("screen share destinations and overview access", () => {
   test("staff and management retain order and ticket help", () => {
     expect(canUseTvRemote(["staff"])).toBe(true);
     expect(canUseTvRemote(["management"])).toBe(true);
+  });
+  test("direct code sessions open for the staff member who claimed them", () => {
+    expect(canOpenDirectTvSession(["staff"], "staff-1", "staff-1", "claimed")).toBe(true);
+    expect(canOpenDirectTvSession(["management"], "staff-1", "staff-1", "active")).toBe(true);
+    expect(canOpenDirectTvSession(["staff"], "staff-2", "staff-1", "claimed")).toBe(false);
+    expect(canOpenDirectTvSession(["management"], "staff-2", "staff-1", "active")).toBe(false);
+    expect(canOpenDirectTvSession(["staff"], null, "staff-1", "pending")).toBe(false);
+    expect(canOpenDirectTvSession(["moderator"], "staff-1", "staff-1", "claimed")).toBe(false);
+    expect(canOpenDirectTvSession(["admin"], null, "admin-1", "pending")).toBe(true);
   });
 });
 
