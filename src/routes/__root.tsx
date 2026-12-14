@@ -11,6 +11,7 @@ import {
 import { Toaster } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import { initAnalytics, trackPageView } from "@/lib/analytics";
+import { safeGet, safeRemove, safeSet } from "@/lib/safe-storage";
 
 import appCss from "../styles.css?url";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
@@ -58,8 +59,7 @@ function ErrorComponent({ error: rawError, reset }: import("@tanstack/react-rout
       );
     if (isStaleChunk && typeof window !== "undefined") {
       const key = "bm-stale-chunk-reloaded";
-      if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, "1");
+      if (!safeGet("session", key) && safeSet("session", key, "1")) {
         window.location.reload();
         return;
       }
@@ -132,7 +132,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         // runs even when the app bundle fails: if nothing has rendered after
         // a few seconds it reloads once for the fresh files, and if that still
         // fails it shows a readable message instead of a black screen.
-        children: `(function(){try{var KEY="bm-boot-watchdog";window.__bmBootOK=function(){document.documentElement.setAttribute("data-bm-booted","1");sessionStorage.removeItem(KEY)};setTimeout(function(){if(document.documentElement.getAttribute("data-bm-booted"))return;if(!document.body)return;if((document.body.innerText||"").trim().length>4)return;if(!sessionStorage.getItem(KEY)){sessionStorage.setItem(KEY,"1");var u=new URL(location.href);u.searchParams.set("bmr",Date.now().toString(36));location.replace(u.toString());return}var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:#0a0a0a;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:sans-serif;padding:24px;z-index:2147483647";d.innerHTML="<div><h1 style='font-size:20px;margin-bottom:8px'>The app could not load</h1><p style='opacity:.7;font-size:14px'>Close this window and open BM Support again. If it keeps happening, clear the site data in your browser settings.</p></div>";document.body.appendChild(d)},12000)}catch(e){}})();`,
+        children: `(function(){try{var KEY="bm-boot-watchdog";window.__bmBootOK=function(){document.documentElement.setAttribute("data-bm-booted","1");try{sessionStorage.removeItem(KEY)}catch(e){}};setTimeout(function(){if(document.documentElement.getAttribute("data-bm-booted"))return;if(!document.body)return;if((document.body.innerText||"").trim().length>4)return;try{if(!sessionStorage.getItem(KEY)){sessionStorage.setItem(KEY,"1");var u=new URL(location.href);u.searchParams.set("bmr",Date.now().toString(36));location.replace(u.toString());return}}catch(e){}var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:#0a0a0a;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:sans-serif;padding:24px;z-index:2147483647";d.innerHTML="<div><h1 style='font-size:20px;margin-bottom:8px'>The app could not load</h1><p style='opacity:.7;font-size:14px'>Close this window and open BM Support again. If it keeps happening, clear the site data in your browser settings.</p></div>";document.body.appendChild(d)},12000)}catch(e){}})();`,
       },
       {
         // Web fonts load without blocking the page: a slow or blocked font
@@ -163,7 +163,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useAppTheme();
   useEffect(() => {
-    sessionStorage.removeItem("bm-stale-chunk-reloaded");
+    safeRemove("session", "bm-stale-chunk-reloaded");
     // Tell the black-screen watchdog the app started fine.
     (window as unknown as { __bmBootOK?: () => void }).__bmBootOK?.();
   }, []);

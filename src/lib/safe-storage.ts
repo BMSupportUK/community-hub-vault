@@ -9,3 +9,6 @@ export function safeGet(kind: Kind, key: string): string | null {
 export function safeSet(kind: Kind, key: string, value: string): boolean {
   try { const s = store(kind); if (!s) return false; s.setItem(key, value); return true; } catch { return false; }
 }
+export function safeRemove(kind: Kind, key: string): boolean {
+  try { const s = store(kind); if (!s) return false; s.removeItem(key); return true; } catch { return false; }
+}
