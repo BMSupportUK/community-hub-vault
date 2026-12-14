@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Prepare Christmas snow-and-lights concept images for staff/customer portal homes and a phone view; inspected all three images. Concept layouts/details are illustrative, not exact screenshots. Website unchanged.
+- [ ] Apply annual December-only portal-home effects after the owner approves the preview images; keep original pictures/layout, public pages and BM Player unchanged.
 - [x] Prevent home/protected content flashing before the lock on browser return: synchronous pagehide/hidden concealment, delayed locked and unlocked return checks, and preserved live-session behaviour. Twenty-one focused tests pass and build OK.
 - [x] Staff Access requests rail and gate chat enabled; membership decisions restricted to admin/management in the page and live policies. Fourteen focused tests pass; browser check stops at required owner 2FA. Publish for live navigation.
 - [x] Security gate uses its own open-shift staff roster, not Talk presence; four targeted tests pass and build OK. Live data confirms two open shifts. Signed-in browser check stops at the owner's required 2FA, not bypassed; publication required for the live site.
