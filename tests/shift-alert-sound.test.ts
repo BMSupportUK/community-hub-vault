@@ -1,5 +1,47 @@
 import { expect, test } from "bun:test";
-import { shiftAlertSoundEvent } from "../src/lib/shift-alert-sound";
+import { createShiftSoundClaimer, shiftAlertSoundEvent } from "../src/lib/shift-alert-sound";
+
+function savedHistory() {
+  const data = new Map<string, string>();
+  return { read: (key: string) => data.get(key) ?? null, write: (key: string, value: string) => data.set(key, value) };
+}
+
+test("refresh does not replay shift start, warning or ended audio", () => {
+  const storage = savedHistory();
+  for (const key of ["slot:start:warn", "slot:start:over", "slot:end:warn", "slot:end:over"]) {
+    expect(createShiftSoundClaimer(storage)("staff", key, 1000)).toBe(true);
+    expect(createShiftSoundClaimer(storage)("staff", key, 1000)).toBe(false);
+  }
+});
+
+test("end warning never consumes the actual shift-end question sound", () => {
+  const storage = savedHistory();
+  expect(createShiftSoundClaimer(storage)("staff", "slot:end:warn", 1000)).toBe(true);
+  expect(createShiftSoundClaimer(storage)("staff", "slot:end:over", 1000)).toBe(true);
+  expect(createShiftSoundClaimer(storage)("staff", "slot:end:over", 1000)).toBe(false);
+});
+
+test("another staff member, another slot and a rescheduled shift have independent audio", () => {
+  const claim = createShiftSoundClaimer(savedHistory());
+  expect(claim("staff", "slot:end:over", 1000)).toBe(true);
+  expect(claim("other", "slot:end:over", 1000)).toBe(true);
+  expect(claim("staff", "next:end:over", 1000)).toBe(true);
+  expect(claim("staff", "slot:end:over", 2000)).toBe(true);
+  expect(claim("staff", "slot:end:over", 1000)).toBe(false);
+});
+
+test("blocked storage prevents remount replays without crashing", () => {
+  const claim = createShiftSoundClaimer({ read: () => { throw Error("blocked"); }, write: () => { throw Error("blocked"); } });
+  expect(claim("staff", "slot:end:over", 1000)).toBe(true);
+  expect(claim("staff", "slot:end:over", 1000)).toBe(false);
+});
+
+test("corrupt history recovers and survives a refresh", () => {
+  const storage = savedHistory();
+  storage.write("bm-shift-audio-v1:staff", "broken");
+  expect(createShiftSoundClaimer(storage)("staff", "slot:end:over", 1000)).toBe(true);
+  expect(createShiftSoundClaimer(storage)("staff", "slot:end:over", 1000)).toBe(false);
+});
 
 test("the still-working question plays its ended clip even after the ten-minute warning", () => {
   const end = Date.parse("2026-10-20T18:00:00Z");

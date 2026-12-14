@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { addDaysToDateStr, useTimezone } from "@/hooks/use-timezone";
 import { phoneToneSrc } from "@/lib/phone-alert-sounds";
-import { shiftAlertSoundEvent } from "@/lib/shift-alert-sound";
+import { claimShiftAlertSound, shiftAlertSoundEvent } from "@/lib/shift-alert-sound";
 import { playSound } from "@/lib/sound";
 import { publishShiftHeaderNotice } from "@/components/app/ShiftHeaderNotice";
 import {
@@ -50,7 +50,6 @@ type Stage = "start" | "end";
 // remounting the app — otherwise shift warnings replay their sound on unlock.
 const autoClockedSlots = new Set<string>();
 const autoEndedShifts = new Set<string>();
-const playedStageAlerts = new Set<string>();
 const stillWorkingShifts = new Set<string>();
 const askedAtWrittenShifts = new Set<string>();
 
@@ -312,15 +311,16 @@ export function ShiftStartEndAlert() {
   // Warning and actual shift end are separate alerts. Previously the warning
   // consumed the only sound key ten minutes before the question appeared.
   useEffect(() => {
-    if (!active || !pageVisible) return;
+    if (!active || !pageVisible || !user) return;
     const { startsAt, endsAt } = shiftWindowToUtcMs(active.slot.shift_date, active.slot.start_time, active.slot.end_time);
     const event = shiftAlertSoundEvent(active.slot.id, active.stage, active.stage === "start" ? startsAt : endsAt, now, dialogOpen);
-    if (!event || playedStageAlerts.has(event.key)) return;
+    if (!event) return;
     const src = phoneToneSrc(event.tone);
     if (!src) return;
-    playedStageAlerts.add(event.key);
+    const target = active.stage === "start" ? startsAt : endsAt;
+    if (!claimShiftAlertSound(user.id, event.key, target)) return;
     void playSound(src, { label: event.tone, gain: 2.2 });
-  }, [active, pageVisible, now, dialogOpen, shiftWindowToUtcMs]);
+  }, [active, pageVisible, now, dialogOpen, shiftWindowToUtcMs, user]);
 
   // Safety net: a dialog that disappears while open can leave the page with
   // clicks disabled. If nothing is actually open, give the page its clicks back.
