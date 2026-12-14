@@ -8,7 +8,7 @@ import { banUserFromGate } from "@/lib/blacklist.functions";
 import { sendAccountApprovalEmail } from "@/lib/account-approval-email.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { ChannelColumn } from "@/components/app/ChannelColumn";
-import { StaffOnDutyStrip } from "@/components/app/StaffOnDutyStrip";
+import { SecurityGateStaff } from "@/components/app/SecurityGateStaff";
 import { toast } from "sonner";
 import { isAdminUnlocked } from "@/lib/admin-unlock";
 import { SignupInfoDialog } from "@/components/app/SignupInfoDialog";
@@ -596,7 +596,7 @@ function ModerationPage() {
           </div>
           {isOwnerOrManagement && (
             <aside className="hidden xl:block w-[320px] shrink-0 sticky top-0">
-              <StaffOnDutyStrip variant="sidebar" />
+              <SecurityGateStaff />
             </aside>
           )}
         </div>

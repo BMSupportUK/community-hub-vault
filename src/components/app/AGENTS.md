@@ -24,6 +24,7 @@
 - Order staff-help tickets start pending remote setup; their existing ticket layout notifies staff after confirmation, while self-install links retain paid-order guide access.
 - Accounts with multiple saved logins expose the shared profile chooser and switch pill; selection uses the existing authenticated profile scope so each login retains separate details and returning to staff requires password verification.
 - Gate screenshots use a shared message renderer and private application/user-scoped storage, with references inside encrypted gate messages; this preserves existing gate reads and realtime payloads without exposing public image links.
+- SecurityGateStaff uses open staff shifts, with atomic refresh and polling/focus fallback, never Talk presence. Why: the gate must show clocked-in staff outside Talk.
 
 - OrdersUnlockGate is a role-only compatibility wrapper; order reads retain database role/profile checks without a separate page PIN grant.
 - The guide's BM Support File Manager choice shows only under the `file_manager_route` setting. Searching the Amazon Appstore on the Device is the primary instruction, with the Amazon listing button underneath as a backup and no APK download link; BM Support File Manager only saves the download and Total Commander or X-plore installs it. Why: the Amazon build stays install-free.
