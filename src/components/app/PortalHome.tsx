@@ -21,6 +21,7 @@ import { SwitchProfilePill, useAccountProfiles } from "@/components/app/AccountP
 import { TwoFactorPill, VpnPill } from "@/components/app/TwoFactorBanner";
 import { PortalCounters } from "@/components/app/PortalCounters";
 import { dayBand, greetingFor, ukHour } from "@/lib/greeting";
+import { PortalChristmasEffects } from "@/components/app/PortalChristmasEffects";
 
 /** Office time, lock, 2FA and VPN pills shown beside the "Hey" greeting. */
 function GreetingPills() {
@@ -76,6 +77,7 @@ export function PortalHome({ staff }: { staff: boolean }) {
       {/* Hero */}
       <div className="grid min-h-full w-full min-w-0 grid-rows-[1fr_auto] lg:h-full overflow-x-hidden overflow-y-visible">
       <section className="relative min-h-0 min-w-0 w-full border-b border-border p-4 xl:p-6">
+        <PortalChristmasEffects />
         <div className="grid min-h-0 min-w-0 w-full grid-cols-1 items-start md:items-stretch gap-4 lg:h-full md:grid-cols-[minmax(0,1fr)_minmax(280px,320px)] lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] xl:gap-6">
           <div className="relative flex min-h-0 min-w-0 flex-col pb-8 md:h-full lg:pb-10">
             <div className="relative flex min-h-0 flex-col overflow-hidden md:flex-1 rounded-2xl border border-white/15 bg-gradient-to-br from-violet-600 via-fuchsia-600 to-blue-600 shadow-2xl">

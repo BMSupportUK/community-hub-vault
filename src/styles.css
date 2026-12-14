@@ -62,6 +62,11 @@
 }
 
 :root {
+  --christmas-snow: oklch(0.98 0.005 95);
+  --christmas-cable: oklch(0.36 0.065 155);
+  --christmas-gold: oklch(0.88 0.15 85);
+  --christmas-red: oklch(0.7 0.2 25);
+  --christmas-green: oklch(0.82 0.16 155);
   /* Vibrant purple / red / blue — professional dark theme */
   --background: oklch(0.28 0.12 295);
   --foreground: oklch(0.97 0.005 280);
@@ -2034,3 +2039,21 @@ body:has([data-screen-lock-alerts]) [role="alertdialog"] { z-index: 400; }
 @keyframes seasonal-confetti { 0% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(-35px, 55vh, 0) rotate(180deg); } 100% { transform: translate3d(30px, 110vh, 0) rotate(360deg); } }
 .seasonal-fx--st-patrick .seasonal-fx__glow { box-shadow: inset 0 0 120px color-mix(in oklch, var(--seasonal-st-patrick-green) 22%, transparent); }
 .seasonal-fx--st-patrick .seasonal-fx__particle { animation: seasonal-drift ease-in-out infinite; filter: drop-shadow(0 0 4px var(--seasonal-st-patrick-green)); }
+
+/* Home-only, bounded decoration: never adds layout height or blocks clicks. */
+.portal-christmas { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+.portal-christmas__decoration { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.portal-christmas__lights { position: absolute; inset: 0 0 auto; height: 15px; display: flex; justify-content: space-around; border-top: 2px solid var(--christmas-cable); }
+.portal-christmas__bulb { --bulb: var(--christmas-gold); position: relative; margin-top: 4px; width: 5px; height: 8px; border-radius: 45%; background: var(--bulb); box-shadow: 0 0 8px 2px color-mix(in oklch, var(--bulb) 65%, transparent); }
+.portal-christmas__bulb::before { content: ""; position: absolute; left: 2px; top: -5px; width: 1px; height: 5px; background: var(--christmas-cable); }
+.portal-christmas__bulb:nth-child(3n) { --bulb: var(--christmas-red); }
+.portal-christmas__bulb:nth-child(3n + 1) { --bulb: var(--christmas-green); }
+.portal-christmas__bulb:nth-child(even) { margin-top: 7px; }
+.portal-christmas__snow { position: absolute; inset: 16px 0 0; overflow: hidden; container-type: size; }
+.portal-christmas__flake { position: absolute; top: 0; width: var(--snow-size); height: var(--snow-size); border-radius: 50%; background: var(--christmas-snow); opacity: 0.5; animation: portal-christmas-fall var(--snow-duration) var(--snow-delay) linear infinite; animation-play-state: paused; }
+.portal-christmas[data-running="true"] .portal-christmas__flake { animation-play-state: running; }
+@keyframes portal-christmas-fall { from { transform: translate3d(0, -10px, 0); } to { transform: translate3d(var(--snow-drift), calc(100cqh + 10px), 0); } }
+.portal-christmas__pause { position: absolute; bottom: 1px; right: 8px; pointer-events: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--foreground); font: inherit; font-size: 10px; line-height: 1.2; padding: 2px 6px; cursor: pointer; }
+.portal-christmas__pause:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (max-width: 47.999rem) { .portal-christmas__flake:nth-child(n + 13), .portal-christmas__bulb:nth-child(n + 13) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .portal-christmas__flake { display: none; animation: none; } }
