@@ -24,10 +24,11 @@
 - Order staff-help tickets start pending remote setup; their existing ticket layout notifies staff after confirmation, while self-install links retain paid-order guide access.
 - Accounts with multiple saved logins expose the shared profile chooser and switch pill; selection uses the existing authenticated profile scope so each login retains separate details and returning to staff requires password verification.
 - Gate screenshots use a shared message renderer and private application/user-scoped storage, with references inside encrypted gate messages; this preserves existing gate reads and realtime payloads without exposing public image links.
-- SecurityGateStaff uses open staff shifts, with atomic refresh and polling/focus fallback, never Talk presence. Why: the gate must show clocked-in staff outside Talk.
-- Security gate rail/page uses securityGateAccess: staff roles can chat, only admin/management decide; gate view/handler/RLS enforce the split. Why: chat must not grant membership approval.
+- SecurityGateStaff lists open staff shifts, never Talk presence. Why: clocked-in staff appear outside Talk.
+- Security gate uses securityGateAccess: staff chat; only admin/management decide, enforced in UI/RLS. Why: chat cannot grant approval.
 
 - OrdersUnlockGate is a role-only compatibility wrapper; order reads retain database role/profile checks without a separate page PIN grant.
-- The guide's BM Support File Manager choice shows only under the `file_manager_route` setting. Searching the Amazon Appstore on the Device is the primary instruction, with the Amazon listing button underneath as a backup and no APK download link; BM Support File Manager only saves the download and Total Commander or X-plore installs it. Why: the Amazon build stays install-free.
+- BM Support File Manager appears only with `file_manager_route`: Appstore search first, listing button as backup, no APK link; Total Commander or X-plore performs installation. Why: the Amazon build stays install-free.
 
-- InstallUnknownAppsHelp shares version-aware per-source installation permission instructions across both BM Player routes and admin customer-copy instructions; distinguish file-access permission and allow prompt-only Android layouts without claiming permission is enabled. Why: newer Android menus and prompts differ from legacy Unknown sources.
+- InstallUnknownAppsHelp shares per-source installation instructions across both BM Player routes and admin copies; distinguish file access and prompt-only layouts without claiming permission is enabled. Why: Android versions differ.
+- ScreenLockProvider hides protected content on pagehide/hidden until a real access check opens it. Why: BFCache must never flash the previous page before the lock.

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Prevent home/protected content flashing before the lock on browser return: synchronous pagehide/hidden concealment, delayed locked and unlocked return checks, and preserved live-session behaviour. Twenty-one focused tests pass and build OK.
 - [x] Staff Access requests rail and gate chat enabled; membership decisions restricted to admin/management in the page and live policies. Fourteen focused tests pass; browser check stops at required owner 2FA. Publish for live navigation.
 - [x] Security gate uses its own open-shift staff roster, not Talk presence; four targeted tests pass and build OK. Live data confirms two open shifts. Signed-in browser check stops at the owner's required 2FA, not bypassed; publication required for the live site.
 - [x] Update install-guide permission instructions for newer Android per-app settings, older Android and Fire TV, including copied no-account customer instructions. Shared help browser-checked for both methods; 19 related tests pass, build OK. Physical-device permission screens not checked.

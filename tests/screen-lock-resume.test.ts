@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { shouldLockScreen } from "../src/lib/screen-lock-hash";
+import { screenLockView, shouldLockScreen } from "../src/lib/screen-lock-hash";
 
 describe("screen lock on app return", () => {
   const now = 1_800_000;
@@ -19,5 +19,15 @@ describe("screen lock on app return", () => {
 
   it("does not lock when the lock setting is disabled", () => {
     expect(shouldLockScreen(false, true, now - 600_000, 10, now)).toBe(false);
+  });
+
+  it("covers protected content throughout the return access check", () => {
+    expect(screenLockView(false, true)).toBe("checking");
+    expect(screenLockView(false, false)).toBe("content");
+  });
+
+  it("shows the lock instead of protected content even while a return check is pending", () => {
+    expect(screenLockView(true, true)).toBe("locked");
+    expect(screenLockView(true, false)).toBe("locked");
   });
 });

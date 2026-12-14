@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import {
   DEFAULT_TIMEOUT_MINUTES,
   STAFF_MAX_TIMEOUT_MINUTES,
+  screenLockView,
   shouldLockScreen,
 } from "@/lib/screen-lock-hash";
 import { ScreenLockOverlay } from "@/components/app/ScreenLockOverlay";
@@ -69,6 +70,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
   const [settings, setSettings] = useState<ScreenLockSettings | null>(null);
   const [ready, setReady] = useState(false);
   const [locked, setLocked] = useState(true);
+  const [resumeChecking, setResumeChecking] = useState(false);
   const [liveConnections, setLiveConnections] = useState(0);
   const generation = useRef(0);
   const registerLiveConnection = useCallback(() => {
@@ -85,8 +87,9 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       window.dispatchEvent(new CustomEvent(LOCK_STATE_EVENT, { detail: { locked: !result.open } }));
       return result.open;
     } catch {
-      // A failed check (offline, token refreshing) keeps the current state; only a real server answer locks.
-      return false;
+      // Ordinary background failures keep the current state. A browser return
+      // stays covered until a later check gets a real answer.
+      return null;
     }
   }, [verifyScreen]);
 
@@ -184,28 +187,46 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       inFlight = true;
       const touched = activity;
       activity = false;
-      await refresh(touched);
+      const open = await refresh(touched);
       inFlight = false;
+      // Only a real server answer may reveal the page after an app return.
+      // A locked answer swaps the cover for the lock; an error keeps it covered.
+      if (open !== null && document.visibilityState === "visible") setResumeChecking(false);
     };
     const check = () => {
       if (!locked && settings && shouldLockScreen(settings.enabled, false, lastActivity, settings.timeout_minutes)) doLock();
       void poll();
     };
+    const conceal = () => {
+      // BFCache can freeze the old DOM before React flushes state. Hide the
+      // actual subtree now as well as rendering the cover on the next update.
+      const content = document.querySelector<HTMLElement>("[data-screen-lock-content]");
+      if (content) {
+        content.hidden = true;
+        content.setAttribute("inert", "");
+        content.setAttribute("aria-hidden", "true");
+        content.classList.add("hidden");
+        content.classList.remove("contents");
+      }
+      setResumeChecking(true);
+    };
     const visible = () => {
-      if (document.visibilityState !== "visible") return;
-      // A short app switch is not a cold start. Keep the page visible while
-      // rechecking server access, but conceal it immediately if idle time expired.
+      if (document.visibilityState !== "visible") { conceal(); return; }
+      // Never repaint a restored page before its current access is confirmed.
+      conceal();
       check();
     };
     const timer = window.setInterval(check, 5_000);
     ACTIVITY_EVENTS.forEach(e => window.addEventListener(e, mark, { passive: true }));
     window.addEventListener("focus", visible);
     window.addEventListener("pageshow", visible);
+    window.addEventListener("pagehide", conceal);
     document.addEventListener("visibilitychange", visible);
     return () => {
       window.clearInterval(timer);
       ACTIVITY_EVENTS.forEach(e => window.removeEventListener(e, mark));
       window.removeEventListener("focus", visible); window.removeEventListener("pageshow", visible);
+      window.removeEventListener("pagehide", conceal);
       document.removeEventListener("visibilitychange", visible);
     };
   }, [user?.id, ready, locked, settings?.enabled, settings?.timeout_minutes, refresh, doLock]);
@@ -235,15 +256,18 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
 
   if (user && !ready) return <BmSplash />;
   const showLock = Boolean(user && ready && locked);
+  const view = screenLockView(showLock, resumeChecking);
+  const concealed = view !== "content";
   const keepConnection = liveConnections > 0;
   return (
     <ScreenLockKeepAliveContext.Provider value={registerLiveConnection}>
       {/* Keep transport peers stable; fresh protected reads remain blocked on the server. */}
-      <div data-screen-lock-content className={showLock ? "hidden" : "contents"} hidden={showLock} inert={showLock} aria-hidden={showLock ? true : undefined}>
+      <div data-screen-lock-content className={concealed ? "hidden" : "contents"} hidden={concealed} inert={concealed} aria-hidden={concealed ? true : undefined}>
         {(!showLock || keepConnection) && children}
       </div>
-      {showLock && <ScreenLockOverlay onUnlock={() => { void doUnlock(); }} />}
-      {showLock && <div data-screen-lock-alerts>{!keepConnection && lockedExtras}</div>}
+      {view === "locked" && <ScreenLockOverlay onUnlock={() => { void doUnlock(); }} />}
+      {view === "locked" && <div data-screen-lock-alerts>{!keepConnection && lockedExtras}</div>}
+      {view === "checking" && <BmSplash label="Checking screen lock…" />}
     </ScreenLockKeepAliveContext.Provider>
   );
 }
