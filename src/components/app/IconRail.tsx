@@ -30,6 +30,7 @@ import { isStaffPortalPath } from "@/components/app/StaffPortalTabs";
 import { isPortalQuickLinkPath } from "@/components/app/portal-quick-links";
 import { CalendarClock, History, KeyRound as KeyIcon, Shield, Receipt, ShieldCheck, Settings, UserRound, ShieldUser } from "lucide-react";
 import { ADMIN_CUSTOMERS_LINK } from "@/lib/admin-panel-access";
+import { securityGateAccess } from "@/lib/security-gate-access";
 import { ModerationPendingBadge } from "@/components/app/ModerationPendingBadge";
 import { PendingOrdersBadge } from "@/components/app/PendingOrdersBadge";
 import { RAIL_ORDER_CHANGED, railOrderRows, sortRailItems, staffRailGroup, memberRailGroup } from "./rail-order";
@@ -325,7 +326,7 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
   const portalItems: RailItem[] = inFanZone || !user ? [] : isStaff ? [
     { to: "/tickets", label: "Tickets", icon: Ticket, show: !isModOnly },
     { to: "/home/$channel", label: "Talk", icon: MessagesSquare, show: true, params: { channel: "welcome" }, badge: chatroomCount, badgeVariant: "online" },
-    { to: "/moderation", label: "Sign Up Approvals", icon: ShieldUser, show: isAdmin, extra: <ModerationPendingBadge /> },
+    { to: "/moderation", label: "Access requests", icon: ShieldUser, show: securityGateAccess(roles).chat, extra: <ModerationPendingBadge /> },
     { to: "/shifts", key: "my-shift", label: "My shift", icon: CalendarClock, show: true, shiftMenu: true },
     { to: ADMIN_CUSTOMERS_LINK.to as string, key: "admin-customers", label: "Customers", icon: UserRound, show: isAdmin, search: ADMIN_CUSTOMERS_LINK.search as Record<string, string> },
     { to: "/admin", key: "admin-orders", label: "Shop Orders", icon: Receipt, show: isAdmin, search: { tab: "order-status" }, extra: <PendingOrdersBadge rail /> },

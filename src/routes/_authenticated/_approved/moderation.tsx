@@ -1,4 +1,4 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Shield, Check, X, Send, ChevronDown, ChevronRight, MessageSquare, FileText, CheckCheck, AlertCircle, Loader2, Ban, Paperclip } from "lucide-react";
 import { gateScreenshotMessage, screenshotExtension } from "@/lib/gate-screenshot";
@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { ChannelColumn } from "@/components/app/ChannelColumn";
 import { SecurityGateStaff } from "@/components/app/SecurityGateStaff";
 import { toast } from "sonner";
-import { isAdminUnlocked } from "@/lib/admin-unlock";
+import { securityGateAccess } from "@/lib/security-gate-access";
 import { SignupInfoDialog } from "@/components/app/SignupInfoDialog";
 import { VpnBadge } from "@/lib/vpn-flags";
 import { STAFF_ROLE_TAGS, useMentionAutocomplete } from "@/components/app/mentions";
@@ -47,14 +47,11 @@ type MsgStatus = "sending" | "sent" | "failed";
 interface ThreadMsg { id: string; sender_id: string; content: string; created_at: string; status?: MsgStatus }
 
 function ModerationPage() {
-  const { isMod, user, hasAny } = useAuth();
-  const isOwnerOrManagement = hasAny(["admin", "management"]);
+  const { roles, user, hasAny } = useAuth();
+  const { chat: canChat, decide: isOwnerOrManagement } = securityGateAccess(roles);
   const canBan = hasAny(["admin", "management"]);
   const banFromGate = useServerFn(banUserFromGate);
   const sendApprovalEmail = useServerFn(sendAccountApprovalEmail);
-  if (!isAdminUnlocked(user?.id)) {
-    return <Navigate to="/admin" search={{ next: "/moderation" } as never} />;
-  }
   const [apps, setApps] = useState<AppRow[]>([]);
   const [filter, setFilter] = useState<"pending" | "approved" | "denied">("pending");
   /** Access requests vs appeals — appeals are flagged with a [APPEAL] prefix on the reason. */
@@ -107,7 +104,7 @@ function ModerationPage() {
   };
 
   useEffect(() => {
-    if (!isMod) return;
+    if (!canChat) return;
     load();
     const ch = supabase
       .channel("mod-queue")
@@ -115,7 +112,7 @@ function ModerationPage() {
       .subscribe();
     return () => { supabase.removeChannel(ch); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMod, filter]);
+  }, [canChat, filter]);
 
   // Load thread when expanding an application
   useEffect(() => {
@@ -172,10 +169,10 @@ function ModerationPage() {
     el.scrollTop = el.scrollHeight;
   }, [thread.length]);
 
-  if (!isMod) {
+  if (!canChat) {
     return (
       <main className="flex-1 grid place-items-center">
-        <div className="text-center text-muted-foreground">Moderators only.</div>
+        <div className="text-center text-muted-foreground">Staff access only.</div>
       </main>
     );
   }
@@ -200,6 +197,7 @@ function ModerationPage() {
   };
 
   const decide = async (app: AppRow, decision: "approved" | "denied") => {
+    if (!isOwnerOrManagement) return toast.error("Only admin and management can decide membership access.");
     setProcessingId(app.id);
     try {
       const { error: e1 } = await supabase
@@ -565,7 +563,7 @@ function ModerationPage() {
                                 <Send className="size-4" />
                               </button>
                             </form>
-                            <div className="mt-3 flex items-center justify-end gap-2">
+                            {isOwnerOrManagement ? <div className="mt-3 flex items-center justify-end gap-2">
                               <button
                                 onClick={() => decide(a, "denied")}
                                 disabled={processingId === a.id}
@@ -580,7 +578,7 @@ function ModerationPage() {
                               >
                                 <Check className="size-4" /> Approve access
                               </button>
-                            </div>
+                            </div> : <p className="mt-3 text-xs text-muted-foreground">You can chat with the applicant. Only admin and management can approve or deny membership.</p>}
                           </>
                         ) : (
                           <div className="mt-3 text-xs text-muted-foreground text-center py-2 border-t border-border">
