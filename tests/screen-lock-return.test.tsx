@@ -80,7 +80,8 @@ describe("protected content on browser return", () => {
         win.dispatchEvent(new win.Event("pageshow"));
         await Promise.resolve();
       });
-      expect(container.textContent).toContain("Checking screen lock");
+      expect(container.querySelector('[data-testid="screen-lock-return-cover"]')).not.toBeNull();
+      expect(container.textContent).not.toContain("Checking screen lock");
       expect(container.textContent).not.toContain("LOCK SCREEN");
       expect(content?.hidden).toBe(true);
 
@@ -89,6 +90,7 @@ describe("protected content on browser return", () => {
         await Promise.resolve();
       });
       expect(container.textContent).toContain("LOCK SCREEN");
+      expect(container.querySelector('[data-testid="screen-lock-return-cover"]')).toBeNull();
       expect(container.textContent).not.toContain("Checking screen lock");
       expect(content?.hidden).toBe(true);
     } finally {
@@ -116,7 +118,8 @@ describe("protected content on browser return", () => {
         await Promise.resolve();
       });
       expect(content?.hidden).toBe(true);
-      expect(container.textContent).toContain("Checking screen lock");
+      expect(container.querySelector('[data-testid="screen-lock-return-cover"]')).not.toBeNull();
+      expect(container.textContent).not.toContain("Checking screen lock");
 
       await act(async () => {
         resolveAccess({ open: true, enabled: true, timeout_minutes: 10 });
@@ -124,6 +127,54 @@ describe("protected content on browser return", () => {
       });
       expect(content?.hidden).toBe(false);
       expect(content?.hasAttribute("inert")).toBe(false);
+      expect(container.querySelector('[data-testid="screen-lock-return-cover"]')).toBeNull();
+      expect(container.textContent).not.toContain("Checking screen lock");
+    } finally {
+      await act(async () => root.unmount());
+      container.remove();
+    }
+  });
+
+  it("an old in-flight open answer cannot flash Home after a newer return", async () => {
+    access = async () => ({ open: true, enabled: true, timeout_minutes: 10 });
+    const { ScreenLockProvider } = await import("../src/components/app/ScreenLockProvider");
+    const container = win.document.createElement("div");
+    win.document.body.appendChild(container);
+    const root = createRoot(container);
+    try {
+      await act(async () => root.render(React.createElement(ScreenLockProvider, null, React.createElement("div", null, "PRIVATE HOME"))));
+      const answers: ((value: AccessResult) => void)[] = [];
+      access = () => new Promise(resolve => { answers.push(resolve); });
+      await act(async () => { win.dispatchEvent(new win.Event("focus")); });
+      await act(async () => {
+        win.dispatchEvent(new win.Event("pagehide"));
+        win.dispatchEvent(new win.Event("pageshow"));
+      });
+      await act(async () => { answers[0]!({ open: true, enabled: true, timeout_minutes: 10 }); });
+      expect(container.querySelector<HTMLElement>("[data-screen-lock-content]")?.hidden).toBe(true);
+      expect(container.querySelector('[data-testid="screen-lock-return-cover"]')).not.toBeNull();
+      expect(answers.length).toBe(2);
+      await act(async () => { answers[1]!({ open: false, enabled: true, timeout_minutes: 10 }); });
+      expect(container.textContent).toContain("LOCK SCREEN");
+      expect(container.querySelector<HTMLElement>("[data-screen-lock-content]")?.hidden).toBe(true);
+    } finally {
+      await act(async () => root.unmount());
+      container.remove();
+    }
+  });
+
+  it("failed return checks keep private content covered without a loading picture", async () => {
+    access = async () => ({ open: true, enabled: true, timeout_minutes: 10 });
+    const { ScreenLockProvider } = await import("../src/components/app/ScreenLockProvider");
+    const container = win.document.createElement("div");
+    win.document.body.appendChild(container);
+    const root = createRoot(container);
+    try {
+      await act(async () => root.render(React.createElement(ScreenLockProvider, null, React.createElement("div", null, "PRIVATE HOME"))));
+      access = async () => { throw new Error("offline"); };
+      await act(async () => { win.dispatchEvent(new win.Event("focus")); });
+      expect(container.querySelector<HTMLElement>("[data-screen-lock-content]")?.hidden).toBe(true);
+      expect(container.querySelector('[data-testid="screen-lock-return-cover"]')).not.toBeNull();
       expect(container.textContent).not.toContain("Checking screen lock");
     } finally {
       await act(async () => root.unmount());

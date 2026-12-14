@@ -81,7 +81,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
     const request = generation.current;
     try {
       const result = await verifyScreen({ data: { activity, lock: false } });
-      if (request !== generation.current) return false;
+      if (request !== generation.current) return null;
       setSettings({ enabled: result.enabled, timeout_minutes: result.timeout_minutes });
       setLocked(!result.open);
       window.dispatchEvent(new CustomEvent(LOCK_STATE_EVENT, { detail: { locked: !result.open } }));
@@ -179,25 +179,32 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
   useEffect(() => {
     if (!user || !ready) return;
     let inFlight = false;
+    let recheck = false;
     let activity = false;
     let lastActivity = Date.now();
     const mark = (event: Event) => { if (event.isTrusted && !locked) { activity = true; lastActivity = Date.now(); } };
     const poll = async () => {
-      if (inFlight || document.visibilityState !== "visible") return;
+      if (document.visibilityState !== "visible") return;
+      if (inFlight) { recheck = true; return; }
       inFlight = true;
+      recheck = false;
+      const request = generation.current;
       const touched = activity;
       activity = false;
       const open = await refresh(touched);
       inFlight = false;
       // Only a real server answer may reveal the page after an app return.
       // A locked answer swaps the cover for the lock; an error keeps it covered.
-      if (open !== null && document.visibilityState === "visible") setResumeChecking(false);
+      if (open !== null && request === generation.current && document.visibilityState === "visible") setResumeChecking(false);
+      if (recheck) void poll();
     };
     const check = () => {
       if (!locked && settings && shouldLockScreen(settings.enabled, false, lastActivity, settings.timeout_minutes)) doLock();
       void poll();
     };
     const conceal = () => {
+      // Invalidate answers started before leaving; they cannot uncover a return.
+      generation.current += 1;
       // BFCache can freeze the old DOM before React flushes state. Hide the
       // actual subtree now as well as rendering the cover on the next update.
       const content = document.querySelector<HTMLElement>("[data-screen-lock-content]");
@@ -267,7 +274,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       </div>
       {view === "locked" && <ScreenLockOverlay onUnlock={() => { void doUnlock(); }} />}
       {view === "locked" && <div data-screen-lock-alerts>{!keepConnection && lockedExtras}</div>}
-      {view === "checking" && <BmSplash label="Checking screen lock…" />}
+      {view === "checking" && <div data-testid="screen-lock-return-cover" aria-busy="true" className="fixed inset-0 z-[300] bg-background" />}
     </ScreenLockKeepAliveContext.Provider>
   );
 }
