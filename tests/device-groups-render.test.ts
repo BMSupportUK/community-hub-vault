@@ -32,6 +32,10 @@ mock.module("../src/lib/player.functions", () => ({
   notMePlayerDevice: async () => ({}),
   requestPlayerHomeMove: async () => ({}),
 }));
+mock.module("../src/lib/vpn-shop.functions", () => ({
+  vpnShopDevices: async () => ({ devices: [] }),
+  vpnShopMove: async () => ({}),
+}));
 mock.module("../src/integrations/supabase/client", () => ({
   supabase: {
     from: () => ({ select: () => ({ eq: () => ({ order: () => ({ data: [], error: null }) }) }), delete: () => ({ eq: async () => ({ error: null }) }) }),

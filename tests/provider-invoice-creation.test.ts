@@ -32,22 +32,13 @@ function database(paid = false) {
 }
 
 describe('invoice creation instead of inline cards', () => {
- test('a Stripe request creates a Stripe invoice and never reaches Square', async () => {
-  calls.length=0;
-  const prior=process.env.SQUARE_LOCATION_ID; delete process.env.SQUARE_LOCATION_ID;
-  try {
-   const result=await createProviderInvoice(database().db,'test-order','stripe','sandbox',null);
-   expect(result.public_url).toBe('https://invoice.stripe.com/test');
-  }
-  finally { if(prior!==undefined) process.env.SQUARE_LOCATION_ID=prior; }
-  expect(calls.map(c=>c.operation)).toEqual(['customer','invoice','item']);
- });
  test('paid orders cannot generate another Stripe invoice', async () => {
   calls.length=0;
   await expect(createProviderInvoice(database(true).db,'test-order','stripe','sandbox',null)).rejects.toThrow('already paid');
   expect(calls.length).toBe(0);
  });
- test('Square creates and publishes a £65 invoice, not an inline payment', async () => {
+ test.each(['square', 'stripe'] as const)('%s requests create a Square £65 invoice under the card-only setting', async (requestedProvider) => {
+  calls.length=0;
   const oldFetch=globalThis.fetch;
   const priorToken=process.env.SQUARE_ACCESS_TOKEN;
   const priorLocation=process.env.SQUARE_LOCATION_ID;
@@ -62,12 +53,13 @@ describe('invoice creation instead of inline cards', () => {
   }) as typeof fetch;
   try {
    const fixture=database();
-   const result=await createProviderInvoice(fixture.db,'test-order','square','sandbox',null);
+   const result=await createProviderInvoice(fixture.db,'test-order',requestedProvider,'sandbox',null);
    expect(result.public_url).toBe('https://squareup.com/pay/invoice-test');
    expect(squareCalls.find(c=>c.path==='/v2/orders')?.body.order.line_items[0].base_price_money).toEqual({amount:6500,currency:'GBP'});
    expect(squareCalls.find(c=>c.path==='/v2/invoices')?.body.invoice.delivery_method).toBe('SHARE_MANUALLY');
    expect(squareCalls.at(-1)?.path).toBe('/v2/invoices/invoice-square/publish');
    expect(fixture.saved().stripe_invoice_id).toBeNull();
+   expect(calls).toHaveLength(0);
    expect(fixture.chat).toHaveLength(1);
    expect(fixture.chat[0].content).toBe('Here is your Square invoice for £65.00 — tap to pay: https://squareup.com/pay/invoice-test');
   } finally {
