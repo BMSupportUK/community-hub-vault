@@ -4,3 +4,4 @@
 - Activation requires explicit Device selection/address and on-Device debugging approval; verify helper, control and Accessibility before presenting success. Pairing addresses must share the same private IP.
 - Electron exposes only scan, pair and activation through a trusted-frame, single-flight bridge. Keep private ADB keys in per-app userData, isolate the ADB server port and never ship credentials.
 - Builds run under /tmp; deliver unsigned Windows EXE and ad-hoc signed universal Mac ZIP, retaining first-use warnings. Never claim physical-device verification from simulations.
+- Use `build.cjs` for staging and `finish.cjs` for strict Mach-O merging, ad-hoc signing and NSIS packaging; reject unexpected cross-architecture resource differences so both Mac CPUs receive identical app logic.

@@ -11,4 +11,4 @@ Windows: unsigned; Windows may show an unknown-publisher warning. Do not disable
 
 The Device's debugging switch must be enabled by the customer. Do not expose debugging ports through a router. Existing ready Devices skip installs and permission changes. Original Installer PIN/ticket/order flows remain unchanged.
 
-Build: `bun helper-activator/build.cjs` stages and packages Windows and both Mac architectures under /tmp; provide BM_MAC_ADB pointing to Google's Darwin platform-tools adb. Finish Windows NSIS and universal Mac merge/sign/ZIP using the packaging outputs. Run tests with the project's test script and changed-file selection.
+Build: `bun helper-activator/build.cjs` stages and packages Windows and both Mac architectures under /tmp; provide BM_MAC_ADB pointing to Google's Darwin platform-tools adb. Then run `bun helper-activator/finish.cjs` with `lipo`, `rcodesign`, `zip` and `makensis` on PATH to merge/sign the universal Mac app and create the Windows installer. Inspect the archives before copying downloads from `/tmp/helper-activator-build/release` into Files. Run workflow tests with `bun test --isolate helper-activator/tests/`.

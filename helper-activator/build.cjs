@@ -1,5 +1,5 @@
 const fs = require('node:fs'), path = require('node:path');
-const packager = require('@electron/packager');
+const { packager } = require('@electron/packager');
 const root = __dirname, shared = path.join(root, '../windows-tv-enabler'), work = '/tmp/helper-activator-build';
 async function build(platform, arches) {
  const stage = path.join(work, 'stage-' + platform); fs.rmSync(stage, {recursive:true,force:true});

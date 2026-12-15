@@ -1,4 +1,5 @@
 main { max-width: 900px; }
+[hidden] { display: none !important; }
 section { max-width: 680px; margin: 30px auto; }
 #intro > p, #debugging > p, #done > p { color: var(--muted); }
 #debug-help { white-space: pre-line; }
