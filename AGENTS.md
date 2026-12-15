@@ -1,5 +1,6 @@
 # Project Architecture Rules
 - Subdirectories (incl. `tv-enabler/`, `tv-direct-install/`, `tv-player/`, `windows-bm-player/`, `mac-bm-player/`) have their own `AGENTS.md`; read it before changing files there.
+- Android Helper Activator activation, signing and Android-only QR rules live in `android-helper-activator/AGENTS.md`; the existing Installer stays unchanged.
 - Android Live TV drawer and touch-guide navigation stay in native player classes, with phone gesture-safe insets on the guide frame; keep interaction tests beside existing Android tests so TV remotes and phone gestures are checked together.
 - Authorization, screen-password unlock, account switching and order/Enabler rules live in `src/lib/AGENTS.md`.
 - Public sports guides expose only validated dates, times, event names; cards flag local times on a different UK day.

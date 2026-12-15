@@ -1,0 +1,3 @@
+-keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+-keepclasseswithmembernames class * { native <methods>; }

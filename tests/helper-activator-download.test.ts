@@ -17,6 +17,18 @@ test("Windows and Mac serve only their fixed release with attachment headers", a
   }
   expect(entries).toHaveLength(2);
 });
+test("Android serves the signed APK with the installable content type", async () => {
+  globalThis.fetch = mock(async (input: RequestInfo | URL) => {
+    expect(String(input)).toContain("Android.apk");
+    return new Response("signed-apk", { headers: { "content-length": "10" } });
+  }) as typeof fetch;
+  const response = await serveHelperActivator(new Request("https://bmsupport.uk/api/public/helper-activator/android"), "android");
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toBe("application/vnd.android.package-archive");
+  expect(response.headers.get("content-disposition")).toContain("BM-Helper-Activator-1.0.0-Android.apk");
+  expect(await response.text()).toBe("signed-apk");
+  expect(entries).toHaveLength(1);
+});
 test("resumed download preserves the byte range and partial response", async () => {
   globalThis.fetch = mock(async (_input: RequestInfo | URL, init?: RequestInit) => {
     expect(new Headers(init?.headers).get("range")).toBe("bytes=100-199");
