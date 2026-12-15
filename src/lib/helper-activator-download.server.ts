@@ -1,5 +1,5 @@
-import windows from "../../helper-activator/windows-1.0.2.asset.json";
-import mac from "../../helper-activator/mac-1.0.2.asset.json";
+import windows from "../../helper-activator/windows-1.0.3.asset.json";
+import mac from "../../helper-activator/mac-1.0.3.asset.json";
 import android from "../../android-helper-activator/android-1.0.1.asset.json";
 import { logDownload } from "@/lib/download-log.server";
 
@@ -12,8 +12,8 @@ const VERSION = /^\d+(\.\d+){1,3}$/;
 
 /** Used only when the saved release cannot be read, so a download never breaks. */
 const BUNDLED: Record<HelperActivatorPlatform, HelperActivatorRelease> = {
-  windows: { version: "1.0.2", url: windows.url, fileName: windows.original_filename, bytes: windows.size, contentType: windows.content_type },
-  mac: { version: "1.0.2", url: mac.url, fileName: mac.original_filename, bytes: mac.size, contentType: mac.content_type },
+  windows: { version: "1.0.3", url: windows.url, fileName: windows.original_filename, bytes: windows.size, contentType: windows.content_type },
+  mac: { version: "1.0.3", url: mac.url, fileName: mac.original_filename, bytes: mac.size, contentType: mac.content_type },
   android: { version: "1.0.1", url: android.url, fileName: android.original_filename, bytes: android.size, contentType: android.content_type },
 };
 

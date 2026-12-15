@@ -5,7 +5,7 @@ const { pathToFileURL } = require('node:url');
 const { execFile } = require('node:child_process');
 const core = require('../windows-tv-enabler/core.cjs');
 const { scan } = require('../windows-tv-enabler/discovery.cjs');
-const { activateHelper, validHost } = require('../workflow.cjs');
+const { activateHelper, validHost, adbOutcome, deviceWording } = require('../workflow.cjs');
 const page = path.join(__dirname, '..', 'renderer', 'index.html');
 const adbPath = path.join(__dirname, '..', 'tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -16,9 +16,12 @@ function adb(args) {
   return new Promise((resolve, reject) => execFile(adbPath, ['-P', '5039', ...args], {
     windowsHide: true, timeout: core.adbTimeout(args), maxBuffer: 1024 * 1024,
     env: { ...process.env, ANDROID_USER_HOME: keys, ADB_VENDOR_KEYS: path.join(keys, 'adbkey') },
-  }, (error, stdout) => error ? reject(new Error('Could not communicate with the Device. Check its address, debugging setting and Allow prompt.')) : resolve(stdout)));
+  }, (error, stdout, stderr) => {
+    const result = adbOutcome(args, error, stdout, stderr);
+    if (result.ok) resolve(result.output); else reject(new Error(result.message));
+  }));
 }
-const progress = text => { if (win && !win.isDestroyed()) win.webContents.send('helper:progress', text); };
+const progress = text => { if (win && !win.isDestroyed()) win.webContents.send('helper:progress', deviceWording(text)); };
 const temp = () => path.join(app.getPath('temp'), 'bm-helper-activator');
 function guarded(handler) {
   return async (event, ...args) => {
@@ -26,6 +29,7 @@ function guarded(handler) {
     if (busy) throw new Error('Another task is already running.');
     busy = true; awake = powerSaveBlocker.start('prevent-app-suspension');
     try { return await handler(...args); }
+    catch (error) { throw new Error(deviceWording(error?.message || 'Something went wrong. Please try again.')); }
     finally { powerSaveBlocker.stop(awake); awake = undefined; busy = false; }
   };
 }

@@ -1,5 +1,5 @@
 const { test, expect } = require('bun:test');
-const { activateHelper, validHost } = require('../workflow.cjs');
+const { activateHelper, validHost, adbOutcome, deviceWording } = require('../workflow.cjs');
 const full = { adb:true, helper:true, control:true, accessibility:true };
 function fixture(initial = {}, final = full, code = '246810') {
  const calls = []; let reads = 0;
@@ -43,4 +43,26 @@ test('invalid and non-private targets never run a Device command', async()=>{
   const {calls,deps} = fixture(); expect(validHost(host)).toBe(false);
   await expect(activateHelper(host,()=>{},deps)).rejects.toThrow('private IP');expect(calls).toHaveLength(0);
  }
+});
+
+const exit = (code, extra = {}) => Object.assign(new Error('Command failed'), { code, ...extra });
+test('a Device answering that an app is not installed yet is read as an answer, not a lost connection', () => {
+ expect(adbOutcome(['-s','192.168.0.149:5555','shell','pm path uk.bmsupport.remote'], exit(1), '', '')).toEqual({ ok:true, output:'' });
+ expect(adbOutcome(['-s','192.168.0.149:5555','shell','settings get secure x'], null, 'null\n', '')).toEqual({ ok:true, output:'null\n' });
+});
+test('real link faults stop setup and say why', () => {
+ const lost = adbOutcome(['-s','192.168.0.149:5555','shell','pm path x'], exit(1), '', "adb: device '192.168.0.149:5555' not found");
+ expect(lost.ok).toBe(false); expect(lost.message).toContain('not found');
+ expect(adbOutcome(['-s','h','shell','x'], exit(1), '', 'error: device offline').ok).toBe(false);
+ expect(adbOutcome(['-s','h','shell','x'], exit(1), '', 'error: device unauthorized.').message).toContain('choose Allow');
+ expect(adbOutcome(['-s','h','push','a','b'], exit(1), '', 'adb: error: failed to copy').ok).toBe(false);
+ expect(adbOutcome(['devices'], exit('ENOENT'), '', '').message).toContain('could not start');
+ expect(adbOutcome(['-s','h','shell','x'], exit(null, { killed:true, signal:'SIGTERM' }), '', '').message).toContain('did not answer in time');
+});
+test('a refused connection attempt is left for the approval wait to report', () => {
+ expect(adbOutcome(['connect','192.168.0.149:5555'], exit(1), "failed to connect to '192.168.0.149:5555'", '').ok).toBe(true);
+});
+test('customers always read Device, while product names keep TV', () => {
+ expect(deviceWording('Look at the TV, then press Allow on the TV.')).toBe('Look at the Device, then press Allow on the Device.');
+ expect(deviceWording('ADB debugging on Fire TV, Network debugging on Android / Google TV')).toBe('ADB debugging on Fire TV, Network debugging on Android / Google TV');
 });

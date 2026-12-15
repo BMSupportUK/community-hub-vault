@@ -26,4 +26,26 @@ async function activateHelper(host, progress, deps) {
   const value = await deps.readCode(host);
   return { ready: true, code: /^\d{6}$/.test(String(value ?? '')) ? value : null };
 }
-module.exports = { activateHelper, validHost, ready };
+
+/** Customer wording: the shared setup core says "TV"; this app always says "Device". */
+const deviceWording = text => String(text ?? '').replace(/(?<!(?:Fire|Android|Google) )\bTV\b/g, 'Device');
+
+/**
+ * Decides what one finished connection-tool run means. A command run on the Device can end with its
+ * own "no" answer (for example asking for an app that is not installed yet); that is an answer to read,
+ * not a lost connection. Only a tool that could not start, a timeout or a real link fault is a failure,
+ * and the failure always carries the tool's own reason so the customer sees what to fix.
+ */
+function adbOutcome(args, error, stdout = '', stderr = '') {
+  const out = String(stdout ?? ''), err = String(stderr ?? '');
+  if (!error) return { ok: true, output: out };
+  const detail = (err.trim() || out.trim()).split(/\r?\n/).filter(Boolean).slice(-2).join(' ').slice(0, 220);
+  if (typeof error.code === 'string') return { ok: false, message: `The Activator’s connection tool could not start (${error.code}). Reinstall BM Helper Activator and allow it through your security software.` };
+  if (error.killed || error.signal) return { ok: false, message: 'The Device did not answer in time. Keep it awake on the same Wi-Fi, then try again.' };
+  if (/device unauthorized|failed to authenticate/i.test(err + out)) return { ok: false, message: 'The Device has not allowed this computer yet. Look at the Device, choose Allow on the debugging box, then try again.' };
+  const linkFault = /^(adb(\.exe)?: |error: |\* failed|cannot connect)/im.test(err) || /device offline|device '.*' not found|no devices|connection (refused|reset)|closed$/im.test(err);
+  if (args.includes('shell') && !linkFault) return { ok: true, output: out + err };
+  if (args[0] === 'connect' || args[0] === 'disconnect') return { ok: true, output: out + err };
+  return { ok: false, message: `Could not communicate with the Device. Check its address, debugging setting and Allow prompt.${detail ? ` (${detail})` : ''}` };
+}
+module.exports = { activateHelper, validHost, ready, adbOutcome, deviceWording };
