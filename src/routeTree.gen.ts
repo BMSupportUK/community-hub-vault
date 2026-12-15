@@ -158,6 +158,8 @@ import { Route as ApiPublicATokenRouteImport } from './routes/api/public/a/$toke
 import { Route as ApiPublicAdsAdBannerTrackRouteImport } from './routes/api/public/ads/ad-banner-track'
 import { Route as ApiPublicDiscordInteractionsRouteImport } from './routes/api/public/discord/interactions'
 import { Route as ApiPublicEmailImageNameRouteImport } from './routes/api/public/email-image/$name'
+import { Route as ApiPublicHelperActivatorMacRouteImport } from './routes/api/public/helper-activator/mac'
+import { Route as ApiPublicHelperActivatorWindowsRouteImport } from './routes/api/public/helper-activator/windows'
 import { Route as ApiPublicHooksBackupCredentialsRouteImport } from './routes/api/public/hooks/backup-credentials'
 import { Route as ApiPublicHooksBackupOrdersRouteImport } from './routes/api/public/hooks/backup-orders'
 import { Route as ApiPublicHooksChannelCheckRouteImport } from './routes/api/public/hooks/channel-check'
@@ -1028,6 +1030,18 @@ const ApiPublicEmailImageNameRoute = ApiPublicEmailImageNameRouteImport.update({
   path: '/api/public/email-image/$name',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHelperActivatorMacRoute =
+  ApiPublicHelperActivatorMacRouteImport.update({
+    id: '/api/public/helper-activator/mac',
+    path: '/api/public/helper-activator/mac',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHelperActivatorWindowsRoute =
+  ApiPublicHelperActivatorWindowsRouteImport.update({
+    id: '/api/public/helper-activator/windows',
+    path: '/api/public/helper-activator/windows',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksBackupCredentialsRoute =
   ApiPublicHooksBackupCredentialsRouteImport.update({
     id: '/api/public/hooks/backup-credentials',
@@ -1361,6 +1375,8 @@ export interface FileRoutesByFullPath {
   '/api/public/ads/ad-banner-track': typeof ApiPublicAdsAdBannerTrackRoute
   '/api/public/discord/interactions': typeof ApiPublicDiscordInteractionsRoute
   '/api/public/email-image/$name': typeof ApiPublicEmailImageNameRoute
+  '/api/public/helper-activator/mac': typeof ApiPublicHelperActivatorMacRoute
+  '/api/public/helper-activator/windows': typeof ApiPublicHelperActivatorWindowsRoute
   '/api/public/hooks/backup-credentials': typeof ApiPublicHooksBackupCredentialsRoute
   '/api/public/hooks/backup-orders': typeof ApiPublicHooksBackupOrdersRoute
   '/api/public/hooks/channel-check': typeof ApiPublicHooksChannelCheckRoute
@@ -1541,6 +1557,8 @@ export interface FileRoutesByTo {
   '/api/public/ads/ad-banner-track': typeof ApiPublicAdsAdBannerTrackRoute
   '/api/public/discord/interactions': typeof ApiPublicDiscordInteractionsRoute
   '/api/public/email-image/$name': typeof ApiPublicEmailImageNameRoute
+  '/api/public/helper-activator/mac': typeof ApiPublicHelperActivatorMacRoute
+  '/api/public/helper-activator/windows': typeof ApiPublicHelperActivatorWindowsRoute
   '/api/public/hooks/backup-credentials': typeof ApiPublicHooksBackupCredentialsRoute
   '/api/public/hooks/backup-orders': typeof ApiPublicHooksBackupOrdersRoute
   '/api/public/hooks/channel-check': typeof ApiPublicHooksChannelCheckRoute
@@ -1725,6 +1743,8 @@ export interface FileRoutesById {
   '/api/public/ads/ad-banner-track': typeof ApiPublicAdsAdBannerTrackRoute
   '/api/public/discord/interactions': typeof ApiPublicDiscordInteractionsRoute
   '/api/public/email-image/$name': typeof ApiPublicEmailImageNameRoute
+  '/api/public/helper-activator/mac': typeof ApiPublicHelperActivatorMacRoute
+  '/api/public/helper-activator/windows': typeof ApiPublicHelperActivatorWindowsRoute
   '/api/public/hooks/backup-credentials': typeof ApiPublicHooksBackupCredentialsRoute
   '/api/public/hooks/backup-orders': typeof ApiPublicHooksBackupOrdersRoute
   '/api/public/hooks/channel-check': typeof ApiPublicHooksChannelCheckRoute
@@ -1908,6 +1928,8 @@ export interface FileRouteTypes {
     | '/api/public/ads/ad-banner-track'
     | '/api/public/discord/interactions'
     | '/api/public/email-image/$name'
+    | '/api/public/helper-activator/mac'
+    | '/api/public/helper-activator/windows'
     | '/api/public/hooks/backup-credentials'
     | '/api/public/hooks/backup-orders'
     | '/api/public/hooks/channel-check'
@@ -2088,6 +2110,8 @@ export interface FileRouteTypes {
     | '/api/public/ads/ad-banner-track'
     | '/api/public/discord/interactions'
     | '/api/public/email-image/$name'
+    | '/api/public/helper-activator/mac'
+    | '/api/public/helper-activator/windows'
     | '/api/public/hooks/backup-credentials'
     | '/api/public/hooks/backup-orders'
     | '/api/public/hooks/channel-check'
@@ -2271,6 +2295,8 @@ export interface FileRouteTypes {
     | '/api/public/ads/ad-banner-track'
     | '/api/public/discord/interactions'
     | '/api/public/email-image/$name'
+    | '/api/public/helper-activator/mac'
+    | '/api/public/helper-activator/windows'
     | '/api/public/hooks/backup-credentials'
     | '/api/public/hooks/backup-orders'
     | '/api/public/hooks/channel-check'
@@ -2379,6 +2405,8 @@ export interface RootRouteChildren {
   ApiPublicAdsAdBannerTrackRoute: typeof ApiPublicAdsAdBannerTrackRoute
   ApiPublicDiscordInteractionsRoute: typeof ApiPublicDiscordInteractionsRoute
   ApiPublicEmailImageNameRoute: typeof ApiPublicEmailImageNameRoute
+  ApiPublicHelperActivatorMacRoute: typeof ApiPublicHelperActivatorMacRoute
+  ApiPublicHelperActivatorWindowsRoute: typeof ApiPublicHelperActivatorWindowsRoute
   ApiPublicHooksBackupCredentialsRoute: typeof ApiPublicHooksBackupCredentialsRoute
   ApiPublicHooksBackupOrdersRoute: typeof ApiPublicHooksBackupOrdersRoute
   ApiPublicHooksChannelCheckRoute: typeof ApiPublicHooksChannelCheckRoute
@@ -3454,6 +3482,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEmailImageNameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/helper-activator/mac': {
+      id: '/api/public/helper-activator/mac'
+      path: '/api/public/helper-activator/mac'
+      fullPath: '/api/public/helper-activator/mac'
+      preLoaderRoute: typeof ApiPublicHelperActivatorMacRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/helper-activator/windows': {
+      id: '/api/public/helper-activator/windows'
+      path: '/api/public/helper-activator/windows'
+      fullPath: '/api/public/helper-activator/windows'
+      preLoaderRoute: typeof ApiPublicHelperActivatorWindowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/backup-credentials': {
       id: '/api/public/hooks/backup-credentials'
       path: '/api/public/hooks/backup-credentials'
@@ -4010,6 +4052,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAdsAdBannerTrackRoute: ApiPublicAdsAdBannerTrackRoute,
   ApiPublicDiscordInteractionsRoute: ApiPublicDiscordInteractionsRoute,
   ApiPublicEmailImageNameRoute: ApiPublicEmailImageNameRoute,
+  ApiPublicHelperActivatorMacRoute: ApiPublicHelperActivatorMacRoute,
+  ApiPublicHelperActivatorWindowsRoute: ApiPublicHelperActivatorWindowsRoute,
   ApiPublicHooksBackupCredentialsRoute: ApiPublicHooksBackupCredentialsRoute,
   ApiPublicHooksBackupOrdersRoute: ApiPublicHooksBackupOrdersRoute,
   ApiPublicHooksChannelCheckRoute: ApiPublicHooksChannelCheckRoute,

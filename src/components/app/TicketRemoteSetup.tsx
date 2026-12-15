@@ -32,6 +32,7 @@ import { appChecksPassed, connectionReady, staffRemoteSetupReady, type AppChecks
 import { createEnablerHandoff } from "@/lib/enabler-handoff.functions";
 import { ticketSupportHandoff } from "@/lib/enabler-handoff";
 import { ticketSetupStage } from "@/lib/ticket-setup-stage";
+import { TicketHelperSetupTabs } from "@/components/app/TicketHelperDownloads";
 
 export type RemoteSetupRow = { device: SetupDevice; app_checks: AppChecks | null; app_checked_at: string | null; completed_at: string | null; checks_used_at?: string | null; pending_session_id?: string | null } | null;
 
@@ -53,7 +54,14 @@ export function useTicketRemoteSetup(ticketId: string) {
   return { row, reload: load };
 }
 
-export function TicketRemoteSetup({ ticketId, customer, closed, row, reload }: { ticketId: string; customer: boolean; closed: boolean; row: RemoteSetupRow | undefined; reload: () => Promise<void> }) {
+type TicketRemoteSetupProps = { ticketId: string; customer: boolean; closed: boolean; row: RemoteSetupRow | undefined; reload: () => Promise<void> };
+
+export function TicketRemoteSetup(props: TicketRemoteSetupProps) {
+  const setup = <TicketRemoteSetupFlow {...props} />;
+  return props.customer ? <TicketHelperSetupTabs>{setup}</TicketHelperSetupTabs> : setup;
+}
+
+function TicketRemoteSetupFlow({ ticketId, customer, closed, row, reload }: TicketRemoteSetupProps) {
   const [busy, setBusy] = useState(false);
   const handoffFn = useServerFn(createEnablerHandoff);
   const [handoff, setHandoff] = useState<{ code: string; expiresAt: string; device: SetupDevice } | null>(null);

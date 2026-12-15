@@ -5,3 +5,5 @@
 - Electron exposes only scan, pair and activation through a trusted-frame, single-flight bridge. Keep private ADB keys in per-app userData, isolate the ADB server port and never ship credentials.
 - Builds run under /tmp; deliver unsigned Windows EXE and ad-hoc signed universal Mac ZIP, retaining first-use warnings. Never claim physical-device verification from simulations.
 - Use `build.cjs` for staging and `finish.cjs` for strict Mach-O merging, ad-hoc signing and NSIS packaging; reject unexpected cross-architecture resource differences so both Mac CPUs receive identical app logic.
+- TicketHelperSetupTabs keeps the existing ticket setup mounted while customers view computer downloads; download actions never claim sessions or confirm readiness because these Activators do not report legacy ticket checks.
+- Website downloads use immutable release asset pointers through fixed, logged, range-preserving public handlers; only public release binaries are served, keeping customer data and desktop secrets out of downloads.
