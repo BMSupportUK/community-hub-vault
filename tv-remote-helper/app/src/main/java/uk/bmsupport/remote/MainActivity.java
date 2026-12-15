@@ -33,7 +33,10 @@ public final class MainActivity extends Activity {
     private Button action;
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean polling;
+    private int pollSerial;
+    private boolean resumed;
     private Session pending;
+    private final PairingCodeGuard codeGuard = new PairingCodeGuard();
     private boolean wasRunning;
     private String lastReportedIp = "-";
 
@@ -133,6 +136,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        resumed = true;
         new Thread(() -> Control.INSTANCE.exportControlApk(this)).start();
         FireSetup.INSTANCE.setOnChange(() -> main.post(this::render));
         wasRunning = SessionService.isRunning();
@@ -143,7 +147,9 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        resumed = false;
         polling = false;
+        pollSerial++;
         FireSetup.INSTANCE.setOnChange(null);
         main.removeCallbacks(ticker);
     }
@@ -230,7 +236,7 @@ public final class MainActivity extends Activity {
                 }
             });
         } else {
-            newCode();
+            showCode();
         }
 
         action.setVisibility(View.VISIBLE);
@@ -276,11 +282,23 @@ public final class MainActivity extends Activity {
         });
     }
 
+    private void showCode() {
+        if (pending != null) {
+            if (!polling && resumed) poll();
+        } else if (codeGuard.shouldStart()) {
+            newCode();
+        }
+    }
+
     private void newCode() {
         if (!ControlGate.mayShowPairingCode(Control.INSTANCE.needsInstall(this), Control.INSTANCE.enabled(this))) {
             render();
             return;
         }
+        final int request = codeGuard.begin();
+        pending = null;
+        polling = false;
+        pollSerial++;
         title.setText("Read this code to BM Support");
         code.setText("······");
         code.setVisibility(View.VISIBLE);
@@ -296,6 +314,7 @@ public final class MainActivity extends Activity {
             }
             final JSONObject fRes = res;
             main.post(() -> {
+                if (!codeGuard.isCurrent(request)) return;
                 if (fRes == null || !fRes.has("code")) {
                     String err = fRes == null ? null : fRes.optString("error", null);
                     info.setText(err == null || err.isEmpty() ? "No internet connection. Try again." : err);
@@ -308,7 +327,7 @@ public final class MainActivity extends Activity {
                 pending = new Session(fRes.optString("session_id"), fRes.optString("device_token"), fRes.optString("topic"));
                 code.setText(fRes.optString("code"));
                 info.setText("The code works for 10 minutes.");
-                poll();
+                if (resumed) poll();
             });
         }).start();
     }
@@ -316,9 +335,10 @@ public final class MainActivity extends Activity {
     private void poll() {
         final Session s = pending;
         if (s == null) return;
+        final int serial = ++pollSerial;
         polling = true;
         new Thread(() -> {
-            while (polling) {
+            while (polling && serial == pollSerial) {
                 try {
                     Thread.sleep(2000L);
                 } catch (InterruptedException e) {
@@ -332,10 +352,14 @@ public final class MainActivity extends Activity {
                 }
                 if ("claimed".equals(st)) {
                     polling = false;
-                    main.post(() -> askConsent(s));
+                    main.post(() -> {
+                        if (resumed && serial == pollSerial && pending == s) askConsent(s);
+                    });
                 } else if ("expired".equals(st)) {
                     polling = false;
                     main.post(() -> {
+                        if (serial != pollSerial || pending != s) return;
+                        pending = null;
                         info.setText("That code expired. Press New code.");
                         code.setText("");
                         code.setVisibility(View.GONE);
@@ -376,6 +400,11 @@ public final class MainActivity extends Activity {
                     } catch (Throwable ignore) {
                     }
                     main.postDelayed(rt::close, 2000L);
+                    pending = null;
+                    polling = false;
+                    pollSerial++;
+                    code.setText("");
+                    info.setText("Connection declined. Press New code if you change your mind.");
                     render();
                 })
                 .show();

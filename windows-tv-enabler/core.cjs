@@ -167,7 +167,7 @@ async function pkgVersion(shell, pkg) {
   return m ? parseInt(m[1], 10) : 0;
 }
 
-async function installHelper(host, adb, progress, delay, fetchImpl = globalThis.fetch, tempDir = require('node:os').tmpdir()) {
+async function installHelper(host, adb, progress, delay, fetchImpl = globalThis.fetch, tempDir = require('node:os').tmpdir(), options = {}) {
   const serial = await connect(host, adb, progress, delay);
   const shell = cmd => adb(['-s', serial, 'shell', cmd]);
   try {
@@ -194,8 +194,10 @@ async function installHelper(host, adb, progress, delay, fetchImpl = globalThis.
       } finally { await shell('rm -f /data/local/tmp/bm-helper.apk').catch(() => {}); }
       if (!(await shell(`pm path ${HELPER}`)).includes('package:')) throw new Error('BM Remote Helper did not install on the TV. Try again.');
     }
-    progress('Opening BM Remote Helper on the TV…');
-    await shell(`monkey -p ${HELPER} -c android.intent.category.LAUNCHER 1`).catch(() => {});
+    if (options.open !== false) {
+      progress('Opening BM Remote Helper on the TV…');
+      await shell(`monkey -p ${HELPER} -c android.intent.category.LAUNCHER 1`).catch(() => {});
+    }
     const result = await readChecks(shell);
     return result;
   } finally { await adb(['disconnect', serial]).catch(() => {}); }
@@ -364,7 +366,7 @@ async function installControl(host, adb, progress, delay, fetchImpl = globalThis
 }
 
 /** Wizard step: switch on BM Remote Control's Accessibility permission and confirm it on the TV. */
-async function activate(host, adb, progress, delay) {
+async function activate(host, adb, progress, delay, options = {}) {
   const serial = await connect(host, adb, progress, delay);
   const shell = cmd => adb(['-s', serial, 'shell', cmd]);
   try {
@@ -377,9 +379,12 @@ async function activate(host, adb, progress, delay) {
     const actual = (await shell('settings get secure enabled_accessibility_services')).trim().split(':');
     const on = (await shell('settings get secure accessibility_enabled')).trim();
     if (!actual.includes(SERVICE) || on !== '1') throw new Error('The TV did not confirm remote control is enabled. Open BM Remote Helper and try again.');
-    // Leave BM Remote Helper open on the TV so its six-digit code is on screen.
-    progress('Opening BM Remote Helper on the TV…');
-    await shell(`monkey -p ${HELPER} -c android.intent.category.LAUNCHER 1`).catch(() => {});
+    if (options.open !== false) {
+      // Legacy Installer flow leaves Helper open here. The Activator suppresses this
+      // intermediate launch and opens it once after every check has passed.
+      progress('Opening BM Remote Helper on the TV…');
+      await shell(`monkey -p ${HELPER} -c android.intent.category.LAUNCHER 1`).catch(() => {});
+    }
     const result = await readChecks(shell);
     return result;
   } finally { await adb(['disconnect', serial]).catch(() => {}); }
@@ -441,12 +446,13 @@ function helperCodeFrom(xml) {
 }
 
 /** Reads the code BM Remote Helper shows on the TV; null when it can't be read. */
-async function readHelperCode(host, adb, progress, delay = ms => new Promise(r => setTimeout(r, ms))) {
+async function readHelperCode(host, adb, progress, delay = ms => new Promise(r => setTimeout(r, ms)), options = {}) {
   try {
     const serial = await connect(host, adb, progress, delay);
     try {
       // Helper must stay on screen: Android only shows its screen-share Allow box while it is in front.
-      await adb(['-s', serial, 'shell', `monkey -p ${HELPER} -c android.intent.category.LAUNCHER 1`]).catch(() => {});
+      // The Activator has already opened it once; reopening here used to replace the code on older Helper builds.
+      if (options.open !== false) await adb(['-s', serial, 'shell', `monkey -p ${HELPER} -c android.intent.category.LAUNCHER 1`]).catch(() => {});
       await delay(2500);
       for (let i = 0; i < 6; i++) {
         const xml = await adb(['-s', serial, 'shell', 'uiautomator dump /data/local/tmp/bm-ui.xml >/dev/null 2>&1; cat /data/local/tmp/bm-ui.xml; rm -f /data/local/tmp/bm-ui.xml']);

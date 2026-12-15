@@ -45,11 +45,11 @@ else {
     ipcMain.handle('helper:scan', guarded(type => scan(type === 'android' ? 'android' : 'amazon')));
     ipcMain.handle('helper:activate', guarded(host => activateHelper(host, progress, {
       check: h => core.checkExisting(h, adb, progress, delay),
-      installHelper: h => core.installHelper(h, adb, progress, delay, globalThis.fetch, temp()),
+      installHelper: h => core.installHelper(h, adb, progress, delay, globalThis.fetch, temp(), { open: false }),
       installControl: h => core.installControl(h, adb, progress, delay, globalThis.fetch, temp()),
-      activate: h => core.activate(h, adb, progress, delay),
+      activate: h => core.activate(h, adb, progress, delay, { open: false }),
       open: h => core.openCodeApp(h, adb, progress, delay),
-      readCode: h => core.readHelperCode(h, adb, progress, delay),
+      readCode: h => core.readHelperCode(h, adb, progress, delay, { open: false }),
     })));
     ipcMain.handle('helper:pair', guarded(async (host, pairingHost, code) => {
       if (!validHost(host) || !validHost(pairingHost) || !/^\d{6}$/.test(String(code))) throw new Error('Enter the Device’s two debugging addresses and six-digit Wi-Fi pairing code.');

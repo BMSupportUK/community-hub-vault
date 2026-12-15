@@ -102,7 +102,7 @@ final class Enabler {
         return null;
     }
 
-    /** Opens BM Remote Helper on the TV so it shows a fresh six-digit screen-share code. */
+    /** Opens BM Remote Helper so it shows its current code; its New code button explicitly replaces it. */
     static void openCodeApp(Context ctx, String host) throws Exception {
         KeyPair kp = keys(ctx);
         try (AdbClient adb = AdbClient.connect(host, 5555, kp, keyLine(kp))) { openHelper(adb); }

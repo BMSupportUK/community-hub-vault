@@ -198,6 +198,36 @@ test('reads the six-digit Helper code only from the BM Remote Helper window', ()
   expect(helperCodeFrom('<node text="482913" package="com.amazon.tv.launcher" />')).toBe(null);
   expect(helperCodeFrom('<node text="12345" package="uk.bmsupport.remote" />')).toBe(null);
 });
+test('Activator permission checks and code reading do not reopen Helper', async () => {
+  const { readHelperCode } = require('../core.cjs');
+  const calls: string[][] = []; const serial = '192.168.1.25:5555';
+  const adb = async (args: string[]) => {
+    calls.push(args);
+    if (args[0] === 'devices') return `${serial}\tdevice\n`;
+    const command = args[3] || '';
+    if (command.startsWith('pm path')) return 'package:/installed';
+    if (command === 'settings get secure enabled_accessibility_services') return SERVICE;
+    if (command === 'settings get secure accessibility_enabled') return '1';
+    if (command === 'getprop ro.product.manufacturer') return 'Amazon\n';
+    if (command.startsWith('uiautomator dump')) return '<node text="482 913" package="uk.bmsupport.remote" />';
+    return '';
+  };
+  await activate('192.168.1.25', adb, () => {}, async () => {}, { open: false });
+  expect(await readHelperCode('192.168.1.25', adb, () => {}, async () => {}, { open: false })).toBe('482913');
+  expect(calls.some(a => a[3]?.startsWith('monkey -p uk.bmsupport.remote'))).toBe(false);
+});
+test('existing Installer code reading retains its default Helper launch', async () => {
+  const { readHelperCode } = require('../core.cjs');
+  const calls: string[][] = []; const serial = '192.168.1.25:5555';
+  const adb = async (args: string[]) => {
+    calls.push(args);
+    if (args[0] === 'devices') return `${serial}\tdevice\n`;
+    if (String(args[3] || '').startsWith('uiautomator dump')) return '<node text="482913" package="uk.bmsupport.remote" />';
+    return '';
+  };
+  expect(await readHelperCode('192.168.1.25', adb, () => {}, async () => {})).toBe('482913');
+  expect(calls.filter(a => a[3]?.startsWith('monkey -p uk.bmsupport.remote')).length).toBe(1);
+});
 test('confirmation response preserves the exact 24-hour server expiry', async () => {
   const { requestConfirmCode } = require('../core.cjs');
   const issuedAt = Date.parse('2026-10-26T23:00:00Z');
