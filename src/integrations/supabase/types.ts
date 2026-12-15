@@ -4668,6 +4668,37 @@ export type Database = {
         }
         Relationships: []
       }
+      helper_activator_releases: {
+        Row: {
+          asset_url: string
+          content_type: string
+          file_name: string
+          file_size: number
+          platform: string
+          updated_at: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_url: string
+          content_type?: string
+          file_name: string
+          file_size: number
+          platform: string
+          updated_at?: string
+          version: string
+        }
+        Update: {
+          asset_url?: string
+          content_type?: string
+          file_name?: string
+          file_size?: number
+          platform?: string
+          updated_at?: string
+          version?: string
+        }
+        Relationships: []
+      }
       hero_boxes: {
         Row: {
           description: string

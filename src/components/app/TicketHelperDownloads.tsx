@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Download, Loader2, Monitor, Send, Smartphone } from "lucide-react";
 import QRCode from "react-qr-code";
+import { useQuery } from "@tanstack/react-query";
 import helpBg from "@/assets/remote-setup-help-bg.jpg";
 import { normalizeHelperCode, validateHelperCode } from "@/lib/ticket-helper-setup";
 
@@ -26,6 +27,21 @@ export function TicketHelperSetupTabs({
     <div id={`${id}-downloads`} role="tabpanel" aria-labelledby={`${id}-downloads-tab`} hidden={legacy}><TicketHelperDownloads pending={pending} onSendToStaff={onSendToStaff} /></div>
     <div id={`${id}-setup`} role="tabpanel" aria-labelledby={`${id}-setup-tab`} hidden={!legacy}>{children}</div>
   </div>;
+}
+
+/** Reads the live release so the page always names the version the link downloads. */
+function ActivatorVersion({ platform }: { platform: "windows" | "mac" | "android" }) {
+  const release = useQuery({
+    queryKey: ["helper-activator-release", platform],
+    queryFn: async () => {
+      const response = await fetch(`/api/public/helper-activator/${platform}?info=1`);
+      if (!response.ok) throw new Error("Release unavailable");
+      return response.json() as Promise<{ version: string }>;
+    },
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
+  });
+  return <>{release.data?.version ? `version ${release.data.version}` : "latest version"}</>;
 }
 
 const ANDROID_HELPER_URL = "https://bmsupport.uk/api/public/helper-activator/android";
@@ -89,22 +105,22 @@ export function TicketHelperDownloads({
     <div className="grid gap-4 md:grid-cols-3">
       <article className="flex flex-col space-y-3 rounded-xl border border-border bg-card/90 p-5">
         <h3 className="text-lg font-semibold">Windows</h3>
-        <p className="text-sm text-muted-foreground">Windows 10 / 11 · 64-bit · version 1.0.2</p>
-        <Button asChild className="w-full"><a href="/api/public/helper-activator/windows" download="BM-Helper-Activator-1.0.2-Windows.exe"><Download className="mr-2 size-4" />Download for Windows</a></Button>
+        <p className="text-sm text-muted-foreground">Windows 10 / 11 · 64-bit · <ActivatorVersion platform="windows" /></p>
+        <Button asChild className="w-full"><a href="/api/public/helper-activator/windows" download><Download className="mr-2 size-4" />Download for Windows</a></Button>
         <p className="text-xs text-muted-foreground">Unsigned: Windows may show an unknown-publisher warning. Check the file is from BM Support; choose More info → Run anyway if you trust it.</p>
       </article>
       <article className="flex flex-col space-y-3 rounded-xl border border-border bg-card/90 p-5">
         <h3 className="text-lg font-semibold">Mac</h3>
-        <p className="text-sm text-muted-foreground">macOS 12 or later · Intel and Apple Silicon · version 1.0.2</p>
-        <Button asChild className="w-full"><a href="/api/public/helper-activator/mac" download="BM-Helper-Activator-1.0.2-Mac-universal.zip"><Download className="mr-2 size-4" />Download for Mac</a></Button>
+        <p className="text-sm text-muted-foreground">macOS 12 or later · Intel and Apple Silicon · <ActivatorVersion platform="mac" /></p>
+        <Button asChild className="w-full"><a href="/api/public/helper-activator/mac" download><Download className="mr-2 size-4" />Download for Mac</a></Button>
         <p className="text-xs text-muted-foreground">Extract the ZIP, then right-click BM Helper Activator → Open on first use. Not Apple-notarised; managed Macs may block it. Do not disable system security.</p>
       </article>
       <article className="flex flex-col space-y-3 rounded-xl border border-border bg-card/90 p-5">
         <h3 className="flex items-center gap-2 text-lg font-semibold"><Smartphone className="size-5 shrink-0" />Android phone</h3>
-        <p className="text-sm text-muted-foreground">Android 7 or later · version 1.0.1</p>
+        <p className="text-sm text-muted-foreground">Android 7 or later · <ActivatorVersion platform="android" /></p>
         <div className="mx-auto rounded-lg bg-white p-3"><QRCode value={ANDROID_HELPER_URL} size={176} level="M" role="img" aria-label="QR code to download BM Helper Activator for Android" /></div>
         <p className="text-center text-sm text-muted-foreground">Scan with your Android phone’s camera to download BM Helper Activator.</p>
-        <Button asChild variant="outline" className="w-full"><a href="/api/public/helper-activator/android" download="BM-Helper-Activator-1.0.0-Android.apk"><Download className="mr-2 size-4" />Download on this phone</a></Button>
+        <Button asChild variant="outline" className="w-full"><a href="/api/public/helper-activator/android" download><Download className="mr-2 size-4" />Download on this phone</a></Button>
         <p className="text-xs text-muted-foreground">Devices that require wireless pairing must be paired from Windows or Mac first.</p>
       </article>
     </div>
