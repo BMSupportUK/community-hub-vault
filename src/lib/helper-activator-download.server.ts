@@ -1,6 +1,6 @@
 import windows from "../../helper-activator/windows.asset.json";
-import mac from "../../helper-activator/mac.asset.json";
-import android from "../../android-helper-activator/android.asset.json";
+import mac from "../../helper-activator/mac-1.0.1.asset.json";
+import android from "../../android-helper-activator/android-1.0.1.asset.json";
 import { logDownload } from "@/lib/download-log.server";
 
 /** Public release binaries only; no customer data or credentials. */
@@ -21,6 +21,6 @@ export async function serveHelperActivator(request: Request, platform: "windows"
     const value = upstream.headers.get(name);
     if (value) responseHeaders.set(name, value);
   }
-  if (upstream.status !== 416) await logDownload(request, { source: "remote_helper", appName: `BM Helper Activator (${platform === "windows" ? "Windows" : platform === "mac" ? "Mac" : "Android"})`, version: "1.0.0", bytes: asset.size });
+  if (upstream.status !== 416) await logDownload(request, { source: "remote_helper", appName: `BM Helper Activator (${platform === "windows" ? "Windows" : platform === "mac" ? "Mac" : "Android"})`, version: "1.0.1", bytes: asset.size });
   return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
 }

@@ -20,6 +20,7 @@ async function build(platform, arches) {
  if(platform==='win32') for(const file of ['adb.exe','AdbWinApi.dll','AdbWinUsbApi.dll']) fs.copyFileSync(path.join(shared,'tools',file),path.join(stage,'tools',file));
  else { if(!process.env.BM_MAC_ADB) throw new Error('BM_MAC_ADB is required'); fs.copyFileSync(process.env.BM_MAC_ADB,path.join(stage,'tools/adb')); fs.chmodSync(path.join(stage,'tools/adb'),0o755); }
  return packager({dir:stage,name:'BM Helper Activator',platform,arch:arches,electronVersion:'41.0.2',out:path.join(work,'packages'),overwrite:true,asar:false,
+  icon:path.join(root,platform==='win32'?'icon.ico':'icon.icns'),
   ...(platform==='darwin'?{appBundleId:'uk.bmsupport.helperactivator',extendInfo:{NSLocalNetworkUsageDescription:'Find and activate BM Remote Helper on your Device over your home network.'}}:{})});
 }
 (async()=>{console.log(await build('win32','x64'));console.log(await build('darwin',['x64','arm64']));})().catch(e=>{console.error(e);process.exit(1);});

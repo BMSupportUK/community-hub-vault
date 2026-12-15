@@ -32,4 +32,4 @@ export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleRelease
 ```
 
-Output: `app/build/outputs/apk/release/app-release.apk` (`uk.bmsupport.helperactivator`, version 1.0.0 / versionCode 1). Upload the signed APK as `android-helper-activator/android.asset.json`; the website serves that exact asset through `/api/public/helper-activator/android`.
+Output: `app/build/outputs/apk/release/app-release.apk` (`uk.bmsupport.helperactivator`, version 1.0.1 / versionCode 2). Upload the signed APK as `android-helper-activator/android-1.0.1.asset.json`; the website serves that exact asset through `/api/public/helper-activator/android`.
