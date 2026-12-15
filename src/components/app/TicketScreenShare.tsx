@@ -5,7 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, MessageCircle, MonitorUp, Send, Wrench, X } from "lucide-react";
 import { TicketRemoteSetup, useTicketRemoteSetup } from "@/components/app/TicketRemoteSetup";
 import { canRequestTicketScreenShare } from "@/lib/ticket-remote-setup";
-import { helperReadyTicketMessage } from "@/lib/ticket-helper-setup";
+import { helperCodeLinkError, helperReadyTicketMessage } from "@/lib/ticket-helper-setup";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -60,9 +60,22 @@ function RemoteTicketLayout({ ticketId, ownerId, closed, tab: tabProp, children,
     if (!ownerPending || !setupReady || !user) return;
     void releasePendingTicket("My Device is set up and connected for remote support. Please connect when you're ready.");
   }, [ownerPending, setupReady, user, releasePendingTicket]);
+  // A typed Helper code is attached to this ticket server-side, so staff see the Device without retyping it.
+  const linkHelperCode = useCallback(async (helperCode: string) => {
+    const { data, error } = await supabase.rpc("connect_ticket_helper_code", { _ticket_id: ticketId, _code: helperCode });
+    const problem = error ? "We couldn't connect your Device. Try again." : helperCodeLinkError(data);
+    if (problem) throw new Error(problem);
+    await setup.reload();
+  }, [ticketId, setup.reload]);
   const sendPendingToStaff = useCallback(async (helperCode: string) => {
+    if (helperCode) await linkHelperCode(helperCode);
     await releasePendingTicket(helperReadyTicketMessage(helperCode));
-  }, [releasePendingTicket]);
+  }, [releasePendingTicket, linkHelperCode]);
+  const connectHelperCode = useCallback(async (helperCode: string) => {
+    await linkHelperCode(helperCode);
+    toast.success("Your Device is connected to this ticket — staff have been alerted");
+    void navigate({ to: "/tickets", search: { id: ticketId, tab: "screen" } });
+  }, [linkHelperCode, navigate, ticketId]);
   const [waiting, setWaiting] = useState(false);
   const [autoAnswer, setAutoAnswer] = useState(false);
   const previousStatus = useRef<string | null | undefined>(undefined);
@@ -105,7 +118,7 @@ function RemoteTicketLayout({ ticketId, ownerId, closed, tab: tabProp, children,
       {staff && !closed && waiting && <Button size="sm" className="ml-auto animate-pulse" onClick={() => { setAutoAnswer(true); void navigate({ to: "/tickets", search: { id: ticketId, tab: "screen" } }); }}><MonitorUp className="mr-2 size-4" />Answer screen share</Button>}
       {staff && !closed && !waiting && <Button size="sm" className="ml-auto" disabled={busy || !setupReady} title={setupReady ? undefined : "The customer must finish Remote setup first"} onClick={() => void request()}><MonitorUp className="mr-2 size-4" />{busy ? "Sending…" : setupReady ? "Request screen share" : "Waiting for customer setup"}</Button>}
     </div>
-    {tab === "setup" && <div className="min-h-0 flex-1 overflow-y-auto bg-background p-3 sm:p-5"><TicketRemoteSetup ticketId={ticketId} customer={!staff} closed={closed} row={setup.row} reload={setup.reload} pending={ownerPending} onSendToStaff={ownerPending ? sendPendingToStaff : undefined} /></div>}
+    {tab === "setup" && <div className="min-h-0 flex-1 overflow-y-auto bg-background p-3 sm:p-5"><TicketRemoteSetup ticketId={ticketId} customer={!staff} closed={closed} row={setup.row} reload={setup.reload} pending={ownerPending} onSendToStaff={ownerPending ? sendPendingToStaff : !staff && !closed ? connectHelperCode : undefined} /></div>}
     <div className={tab ? "hidden" : "flex min-h-0 flex-1 flex-col"}>{children}</div>
     <div className={tab === "screen" ? "relative isolate min-h-0 flex-1 overflow-y-auto p-3 text-foreground sm:p-5" : "hidden"}>
       {tab === "screen" && <ScreenShareOfficeBackdrop />}

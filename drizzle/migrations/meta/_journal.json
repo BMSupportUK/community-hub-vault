@@ -3032,6 +3032,13 @@
       "when": 1797240015711,
       "tag": "0432_security_gate_staff_chat_access",
       "breakpoints": true
+    },
+    {
+      "idx": 433,
+      "version": "7",
+      "when": 1797356336699,
+      "tag": "0433_connect_ticket_helper_code",
+      "breakpoints": true
     }
   ]
 }

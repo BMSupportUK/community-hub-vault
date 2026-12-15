@@ -11404,6 +11404,10 @@ export type Database = {
         Args: { p_confirm?: boolean; p_order_id: string }
         Returns: Json
       }
+      connect_ticket_helper_code: {
+        Args: { _code: string; _ticket_id: string }
+        Returns: string
+      }
       connect_ticket_remote_setup: {
         Args: { _ticket_id: string }
         Returns: boolean
