@@ -21,7 +21,7 @@ import QRCode from "qrcode";
 import { TV_ENABLER_URL } from "@/components/app/TvEnablerPanel";
 import { WindowsEnablerDownload } from "@/components/app/WindowsEnablerDownload";
 import helpBg from "@/assets/remote-setup-help-bg.jpg";
-import { CheckCircle2, Circle, Loader2, MonitorUp, Smartphone, Tv } from "lucide-react";
+import { CheckCircle2, Circle, Loader2, MonitorUp } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -149,12 +149,9 @@ function TicketRemoteSetupFlow({ ticketId, customer, closed, row, reload }: Tick
   if (!customer) return <StaffRemoteSetup ticketId={ticketId} row={row} reload={reload} />;
   if (!row) {
     return <section className="mx-auto max-w-2xl space-y-4 text-foreground">
-      <h2 className="text-xl font-semibold">Which TV device are you using?</h2>
-      <p className="text-sm text-muted-foreground">Complete these steps so our team can help you through screen sharing.</p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Button variant="outline" className="h-24 flex-col gap-2" disabled={busy || closed} onClick={() => void save("amazon")}><Tv className="size-6" />Amazon Fire TV</Button>
-        <Button variant="outline" className="h-24 flex-col gap-2" disabled={busy || closed} onClick={() => void save("android")}><Smartphone className="size-6" />Android / Google TV</Button>
-      </div>
+      <h2 className="text-xl font-semibold">Use BM Helper Activator</h2>
+      <p className="text-sm text-muted-foreground">Open the Helper Activator tab above to download the app. Choose your Device inside BM Helper Activator — you don't need to choose it again on this website.</p>
+      <p className="text-sm text-muted-foreground">Once BM Remote Helper shows its six-digit code, enter it in this ticket's Helper Activator tab. Legacy Installer steps are only for an existing Installer setup.</p>
     </section>;
   }
   const ready = appChecksPassed(row.app_checks, row.device);
@@ -266,7 +263,7 @@ function StaffRemoteSetup({ ticketId, row, reload }: { ticketId: string; row: Re
   return <section className="mx-auto max-w-2xl space-y-3 text-foreground">
     <h2 className="text-xl font-semibold">Remote access setup</h2>
     <TicketPin ticketId={ticketId} staff />
-    {!row ? <p className="text-sm text-muted-foreground">The customer hasn't chosen their device yet.</p> : <>
+    {!row ? <p className="text-sm text-muted-foreground">Waiting for the customer to set up their Device in BM Helper Activator and enter the six-digit BM Remote Helper code on this ticket.</p> : <>
       {(() => {
         const linked = appLoggedIn || !!row.app_checked_at || !!row.completed_at;
         const ready = staffRemoteSetupReady(row);

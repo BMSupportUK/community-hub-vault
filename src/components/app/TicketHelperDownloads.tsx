@@ -83,7 +83,7 @@ export function TicketHelperDownloads({
     <section className="mx-auto max-w-6xl space-y-5">
     <header className="space-y-2">
       <h2 className="flex items-center gap-2 text-2xl font-bold"><Monitor className="size-6 shrink-0" />Activate BM Remote Helper</h2>
-      <p className="text-sm text-muted-foreground">Download BM Helper Activator onto your Windows PC, Mac or Android phone — not onto your Device. It sets up BM Remote Helper and staff remote control on your Device without an Installer PIN or website code.</p>
+      <p className="text-sm text-muted-foreground">Download BM Helper Activator onto your Windows PC, Mac or Android phone — not onto your Device. Choose your Device inside the Activator app, not on this website. It sets up BM Remote Helper and staff remote control on your Device without an Installer PIN or website code.</p>
     </header>
     {!pending && codeForm}
     <div className="grid gap-4 md:grid-cols-3">
