@@ -54,11 +54,11 @@ export function useTicketRemoteSetup(ticketId: string) {
   return { row, reload: load };
 }
 
-type TicketRemoteSetupProps = { ticketId: string; customer: boolean; closed: boolean; row: RemoteSetupRow | undefined; reload: () => Promise<void> };
+type TicketRemoteSetupProps = { ticketId: string; customer: boolean; closed: boolean; row: RemoteSetupRow | undefined; reload: () => Promise<void>; pending?: boolean; onSendToStaff?: (helperCode: string) => Promise<void> };
 
 export function TicketRemoteSetup(props: TicketRemoteSetupProps) {
   const setup = <TicketRemoteSetupFlow {...props} />;
-  return props.customer ? <TicketHelperSetupTabs>{setup}</TicketHelperSetupTabs> : setup;
+  return props.customer ? <TicketHelperSetupTabs pending={props.pending} onSendToStaff={props.onSendToStaff}>{setup}</TicketHelperSetupTabs> : setup;
 }
 
 function TicketRemoteSetupFlow({ ticketId, customer, closed, row, reload }: TicketRemoteSetupProps) {

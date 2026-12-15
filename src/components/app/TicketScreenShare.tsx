@@ -5,6 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, MessageCircle, MonitorUp, Send, Wrench, X } from "lucide-react";
 import { TicketRemoteSetup, useTicketRemoteSetup } from "@/components/app/TicketRemoteSetup";
 import { canRequestTicketScreenShare } from "@/lib/ticket-remote-setup";
+import { helperReadyTicketMessage } from "@/lib/ticket-helper-setup";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -43,19 +44,25 @@ function RemoteTicketLayout({ ticketId, ownerId, closed, tab: tabProp, children,
   const [pending, setPending] = useState(setupPending);
   const ownerPending = pending && user?.id === ownerId;
   const tab = ownerPending ? "setup" : tabProp;
+  const releasePendingTicket = useCallback(async (content: string) => {
+    if (!user) return;
+    const { data, error } = await supabase.rpc("finish_ticket_remote_setup" as never, { _ticket_id: ticketId } as never);
+    if (error) { toast.error(error.message); return; }
+    setPending(false);
+    if (!data) return;
+    await supabase.from("ticket_messages").insert({ ticket_id: ticketId, sender_id: user.id, is_internal: false, content });
+    void pushNew({ data: { ticketId, subject: subject.slice(0, 300) } }).catch(() => null);
+    toast.success("Your support ticket has been sent to staff");
+    void navigate({ to: "/tickets", search: { id: ticketId } });
+  }, [user, ticketId, pushNew, subject, navigate]);
   // Once the TV is connected, the ticket is sent to staff.
   useEffect(() => {
     if (!ownerPending || !setupReady || !user) return;
-    void (async () => {
-      const { data } = await supabase.rpc("finish_ticket_remote_setup" as never, { _ticket_id: ticketId } as never);
-      setPending(false);
-      if (!data) return;
-      await supabase.from("ticket_messages").insert({ ticket_id: ticketId, sender_id: user.id, is_internal: false, content: "My TV is set up and connected for remote support. Please connect when you're ready." });
-      void pushNew({ data: { ticketId, subject: subject.slice(0, 300) } }).catch(() => null);
-      toast.success("TV connected — your support ticket has been sent to staff");
-      void navigate({ to: "/tickets", search: { id: ticketId } });
-    })();
-  }, [ownerPending, setupReady, user, ticketId, pushNew, subject, navigate]);
+    void releasePendingTicket("My Device is set up and connected for remote support. Please connect when you're ready.");
+  }, [ownerPending, setupReady, user, releasePendingTicket]);
+  const sendPendingToStaff = useCallback(async (helperCode: string) => {
+    await releasePendingTicket(helperReadyTicketMessage(helperCode));
+  }, [releasePendingTicket]);
   const [waiting, setWaiting] = useState(false);
   const [autoAnswer, setAutoAnswer] = useState(false);
   const previousStatus = useRef<string | null | undefined>(undefined);
@@ -90,7 +97,7 @@ function RemoteTicketLayout({ ticketId, ownerId, closed, tab: tabProp, children,
   };
   return <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
 
-    {ownerPending && <div className="shrink-0 border-b border-border bg-card p-3 text-sm text-foreground">Set up your TV below. Your support ticket is sent to our staff as soon as your TV is connected.</div>}
+    {ownerPending && <div className="shrink-0 border-b border-border bg-card p-3 text-sm text-foreground">Set up your Device below with BM Helper Activator. Once BM Remote Helper shows a six-digit code on your Device, send your ticket to our staff below.</div>}
     <div className={ownerPending ? "hidden" : "flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-card p-2 text-foreground"}>
       <Tabs value={tab ?? "ticket"} onValueChange={(value) => void navigate({ to: "/tickets", search: { id: ticketId, tab: value === "screen" ? "screen" : value === "setup" ? "setup" : undefined } })}>
         <TabsList><TabsTrigger value="ticket"><MessageCircle className="mr-2 size-4" />Ticket</TabsTrigger><TabsTrigger value="setup"><Wrench className="mr-2 size-4" />Remote setup{setupReady && <CheckCircle2 className="ml-1 size-4 text-primary" />}</TabsTrigger><TabsTrigger value="screen"><MonitorUp className="mr-2 size-4" />Screen share</TabsTrigger></TabsList>
@@ -98,7 +105,7 @@ function RemoteTicketLayout({ ticketId, ownerId, closed, tab: tabProp, children,
       {staff && !closed && waiting && <Button size="sm" className="ml-auto animate-pulse" onClick={() => { setAutoAnswer(true); void navigate({ to: "/tickets", search: { id: ticketId, tab: "screen" } }); }}><MonitorUp className="mr-2 size-4" />Answer screen share</Button>}
       {staff && !closed && !waiting && <Button size="sm" className="ml-auto" disabled={busy || !setupReady} title={setupReady ? undefined : "The customer must finish Remote setup first"} onClick={() => void request()}><MonitorUp className="mr-2 size-4" />{busy ? "Sending…" : setupReady ? "Request screen share" : "Waiting for customer setup"}</Button>}
     </div>
-    {tab === "setup" && <div className="min-h-0 flex-1 overflow-y-auto bg-background p-3 sm:p-5"><TicketRemoteSetup ticketId={ticketId} customer={!staff} closed={closed} row={setup.row} reload={setup.reload} /></div>}
+    {tab === "setup" && <div className="min-h-0 flex-1 overflow-y-auto bg-background p-3 sm:p-5"><TicketRemoteSetup ticketId={ticketId} customer={!staff} closed={closed} row={setup.row} reload={setup.reload} pending={ownerPending} onSendToStaff={ownerPending ? sendPendingToStaff : undefined} /></div>}
     <div className={tab ? "hidden" : "flex min-h-0 flex-1 flex-col"}>{children}</div>
     <div className={tab === "screen" ? "relative isolate min-h-0 flex-1 overflow-y-auto p-3 text-foreground sm:p-5" : "hidden"}>
       {tab === "screen" && <ScreenShareOfficeBackdrop />}
