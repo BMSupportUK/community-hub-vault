@@ -1,4 +1,4 @@
-import windows from "../../helper-activator/windows.asset.json";
+import windows from "../../helper-activator/windows-1.0.1.asset.json";
 import mac from "../../helper-activator/mac-1.0.1.asset.json";
 import android from "../../android-helper-activator/android-1.0.1.asset.json";
 import { logDownload } from "@/lib/download-log.server";
