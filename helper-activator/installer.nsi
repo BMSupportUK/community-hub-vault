@@ -23,7 +23,7 @@ Section "BM Helper Activator"
  CreateShortcut "$SMPROGRAMS\BM Helper Activator\BM Helper Activator.lnk" "$INSTDIR\BM Helper Activator.exe"
  CreateShortcut "$SMPROGRAMS\BM Helper Activator\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMHelperActivator" "DisplayName" "BM Helper Activator"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMHelperActivator" "DisplayVersion" "1.0.1"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMHelperActivator" "DisplayVersion" "1.0.2"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMHelperActivator" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"

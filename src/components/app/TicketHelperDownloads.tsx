@@ -89,14 +89,14 @@ export function TicketHelperDownloads({
     <div className="grid gap-4 md:grid-cols-3">
       <article className="flex flex-col space-y-3 rounded-xl border border-border bg-card/90 p-5">
         <h3 className="text-lg font-semibold">Windows</h3>
-        <p className="text-sm text-muted-foreground">Windows 10 / 11 · 64-bit · version 1.0.1</p>
-        <Button asChild className="w-full"><a href="/api/public/helper-activator/windows" download="BM-Helper-Activator-1.0.1-Windows.exe"><Download className="mr-2 size-4" />Download for Windows</a></Button>
+        <p className="text-sm text-muted-foreground">Windows 10 / 11 · 64-bit · version 1.0.2</p>
+        <Button asChild className="w-full"><a href="/api/public/helper-activator/windows" download="BM-Helper-Activator-1.0.2-Windows.exe"><Download className="mr-2 size-4" />Download for Windows</a></Button>
         <p className="text-xs text-muted-foreground">Unsigned: Windows may show an unknown-publisher warning. Check the file is from BM Support; choose More info → Run anyway if you trust it.</p>
       </article>
       <article className="flex flex-col space-y-3 rounded-xl border border-border bg-card/90 p-5">
         <h3 className="text-lg font-semibold">Mac</h3>
-        <p className="text-sm text-muted-foreground">macOS 12 or later · Intel and Apple Silicon · version 1.0.1</p>
-        <Button asChild className="w-full"><a href="/api/public/helper-activator/mac" download="BM-Helper-Activator-1.0.1-Mac-universal.zip"><Download className="mr-2 size-4" />Download for Mac</a></Button>
+        <p className="text-sm text-muted-foreground">macOS 12 or later · Intel and Apple Silicon · version 1.0.2</p>
+        <Button asChild className="w-full"><a href="/api/public/helper-activator/mac" download="BM-Helper-Activator-1.0.2-Mac-universal.zip"><Download className="mr-2 size-4" />Download for Mac</a></Button>
         <p className="text-xs text-muted-foreground">Extract the ZIP, then right-click BM Helper Activator → Open on first use. Not Apple-notarised; managed Macs may block it. Do not disable system security.</p>
       </article>
       <article className="flex flex-col space-y-3 rounded-xl border border-border bg-card/90 p-5">

@@ -11,3 +11,4 @@ section { max-width: 680px; margin: 30px auto; }
 #back, #again { display: block; max-width: 680px; margin: 16px auto; }
 #done { border: 1px solid var(--accent); padding: 24px; border-radius: 12px; background: var(--surface); }
 #helper-code { margin-top: 20px; }
+.device.selected { background: var(--surface-raised); box-shadow: inset 4px 0 0 var(--accent); }

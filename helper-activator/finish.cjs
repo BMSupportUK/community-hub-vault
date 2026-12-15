@@ -38,11 +38,11 @@ async function finish() {
   const entitlements = path.join(work, 'entitlements.plist');
   fs.writeFileSync(entitlements, '<?xml version="1.0"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.cs.allow-jit</key><true/><key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/></dict></plist>');
   execFileSync('rcodesign', ['sign', '--entitlements-xml-file', `main:${entitlements}`, app], { stdio: 'inherit' });
-  const zip = path.join(release, 'BM-Helper-Activator-1.0.1-Mac-universal.zip');
+  const zip = path.join(release, 'BM-Helper-Activator-1.0.2-Mac-universal.zip');
   fs.rmSync(zip, { force: true });
   execFileSync('zip', ['-qry', zip, `${name}.app`], { cwd: release, stdio: 'inherit' });
   execFileSync('makensis', [
-    `-DOUTPUT=${path.join(release, 'BM-Helper-Activator-1.0.1-Windows.exe')}`,
+    `-DOUTPUT=${path.join(release, 'BM-Helper-Activator-1.0.2-Windows.exe')}`,
     `-DAPPDIR=${path.join(packages, `${name}-win32-x64`)}`,
     path.join(__dirname, 'installer.nsi'),
   ], { stdio: 'inherit' });

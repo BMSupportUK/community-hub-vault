@@ -24,9 +24,16 @@
     try {
       const found = await window.bmHelper.scan(type); $('devices').replaceChildren();
       for (const d of found) {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'device';
-        b.textContent = `${d.name || 'Device'} · ${d.ip}`;
-        b.onclick = () => { $('host').value = d.ip; say('Device selected. Press Activate BM Remote Helper and approve debugging on its screen.'); };
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'device'; b.setAttribute('aria-pressed', 'false');
+        const label = document.createElement('span'); label.textContent = `${d.name || 'Device'} · ${d.address}`;
+        const state = document.createElement('span'); state.className = d.debugging ? 'state' : 'state unreachable';
+        state.textContent = d.debugging ? 'Debugging reachable' : 'Debugging not reachable — check switch';
+        b.append(label, state);
+        b.onclick = () => {
+          $('devices').querySelectorAll('button').forEach(o => { o.classList.remove('selected'); o.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('selected'); b.setAttribute('aria-pressed', 'true'); $('host').value = d.address;
+          say('Device selected. Press Activate BM Remote Helper and approve debugging on its screen.');
+        };
         $('devices').append(b);
       }
       say(found.length ? 'Select your Device. Nothing has been activated yet.' : 'No Devices found. Enter the address shown in your Device’s settings.');

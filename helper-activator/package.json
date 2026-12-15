@@ -1,1 +1,1 @@
-{"name":"bm-helper-activator","productName":"BM Helper Activator","version":"1.0.1","description":"Separate computer app for customer-approved BM Remote Helper activation","private":true,"main":"electron/main.cjs"}
+{"name":"bm-helper-activator","productName":"BM Helper Activator","version": "1.0.2","description":"Separate computer app for customer-approved BM Remote Helper activation","private":true,"main":"electron/main.cjs"}
