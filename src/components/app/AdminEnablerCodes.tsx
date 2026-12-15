@@ -200,24 +200,25 @@ export function AdminEnablerCodes() {
 
 function PlayerDownloadCard({ row, copy }: { row: AdminEnablerIssueRow; copy: (value: string) => void }) {
   const url = row.display?.downloaderUrl;
+  const amazon = row.device === "amazon";
+  const helpSource = amazon ? "Downloader or your chosen Total Commander / X-plore app" : "Downloader";
   const instructions = `Install BM Player on your Device:
-1. Use Downloader, or search the Amazon Appstore for BM Support File Manager and install Total Commander or X-plore.
-2. Turn on developer options, then check installation permission for Downloader or your chosen file manager.
-${unknownAppsHelp("Downloader or your chosen Total Commander / X-plore app").map(item => `${item.title}: ${item.text}`).join("\n")}
+1. ${amazon ? "Use Downloader, or search the Amazon Appstore for BM Support File Manager and install Total Commander or X-plore." : "Use Downloader on your Android / Google TV Device."}
+2. Turn on developer options, then check installation permission for ${amazon ? "Downloader or your chosen file manager" : "Downloader"}.
+${unknownAppsHelp(helpSource, amazon).map(item => `${item.title}: ${item.text}`).join("\n")}
 3. In Downloader, press Allow when it asks for file access, then enter this link: ${url ?? ""}
-   In BM Support File Manager, open BM Support download and enter this code: ${row.display?.code ?? ""}.
-4. Download BM Player, press Install, then Open and send staff the Device code.
+${amazon ? `   In BM Support File Manager, open BM Support download and enter this code: ${row.display?.code ?? ""}.\n` : ""}4. Download BM Player, press Install, then Open and send staff the Device code.
 This download expires ${fmt(row.expiresAt)}. No Installer PIN or website code is needed.`;
   return <section className="space-y-4 rounded-lg border border-primary/40 bg-background/90 p-5">
     <h3 className="font-semibold">BM Player download · {row.name}</h3>
     <p className="text-sm text-muted-foreground">{DEVICE_LABEL[row.device]} · Expires {fmt(row.expiresAt)} (24 hours). This installs BM Player itself, not BM Direct Install.</p>
     {url ? <>
       <div className="flex items-center justify-between gap-3 border-y py-3"><span className="min-w-0 break-all font-mono text-sm">{url}</span><Button size="icon" variant="ghost" className="shrink-0" onClick={() => copy(url)} aria-label="Copy BM Player download link"><Copy className="h-4 w-4" /></Button></div>
-      <div className="flex items-center justify-between gap-3"><span className="min-w-0 break-all text-sm">BM Support File Manager code: <b className="font-mono">{row.display?.code}</b></span><Button size="icon" variant="ghost" className="shrink-0" onClick={() => copy(row.display?.code ?? "")} aria-label="Copy BM Player download code"><Copy className="h-4 w-4" /></Button></div>
+      {amazon && <div className="flex items-center justify-between gap-3"><span className="min-w-0 break-all text-sm">BM Support File Manager code (Amazon Fire TV only): <b className="font-mono">{row.display?.code}</b></span><Button size="icon" variant="ghost" className="shrink-0" onClick={() => copy(row.display?.code ?? "")} aria-label="Copy BM Player download code"><Copy className="h-4 w-4" /></Button></div>}
       <ol className="list-decimal space-y-2 pl-5 text-sm">
-        <li>Use Downloader, or BM Support File Manager with Total Commander or X-plore.</li>
-        <li>Turn on developer options, then check installation permission.<div className="mt-2"><InstallUnknownAppsHelp source="Downloader or your chosen Total Commander / X-plore app" /></div></li>
-        <li>In Downloader, press <b>Allow</b> for file access and enter the download link. In BM Support File Manager, open <b>BM Support download</b> and enter the code above.</li>
+        <li>{amazon ? "Use Downloader, or BM Support File Manager with Total Commander or X-plore." : "Use Downloader on your Android / Google TV Device."}</li>
+        <li>Turn on developer options, then check installation permission.<div className="mt-2"><InstallUnknownAppsHelp source={helpSource} fileManager={amazon} amazonOnly={amazon} /></div></li>
+        <li>In Downloader, press <b>Allow</b> for file access and enter the download link.{amazon && <> In BM Support File Manager, open <b>BM Support download</b> and enter the code above.</>}</li>
         <li>Download BM Player, press <b>Install</b>, then <b>Open</b>.</li>
       </ol>
       <Button variant="outline" onClick={() => copy(instructions)}><Copy className="h-4 w-4" />Copy customer instructions</Button>

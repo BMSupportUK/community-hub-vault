@@ -20,7 +20,7 @@ import { createEnablerHandoff } from "@/lib/enabler-handoff.functions";
 export type SetupDeviceKey = "amazon" | "android" | "direct" | "alternative";
 
 const DEVICES: { key: SetupDeviceKey; label: string; note: string; icon: typeof Tv }[] = [
-  { key: "direct", label: "Install BM Player", note: "Install straight on the Device with Downloader or BM Support File Manager", icon: MonitorDown },
+  { key: "direct", label: "Install BM Player", note: "Downloader for Amazon/Android, or BM Support File Manager for Amazon Fire TV only", icon: MonitorDown },
   { key: "amazon", label: "Amazon Fire TV", note: "Fire Stick, Cube or Fire TV — installs using our Phone or Windows app", icon: Tv },
   { key: "android", label: "Android / Google TV", note: "Android boxes and Google TV — installs using our Phone or Windows app", icon: Tv },
   { key: "alternative", label: "Alternative Install methods", note: "Other ways to get the apps", icon: Download },

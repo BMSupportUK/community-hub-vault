@@ -23,7 +23,7 @@ type InstallLink = Awaited<ReturnType<typeof createPlayerInstallLink>>;
 type Transfer = Awaited<ReturnType<typeof listMyAppTransfers>>[number];
 const strong = (t: string) => <strong className="text-foreground">{t}</strong>;
 
-/** BM Player | Android or Amazon: BM Player is downloaded on the Device itself with Downloader or BM Support File Manager. */
+/** BM Player downloads on the Device: Downloader for Amazon/Android; File Manager for Amazon Fire TV only. */
 export function PlayerInstallSteps() {
   const { userId, activeProfile, loaded: profileLoaded } = useAccountProfiles();
   const { data: linkedDevices = [] } = useQuery({
@@ -161,11 +161,10 @@ export function PlayerInstallSteps() {
       <p className="text-sm text-muted-foreground">If neither is available, go back and choose Downloader.</p>
     </div>,
     developer: <div className="space-y-2 text-sm text-muted-foreground">
-      <p>{strong("Amazon Fire TV:")} Settings › My Fire TV › About, highlight your Device name and press OK {strong("7 times")} until it says you are a developer.</p>
-      <p>{strong("Android / Google TV:")} Settings › System › About, scroll to {strong("Android TV OS build")} and press OK {strong("7 times")} until it says you are a developer.</p>
-      <p>Already says “No need, you are already a developer”? It's on — carry on.</p>
+      <p>On your {strong("Amazon Fire TV")}, open Settings › My Fire TV › About, highlight your Device name and press OK {strong("7 times")} until it says you are a developer.</p>
+      <p>Go back to My Fire TV › Developer options. Already says “No need, you are already a developer”? It's on — carry on.</p>
     </div>,
-    allow: <InstallUnknownAppsHelp source="Total Commander or X-plore" fileManager />,
+    allow: <InstallUnknownAppsHelp source="Total Commander or X-plore" fileManager amazonOnly />,
     send: <div className="space-y-3 text-sm text-muted-foreground">
       <p>Open {strong("BM Support File Manager")} on the Device, choose {strong("BM Support download")} and enter this code:</p>
       {link && <p className="select-all rounded-md bg-muted px-3 py-2 font-mono text-3xl font-bold tracking-widest text-primary">{link.token}</p>}
@@ -208,7 +207,7 @@ export function PlayerInstallSteps() {
       <div className="grid gap-3 sm:grid-cols-2">
         {([
           { key: "downloader", icon: Download, title: "Downloader app", note: "Fire TV, Android box or Google TV. Type a short address into Downloader." },
-          ...(showFm ? [{ key: "filemanager", icon: FolderOpen, title: "BM Support File Manager", note: "Amazon Fire TV. Enter a code in our app from the Amazon Appstore." }] as const : []),
+          ...(showFm ? [{ key: "filemanager", icon: FolderOpen, title: "BM Support File Manager — Amazon only", note: "Amazon Fire TV only. Enter a code in our app from the Amazon Appstore." }] as const : []),
         ] as const).map(({ key, icon: Icon, title, note }) => (
           <Button key={key} type="button" variant="outline" disabled={busy} onClick={() => choose(key)}
             className={`h-auto flex-col items-start gap-2 whitespace-normal p-5 text-left ${method === key ? "border-primary bg-primary/10" : ""}`}>
@@ -218,6 +217,7 @@ export function PlayerInstallSteps() {
           </Button>
         ))}
       </div>
+      {showFm && <p className="text-xs text-muted-foreground">Using Android / Google TV? Choose Downloader. BM Support File Manager is currently for Amazon Fire TV only.</p>}
     </section>}
 
     {step === 1 && method && <section className="space-y-4">

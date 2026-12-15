@@ -1,4 +1,4 @@
-/** Owner Tools setting for the BM Support File Manager install route (Total Commander or X-plore installs the file). */
+/** Amazon Fire TV-only BM Player route; a future Google Play route gets its own separate guide. */
 export const FILE_MANAGER_ROUTE_KEY = "file_manager_route";
 
 export type FileManagerRoute = { enabled: boolean; fileManagerUrl: string; fileCommanderUrl: string };
