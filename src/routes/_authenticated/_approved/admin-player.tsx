@@ -27,8 +27,6 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { revealPlayerDnsWithPassword } from "@/lib/staff-pin.functions";
-import { OffsitePlayerLogins } from "@/components/app/OffsitePlayerLogins";
-import { OffsitePlayerLoginRequests } from "@/components/app/OffsitePlayerLoginRequests";
 import { PlayerSecuritySection } from "@/components/app/PlayerSecuritySection";
 import { savePlayerChannelAliases, savePlayerDns, savePlayerMaintenance, testPlayerDns } from "@/lib/player.functions";
 import installerIllustration from "@/assets/app-download-illustration.jpg";
@@ -39,21 +37,20 @@ export const Route = createFileRoute("/_authenticated/_approved/admin-player")({
     SECTIONS.some((x) => x.key === s.section) ? { section: s.section as Section } : {},
   head: () => ({ meta: [
     { title: "BM Player Admin Dashboard | BM Support" },
-    { name: "description", content: "Every BM Player admin section: DNS, maintenance, announcements, logins, devices and live connections." },
+    { name: "description", content: "Every BM Player admin section: DNS, maintenance, announcements, devices and live connections." },
     { property: "og:title", content: "BM Player Admin Dashboard | BM Support" },
     { property: "og:description", content: "Every BM Player admin section in one dashboard." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex, nofollow" },
   ] }),
 });
 
-type Section = "dns" | "maintenance" | "channels" | "logins" | "security" | "devices" | "buffering" | "channel-status" | "guide-matching" | "connection-limits" | "announcements" | "major-announcements" | "watch-time" | "installer-codes" | "themes" | "vpn";
+type Section = "dns" | "maintenance" | "channels" | "security" | "devices" | "buffering" | "channel-status" | "guide-matching" | "connection-limits" | "announcements" | "major-announcements" | "watch-time" | "installer-codes" | "themes" | "vpn";
 const SECTIONS: { key: Section; label: string; desc: string; icon: typeof Globe; managementToo?: boolean }[] = [
   { key: "dns", label: "DNS", desc: "Set the one DNS address every BM Player app uses.", icon: Globe },
   { key: "maintenance", label: "Maintenance", desc: "Take every BM Player app offline with a message.", icon: Wrench },
   { key: "channels", label: "Sports guide channel matching", desc: "Link guide channel names to playlist names.", icon: Link2 },
   { key: "security", label: "Security", desc: "Approve extra boxes and check sharing or lockout warnings.", icon: ShieldAlert, managementToo: true },
   { key: "installer-codes", label: "Installer codes", desc: "Create direct BM Player downloads for customers without accounts, or issue screen-sharing codes.", icon: KeyRound, managementToo: true },
-  { key: "logins", label: "Link non-website customer", desc: "Enter a BM Player link code and send the customer's app login.", icon: KeyRound },
   { key: "devices", label: "Linked devices", desc: "How many apps are linked on each device type.", icon: Smartphone },
   { key: "connection-limits", label: "Connection limit investigations", desc: "Logins seen over their connection limit.", icon: ShieldAlert },
   { key: "watch-time", label: "Viewing hours", desc: "Total hours watched in BM Player each week.", icon: MonitorPlay },
@@ -223,7 +220,6 @@ function AdminPlayerPageInner() {
       {section === "watch-time" && <WatchTimeSection />}
       {section === "connection-limits" && <ConnectionLimitSection />}
       {section === "security" && <PlayerSecuritySection />}
-      {section === "logins" && <><OffsitePlayerLoginRequests /><OffsitePlayerLogins /></>}
       {section === "devices" && <section className="rounded-xl border border-border bg-surface p-5">
         <h2 className="font-display font-semibold">Linked devices</h2>
         <ul className="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
