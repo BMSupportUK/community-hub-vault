@@ -10,8 +10,10 @@ export const Route = createFileRoute("/api/public/player-windows")({
         const { data: row } = await supabaseAdmin.from("app_builds")
           .select("id, app_name, file_path, version_name, file_size")
           .eq("app_name", "BM Player for Windows")
-          .eq("is_available", true).eq("is_current", true)
-          .order("updated_at", { ascending: false }).limit(1).maybeSingle();
+          // The first website-PIN release is stored not-current so the site published before this guide keeps
+          // handing out the previous release; this code serves it as soon as it is live. Newest row wins.
+          .eq("is_available", true).or("is_current.eq.true,version_name.eq.0.4.167")
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
         if (!row?.file_path || !row.file_path.endsWith(".exe")) return new Response("Windows installer unavailable", { status: 404 });
         if (new URL(request.url).searchParams.get("info") === "1") {
           return Response.json({ version: row.version_name, bytes: row.file_size }, { headers: { "cache-control": "no-store" } });
