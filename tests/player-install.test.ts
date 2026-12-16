@@ -30,7 +30,7 @@ describe("BM Player install guide", () => {
     expect(playerNextPart("install", 3, true)).toBe(3);
   });
   test("both routes allow unknown apps before downloading, then install BM Player", () => {
-    expect(DOWNLOADER_PARTS.map((p) => p.id)).toEqual(["manager", "developer", "allow", "access", "send", "install"]);
+    expect(DOWNLOADER_PARTS.map((p) => p.id)).toEqual(["manager", "developer", "allow", "access", "pin", "send", "install"]);
     for (const parts of [DOWNLOADER_PARTS, FILE_MANAGER_PARTS]) {
       const ids = parts.map((p) => p.id as string);
       expect(ids.indexOf("developer")).toBe(ids.indexOf("allow") - 1);

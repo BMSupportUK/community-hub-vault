@@ -171,7 +171,7 @@ export const listMyAppTransfers = createServerFn({ method: "GET" })
     const { data } = await context.supabase
       .from("app_transfers")
       .select(
-        "id, build_id, token, issued_at, expires_at, download_count, last_download_status, last_download_bytes, last_download_total_bytes, last_download_device, installed_at, install_device, install_app_version",
+        "id, build_id, token, issued_at, expires_at, download_count, last_download_status, last_download_bytes, last_download_total_bytes, last_download_device, installed_at, install_device, install_app_version, pin_hash, pin_verified_at, pin_attempts",
       )
       .eq("user_id", context.userId)
       .like("token", "_______")
@@ -191,6 +191,9 @@ export const listMyAppTransfers = createServerFn({ method: "GET" })
       installedAt: (row.installed_at as string | null) ?? null,
       installDevice: (row.install_device as string | null) ?? null,
       installAppVersion: (row.install_app_version as string | null) ?? null,
+      pinRequired: row.pin_hash != null,
+      pinVerified: row.pin_verified_at != null,
+      pinAttempts: Number(row.pin_attempts ?? 0),
     }));
   });
 

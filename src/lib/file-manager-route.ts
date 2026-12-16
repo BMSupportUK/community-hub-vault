@@ -8,6 +8,7 @@ export const FILE_MANAGER_PARTS = [
   { id: "commander", label: "Get Total Commander or X-plore", next: "It's on my Device — next" },
   { id: "developer", label: "Turn on developer options", next: "It's turned on — next" },
   { id: "allow", label: "Allow unknown apps", next: "I've checked this — next" },
+  { id: "pin", label: "Enter your website PIN", next: "PIN accepted — next" },
   { id: "send", label: "Download BM Player", next: "It's downloaded — next" },
   { id: "install", label: "Install BM Player", next: "It's installed — next" },
 ] as const;

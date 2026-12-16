@@ -23,6 +23,7 @@ export const DOWNLOADER_PARTS = [
   { id: "developer", label: "Turn on developer options", next: "It's turned on — next" },
   { id: "allow", label: "Allow unknown apps", next: "I've checked this — next" },
   { id: "access", label: "Let Downloader save files", next: "I pressed Allow — next" },
+  { id: "pin", label: "Enter your website PIN", next: "PIN accepted — next" },
   { id: "send", label: "Download BM Player", next: "It's downloaded — next" },
   { id: "install", label: "Install BM Player", next: "It's installed — next" },
 ] as const;
@@ -36,14 +37,14 @@ export function playerDownloadFinished(transfer: { status: string | null } | nul
   return transfer?.status === "completed";
 }
 
-/** Next stays locked on the download part until the Device has started the download. */
-export function playerPartLocked(partId: string, downloadSeen: boolean): boolean {
-  return partId === "send" && !downloadSeen;
+/** Next stays locked on the PIN part until the Device has entered the website PIN, and on the download part until the download has started. */
+export function playerPartLocked(partId: string, downloadSeen: boolean, pinAccepted = true): boolean {
+  return (partId === "pin" && !pinAccepted) || (partId === "send" && !downloadSeen);
 }
 
-/** Download reports may advance only the currently visible download part. */
-export function playerNextPart(partId: string, part: number, finished: boolean): number {
-  return partId === "send" && finished ? part + 1 : part;
+/** Reports advance only the visible part they belong to: an accepted PIN the PIN part, a finished download the download part. */
+export function playerNextPart(partId: string, part: number, finished: boolean, pinAccepted = false): number {
+  return (partId === "send" && finished) || (partId === "pin" && pinAccepted) ? part + 1 : part;
 }
 
 /** The shortest address to type with a remote: bmsupport.uk/4839201 */

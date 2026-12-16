@@ -501,6 +501,9 @@ export type Database = {
           last_download_status: string | null
           last_download_total_bytes: number | null
           last_download_user_agent: string | null
+          pin_attempts: number
+          pin_hash: string | null
+          pin_verified_at: string | null
           token: string
           user_id: string
         }
@@ -522,6 +525,9 @@ export type Database = {
           last_download_status?: string | null
           last_download_total_bytes?: number | null
           last_download_user_agent?: string | null
+          pin_attempts?: number
+          pin_hash?: string | null
+          pin_verified_at?: string | null
           token: string
           user_id: string
         }
@@ -542,6 +548,9 @@ export type Database = {
           last_download_status?: string | null
           last_download_total_bytes?: number | null
           last_download_user_agent?: string | null
+          pin_attempts?: number
+          pin_hash?: string | null
+          pin_verified_at?: string | null
           token?: string
           user_id?: string
         }
@@ -12785,6 +12794,10 @@ export type Database = {
       user_qualifies_for_customer_nameplate: {
         Args: { _user_id: string }
         Returns: boolean
+      }
+      verify_app_transfer_pin: {
+        Args: { _pin_hash: string; _transfer_id: string }
+        Returns: string
       }
       verify_ticket_remote_setup: {
         Args: { _code: string; _ticket_id: string }

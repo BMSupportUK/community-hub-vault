@@ -26,8 +26,11 @@ function apkHeaders(upstream: Response, name: string) {
 }
 
 async function handleDownload({ params, request }: DownloadHandlerArgs) {
-  const token = (params.token ?? "").toUpperCase();
-  if (!isSafeToken(token)) return new Response("Not found", { status: 404 });
+  const typed = (params.token ?? "").toUpperCase();
+  if (!isSafeToken(typed)) return new Response("Not found", { status: 404 });
+  // A personal BM Player code may carry its website PIN: typed straight after the code, or sent by the PIN screen.
+  const { splitCodeAndPin } = await import("@/lib/player-install-pin");
+  const split = splitCodeAndPin(typed, new URL(request.url).searchParams.get("pin"));
 
   const { tooManyWrongCodes, recordWrongCode } = await import("@/lib/download-guess-limit.server");
   const guessIp = clientIpFromHeaders(request.headers);
@@ -35,11 +38,14 @@ async function handleDownload({ params, request }: DownloadHandlerArgs) {
     return new Response("Too many attempts. Try again later.", { status: 429 });
   }
   const nowIso = new Date().toISOString();
-  const { data: transfer } = await supabaseAdmin
+  const findTransfer = async (value: string) => (await supabaseAdmin
     .from("app_transfers")
-    .select("id, user_id, build_id, expires_at, download_count, last_download_started_at")
-    .eq("token", token)
-    .maybeSingle();
+    .select("id, user_id, build_id, expires_at, download_count, last_download_started_at, pin_hash, pin_verified_at")
+    .eq("token", value)
+    .maybeSingle()).data;
+  let token = typed;
+  let transfer = await findTransfer(typed);
+  if (!transfer && split.token !== typed) { token = split.token; transfer = await findTransfer(token); }
   if (!transfer || !isTransferLive(transfer.expires_at as string, nowIso)) {
     // BM Support File Manager sends personal Direct Install links here (it upper-cases them).
     const { serveDirectInstallCode } = await import("@/lib/direct-install-download.server");
@@ -48,6 +54,11 @@ async function handleDownload({ params, request }: DownloadHandlerArgs) {
     await recordWrongCode(supabaseAdmin as never, "app", guessIp);
     return new Response("Not found", { status: 404 });
   }
+
+  // Website PIN: a customer's own BM Player code serves nothing until the PIN from their install guide is entered.
+  const { playerPinGate } = await import("@/lib/player-install-pin.server");
+  const blocked = await playerPinGate(supabaseAdmin, { id: transfer.id as string, token, pin_hash: transfer.pin_hash, pin_verified_at: transfer.pin_verified_at }, split.pin, request.method);
+  if (blocked) return blocked;
 
   const { data: build } = await supabaseAdmin
     .from("app_builds")

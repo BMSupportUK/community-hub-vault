@@ -3053,6 +3053,13 @@
       "when": 1797359523029,
       "tag": "0435_helper_activator_releases",
       "breakpoints": true
+    },
+    {
+      "idx": 436,
+      "version": "7",
+      "when": 1797409947321,
+      "tag": "0436_player_install_pin",
+      "breakpoints": true
     }
   ]
 }
