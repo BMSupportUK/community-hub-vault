@@ -2,6 +2,7 @@ import { Download, Monitor } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useIsDemoAccount } from "@/hooks/use-demo-account";
+import { DesktopPlayerInstallSteps } from "./DesktopPlayerInstallSteps";
 
 export function WindowsPlayerDownload() {
   const isDemo = useIsDemoAccount();
@@ -23,7 +24,7 @@ export function WindowsPlayerDownload() {
       </div>
       <p className="mb-4 text-sm text-muted-foreground">Live TV, films and series with playback inside BM Player.</p>
       {release.data && <p className="mb-3 text-xs text-muted-foreground">Version {release.data.version} · {Math.round(release.data.bytes / 1_000_000)} MB</p>}
-      {isDemo ? <Button disabled size="sm"><Download className="size-4" />Demo — download unavailable</Button> : release.data ? <Button asChild size="sm"><a href="/api/public/player-windows" download><Download className="size-4" />Download for Windows</a></Button> : <Button disabled size="sm"><Download className="size-4" />{release.isError ? "Download unavailable" : "Loading download…"}</Button>}
+      {isDemo ? <Button disabled size="sm"><Download className="size-4" />Demo — download unavailable</Button> : release.data ? <DesktopPlayerInstallSteps platform="windows" version={release.data.version} /> : <Button disabled size="sm"><Download className="size-4" />{release.isError ? "Download unavailable" : "Loading download…"}</Button>}
       <p className="mt-3 text-xs text-muted-foreground">Unsigned installer. Windows may show a security warning — choose More info, then Run anyway.</p>
     </article>
     <article className="rounded-lg border border-border bg-surface/90 p-5 shadow-sm backdrop-blur">

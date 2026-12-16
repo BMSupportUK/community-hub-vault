@@ -3060,6 +3060,13 @@
       "when": 1797409947321,
       "tag": "0436_player_install_pin",
       "breakpoints": true
+    },
+    {
+      "idx": 437,
+      "version": "7",
+      "when": 1797410489635,
+      "tag": "0437_player_desktop_install_pins",
+      "breakpoints": true
     }
   ]
 }

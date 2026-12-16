@@ -31,6 +31,10 @@ export const Route = createFileRoute("/api/public/player-mac")({
           const value = upstream.headers.get(key);
           if (value) headers.set(key, value);
         }
+        if (!request.headers.get("range")) {
+          const { markDesktopDownload } = await import("@/lib/desktop-player-install.server");
+          await markDesktopDownload(supabaseAdmin, new URL(request.url).searchParams.get("g"), "mac");
+        }
         await logDownload(request, { source: "player_mac", buildId: row.id, appName: row.app_name, version: row.version_name, bytes: row.file_size });
         return new Response(upstream.body, { status: upstream.status, headers });
       },

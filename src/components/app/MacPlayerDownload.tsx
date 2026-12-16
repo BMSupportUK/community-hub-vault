@@ -2,6 +2,7 @@ import { Apple, Download } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useIsDemoAccount } from "@/hooks/use-demo-account";
+import { DesktopPlayerInstallSteps } from "./DesktopPlayerInstallSteps";
 
 export function MacPlayerDownload() {
   const isDemo = useIsDemoAccount();
@@ -23,12 +24,8 @@ export function MacPlayerDownload() {
       </div>
       <p className="mb-4 text-sm text-muted-foreground">Live TV, films and series with playback inside BM Player.</p>
       {release.data && <p className="mb-3 text-xs text-muted-foreground">Version {release.data.version} · {Math.round(release.data.bytes / 1_000_000)} MB download</p>}
-      {isDemo ? <Button disabled size="sm"><Download className="size-4" />Demo — download unavailable</Button> : release.data ? <Button asChild size="sm"><a href="/api/public/player-mac" download><Download className="size-4" />Download for Mac</a></Button> : <Button disabled size="sm"><Download className="size-4" />{release.isError ? "Download unavailable" : "Loading download…"}</Button>}
-      <ol className="mt-3 list-decimal space-y-1 pl-4 text-xs text-muted-foreground">
-        <li>Open the downloaded zip.</li>
-        <li>Drag BM Player into Applications.</li>
-        <li>First time only: right-click BM Player and choose Open, then Open again.</li>
-      </ol>
+      {isDemo ? <Button disabled size="sm"><Download className="size-4" />Demo — download unavailable</Button> : release.data ? <DesktopPlayerInstallSteps platform="mac" version={release.data.version} /> : <Button disabled size="sm"><Download className="size-4" />{release.isError ? "Download unavailable" : "Loading download…"}</Button>}
+      <p className="mt-3 text-xs text-muted-foreground">First time only: right-click BM Player and choose Open, then Open again.</p>
     </article>
     <article className="rounded-lg border border-border bg-surface/90 p-5 shadow-sm backdrop-blur">
       <h3 className="font-display text-base font-bold">Your Mac needs</h3>

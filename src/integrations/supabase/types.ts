@@ -6690,6 +6690,40 @@ export type Database = {
         }
         Relationships: []
       }
+      player_desktop_install_pins: {
+        Row: {
+          created_at: string
+          download_started_at: string | null
+          expires_at: string
+          id: string
+          pin_hash: string
+          platform: string
+          user_id: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          download_started_at?: string | null
+          expires_at: string
+          id?: string
+          pin_hash: string
+          platform: string
+          user_id: string
+          verified_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          download_started_at?: string | null
+          expires_at?: string
+          id?: string
+          pin_hash?: string
+          platform?: string
+          user_id?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
       player_devices: {
         Row: {
           app_version: string | null

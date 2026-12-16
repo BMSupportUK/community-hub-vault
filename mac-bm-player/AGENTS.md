@@ -7,3 +7,4 @@
 - Without Apple Developer ID signing, customers have to right-click and choose Open the first time; keep that step on the download card until notarised releases exist.
 - The backup converter lives in the shared mac-engine.cjs (also staged into Windows builds); keep its ffmpeg at Resources/app.asar.unpacked/tools/ffmpeg/ffmpeg so it can run.
 - Finite reopens (catch up Forward/Back) set the last frame as the <video> poster until the new time plays, so a skip never shows black.
+- First opening on a Mac that never had BM Player asks for the website PIN (shared `install-pin.cjs`, `installPin` IPC, marker file `install-pin-ok` in userData); a Mac with an existing store is marked and never asked, and no website call or device registration happens until the PIN is accepted. Windows asks in its installer, never in the app.

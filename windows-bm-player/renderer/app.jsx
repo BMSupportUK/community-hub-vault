@@ -183,6 +183,7 @@ async function keepCatalogues(){const user=stateRef.current?.user;for(const k of
  if(state?.unlinked)return <main className="link-screen"><h1>This device has been unlinked</h1><button className="primary" autoFocus onClick={()=>bm.relink().then(next=>{revoked.current=false;setState(next);}).catch(e=>toast(e.message||'Something went wrong. Try again.'))}>Link this device again</button>{notice&&<p role="alert">{notice}</p>}</main>;
  if(intro)return <main className="opening"><video src={introFilm()} autoPlay playsInline onEnded={()=>setIntro(false)} onError={()=>setIntro(false)} aria-label="BM Player family opening intro"/></main>;
  if(!state)return <main className="link-screen"><img src="logo.png" width="90"/><h1>BM Player</h1><p>Connecting…</p></main>;
+ if(state.installPin)return <InstallPinScreen bm={bm} onDone={setState}/>;
  if(!state.linked||state.locked)return <SigninScreen bm={bm} platformName={state.platformName} code={state.code}/>;
  if(!linkGo)return <LinkCheckScreen bm={bm} verified={!!state.linkVerified} platformName={state.platformName} onGo={()=>setLinkGo(true)}/>;
  const now=Date.now(),hidden=!!modal||vpnOpen||!!voiceResults||inactive>0||!!progress,playing=state.playing||[];
@@ -327,6 +328,22 @@ function LinkCheckScreen({bm,verified,platformName,onGo}){
     <p className="status-line">{verified?'✅ Your device is linked':slow?'⏳ Still checking your linked device… please wait':'⏳ Checking your linked device… please wait'}</p>
     {ready&&<button className="primary" autoFocus onClick={onGo}>Go to home screen</button>}
     <span className="version">{platformName}</span>
+  </section></main>;
+}
+function InstallPinScreen({bm,onDone}){
+  const [pin,setPin]=React.useState('');
+  const [msg,setMsg]=React.useState('');
+  const [busy,setBusy]=React.useState(false);
+  const submit=async e=>{e.preventDefault();if(busy)return;setBusy(true);setMsg('');try{onDone(await bm.installPin(pin));}catch(err){setMsg(safeText(err?.message,"Couldn't check your PIN. Check the internet and try again."));}finally{setBusy(false);}};
+  return <main className="family-screen"><section className="family-panel compact">
+    <h1>Enter your website PIN</h1>
+    <p className="muted">Sign in at bmsupport.uk and open Install Guides, then BM Player | Mac. Type the six-digit PIN shown there. You only do this once.</p>
+    <form onSubmit={submit} style={{display:'flex',gap:12}}>
+      <input autoFocus inputMode="numeric" maxLength={7} aria-label="Website PIN" value={pin} onChange={e=>setPin(e.target.value.replace(/[^\d\s-]/g,''))} style={{fontSize:34,textAlign:'center',letterSpacing:'.25em'}}/>
+      <button className="primary" disabled={busy||pin.replace(/\D/g,'').length!==6}>{busy?'Checking your PIN…':'Continue'}</button>
+    </form>
+    <p className="status-line" role={msg?'alert':undefined}>{msg||'BM Player opens as soon as your PIN is accepted.'}</p>
+    <button onClick={()=>bm.exit()}>Close BM Player</button>
   </section></main>;
 }
 function SigninScreen({bm,platformName,code}){

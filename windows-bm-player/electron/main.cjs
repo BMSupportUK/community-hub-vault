@@ -52,6 +52,7 @@ function save(){ if(store.unlinked)deviceLock.wipeStore(store);if(!safeStorage.i
 function send(data){ if(store.unlinked&&!['state','unlinked'].includes(data.type))return;if(win&&!win.isDestroyed())win.webContents.send('player:event',data); }
 function key(item){return core.watchKey(store.dns||'',store.user||'',item.kind,item.id);}
 let pinPassed=false,pinNeed=null,linkVerified=false;
+const installPin=require('../install-pin.cjs');let installPinNeeded=false,installMark='';
 let pinSetup=false,pinDigits=4,pinFallback=false,totpSetup=false,totpData=null;
 function refreshAtStartup(){startupRefresh.run({token:store.token,user:store.user,unlocked:gate.unlocked,pinPassed,linkVerified},()=>refresh(true).catch(e=>{send({type:'progress',message:'Could not update playlists. Try Refresh again.',percent:100});send({type:'notice',message:require('../safe-error.cjs').forScreen(e.message,'Could not update playlists. Try again.')});}));}
 async function afterPin(){if(totpSetup){try{totpData=await site({action:'totp_start'});return publicState();}catch(e){if(!/already set up/i.test(String(e&&e.message)))throw e;totpSetup=false;}}pinPassed=true;refreshAtStartup();return publicState();}
@@ -60,12 +61,13 @@ function publicState(){
  if(store.unlinked)return {unlinked:true,linked:false,locked:true,signedIn:false,favourites:[],recent:[],progress:{},reminders:[],playing:[],major:[],announcement:null};
  const a=store.account||{};
  const expiry=Number(a.exp_date)*1000;
- return {platform:PLATFORM.id,platformName:PLATFORM.name,version:app.getVersion(),linked:!!store.user,locked:!!store.user&&!gate.unlocked,pinLocked:!!store.user&&gate.unlocked&&!pinPassed&&pinNeed===true,pinSetup:!!store.user&&gate.unlocked&&!pinPassed&&pinSetup,pinDigits,pinFallback,totpSetup:!!store.user&&gate.unlocked&&!pinPassed&&totpSetup&&!!totpData,totpData:totpSetup?totpData:null,pinChecking:!!store.user&&gate.unlocked&&!pinPassed&&pinNeed===null,unlockQr:gate.qr,user:gate.unlocked?store.user||'':'',code:linkCode,maintenance,announcement:store.user&&gate.unlocked&&pinPassed&&announcement&&announcement.id!==store.annClosed?announcement:null,major:store.user&&gate.unlocked&&pinPassed?major:[],signedIn:!!store.user&&gate.unlocked&&pinPassed,majorSeen:store.majorSeen||[],
+ return {platform:PLATFORM.id,installPin:installPinNeeded,platformName:PLATFORM.name,version:app.getVersion(),linked:!!store.user,locked:!!store.user&&!gate.unlocked,pinLocked:!!store.user&&gate.unlocked&&!pinPassed&&pinNeed===true,pinSetup:!!store.user&&gate.unlocked&&!pinPassed&&pinSetup,pinDigits,pinFallback,totpSetup:!!store.user&&gate.unlocked&&!pinPassed&&totpSetup&&!!totpData,totpData:totpSetup?totpData:null,pinChecking:!!store.user&&gate.unlocked&&!pinPassed&&pinNeed===null,unlockQr:gate.qr,user:gate.unlocked?store.user||'':'',code:linkCode,maintenance,announcement:store.user&&gate.unlocked&&pinPassed&&announcement&&announcement.id!==store.annClosed?announcement:null,major:store.user&&gate.unlocked&&pinPassed?major:[],signedIn:!!store.user&&gate.unlocked&&pinPassed,majorSeen:store.majorSeen||[],
   expired:String(a.status||'').toLowerCase()==='expired'||(expiry>0&&expiry<Date.now()),expiry:expiry>0?expiry:null,status:a.status||'',
   maxConnections:realCons(a.max_connections)||1,providerConnections:realCons(a.max_connections),settings:gate.unlocked?store.settings||{}:{},favourites:gate.unlocked?store.favourites||[]:[],recent:gate.unlocked?store.recent||[]:[],
   progress:gate.unlocked?store.progress||{}:{},reminders:gate.unlocked?store.reminders||[]:[],refreshed:gate.unlocked?store.refreshed||{}:{},linkVerified,playing:sessions.map(s=>({index:s.index,item:s.item,position:s.position||0,duration:s.duration||0,paused:s.paused||false,seekable:s.seekable||false,backup:s.backup||false}))};
 }
 async function site(body){
+ if(installPinNeeded)throw new Error('Enter your website PIN first.');
  deviceLock.requireActive(store);
  let response;try{response=await fetch(SITE+'/api/public/player',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,...(body.action==='register'?{}:{device_token:store.token})}),signal:AbortSignal.timeout(20000)});}catch(e){checkin.fail();throw e;}
  if(response.status===429||response.status>=500)checkin.fail(response.headers.get('retry-after'));else checkin.ok();
@@ -321,12 +323,13 @@ async function syncFavourites(){if(!store.user||!store.token||!gate.unlocked)ret
  if(!r.stored){if((store.favourites||[]).length)pushFavourites();store.favSynced=true;save();return;}
  if(!store.favSynced){const seen=new Set(r.items.map(i=>i.kind+'|'+i.id));const extra=(store.favourites||[]).filter(i=>!seen.has(i.kind+'|'+String(i.id)));store.favourites=[...r.items,...extra];store.favSynced=true;save();if(extra.length)pushFavourites();send({type:'state',state:publicState()});return;}
  if(JSON.stringify(r.items)!==JSON.stringify(store.favourites||[])){store.favourites=r.items;save();send({type:'state',state:publicState()});}}
-function register(name,fn){ipcMain.handle('player:'+name,async(event,value)=>{if(!trusted(event))throw new Error('Untrusted window.');if(!['state','exit','stop','relink'].includes(name))deviceLock.requireActive(store);if(!['state','relink','link','unlock','exit','openLink','stop','closeAnnouncement','majorSeen','signinChat','signinCode'].includes(name)){gate.require();if(name!=='pinCheck'&&name!=='pinCreate'&&name!=='usePinInstead'&&name!=='totpConfirm'&&name!=='totpStart'&&name!=='totpResetRequest'&&!pinPassed)throw new Error('Enter your PIN first.');}if(!promptedAt)lastInput=Date.now();return fn(value);});}
+function register(name,fn){ipcMain.handle('player:'+name,async(event,value)=>{if(!trusted(event))throw new Error('Untrusted window.');if(!['state','exit','stop','relink','installPin'].includes(name))deviceLock.requireActive(store);if(!['state','relink','link','unlock','exit','openLink','stop','closeAnnouncement','majorSeen','signinChat','signinCode','installPin'].includes(name)){gate.require();if(name!=='pinCheck'&&name!=='pinCreate'&&name!=='usePinInstead'&&name!=='totpConfirm'&&name!=='totpStart'&&name!=='totpResetRequest'&&!pinPassed)throw new Error('Enter your PIN first.');}if(!promptedAt)lastInput=Date.now();return fn(value);});}
 if(!app.requestSingleInstanceLock())app.quit();
 else{
  app.on('second-instance',foreground);
  app.whenReady().then(async()=>{
   file=path.join(app.getPath('userData'),'player-encrypted.bin');
+  installMark=path.join(app.getPath('userData'),'install-pin-ok');{const seen={mac:MAC,markExists:fs.existsSync(installMark),storeExists:fs.existsSync(file)};installPinNeeded=installPin.needed(seen);if(installPin.shouldMark(seen))try{fs.writeFileSync(installMark,'1');}catch{}}
   if(fs.existsSync(file)){try{store=JSON.parse(safeStorage.decryptString(fs.readFileSync(file)));}catch{store={};}}
   if(store.unlinked){deviceLock.wipeStore(store);save();}
   recovery.loadHeavy(store.heavyChannels);
@@ -340,6 +343,7 @@ else{
   const afterUnlock=()=>{checkPin().catch(()=>{});if(store.token&&store.unlockedFor!==store.token){store.unlockedFor=store.token;try{save();}catch{}}syncFavourites().catch(()=>{});syncProgress().catch(()=>{});send({type:'state',state:publicState()});refreshAtStartup();connectionCheck();};
   register('pinCreate',async pin=>{if(!/^\d{4}$/.test(String(pin||'')))throw new Error('Enter all 4 digits.');await site({action:'pin_create',pin:String(pin)});pinSetup=false;store.pinRequired=true;try{save();}catch{}totpSetup=true;return afterPin();});
   register('totpStart',async()=>afterPin());
+  register('installPin',async value=>{if(!installPinNeeded)return publicState();const digits=installPin.clean(value);if(!digits)throw new Error(installPin.MESSAGES.digits);let text='';try{const r=await fetch(SITE+'/api/public/player-install-pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({platform:PLATFORM.id,pin:digits}),signal:AbortSignal.timeout(20000)});text=await r.text();}catch{}const result=installPin.outcome(text);if(result!=='ok')throw new Error(installPin.MESSAGES[result]);installPinNeeded=false;try{fs.writeFileSync(installMark,'1');}catch{}send({type:'state',state:publicState()});return publicState();});
   register('totpConfirm',async code=>{if(!/^\d{6}$/.test(String(code||'')))throw new Error('Enter all 6 digits.');await site({action:'totp_confirm',code:String(code)});totpSetup=false;totpData=null;pinPassed=true;refreshAtStartup();return publicState();});
   register('usePinInstead',async()=>{pinDigits=pinDigits===8?6:8;return publicState();});
   register('pinCheck',async pin=>{pin=String(pin||'').replace(/[\s-]/g,'');if(!new RegExp('^\\d{'+pinDigits+'}$').test(pin))throw new Error('Enter all '+pinDigits+' digits.');const res=await site({action:'pin_check',pin});if(res&&res.reset){pinDigits=6;pinNeed=null;await checkPin();return publicState();}return afterPin();});

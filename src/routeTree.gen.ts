@@ -129,6 +129,7 @@ import { Route as ApiPublicLinkPreviewRouteImport } from './routes/api/public/li
 import { Route as ApiPublicPlayerRouteImport } from './routes/api/public/player'
 import { Route as ApiPublicPlayerApkRouteImport } from './routes/api/public/player-apk'
 import { Route as ApiPublicPlayerApproveRouteImport } from './routes/api/public/player-approve'
+import { Route as ApiPublicPlayerInstallPinRouteImport } from './routes/api/public/player-install-pin'
 import { Route as ApiPublicPlayerMacRouteImport } from './routes/api/public/player-mac'
 import { Route as ApiPublicPlayerSigninRouteImport } from './routes/api/public/player-signin'
 import { Route as ApiPublicPlayerWindowsRouteImport } from './routes/api/public/player-windows'
@@ -872,6 +873,12 @@ const ApiPublicPlayerApproveRoute = ApiPublicPlayerApproveRouteImport.update({
   path: '/api/public/player-approve',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPlayerInstallPinRoute =
+  ApiPublicPlayerInstallPinRouteImport.update({
+    id: '/api/public/player-install-pin',
+    path: '/api/public/player-install-pin',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPlayerMacRoute = ApiPublicPlayerMacRouteImport.update({
   id: '/api/public/player-mac',
   path: '/api/public/player-mac',
@@ -1355,6 +1362,7 @@ export interface FileRoutesByFullPath {
   '/api/public/player': typeof ApiPublicPlayerRoute
   '/api/public/player-apk': typeof ApiPublicPlayerApkRoute
   '/api/public/player-approve': typeof ApiPublicPlayerApproveRoute
+  '/api/public/player-install-pin': typeof ApiPublicPlayerInstallPinRoute
   '/api/public/player-mac': typeof ApiPublicPlayerMacRoute
   '/api/public/player-signin': typeof ApiPublicPlayerSigninRoute
   '/api/public/player-windows': typeof ApiPublicPlayerWindowsRoute
@@ -1538,6 +1546,7 @@ export interface FileRoutesByTo {
   '/api/public/player': typeof ApiPublicPlayerRoute
   '/api/public/player-apk': typeof ApiPublicPlayerApkRoute
   '/api/public/player-approve': typeof ApiPublicPlayerApproveRoute
+  '/api/public/player-install-pin': typeof ApiPublicPlayerInstallPinRoute
   '/api/public/player-mac': typeof ApiPublicPlayerMacRoute
   '/api/public/player-signin': typeof ApiPublicPlayerSigninRoute
   '/api/public/player-windows': typeof ApiPublicPlayerWindowsRoute
@@ -1725,6 +1734,7 @@ export interface FileRoutesById {
   '/api/public/player': typeof ApiPublicPlayerRoute
   '/api/public/player-apk': typeof ApiPublicPlayerApkRoute
   '/api/public/player-approve': typeof ApiPublicPlayerApproveRoute
+  '/api/public/player-install-pin': typeof ApiPublicPlayerInstallPinRoute
   '/api/public/player-mac': typeof ApiPublicPlayerMacRoute
   '/api/public/player-signin': typeof ApiPublicPlayerSigninRoute
   '/api/public/player-windows': typeof ApiPublicPlayerWindowsRoute
@@ -1911,6 +1921,7 @@ export interface FileRouteTypes {
     | '/api/public/player'
     | '/api/public/player-apk'
     | '/api/public/player-approve'
+    | '/api/public/player-install-pin'
     | '/api/public/player-mac'
     | '/api/public/player-signin'
     | '/api/public/player-windows'
@@ -2094,6 +2105,7 @@ export interface FileRouteTypes {
     | '/api/public/player'
     | '/api/public/player-apk'
     | '/api/public/player-approve'
+    | '/api/public/player-install-pin'
     | '/api/public/player-mac'
     | '/api/public/player-signin'
     | '/api/public/player-windows'
@@ -2280,6 +2292,7 @@ export interface FileRouteTypes {
     | '/api/public/player'
     | '/api/public/player-apk'
     | '/api/public/player-approve'
+    | '/api/public/player-install-pin'
     | '/api/public/player-mac'
     | '/api/public/player-signin'
     | '/api/public/player-windows'
@@ -2399,6 +2412,7 @@ export interface RootRouteChildren {
   ApiPublicPlayerRoute: typeof ApiPublicPlayerRoute
   ApiPublicPlayerApkRoute: typeof ApiPublicPlayerApkRoute
   ApiPublicPlayerApproveRoute: typeof ApiPublicPlayerApproveRoute
+  ApiPublicPlayerInstallPinRoute: typeof ApiPublicPlayerInstallPinRoute
   ApiPublicPlayerMacRoute: typeof ApiPublicPlayerMacRoute
   ApiPublicPlayerSigninRoute: typeof ApiPublicPlayerSigninRoute
   ApiPublicPlayerWindowsRoute: typeof ApiPublicPlayerWindowsRoute
@@ -3293,6 +3307,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPlayerApproveRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/player-install-pin': {
+      id: '/api/public/player-install-pin'
+      path: '/api/public/player-install-pin'
+      fullPath: '/api/public/player-install-pin'
+      preLoaderRoute: typeof ApiPublicPlayerInstallPinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/player-mac': {
       id: '/api/public/player-mac'
       path: '/api/public/player-mac'
@@ -4054,6 +4075,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPlayerRoute: ApiPublicPlayerRoute,
   ApiPublicPlayerApkRoute: ApiPublicPlayerApkRoute,
   ApiPublicPlayerApproveRoute: ApiPublicPlayerApproveRoute,
+  ApiPublicPlayerInstallPinRoute: ApiPublicPlayerInstallPinRoute,
   ApiPublicPlayerMacRoute: ApiPublicPlayerMacRoute,
   ApiPublicPlayerSigninRoute: ApiPublicPlayerSigninRoute,
   ApiPublicPlayerWindowsRoute: ApiPublicPlayerWindowsRoute,
