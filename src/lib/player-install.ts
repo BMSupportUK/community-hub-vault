@@ -23,9 +23,9 @@ export const DOWNLOADER_PARTS = [
   { id: "developer", label: "Turn on developer options", next: "It's turned on — next" },
   { id: "allow", label: "Allow unknown apps", next: "I've checked this — next" },
   { id: "access", label: "Let Downloader save files", next: "I pressed Allow — next" },
-  { id: "pin", label: "Enter your website PIN", next: "PIN accepted — next" },
   { id: "send", label: "Download BM Player", next: "It's downloaded — next" },
-  { id: "install", label: "Install BM Player", next: "It's installed — next" },
+  { id: "install", label: "Install and open BM Player", next: "It's asking for my PIN — next" },
+  { id: "pin", label: "Enter your website PIN", next: "PIN accepted — next" },
 ] as const;
 
 /** Any sign that the Device asked for the file: the wizard never moves past the download part without one. */
@@ -37,14 +37,14 @@ export function playerDownloadFinished(transfer: { status: string | null } | nul
   return transfer?.status === "completed";
 }
 
-/** Next stays locked on the PIN part until the Device has entered the website PIN, and on the download part until the download has started. */
+/** Next stays locked on the download part until the download has started, and on the PIN part until BM Player on the Device accepted the website PIN. */
 export function playerPartLocked(partId: string, downloadSeen: boolean, pinAccepted = true): boolean {
   return (partId === "pin" && !pinAccepted) || (partId === "send" && !downloadSeen);
 }
 
-/** Reports advance only the visible part they belong to: an accepted PIN the PIN part, a finished download the download part. */
-export function playerNextPart(partId: string, part: number, finished: boolean, pinAccepted = false): number {
-  return (partId === "send" && finished) || (partId === "pin" && pinAccepted) ? part + 1 : part;
+/** Reports advance only the visible part they belong to: a finished download the download part, BM Player opening the install part, an accepted PIN the PIN part. */
+export function playerNextPart(partId: string, part: number, finished: boolean, pinAccepted = false, opened = false): number {
+  return (partId === "send" && finished) || (partId === "install" && opened) || (partId === "pin" && pinAccepted) ? part + 1 : part;
 }
 
 /** The shortest address to type with a remote: bmsupport.uk/4839201 */

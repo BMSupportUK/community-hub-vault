@@ -4,6 +4,7 @@ import { FILE_MANAGER_PARTS } from "../src/lib/file-manager-route";
 import { isPlayerPin, makePlayerPin, playerPinHash, playerPinPage, playerPinState, splitCodeAndPin } from "../src/lib/player-install-pin";
 import { playerPinGate } from "../src/lib/player-install-pin.server";
 import { issuePlayerInstallTransfer } from "../src/lib/player-install.server";
+import { desktopPinHash, isInstallPinPlatform } from "../src/lib/desktop-player-install";
 
 /** Mirrors verify_app_transfer_pin: five wrong tries lock the code. */
 function fakeDb(row: { pin_hash: string; verified: boolean; attempts: number }) {
@@ -20,24 +21,30 @@ function fakeDb(row: { pin_hash: string; verified: boolean; attempts: number }) 
 }
 
 describe("website PIN before BM Player downloads", () => {
-  test("the PIN part comes straight before the download on both routes", () => {
+  test("the PIN part is the last part on both routes, after installing and opening BM Player", () => {
     for (const parts of [DOWNLOADER_PARTS, FILE_MANAGER_PARTS]) {
       const ids = parts.map((p) => p.id as string);
-      expect(ids.indexOf("pin")).toBe(ids.indexOf("send") - 1);
-      expect(ids.indexOf("allow")).toBeLessThan(ids.indexOf("pin"));
+      expect(ids.slice(-3)).toEqual(["send", "install", "pin"]);
     }
   });
-  test("the guide stays on the PIN part until the Device enters the PIN", () => {
-    expect(playerPartLocked("pin", false, false)).toBe(true);
-    expect(playerPartLocked("pin", false, true)).toBe(false);
-    expect(playerNextPart("pin", 4, false, true)).toBe(5);
-    expect(playerNextPart("pin", 4, false, false)).toBe(4);
+  test("the guide stays on the PIN part until BM Player accepts the PIN, and moves to it when BM Player opens", () => {
+    expect(playerPartLocked("pin", true, false)).toBe(true);
+    expect(playerPartLocked("pin", true, true)).toBe(false);
+    expect(playerNextPart("pin", 6, false, true)).toBe(7);
+    expect(playerNextPart("pin", 6, false, false)).toBe(6);
     expect(playerNextPart("allow", 2, false, true)).toBe(2);
+    expect(playerNextPart("install", 5, false, false, true)).toBe(6);
+    expect(playerNextPart("install", 5, true, false, false)).toBe(5);
+    expect(playerNextPart("send", 4, false, false, true)).toBe(4);
     expect(playerPinState({ pinRequired: true, pinVerified: false, pinAttempts: 5 })).toEqual({ required: true, accepted: false, locked: true });
-    expect(playerPinState({ pinRequired: true, pinVerified: true, pinAttempts: 2 }).accepted).toBe(true);
     expect(playerPinState(null).accepted).toBe(false);
   });
-  test("a PIN is four digits and a new code is issued with one, storing only its hash", async () => {
+  test("the Android/Amazon app has its own PIN platform, separate from Windows and Mac", async () => {
+    expect(isInstallPinPlatform("android")).toBe(true);
+    expect(isInstallPinPlatform("firetv")).toBe(false);
+    expect(await desktopPinHash("android", "123456")).not.toBe(await desktopPinHash("mac", "123456"));
+  });
+  test("a new download code carries no download PIN: BM Player asks for the PIN itself", async () => {
     expect(isPlayerPin(makePlayerPin())).toBe(true);
     let inserted: Record<string, unknown> = {};
     const chain: any = {
@@ -48,9 +55,9 @@ describe("website PIN before BM Player downloads", () => {
       then: (r: (v: unknown) => unknown) => r({ error: null }),
     };
     const link = await issuePlayerInstallTransfer({ from: () => chain }, "u1");
-    expect(isPlayerPin(link.pin)).toBe(true);
-    expect(inserted["pin_hash"]).toBe(await playerPinHash(link.token, link.pin));
-    expect(JSON.stringify(inserted)).not.toContain(`"${link.pin}"`);
+    expect(link.token).toMatch(/^\d{7}$/);
+    expect("pin" in link).toBe(false);
+    expect("pin_hash" in inserted).toBe(false);
   });
   test("code and PIN typed together, or the PIN screen's own field, are both understood", () => {
     expect(splitCodeAndPin("48392011234")).toEqual({ token: "4839201", pin: "1234" });

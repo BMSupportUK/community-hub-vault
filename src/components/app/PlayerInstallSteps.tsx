@@ -7,8 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { InstallUnknownAppsHelp } from "./InstallUnknownAppsHelp";
 import { listMyAppTransfers } from "@/lib/app-transfer.functions";
-import { checkPlayerInstallOpened, createPlayerInstallLink, createPlayerInstallPin } from "@/lib/player-install.functions";
-import { playerCodeWithPin, playerPinState } from "@/lib/player-install-pin";
+import { checkPlayerInstallOpened, createPlayerInstallLink } from "@/lib/player-install.functions";
+import { createDesktopInstallPin, getDesktopInstallStatus } from "@/lib/desktop-player-install.functions";
 import {
   DOWNLOADER_PARTS, playerDownloadFinished, playerDownloadSeen, playerDownloaderAddress, playerPartLocked, playerNextPart, playerInstallLinkedDevices, playerInstallSubscriptionActive, type PlayerInstallMethod,
 } from "@/lib/player-install";
@@ -21,6 +21,7 @@ import type { PlayerDevice } from "@/hooks/use-player-devices";
 
 const STEP_TITLES = ["Choose how to install", "Install BM Player", "BM Player installed"];
 type InstallLink = Awaited<ReturnType<typeof createPlayerInstallLink>>;
+type InstallPin = { id: string; pin: string };
 type Transfer = Awaited<ReturnType<typeof listMyAppTransfers>>[number];
 const strong = (t: string) => <strong className="text-foreground">{t}</strong>;
 
@@ -46,7 +47,8 @@ export function PlayerInstallSteps() {
   const linkFn = useServerFn(createPlayerInstallLink);
   const transfersFn = useServerFn(listMyAppTransfers);
   const openedFn = useServerFn(checkPlayerInstallOpened);
-  const pinFn = useServerFn(createPlayerInstallPin);
+  const pinFn = useServerFn(createDesktopInstallPin);
+  const pinStatusFn = useServerFn(getDesktopInstallStatus);
   const fmRoute = useFileManagerRoute();
   const showFm = fileManagerRouteReady(fmRoute);
   const [step, setStep] = useState(0);
@@ -57,7 +59,10 @@ export function PlayerInstallSteps() {
   const [busy, setBusy] = useState(false);
   const [opened, setOpened] = useState(false);
   const advancedTransfer = useRef<string | null>(null);
+  const advancedOpened = useRef<string | null>(null);
   const advancedPin = useRef<string | null>(null);
+  const [installPin, setInstallPin] = useState<InstallPin | null>(null);
+  const [pinAccepted, setPinAccepted] = useState(false);
 
   const transferId = link?.transferId ?? null;
   useEffect(() => {
@@ -77,10 +82,27 @@ export function PlayerInstallSteps() {
     setTransfer(null);
     setOpened(false);
   };
+  // The website PIN is typed into BM Player itself the first time it opens on the Device.
+  const makePin = async () => {
+    const next = await pinFn({ data: { platform: "android" } });
+    setInstallPin({ id: next.id, pin: next.pin });
+    setPinAccepted(false);
+  };
+  const pinId = installPin?.id ?? null;
+  useEffect(() => {
+    if (!pinId || pinAccepted || step !== 1) return;
+    let live = true;
+    const poll = async () => {
+      try { const r = await pinStatusFn({ data: { id: pinId } }); if (live && r.pinAccepted) setPinAccepted(true); } catch { /* keep waiting */ }
+    };
+    void poll();
+    const t = setInterval(poll, 4000);
+    return () => { live = false; clearInterval(t); };
+  }, [pinStatusFn, pinId, pinAccepted, step]);
   const choose = async (m: PlayerInstallMethod) => {
     setBusy(true);
     try {
-      await makeLink();
+      await Promise.all([makeLink(), makePin()]);
       setMethod(m);
       setPart(0);
       setStep(1);
@@ -93,21 +115,14 @@ export function PlayerInstallSteps() {
     finally { setBusy(false); }
   };
   const newPin = async () => {
-    if (!link) return;
     setBusy(true);
-    try {
-      const { pin } = await pinFn({ data: { transferId: link.transferId } });
-      advancedPin.current = null;
-      setLink({ ...link, pin });
-      setTransfer((t) => (t ? { ...t, pinVerified: false, pinAttempts: 0 } : t));
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't make a new PIN. Try again."); }
+    try { await makePin(); } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't make a new PIN. Try again."); }
     finally { setBusy(false); }
   };
-  const reset = () => { setStep(0); setMethod(null); setPart(0); setLink(null); setTransfer(null); setOpened(false); };
+  const reset = () => { setStep(0); setMethod(null); setPart(0); setLink(null); setTransfer(null); setOpened(false); setInstallPin(null); setPinAccepted(false); };
 
   const seen = playerDownloadSeen(transfer);
   const finished = playerDownloadFinished(transfer);
-  const pin = playerPinState(transfer);
   const parts = method === "filemanager" ? FILE_MANAGER_PARTS : DOWNLOADER_PARTS;
   const current = parts[part] ?? parts[0];
   useEffect(() => {
@@ -115,24 +130,28 @@ export function PlayerInstallSteps() {
     advancedTransfer.current = transferId;
     if (step === 1) setPart(playerNextPart(current.id, part, finished));
   }, [step, current.id, part, finished, transferId]);
-  // The Device entering the right PIN moves the guide off the PIN part by itself.
+  // BM Player accepting the website PIN finishes the guide by itself, from whichever part is showing.
   useEffect(() => {
-    if (!pin.accepted || !transferId || advancedPin.current === transferId) return;
-    if (step !== 1 || current.id !== "pin") return;
-    advancedPin.current = transferId;
-    setPart(playerNextPart(current.id, part, false, true));
-  }, [step, current.id, part, pin.accepted, transferId]);
-  // Once the download has begun, watch for BM Player opening on the same connection and finish the guide by itself.
+    if (!pinAccepted || !pinId || step !== 1 || advancedPin.current === pinId) return;
+    advancedPin.current = pinId;
+    setStep(2);
+  }, [pinAccepted, pinId, step]);
+  // Once the download has begun, watch for BM Player opening on the same connection and move on to the PIN part by itself.
   useEffect(() => {
     if (!transferId || !seen || opened || step !== 1) return;
     let live = true;
     const poll = async () => {
-      try { const r = await openedFn({ data: { transferId } }); if (live && r.opened) { setOpened(true); setStep(2); } } catch { /* keep waiting */ }
+      try { const r = await openedFn({ data: { transferId } }); if (live && r.opened) setOpened(true); } catch { /* keep waiting */ }
     };
     void poll();
     const t = setInterval(poll, 5000);
     return () => { live = false; clearInterval(t); };
   }, [openedFn, transferId, seen, opened, step]);
+  useEffect(() => {
+    if (!opened || !transferId || step !== 1 || current.id !== "install" || advancedOpened.current === transferId) return;
+    advancedOpened.current = transferId;
+    setPart(playerNextPart(current.id, part, false, false, true));
+  }, [opened, transferId, step, current.id, part]);
   // Later steps open only once the one before is finished; finished steps stay open to revisit.
   const reachable = [true, !!method && !!link, step === 2];
 
@@ -147,18 +166,19 @@ export function PlayerInstallSteps() {
     <p className="text-xs text-muted-foreground">Just for you — lasts 24 hours.</p>
     <Button variant="outline" size="sm" disabled={busy} onClick={newCode}><RefreshCw className="size-4" />Problem? Get a new code</Button>
   </div>;
-  const pinState = <div className="space-y-2">
-    {pin.accepted ? <p className="flex items-center gap-2 text-xs text-muted-foreground"><Check className="size-3 text-green-600" />The Device entered the right PIN. BM Player is downloading.</p>
-      : pin.locked ? <p role="alert" className="text-sm font-semibold text-destructive">Too many wrong PINs were entered on the Device. Press “Make a new PIN”, then try again.</p>
-      : <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" />Waiting for the PIN to be entered on the Device — this page moves on by itself.</p>}
+  const pinBody = <div className="space-y-3 text-sm text-muted-foreground">
+    <p>The first time BM Player opens on the Device it shows {strong("Enter your website PIN")}. Type these six digits with the remote and press {strong("OK")}.</p>
+    {installPin && <div>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Your website PIN</p>
+      <p aria-label={`Your website PIN is ${installPin.pin.split("").join(" ")}`} className="inline-block select-all rounded-md border-2 border-primary bg-muted px-5 py-2 font-mono text-5xl font-bold tracking-[0.3em] text-primary">{installPin.pin}</p>
+    </div>}
+    <p className="flex items-center gap-2 text-xs"><Loader2 className="size-3 animate-spin" />Waiting for BM Player to accept the PIN — this page moves on by itself.</p>
     <div className="flex flex-wrap items-center gap-3">
-      <p className="text-xs text-muted-foreground">Five tries. The PIN lasts 24 hours and only works with your own code.</p>
+      <p className="text-xs">Just for you — lasts 24 hours.</p>
       <Button variant="outline" size="sm" disabled={busy} onClick={newPin}><KeyRound className="size-4" />Make a new PIN</Button>
     </div>
-  </div>;
-  const pinBox = link && <div>
-    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Your website PIN</p>
-    <p aria-label={`Your website PIN is ${link.pin.split("").join(" ")}`} className="inline-block select-all rounded-md border-2 border-primary bg-muted px-5 py-2 font-mono text-5xl font-bold tracking-[0.3em] text-primary">{link.pin}</p>
+    <p className="text-xs">BM Player went straight to a device code without asking? It was already on this Device, so no PIN is needed.</p>
+    <Button variant="outline" size="sm" onClick={() => setStep(2)}>It didn't ask for a PIN — next</Button>
   </div>;
   const amazon = (href: string, name: string) => <div className="space-y-2 text-sm text-muted-foreground">
     <p>On your Fire TV, open the {strong("Amazon Appstore")}, search for {strong(name)}, then press {strong("Get")}.</p>
@@ -179,21 +199,15 @@ export function PlayerInstallSteps() {
       <p>Already says “No need, you are already a developer”? It's on — carry on.</p>
     </div>,
     allow: <InstallUnknownAppsHelp source="Downloader" />,
-    pin: <div className="space-y-3 text-sm text-muted-foreground">
-      <p>BM Player only downloads after this PIN is typed on the Device.</p>
-      {pinBox}
+    send: <div className="space-y-3 text-sm text-muted-foreground">
       <p>Open {strong("Downloader")}, select the address box, type this exactly, then press {strong("Go")}:</p>
       {link && <p className="select-all break-all rounded-md bg-muted px-3 py-2 font-mono text-2xl font-bold text-primary">{playerDownloaderAddress(link.token)}</p>}
-      <p>The Device shows {strong("Enter your website PIN")}. Type the four digits above and press {strong("Download BM Player")}.</p>
+      <p>The download starts by itself. Leave {strong("Downloader")} open until it finishes.</p>
       {codeNote}
-      {pinState}
-    </div>,
-    send: <div className="space-y-3 text-sm text-muted-foreground">
-      <p>The download starts as soon as the PIN is accepted. Leave {strong("Downloader")} open until it finishes.</p>
-      <p className="text-xs">Didn't start? In Downloader, type {link ? strong(playerDownloaderAddress(link.token)) : "the address"} again.</p>
       {downloadState}
     </div>,
-    install: <p className="text-sm text-muted-foreground">When the download finishes, Downloader asks what to do. Press {strong("Install")}. BM Player opens by itself after an update; on a first install press {strong("Open")} when the Device offers it.</p>,
+    install: <p className="text-sm text-muted-foreground">When the download finishes, Downloader asks what to do. Press {strong("Install")}, then press {strong("Open")} when the Device offers it. BM Player asks for your website PIN next.</p>,
+    pin: pinBody,
   };
   const fileManagerBody: Record<(typeof FILE_MANAGER_PARTS)[number]["id"], ReactNode> = {
     manager: amazon(fmRoute.fileManagerUrl, "BM Support File Manager"),
@@ -208,20 +222,15 @@ export function PlayerInstallSteps() {
       <p>Go back to My Fire TV › Developer options. Already says “No need, you are already a developer”? It's on — carry on.</p>
     </div>,
     allow: <InstallUnknownAppsHelp source="Total Commander or X-plore" fileManager amazonOnly />,
-    pin: <div className="space-y-3 text-sm text-muted-foreground">
-      <p>BM Player only downloads after this PIN is typed on the Device.</p>
-      {pinBox}
-      <p>Open {strong("BM Support File Manager")} on the Device and choose {strong("BM Support download")}. Type your code, then your PIN {strong("straight after it, with no space")}:</p>
-      {link && <p className="select-all rounded-md bg-muted px-3 py-2 font-mono text-3xl font-bold tracking-widest text-primary">{link.token}<span className="text-foreground">{link.pin}</span></p>}
-      {link && <p className="text-xs">That is your code {strong(link.token)} followed by your PIN {strong(link.pin)}: {playerCodeWithPin(link.token, link.pin)}.</p>}
-      {codeNote}
-      {pinState}
-    </div>,
     send: <div className="space-y-3 text-sm text-muted-foreground">
-      <p>The download starts as soon as the PIN is accepted. The file saves to {strong("My downloads")} in BM Support File Manager.</p>
+      <p>Open {strong("BM Support File Manager")} on the Device, choose {strong("BM Support download")} and type this code:</p>
+      {link && <p className="select-all rounded-md bg-muted px-3 py-2 font-mono text-3xl font-bold tracking-widest text-primary">{link.token}</p>}
+      <p>The file saves to {strong("My downloads")} in BM Support File Manager.</p>
+      {codeNote}
       {downloadState}
     </div>,
-    install: <p className="text-sm text-muted-foreground">In {strong("BM Support File Manager › My downloads")}, press {strong("Open with")} on the BM Player file, then {strong("Open Total Commander")} or {strong("Open X-plore")}. It opens at the right folder; if it starts somewhere else, go to {strong("Internal shared storage › Download › BM File Manager")}. Choose the {strong("BM Player")} file and press {strong("Install")}. BM Player opens by itself after an update; on a first install press {strong("Open")} when the Device offers it.</p>,
+    install: <p className="text-sm text-muted-foreground">In {strong("BM Support File Manager › My downloads")}, press {strong("Open with")} on the BM Player file, then {strong("Open Total Commander")} or {strong("Open X-plore")}. It opens at the right folder; if it starts somewhere else, go to {strong("Internal shared storage › Download › BM File Manager")}. Choose the {strong("BM Player")} file and press {strong("Install")}, then press {strong("Open")} when the Device offers it. BM Player asks for your website PIN next.</p>,
+    pin: pinBody,
   };
   const body = method === "filemanager"
     ? fileManagerBody[current.id as keyof typeof fileManagerBody]
@@ -288,19 +297,19 @@ export function PlayerInstallSteps() {
         {current.id === "install" && <div className="mt-4 space-y-2 text-xs text-muted-foreground">
           {finished && <p className="flex items-center gap-2"><Check className="size-3 text-green-600" />BM Player download detected.</p>}
           <p className="flex items-center gap-2"><Loader2 className="size-3 animate-spin" />Waiting for BM Player to open on the Device — this page moves on by itself.</p>
-          <p>Nothing happening after you opened BM Player? Press “It's installed — next” below.</p>
+          <p>Nothing happening after you opened BM Player? Press “It's asking for my PIN — next” below.</p>
         </div>}
       </div>
       <div className="flex flex-wrap gap-2 pt-1">
         <Button variant="ghost" size="sm" onClick={() => (part === 0 ? setStep(0) : setPart(part - 1))}><ArrowLeft className="size-4" />Back</Button>
-        <Button size="sm" disabled={playerPartLocked(current.id, seen, pin.accepted)} onClick={() => (part === parts.length - 1 ? setStep(2) : setPart(part + 1))}>{current.next}<ArrowRight className="size-4" /></Button>
+        <Button size="sm" disabled={playerPartLocked(current.id, seen, pinAccepted)} onClick={() => (part === parts.length - 1 ? setStep(2) : setPart(part + 1))}>{current.next}<ArrowRight className="size-4" /></Button>
       </div>
     </section>}
 
     {step === 2 && <section role="status" aria-label="Installation confirmed" className="space-y-3 rounded-lg border border-green-600/40 bg-green-600/10 p-5 text-center">
       <PartyPopper className="mx-auto size-10 text-green-600" />
       <h3 className="text-lg font-semibold text-foreground">BM Player installed</h3>
-      <p className="text-sm text-muted-foreground">{opened ? "BM Player has opened on your Device. It is showing a device code — use the button below to link your Device." : "You've confirmed BM Player is installed on your Device. Next, open BM Player to see your device code, then use the button below to link your Device."}</p>
+      <p className="text-sm text-muted-foreground">{pinAccepted ? "BM Player accepted your website PIN and is now showing a device code — use the button below to link your Device." : "BM Player is on your Device. Open it to see your device code, then use the button below to link your Device."}</p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button asChild size="sm"><Link to="/send-to-app"><Tv className="size-4" />Go to Link Device</Link></Button>
         <Button variant="outline" size="sm" onClick={() => setStep(1)}><ArrowLeft className="size-4" />Back to the steps</Button>

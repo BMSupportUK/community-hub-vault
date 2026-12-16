@@ -1,4 +1,4 @@
-/** Windows/Mac BM Player guide: a website PIN typed into the Windows installer or the Mac app's first opening. Pure helpers. */
+/** BM Player guides: a website PIN typed into the Windows installer, or on the first opening of the Mac or Android/Amazon app. Pure helpers. */
 export type DesktopPlatform = "windows" | "mac";
 export const DESKTOP_PIN_LENGTH = 6;
 export const DESKTOP_PIN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -8,6 +8,12 @@ export const DESKTOP_PIN_WAIT = "BM-PIN-WAIT";
 
 export function isDesktopPlatform(value: unknown): value is DesktopPlatform {
   return value === "windows" || value === "mac";
+}
+
+/** Android and Amazon share one app, so one platform name covers both. */
+export type InstallPinPlatform = DesktopPlatform | "android";
+export function isInstallPinPlatform(value: unknown): value is InstallPinPlatform {
+  return isDesktopPlatform(value) || value === "android";
 }
 
 export function makeDesktopPin(): string {
@@ -24,7 +30,7 @@ export function cleanDesktopPin(value: unknown): string | null {
 }
 
 /** Only the hash is stored; the platform is part of it so a Windows PIN never opens a Mac install. */
-export async function desktopPinHash(platform: DesktopPlatform, pin: string): Promise<string> {
+export async function desktopPinHash(platform: InstallPinPlatform, pin: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`bm-desktop-pin:${platform}:${pin}`));
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }

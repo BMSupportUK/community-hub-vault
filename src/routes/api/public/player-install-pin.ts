@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DESKTOP_PIN_NO, DESKTOP_PIN_OK, DESKTOP_PIN_WAIT, cleanDesktopPin, isDesktopPlatform } from "@/lib/desktop-player-install";
+import { DESKTOP_PIN_NO, DESKTOP_PIN_OK, DESKTOP_PIN_WAIT, cleanDesktopPin, isInstallPinPlatform } from "@/lib/desktop-player-install";
 
 /**
- * The Windows installer and the Mac app's first opening ask here whether a website PIN is right.
+ * The Windows installer and the first opening of the Mac and Android/Amazon apps ask here whether a website PIN is right.
  * Callers are not signed in, so the PIN is the only credential: wrong tries are limited per connection
  * and the answer is a bare marker, never customer data. Always 200 so simple tools read the body.
  */
@@ -18,7 +18,7 @@ async function check(request: Request) {
     pin = body?.pin ?? pin;
   }
   const cleaned = cleanDesktopPin(pin);
-  if (!isDesktopPlatform(platform) || !cleaned) return answer(DESKTOP_PIN_NO);
+  if (!isInstallPinPlatform(platform) || !cleaned) return answer(DESKTOP_PIN_NO);
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const { tooManyWrongCodes, recordWrongCode } = await import("@/lib/download-guess-limit.server");
   const { clientIpFromHeaders } = await import("@/lib/device-from-user-agent");

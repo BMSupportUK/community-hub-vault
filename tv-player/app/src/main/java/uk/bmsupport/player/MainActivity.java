@@ -762,6 +762,7 @@ public class MainActivity extends Activity {
             return;
         }
         startPolling();
+        if (InstallPin.shouldMark(prefs.getBoolean(InstallPin.PREF, false), hasLogin())) prefs.edit().putBoolean(InstallPin.PREF, true).apply();
         if (hasLogin()) {
             // Every open shows the family link check; an already-confirmed link adds the Go to home button straight away.
             // Back from the background (or Android rebuilt the screen) without a full exit: straight home, no link screen.
@@ -1004,6 +1005,8 @@ public class MainActivity extends Activity {
     private void showLink() {
         unlocked = false; prefs.edit().remove("unlocked_for").apply();
         screen = "link"; back = null;
+        // A new install or reinstall enters its website PIN before any device code is shown.
+        if (InstallPin.needed(prefs.getBoolean(InstallPin.PREF, false), hasLogin() || !SecureLogin.field(prefs, "user").isEmpty())) { showInstallPin(); return; }
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.addView(text("Welcome to BM Player", 26, TEXT, true));
         if (SecureLogin.field(prefs, "dns").isEmpty() && !SecureLogin.field(prefs, "user").isEmpty()) {
@@ -1032,6 +1035,64 @@ public class MainActivity extends Activity {
         root.addView(text("No website account? Create one at bmsupport.uk/signup", 14, MUTED, false));
         setContentView(familyFrame(root));
         refresh.run();
+    }
+
+    /** First opening after an install or reinstall: the website PIN from the install guide, typed on BM's own number pad. */
+    private void showInstallPin() {
+        screen = "link"; back = null;
+        LinearLayout root = column();
+        root.setGravity(Gravity.TOP);
+        root.setPadding(dp(32), dp(16), dp(32), dp(16));
+        LinearLayout cols = row();
+        cols.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL);
+        left.addView(logo());
+        left.addView(text("Enter your website PIN", 26, TEXT, true));
+        left.addView(text("Sign in at bmsupport.uk, open Install Guides and follow the BM Player steps. The last step shows your 6-digit website PIN. You only do this once per install.", 16, MUTED, false));
+        EditText in = new EditText(this);
+        in.setInputType(InputType.TYPE_CLASS_NUMBER);
+        in.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(6) });
+        in.setTextSize(36); in.setTextColor(ACCENT); in.setGravity(Gravity.CENTER);
+        in.setLetterSpacing(0.3f); in.setHint("••••••"); in.setHintTextColor(MUTED);
+        in.setContentDescription("Website PIN");
+        left.addView(in, new LinearLayout.LayoutParams(dp(300), ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView status = text("", 16, MUTED, false);
+        final boolean[] busy = { false };
+        Button go = button("Continue", v -> {
+            String pin = InstallPin.clean(in.getText().toString());
+            if (pin == null) { status.setText(InstallPin.DIGITS); return; }
+            if (busy[0]) return;
+            busy[0] = true;
+            status.setText("Checking…");
+            io.execute(() -> {
+                String result;
+                try {
+                    result = InstallPin.outcome(Net.postJson(Net.SITE + "/api/public/player-install-pin",
+                            new JSONObject().put("platform", "android").put("pin", pin).toString()));
+                } catch (Exception ex) { result = "offline"; }
+                final String outcome = result;
+                ui.post(() -> {
+                    busy[0] = false;
+                    if (isFinishing() || isDestroyed()) return;
+                    if ("ok".equals(outcome)) { prefs.edit().putBoolean(InstallPin.PREF, true).apply(); showLink(); return; }
+                    status.setText(InstallPin.message(outcome));
+                    if (!"offline".equals(outcome)) in.setText("");
+                });
+            });
+        });
+        left.addView(go);
+        left.addView(status);
+        left.addView(text("No website account? Create one at bmsupport.uk/signup", 14, MUTED, false));
+        LinearLayout pad = NumberPad.build(this, in, 6, CARD, ACCENT, TEXT, go::performClick);
+        cols.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.1f));
+        LinearLayout.LayoutParams padLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        padLp.leftMargin = dp(24);
+        cols.addView(pad, padLp);
+        root.addView(cols);
+        getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN | android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+        hideKeyboard(in);
+        setContentView(scrollable(root));
+        NumberPad.firstKey(pad).requestFocus();
     }
 
     // ---------- home ----------

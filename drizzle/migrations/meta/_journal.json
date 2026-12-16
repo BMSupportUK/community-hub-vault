@@ -3067,6 +3067,13 @@
       "when": 1797410489635,
       "tag": "0437_player_desktop_install_pins",
       "breakpoints": true
+    },
+    {
+      "idx": 438,
+      "version": "7",
+      "when": 1797414273848,
+      "tag": "0438_player_install_pin_android",
+      "breakpoints": true
     }
   ]
 }

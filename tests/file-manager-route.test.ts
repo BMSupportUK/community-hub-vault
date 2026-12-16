@@ -7,7 +7,7 @@ const fc = "https://www.amazon.co.uk/dp/B0TEST0002";
 
 describe("File Commander route visibility", () => {
   test("unknown-app permission comes before sending the installer", () => {
-    expect(FILE_MANAGER_PARTS.map((part) => part.id)).toEqual(["manager", "commander", "developer", "allow", "pin", "send", "install"]);
+    expect(FILE_MANAGER_PARTS.map((part) => part.id)).toEqual(["manager", "commander", "developer", "allow", "send", "install", "pin"]);
   });
   test("Amazon route excludes Android and Google TV permission instructions", () => {
     const amazon = unknownAppsHelp("Total Commander or X-plore", true);
