@@ -22,28 +22,15 @@ Page custom PinPage PinPageLeave
 Var PinDialog
 Var PinField
 Var PinValue
-Var PinNeeded
 !define PIN_URL "https://bmsupport.uk/api/public/player-install-pin?platform=windows&pin="
-; A first install needs the website PIN from the BM Player install guide. A PC that already has BM Player
-; (an update) is never asked, and a silent run cannot skip the PIN on a first install.
+; Every guided install needs the website PIN, including a reinstall over an existing BM Player.
+; A silent run would skip custom pages, so refuse it rather than allowing a PIN bypass.
 Function .onInit
-  StrCpy $PinNeeded 1
-  ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMPlayer" "DisplayName"
-  ${If} $0 != ""
-    StrCpy $PinNeeded 0
-  ${EndIf}
-  ${If} ${FileExists} "$LOCALAPPDATA\Programs\BM Player\BM Player.exe"
-    StrCpy $PinNeeded 0
-  ${EndIf}
   ${If} ${Silent}
-  ${AndIf} $PinNeeded == 1
     Abort
   ${EndIf}
 FunctionEnd
 Function PinPage
-  ${If} $PinNeeded != 1
-    Abort
-  ${EndIf}
   !insertmacro MUI_HEADER_TEXT "Enter your website PIN" "BM Player installs as soon as your PIN is accepted."
   nsDialogs::Create 1018
   Pop $PinDialog
@@ -103,7 +90,7 @@ Function PinPageLeave
     StrCpy $2 $1 9
   ${EndIf}
   ${If} $2 == "BM-PIN-OK"
-    StrCpy $PinNeeded 0
+    Return
   ${ElseIf} $2 == "BM-PIN-NO"
     MessageBox MB_OK|MB_ICONEXCLAMATION "That PIN is not right.$\r$\n$\r$\nCheck the six digits in the BM Player install guide on bmsupport.uk. A PIN lasts 24 hours - press Make a new PIN there if yours is older."
     Abort
@@ -151,7 +138,7 @@ Section "BM Player"
   CreateShortcut "$SMPROGRAMS\BM Player\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
   CreateShortcut "$DESKTOP\BM Player.lnk" "$INSTDIR\BM Player.exe" "" "$INSTDIR\resources\app\build.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMPlayer" "DisplayName" "BM Player"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMPlayer" "DisplayVersion" "0.4.167"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMPlayer" "DisplayVersion" "0.4.168"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMPlayer" "Publisher" "BM Support"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMPlayer" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BMPlayer" "DisplayIcon" "$INSTDIR\resources\app\build.ico"

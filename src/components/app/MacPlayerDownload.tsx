@@ -1,4 +1,5 @@
 import { Apple, Download } from "lucide-react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useIsDemoAccount } from "@/hooks/use-demo-account";
@@ -6,6 +7,7 @@ import { DesktopPlayerInstallSteps } from "./DesktopPlayerInstallSteps";
 
 export function MacPlayerDownload() {
   const isDemo = useIsDemoAccount();
+  const [started, setStarted] = useState(false);
   const release = useQuery({
     queryKey: ["mac-player-release"],
     queryFn: async () => {
@@ -24,7 +26,7 @@ export function MacPlayerDownload() {
       </div>
       <p className="mb-4 text-sm text-muted-foreground">Live TV, films and series with playback inside BM Player.</p>
       {release.data && <p className="mb-3 text-xs text-muted-foreground">Version {release.data.version} · {Math.round(release.data.bytes / 1_000_000)} MB download</p>}
-      {isDemo ? <Button disabled size="sm"><Download className="size-4" />Demo — download unavailable</Button> : release.data ? <DesktopPlayerInstallSteps platform="mac" version={release.data.version} /> : <Button disabled size="sm"><Download className="size-4" />{release.isError ? "Download unavailable" : "Loading download…"}</Button>}
+      {isDemo ? <Button disabled size="sm"><Download className="size-4" />Demo — download unavailable</Button> : !release.data ? <Button disabled size="sm"><Download className="size-4" />{release.isError ? "Download unavailable" : "Loading download…"}</Button> : started ? <DesktopPlayerInstallSteps platform="mac" version={release.data.version} /> : <Button size="sm" onClick={() => setStarted(true)}><Download className="size-4" />Install BM Player</Button>}
       <p className="mt-3 text-xs text-muted-foreground">First time only: right-click BM Player and choose Open, then Open again.</p>
     </article>
     <article className="rounded-lg border border-border bg-surface/90 p-5 shadow-sm backdrop-blur">

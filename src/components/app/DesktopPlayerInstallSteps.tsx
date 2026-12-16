@@ -130,6 +130,6 @@ export function DesktopPlayerInstallSteps({ platform, version }: { platform: Des
       {part > 0 && <Button variant="ghost" size="sm" onClick={() => setPart(part - 1)}><ArrowLeft className="size-4" />Back</Button>}
       <Button size="sm" disabled={desktopPartLocked(current.id, status)} onClick={() => (part === parts.length - 1 ? setDone(true) : setPart(part + 1))}>{current.next}<ArrowRight className="size-4" /></Button>
     </div>
-    {part > 0 && <p className="text-xs text-muted-foreground">Updating BM Player you already have on this {mac ? "Mac" : "PC"}? It won't ask for a PIN. <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => setDone(true)}>I'm only updating</button></p>}
+    {mac && part > 0 && <p className="text-xs text-muted-foreground">Updating BM Player you already have on this Mac? It won't ask for a PIN. <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => setDone(true)}>I'm only updating</button></p>}
   </section>;
 }

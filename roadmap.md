@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Fixed the guided Windows BM Player installer skipping its website PIN on existing installations. Windows 0.4.168 asks on every guided run and refuses silent bypass; the live download is byte-identical to the checked package. First Windows/Mac cards now reveal steps without downloading; interaction and PIN tests pass. Physical Windows UI not exercised here.
 - [ ] Stop Helper codes changing during activation: Windows/Mac Activator 1.0.4 opens Helper once, Helper 2.9 retains one code across resumes and ignores stale replies; build, test and make both downloads live. Physical Device verification remains unavailable.
 - [x] BM Remote Control 1.3 uses the exact approved Helper icon, bundled in signed Helper 2.8. Both permanent signatures and embedded APK/icon bytes verified; four native tests pass; live Helper download is byte-identical. Physical Device installation not checked.
 - [x] BM Remote Helper app icon: approved orange-ring badge with a headset-wearing support worker and "BM REMOTE HELPER" lettering, built into Helper 2.7 (versionCode 18), signed with the permanent BM key and verified byte-identical on the live download.
