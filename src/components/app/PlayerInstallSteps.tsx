@@ -167,7 +167,8 @@ export function PlayerInstallSteps() {
     <Button variant="outline" size="sm" disabled={busy} onClick={newCode}><RefreshCw className="size-4" />Problem? Get a new code</Button>
   </div>;
   const pinBody = <div className="space-y-3 text-sm text-muted-foreground">
-    <p>The first time BM Player opens on the Device it shows {strong("Enter your website PIN")}. Type these six digits with the remote and press {strong("OK")}.</p>
+    <p>After a {strong("fresh install or reinstall")}, BM Player shows {strong("Enter your website PIN")}. Type these six digits with the remote and press {strong("OK")}.</p>
+    <p className="rounded-md border border-border bg-background/70 p-3 text-sm text-foreground">Updating BM Player? You do not need a PIN. Open the updated app and continue below.</p>
     {installPin && <div>
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Your website PIN</p>
       <p aria-label={`Your website PIN is ${installPin.pin.split("").join(" ")}`} className="inline-block select-all rounded-md border-2 border-primary bg-muted px-5 py-2 font-mono text-5xl font-bold tracking-[0.3em] text-primary">{installPin.pin}</p>
@@ -177,8 +178,8 @@ export function PlayerInstallSteps() {
       <p className="text-xs">Just for you — lasts 24 hours.</p>
       <Button variant="outline" size="sm" disabled={busy} onClick={newPin}><KeyRound className="size-4" />Make a new PIN</Button>
     </div>
-    <p className="text-xs">BM Player went straight to a device code without asking? It was already on this Device, so no PIN is needed.</p>
-    <Button variant="outline" size="sm" onClick={() => setStep(2)}>It didn't ask for a PIN — next</Button>
+    <p className="text-xs">BM Player went straight on without asking? Updates and already-linked Devices do not need a PIN.</p>
+    <Button variant="outline" size="sm" onClick={() => setStep(2)}>I'm updating — continue without a PIN</Button>
   </div>;
   const amazon = (href: string, name: string) => <div className="space-y-2 text-sm text-muted-foreground">
     <p>On your Fire TV, open the {strong("Amazon Appstore")}, search for {strong(name)}, then press {strong("Get")}.</p>
@@ -206,7 +207,7 @@ export function PlayerInstallSteps() {
       {codeNote}
       {downloadState}
     </div>,
-    install: <p className="text-sm text-muted-foreground">When the download finishes, Downloader asks what to do. Press {strong("Install")}, then press {strong("Open")} when the Device offers it. BM Player asks for your website PIN next.</p>,
+    install: <p className="text-sm text-muted-foreground">When the download finishes, Downloader asks what to do. Press {strong("Install")}, then press {strong("Open")} when the Device offers it. A fresh install or reinstall asks for your website PIN next; an update does not.</p>,
     pin: pinBody,
   };
   const fileManagerBody: Record<(typeof FILE_MANAGER_PARTS)[number]["id"], ReactNode> = {
@@ -229,7 +230,7 @@ export function PlayerInstallSteps() {
       {codeNote}
       {downloadState}
     </div>,
-    install: <p className="text-sm text-muted-foreground">In {strong("BM Support File Manager › My downloads")}, press {strong("Open with")} on the BM Player file, then {strong("Open Total Commander")} or {strong("Open X-plore")}. It opens at the right folder; if it starts somewhere else, go to {strong("Internal shared storage › Download › BM File Manager")}. Choose the {strong("BM Player")} file and press {strong("Install")}, then press {strong("Open")} when the Device offers it. BM Player asks for your website PIN next.</p>,
+    install: <p className="text-sm text-muted-foreground">In {strong("BM Support File Manager › My downloads")}, press {strong("Open with")} on the BM Player file, then {strong("Open Total Commander")} or {strong("Open X-plore")}. It opens at the right folder; if it starts somewhere else, go to {strong("Internal shared storage › Download › BM File Manager")}. Choose the {strong("BM Player")} file and press {strong("Install")}, then press {strong("Open")} when the Device offers it. A fresh install or reinstall asks for your website PIN next; an update does not.</p>,
     pin: pinBody,
   };
   const body = method === "filemanager"
@@ -297,7 +298,7 @@ export function PlayerInstallSteps() {
         {current.id === "install" && <div className="mt-4 space-y-2 text-xs text-muted-foreground">
           {finished && <p className="flex items-center gap-2"><Check className="size-3 text-green-600" />BM Player download detected.</p>}
           <p className="flex items-center gap-2"><Loader2 className="size-3 animate-spin" />Waiting for BM Player to open on the Device — this page moves on by itself.</p>
-          <p>Nothing happening after you opened BM Player? Press “It's asking for my PIN — next” below.</p>
+          <p>Nothing happening after you opened BM Player? Press “I've opened BM Player — next” below. Updates can continue without a PIN on the next part.</p>
         </div>}
       </div>
       <div className="flex flex-wrap gap-2 pt-1">

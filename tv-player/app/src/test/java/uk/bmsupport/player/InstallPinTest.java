@@ -5,16 +5,22 @@ import static org.junit.Assert.*;
 
 public class InstallPinTest {
     @Test public void freshInstallOrReinstallIsAskedBeforeLinking() {
-        assertTrue(InstallPin.needed(false, false));
+        assertTrue(InstallPin.needed(false, false, false));
+        assertFalse(InstallPin.isUpdate(1000, 1000));
     }
     @Test public void acceptedPinIsNotAskedAgain() {
-        assertFalse(InstallPin.needed(true, false));
+        assertFalse(InstallPin.needed(true, false, false));
     }
-    @Test public void updateOverALinkedPlayerIsNeverAskedAndIsMarked() {
-        assertFalse(InstallPin.needed(false, true));
-        assertTrue(InstallPin.shouldMark(false, true));
-        assertFalse(InstallPin.shouldMark(true, true));
-        assertFalse(InstallPin.shouldMark(false, false));
+    @Test public void linkedPlayerIsNeverAskedAndIsMarked() {
+        assertFalse(InstallPin.needed(false, true, false));
+        assertTrue(InstallPin.shouldMark(false, true, false));
+        assertFalse(InstallPin.shouldMark(true, true, false));
+        assertFalse(InstallPin.shouldMark(false, false, false));
+    }
+    @Test public void updateOverAnUnlinkedPlayerIsNeverAskedAndIsMarked() {
+        assertTrue(InstallPin.isUpdate(1000, 2000));
+        assertFalse(InstallPin.needed(false, false, true));
+        assertTrue(InstallPin.shouldMark(false, false, true));
     }
     @Test public void pinIsExactlySixDigits() {
         assertEquals("123456", InstallPin.clean("123 456"));

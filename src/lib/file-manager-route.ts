@@ -9,7 +9,7 @@ export const FILE_MANAGER_PARTS = [
   { id: "developer", label: "Turn on developer options", next: "It's turned on — next" },
   { id: "allow", label: "Allow unknown apps", next: "I've checked this — next" },
   { id: "send", label: "Download BM Player", next: "It's downloaded — next" },
-  { id: "install", label: "Install and open BM Player", next: "It's asking for my PIN — next" },
+  { id: "install", label: "Install and open BM Player", next: "I've opened BM Player — next" },
   { id: "pin", label: "Enter your website PIN", next: "PIN accepted — next" },
 ] as const;
 export type FileManagerPartId = (typeof FILE_MANAGER_PARTS)[number]["id"];

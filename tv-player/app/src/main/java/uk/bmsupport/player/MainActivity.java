@@ -762,7 +762,7 @@ public class MainActivity extends Activity {
             return;
         }
         startPolling();
-        if (InstallPin.shouldMark(prefs.getBoolean(InstallPin.PREF, false), hasLogin())) prefs.edit().putBoolean(InstallPin.PREF, true).apply();
+        if (InstallPin.shouldMark(prefs.getBoolean(InstallPin.PREF, false), hasLogin(), updatingInstall())) prefs.edit().putBoolean(InstallPin.PREF, true).apply();
         if (hasLogin()) {
             // Every open shows the family link check; an already-confirmed link adds the Go to home button straight away.
             // Back from the background (or Android rebuilt the screen) without a full exit: straight home, no link screen.
@@ -782,6 +782,14 @@ public class MainActivity extends Activity {
     private boolean hasLogin() {
         // A login copied from another box can't be unlocked here, so it doesn't count.
         return !SecureLogin.field(prefs, "user").isEmpty() && !SecureLogin.field(prefs, "dns").isEmpty() && !SecureLogin.password(prefs).isEmpty();
+    }
+
+    /** Package installation times distinguish a genuine update from a fresh install/reinstall, even with no saved login. */
+    private boolean updatingInstall() {
+        try {
+            android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return InstallPin.isUpdate(info.firstInstallTime, info.lastUpdateTime);
+        } catch (Exception ignored) { return false; }
     }
 
     private void startPolling() {
@@ -1005,8 +1013,8 @@ public class MainActivity extends Activity {
     private void showLink() {
         unlocked = false; prefs.edit().remove("unlocked_for").apply();
         screen = "link"; back = null;
-        // A new install or reinstall enters its website PIN before any device code is shown.
-        if (InstallPin.needed(prefs.getBoolean(InstallPin.PREF, false), hasLogin() || !SecureLogin.field(prefs, "user").isEmpty())) { showInstallPin(); return; }
+        // Only a fresh install or reinstall enters its website PIN; updating never asks, linked or not.
+        if (InstallPin.needed(prefs.getBoolean(InstallPin.PREF, false), hasLogin() || !SecureLogin.field(prefs, "user").isEmpty(), updatingInstall())) { showInstallPin(); return; }
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.addView(text("Welcome to BM Player", 26, TEXT, true));
         if (SecureLogin.field(prefs, "dns").isEmpty() && !SecureLogin.field(prefs, "user").isEmpty()) {

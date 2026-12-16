@@ -1,8 +1,8 @@
 package uk.bmsupport.player;
 
 /**
- * Website PIN on BM Player's first opening after an install or reinstall, asked before the device code is shown.
- * A Device that already holds a login (an update over a linked BM Player) is never asked.
+ * Website PIN on BM Player's first opening after a fresh install or reinstall, asked before the device code is shown.
+ * Updating over an existing BM Player never asks, whether or not the Device is linked.
  */
 final class InstallPin {
     private InstallPin() {}
@@ -13,11 +13,14 @@ final class InstallPin {
     static final String OFFLINE = "Couldn't reach BM Support. Check the internet and try again.";
     static final String DIGITS = "Enter all 6 digits of your website PIN.";
 
-    /** Asked only while this install has never passed the PIN and holds no login. */
-    static boolean needed(boolean passed, boolean hasLogin) { return !passed && !hasLogin; }
+    /** Android keeps the original install time across an update; a reinstall starts both times together. */
+    static boolean isUpdate(long firstInstallTime, long lastUpdateTime) { return lastUpdateTime > firstInstallTime; }
 
-    /** An install that is already linked gets the marker, so a later unlink never asks. */
-    static boolean shouldMark(boolean passed, boolean hasLogin) { return !passed && hasLogin; }
+    /** Asked only for a fresh install/reinstall that has never passed the PIN and holds no login. */
+    static boolean needed(boolean passed, boolean hasLogin, boolean updated) { return !passed && !hasLogin && !updated; }
+
+    /** Linked Devices and every update get the marker, so a later unlink never asks. */
+    static boolean shouldMark(boolean passed, boolean hasLogin, boolean updated) { return !passed && (hasLogin || updated); }
 
     /** Exactly six digits, or null. */
     static String clean(String pin) {

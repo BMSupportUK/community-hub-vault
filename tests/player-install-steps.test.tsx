@@ -61,6 +61,8 @@ describe("Android/Amazon BM Player guide", () => {
     // The finished download moves to installing; BM Player opening moves on to the PIN part by itself.
     await until(() => (container.textContent ?? "").includes("Part 7 of 7"));
     expect(container.textContent).toContain("654321");
+    expect(container.textContent).toContain("Updating BM Player? You do not need a PIN.");
+    expect(button("I'm updating — continue without a PIN")).toBeDefined();
     expect(button("PIN accepted")!.hasAttribute("disabled")).toBe(true);
     expect(container.querySelector('[aria-label="Installation confirmed"]')).toBeNull();
 
