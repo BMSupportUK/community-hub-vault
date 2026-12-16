@@ -1,3 +1,4 @@
+import { CustomerPlayerLinkedBadge } from "@/components/app/CustomerPlayerLink";
 import { useIsDemoAccount } from "@/hooks/use-demo-account";
 import { DEMO_LATEST_ORDER, DEMO_MEMBERS, DEMO_STAFF, DEMO_ROLES, demoTickets, DEMO_PROFILE_MAP } from "@/lib/demo-data";
 import { DEFAULT_AVATAR_URL } from "@/lib/default-avatar";
@@ -342,6 +343,7 @@ function MembersPage() {
                   >
                     {name}
                   </Link>
+                  {!isDemo && hasAny(["admin", "management", "staff"]) && <CustomerPlayerLinkedBadge customerId={p.id} />}
                   <span className="ml-1 inline-flex align-middle"><VpnBadge userId={p.id} size={12} /></span>
                   <div className="text-[10px] mt-0.5 flex items-center gap-1.5">
                     <PresenceInline
@@ -411,6 +413,7 @@ function MembersPage() {
               <div className="px-4 -mt-8 pb-4 flex flex-col flex-1">
                 <img src={DEFAULT_AVATAR_URL} alt="" className="size-16 rounded-2xl object-cover ring-4 ring-surface" />
                 <div className="mt-3 font-semibold text-sm">{e.app_login_name}</div>
+                {!isDemo && hasAny(["admin", "management", "staff"]) && <CustomerPlayerLinkedBadge customerId={e.owner_id} accounts={[{ id: e.credential_id, login: e.app_login_name }]} />}
                 <div className="text-[11px] text-muted-foreground">
                   Extra profile{e.account_number ? ` · Account ${e.account_number}` : ""}
                 </div>

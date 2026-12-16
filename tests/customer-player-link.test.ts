@@ -1,0 +1,52 @@
+import { beforeAll, afterAll, beforeEach, test, expect } from 'bun:test';
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import { customerHasLinkedPlayer } from '../src/lib/customer-player-link';
+const id=(n:number)=>`00000000-0000-0000-0000-${String(n).padStart(12,'0')}`;
+let db:PGlite;
+beforeAll(async()=>{
+ db=new PGlite();
+ await db.exec(`CREATE SCHEMA auth; CREATE SCHEMA private; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+ CREATE TYPE app_role AS ENUM('admin','management','staff','member');
+ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT '${id(9)}'::uuid $$;
+ CREATE FUNCTION has_any_role(uuid,app_role[]) RETURNS boolean LANGUAGE sql AS $$ SELECT coalesce(current_setting('test.role',true),'staff')=ANY(ARRAY['admin','management','staff']) $$;
+ CREATE TABLE player_link_codes(code_hash text primary key,device_id uuid,expires_at timestamptz,used_at timestamptz);
+ CREATE TABLE player_devices(id uuid primary key,user_id uuid,offsite_customer_id uuid,credential_id uuid,linked_at timestamptz,iptv_username text);
+ CREATE TABLE player_offsite_customers(id uuid primary key,manual_customer_id uuid);
+ CREATE TABLE player_pending_credentials(device_id uuid primary key,username text,password text,created_at timestamptz);
+ CREATE TABLE private.app_credentials(id uuid,owner_id uuid,order_id uuid,password_enc text,created_at timestamptz);
+ CREATE TABLE private.pending_order_credentials(order_id uuid,password_enc text);
+ CREATE FUNCTION private.app_decrypt(text) RETURNS text LANGUAGE sql AS $$ SELECT $1 $$;
+ CREATE FUNCTION private.is_manual_customer_id(uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT $1='${id(1)}'::uuid $$;
+ CREATE FUNCTION admin_customer_subscription_list() RETURNS jsonb LANGUAGE sql AS $$ SELECT '[{"userId":"${id(1)}","username":"Manual Customer","hasSiteAccount":false,"accounts":[{"id":"${id(2)}","login":"saved-login","expiresAt":"2027-12-16T00:00:00Z"}]}]'::jsonb $$;
+ CREATE FUNCTION issue_manual_player_customer(uuid,text,text,text,timestamptz,uuid) RETURNS TABLE(id uuid,number integer) LANGUAGE plpgsql AS $$ BEGIN INSERT INTO player_offsite_customers VALUES('${id(3)}',$1) ON CONFLICT DO NOTHING; RETURN QUERY SELECT '${id(3)}'::uuid,123456; END $$;`);
+ await db.exec(readFileSync(new URL('../drizzle/migrations/0439_customer_card_player_link.sql',import.meta.url),'utf8'));
+},30000);
+afterAll(async()=>{await db?.close();});
+beforeEach(async()=>{
+ await db.exec(`SET test.role='staff'; TRUNCATE player_link_codes,player_devices,player_pending_credentials,player_offsite_customers,private.app_credentials,private.pending_order_credentials;
+ INSERT INTO player_devices(id) VALUES('${id(4)}'); INSERT INTO player_link_codes VALUES('hash','${id(4)}',now()+interval '10 minutes',null);
+ INSERT INTO private.pending_order_credentials VALUES('${id(2)}','saved-password');`);
+});
+const link=()=>db.query('SELECT admin_link_manual_player($1,$2,$3) number',[id(1),id(2),'hash']);
+test('staff links manual customer, sends saved login and consumes code together',async()=>{
+ expect((await link()).rows[0]).toEqual({number:123456});
+ expect((await db.query('SELECT offsite_customer_id,iptv_username,linked_at IS NOT NULL linked FROM player_devices')).rows[0]).toEqual({offsite_customer_id:id(3),iptv_username:'saved-login',linked:true});
+ expect((await db.query('SELECT username,password FROM player_pending_credentials')).rows[0]).toEqual({username:'saved-login',password:'saved-password'});
+ expect((await db.query('SELECT customer_id,device_count FROM admin_customer_player_links()')).rows[0]).toEqual({customer_id:id(1),device_count:1});
+ await expect(link()).rejects.toThrow('already used');
+});
+test('members cannot link manual customers or read staff summaries',async()=>{await db.exec("SET test.role='member'");await expect(link()).rejects.toThrow('Forbidden');await expect(db.query('SELECT * FROM admin_customer_player_links()')).rejects.toThrow('Forbidden');});
+test('expired code leaves device unlinked',async()=>{await db.exec("UPDATE player_link_codes SET expires_at=now()-interval '1 second'");await expect(link()).rejects.toThrow('expired');expect((await db.query('SELECT count(*) n FROM player_pending_credentials')).rows[0]).toEqual({n:0});});
+test('wrong saved account cannot link or consume the code',async()=>{await expect(db.query('SELECT admin_link_manual_player($1,$2,$3)',[id(1),id(7),'hash'])).rejects.toThrow('belonging');expect((await db.query('SELECT used_at FROM player_link_codes')).rows[0]).toEqual({used_at:null});});
+test('missing password leaves code usable',async()=>{await db.exec('TRUNCATE private.pending_order_credentials');await expect(link()).rejects.toThrow('password before');expect((await db.query('SELECT used_at FROM player_link_codes')).rows[0]).toEqual({used_at:null});});
+test('device belonging to another account cannot be reassigned',async()=>{await db.query('UPDATE player_devices SET user_id=$1',[id(8)]);await expect(link()).rejects.toThrow('already linked');expect((await db.query('SELECT used_at FROM player_link_codes')).rows[0]).toEqual({used_at:null});});
+test('failed credential delivery rolls back device link and code redemption',async()=>{await db.exec("CREATE FUNCTION reject_login() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'delivery failed'; END $$; CREATE TRIGGER reject_login BEFORE INSERT ON player_pending_credentials FOR EACH ROW EXECUTE FUNCTION reject_login();");await expect(link()).rejects.toThrow('delivery failed');expect((await db.query('SELECT used_at FROM player_link_codes')).rows[0]).toEqual({used_at:null});expect((await db.query('SELECT offsite_customer_id FROM player_devices')).rows[0]).toEqual({offsite_customer_id:null});await db.exec('DROP TRIGGER reject_login ON player_pending_credentials');});
+test('website member ticks are owner and profile scoped, not inferred from downloads',()=>{
+ const rows=[{customer_id:id(1),account_id:id(2),login:'one',device_count:1}];
+ expect(customerHasLinkedPlayer(rows,id(1))).toBe(true);
+ expect(customerHasLinkedPlayer(rows,id(8))).toBe(false);
+ expect(customerHasLinkedPlayer(rows,id(1),[{id:id(7),login:'two'}])).toBe(false);
+ expect(customerHasLinkedPlayer(rows,id(1),[{id:id(2),login:'one'}])).toBe(true);
+ expect(customerHasLinkedPlayer([],id(1))).toBe(false);
+});

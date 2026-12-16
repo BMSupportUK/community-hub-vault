@@ -23,6 +23,7 @@ import { CustomerAccountSwitchButton } from "@/components/app/CustomerAccountSwi
 import { CustomerPortalLinkButtons } from "@/components/app/CustomerPortalLinkButtons";
 import { customerAccountCards } from "@/lib/customer-account-cards";
 import { ManualCheckoutEmailButton } from "@/components/app/ManualCheckoutEmailButton";
+import { CustomerPlayerLinkedBadge, ManualCustomerPlayerLinkButton } from "@/components/app/CustomerPlayerLink";
 import { CustomerLiveViewing } from "@/components/app/CustomerLiveViewing";
 
 type Account = { id: string; login: string; expiresAt: string | null; renewedAt?: string | null; renewedDateAdjusted?: boolean; package?: string | null; packageProductId?: string | null };
@@ -320,6 +321,7 @@ export function CustomerSubscriptionsAdminCard({ canReward, viewCredentials = fa
             <header className="flex min-w-0 flex-col gap-2">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <h3 className="break-words font-semibold">{name}</h3>
+                <CustomerPlayerLinkedBadge customerId={c.userId} {...(accountId ? { accounts: lines.filter((a): a is Account => a !== null) } : {})} />
                 {!(c as { ownerAccountCount?: number }).ownerAccountCount && <CustomerNumberBadge userId={c.userId} manual={!c.hasSiteAccount} />}
                 {canSeeEmails && c.hasSiteAccount && siteEmails.get(c.userId) && <span className="min-w-0 break-all text-xs text-muted-foreground" title="Site account email (admin and management only)">{siteEmails.get(c.userId)}</span>}
                 {canSeeEmails && c.hasSiteAccount && <button type="button" onClick={() => void adjustCredit(c.userId)} className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground" title="Referral credit — click to add or remove">Credit £{((credits.get(c.userId) ?? 0) / 100).toFixed(2)}</button>}
@@ -336,6 +338,7 @@ export function CustomerSubscriptionsAdminCard({ canReward, viewCredentials = fa
                 {c.hasSiteAccount && !(c as { ownerAccountCount?: number }).ownerAccountCount && <CustomerPortalLinkButtons customerId={c.userId} name={name} />}
                 {canReward && <Button variant="ghost" size="icon" className="ml-auto shrink-0" title="Edit customer" aria-label={`Edit customer ${name}`} onClick={() => { void openCustomerEditor(c); if (accountId) selectEditAccount(c, c.accounts.find((a) => a.id === accountId) ?? null); }}><Pencil className="size-4" /></Button>}
                 {canReward && !c.hasSiteAccount && <Button variant="ghost" size="icon" className="shrink-0" title="Group manual orders" aria-label={`Group manual orders for ${c.displayName || c.username || "customer"}`} onClick={() => void openGrouping(c)}><Link2 className="size-4" /></Button>}
+                {!c.hasSiteAccount && <ManualCustomerPlayerLinkButton customerId={c.userId} name={name} accounts={c.accounts} />}
                 {canReward && !c.hasSiteAccount && <ManualCheckoutEmailButton customerId={c.userId} name={name} />}
               </div>
             </header>

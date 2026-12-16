@@ -11073,6 +11073,15 @@ export type Database = {
         Args: { p_display_name: string; p_user_id: string; p_username: string }
         Returns: boolean
       }
+      admin_customer_player_links: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          account_id: string
+          customer_id: string
+          device_count: number
+          login: string
+        }[]
+      }
       admin_customer_portal_code: {
         Args: { p_user_id: string }
         Returns: string
@@ -11149,6 +11158,10 @@ export type Database = {
           p_order_id: string
         }
         Returns: undefined
+      }
+      admin_link_manual_player: {
+        Args: { p_account: string; p_code_hash: string; p_customer: string }
+        Returns: number
       }
       admin_list_user_ips_for_vpn_backfill: {
         Args: Record<PropertyKey, never>
