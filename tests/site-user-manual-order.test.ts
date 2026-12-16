@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 
+// Starting a separate PostgreSQL WASM process needs more than Bun's default 5s under the full isolated suite.
 test("site-user manual orders are owned by the selected user, unpaid and send one password-free payment notification atomically", () => {
   const result = spawnSync(process.execPath.includes("bun") ? "node" : process.execPath, ["--input-type=module"], {
     encoding: "utf8",
@@ -53,4 +54,4 @@ await db.close();console.log('passed');
   expect(result.stderr).toBe("");
   expect(result.status).toBe(0);
   expect(result.stdout.trim()).toBe("passed");
-});
+}, 30000);
