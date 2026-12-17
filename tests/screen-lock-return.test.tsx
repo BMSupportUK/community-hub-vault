@@ -126,6 +126,41 @@ describe("browser return is either open or locked", () => {
     } finally { Date.now = realNow; await home.done(); }
   });
 
+  const setVisibility = (state: "hidden" | "visible") => {
+    Object.defineProperty(win.document, "visibilityState", { configurable: true, get: () => state });
+    win.document.dispatchEvent(new win.Event("visibilitychange") as never);
+  };
+
+  it("leaving the app hides the private page and a quick return reopens it in the same step", async () => {
+    const home = await mountHome();
+    try {
+      pending();
+      await act(async () => { setVisibility("hidden"); });
+      expect(home.content()?.style.visibility).toBe("hidden");
+      await act(async () => { setVisibility("visible"); });
+      expect(home.content()?.style.visibility).toBe("");
+      expect(home.content()?.hasAttribute("data-screen-lock-away")).toBe(false);
+      expect(home.content()?.hidden).toBe(false);
+      expect(home.container.textContent).toBe("PRIVATE HOME");
+    } finally { setVisibility("visible"); await home.done(); }
+  });
+
+  it("an app left past the idle time stays hidden until the lock replaces it", async () => {
+    const home = await mountHome();
+    const realNow = Date.now;
+    try {
+      pending();
+      await act(async () => { setVisibility("hidden"); });
+      Date.now = () => realNow() + ELEVEN_MINUTES;
+      // Still away: the page the phone or browser kept is the hidden one.
+      expect(home.content()?.style.visibility).toBe("hidden");
+      await act(async () => { setVisibility("visible"); });
+      expect(home.container.textContent).toContain("LOCK SCREEN");
+      expect(home.container.textContent).not.toContain("PRIVATE HOME");
+      expect(home.content()?.hidden).toBe(true);
+    } finally { Date.now = realNow; setVisibility("visible"); await home.done(); }
+  });
+
   it("a failed background check leaves the open page open", async () => {
     const home = await mountHome();
     try {

@@ -208,6 +208,22 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       activity = false;
       void verifyScreen({ data: { activity: true, lock: false } }).catch(() => {});
     };
+    // Leaving the app (another app, another tab, phone screen off) hides the
+    // page while nobody can see it, so the picture a phone or browser keeps of
+    // the app never holds a private page. Visibility keeps layout and scroll.
+    const veil = () => {
+      leave();
+      const el = content();
+      if (!el || locked) return;
+      el.setAttribute("data-screen-lock-away", "");
+      el.style.visibility = "hidden";
+    };
+    const unveil = () => {
+      const el = content();
+      if (!el?.hasAttribute("data-screen-lock-away")) return;
+      el.removeAttribute("data-screen-lock-away");
+      el.style.removeProperty("visibility");
+    };
     let frozen = false;
     const freeze = () => {
       leave();
@@ -223,7 +239,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       el.classList.remove("contents");
     };
     const back = () => {
-      if (document.visibilityState !== "visible") { leave(); return; }
+      if (document.visibilityState !== "visible") { veil(); return; }
       // Decide here and now from this tab's own idle clock: the page is either
       // locked or open, with no cover, picture or blank screen in between.
       const lock = expired();
@@ -239,9 +255,14 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
         }
       }
       if (lock) flushSync(() => doLock());
+      // Same event, before the next picture is drawn: lock first, then lift the veil.
+      unveil();
       void poll();
     };
+    if (document.visibilityState === "visible") unveil();
     const timer = window.setInterval(check, 5_000);
+    // A computer waking from sleep sends no return event; this catches it within a second.
+    const idle = window.setInterval(() => { if (expired()) doLock(); }, 1_000);
     ACTIVITY_EVENTS.forEach(e => window.addEventListener(e, mark, { passive: true }));
     window.addEventListener("focus", back);
     window.addEventListener("pageshow", back);
@@ -249,6 +270,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
     document.addEventListener("visibilitychange", back);
     return () => {
       window.clearInterval(timer);
+      window.clearInterval(idle);
       ACTIVITY_EVENTS.forEach(e => window.removeEventListener(e, mark));
       window.removeEventListener("focus", back); window.removeEventListener("pageshow", back);
       window.removeEventListener("pagehide", freeze);
