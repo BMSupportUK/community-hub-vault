@@ -81,6 +81,12 @@ public class MainActivity extends Activity {
     private final java.util.Map<String, Long> bmRatingTimes = new java.util.HashMap<>();
     private final java.util.Map<String, Item> ratingQueue = new java.util.LinkedHashMap<>();
     private final ExecutorService ratingIo = Executors.newSingleThreadExecutor();
+    private final ExecutorService episodeAlertIo = Executors.newSingleThreadExecutor();
+    private final Object episodeAlertLock = new Object();
+    private final List<PendingEpisodeAlert> pendingEpisodeAlerts = new ArrayList<>();
+    private AlertDialog episodeAlertDialog;
+    private boolean episodeCheckBusy, episodeAlertScheduled, mainResumed;
+    private int episodeAlertOffset;
     private boolean ratingLoading;
     private TextView seriesRatingLabel;
     private Item seriesRatingItem;
@@ -711,7 +717,7 @@ public class MainActivity extends Activity {
         }
         return super.dispatchKeyEvent(e);
     }
-    @Override protected void onDestroy() { if (prefs != null) { stopPreview(); stopMulti(); stopPolling(); } ui.removeCallbacksAndMessages(null); guideIo.shutdownNow(); ratingIo.shutdownNow(); posterIo.shutdownNow(); plIo.shutdownNow(); multiIo.shutdownNow(); posterWaiting.clear(); posterCache.evictAll(); super.onDestroy(); io.shutdownNow(); connectionIo.shutdownNow(); }
+    @Override protected void onDestroy() { if (prefs != null) { stopPreview(); stopMulti(); stopPolling(); } ui.removeCallbacksAndMessages(null); guideIo.shutdownNow(); ratingIo.shutdownNow(); episodeAlertIo.shutdownNow(); posterIo.shutdownNow(); plIo.shutdownNow(); multiIo.shutdownNow(); posterWaiting.clear(); posterCache.evictAll(); super.onDestroy(); io.shutdownNow(); connectionIo.shutdownNow(); }
 
     @Override public boolean onKeyDown(int keyCode, KeyEvent e) {
         if (keyCode == KeyEvent.KEYCODE_BACK) { goBack(); return true; }
@@ -1505,6 +1511,7 @@ public class MainActivity extends Activity {
         if (!unlocked && !rememberedUnlock()) { showUnlock(); return; }
         if (!PlayerApplication.pinPassed) { checkPin(); return; }
         screen = "home"; back = null; drawnVersion = appVersion();
+        scheduleEpisodeAlerts();
         liveCatId = null; // Each home-screen entry starts at UK | Free to air; playback returns retain their category.
         // Update check waits until the app is fully in (linked, unlocked, past the link screen), once per app start.
         if (!updateChecked) { updateChecked = true; checkForUpdate(false); }
@@ -1625,6 +1632,7 @@ public class MainActivity extends Activity {
         root.addView(small);
         setContentView(withHomeBackground(root));
         tiles.getChildAt(0).requestFocus();
+        showNextEpisodeAlert();
         autoUpdatePlaylists();
         if (!prefs.getString(PlayerTheme.PREF, "").isEmpty() && !themeChecked) {
             themeChecked = true;
@@ -2124,7 +2132,7 @@ public class MainActivity extends Activity {
         ui.postDelayed(previewTask, 700);
     }
 
-    @Override protected void onPause() { super.onPause(); if (prefs == null) return; if (!DeviceLock.locked()) saveGuide(); if (PlayerApplication.inactivityPromptPending() && !isFinishing()) return; stopPreview(); if ("multi".equals(screen)) { stopMulti(); if (!DeviceLock.locked()) showHome(); } }
+    @Override protected void onPause() { mainResumed = false; super.onPause(); if (prefs == null) return; if (!DeviceLock.locked()) saveGuide(); if (PlayerApplication.inactivityPromptPending() && !isFinishing()) return; stopPreview(); if ("multi".equals(screen)) { stopMulti(); if (!DeviceLock.locked()) showHome(); } }
 
     private String liveCatId = null;
     private final CategoryMemory categoryMemory = new CategoryMemory();
@@ -2901,6 +2909,7 @@ public class MainActivity extends Activity {
         io.execute(() -> {
             try {
                 JSONObject r = new JSONObject(Net.get(api("get_series_info") + "&series_id=" + show.id));
+                recordFavouriteSeries(show, r);
                 JSONObject m = r.optJSONObject("info");
                 JSONObject all = r.optJSONObject("episodes");
                 java.util.TreeMap<Integer, List<Item>> bySeason = new java.util.TreeMap<>();
@@ -3593,6 +3602,95 @@ public class MainActivity extends Activity {
         return box;
     }
 
+    // ---------- new episodes in favourite series ----------
+
+    private static final class PendingEpisodeAlert {
+        final Item item;
+        final List<EpisodeAlerts.Episode> episodes;
+        PendingEpisodeAlert(Item item, List<EpisodeAlerts.Episode> episodes) { this.item = item; this.episodes = episodes; }
+    }
+
+    private final Runnable episodeAlertTask = new Runnable() {
+        @Override public void run() {
+            episodeAlertScheduled = false;
+            if (episodeCheckBusy || !mainResumed || !unlocked || !hasLogin() || !PlayerApplication.pinPassed || maintenance) return;
+            episodeCheckBusy = true;
+            episodeAlertIo.execute(() -> {
+                try { checkFavouriteSeries(); }
+                finally {
+                    ui.post(() -> {
+                        episodeCheckBusy = false;
+                        if (unlocked && hasLogin() && PlayerApplication.pinPassed && !maintenance && !isFinishing() && !isDestroyed()) {
+                            episodeAlertScheduled = true;
+                            ui.postDelayed(episodeAlertTask, EpisodeAlerts.CHECK_INTERVAL_MS);
+                        }
+                    });
+                }
+            });
+        }
+    };
+
+    /** Start after the startup playlist work, then rotate favourites in small background batches. */
+    private void scheduleEpisodeAlerts() {
+        if (episodeAlertScheduled || episodeCheckBusy || !unlocked || !hasLogin() || !PlayerApplication.pinPassed || maintenance) return;
+        episodeAlertScheduled = true;
+        ui.postDelayed(episodeAlertTask, 120_000);
+    }
+
+    private void checkFavouriteSeries() {
+        EpisodeAlerts.Batch batch = EpisodeAlerts.batch(saved("fav"), episodeAlertOffset);
+        episodeAlertOffset = batch.nextOffset;
+        for (JSONObject object : batch.items) {
+            Item show = Item.fromJson(object);
+            if (hideAdult(categoryName(show))) continue;
+            try {
+                JSONObject response = new JSONObject(Net.get(api("get_series_info") + "&series_id=" + URLEncoder.encode(show.id, "UTF-8")));
+                recordFavouriteSeries(show, response);
+                Thread.sleep(250);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return;
+            } catch (Exception ignored) {
+                // A provider miss leaves that series' previous baseline untouched for the next pass.
+            }
+        }
+    }
+
+    /** Compare and save on the same background thread that loaded the series page, or on the rotating checker. */
+    private void recordFavouriteSeries(Item show, JSONObject response) {
+        if (!"series".equals(show.kind) || !isSaved("fav", show) || hideAdult(categoryName(show))) return;
+        synchronized (episodeAlertLock) {
+            String key = "episode_alert_" + EpisodeAlerts.scope(SecureLogin.field(prefs, "user")) + "_" + show.id;
+            String previous = prefs.getString(key, null);
+            EpisodeAlerts.Comparison comparison = EpisodeAlerts.compare(previous, response);
+            if (comparison.save) prefs.edit().putString(key, comparison.state).apply();
+            if (!comparison.added.isEmpty()) {
+                PendingEpisodeAlert pending = new PendingEpisodeAlert(show, comparison.added);
+                ui.post(() -> {
+                    pendingEpisodeAlerts.add(pending);
+                    showNextEpisodeAlert();
+                });
+            }
+        }
+    }
+
+    /** Full-screen playback pauses MainActivity, so its alert waits for the menus instead of covering the picture. */
+    private void showNextEpisodeAlert() {
+        if (!mainResumed || "multi".equals(screen) || episodeAlertDialog != null || pendingEpisodeAlerts.isEmpty() || !unlocked || !PlayerApplication.pinPassed || isFinishing() || isDestroyed()) return;
+        PendingEpisodeAlert next = pendingEpisodeAlerts.remove(0);
+        episodeAlertDialog = new AlertDialog.Builder(this)
+                .setTitle(EpisodeAlerts.heading(next.episodes.size()))
+                .setMessage(EpisodeAlerts.summary(next.item.name, next.episodes))
+                .setPositiveButton("View series", (dialog, which) -> showSeries(next.item))
+                .setNegativeButton("Close", null)
+                .create();
+        episodeAlertDialog.setOnDismissListener(dialog -> {
+            episodeAlertDialog = null;
+            ui.post(this::showNextEpisodeAlert);
+        });
+        episodeAlertDialog.show();
+    }
+
     // ---------- favourites / recent ----------
 
     private JSONArray saved(String key) {
@@ -4088,6 +4186,10 @@ public class MainActivity extends Activity {
 
         List<View> boxes = new ArrayList<>();
         List<View> advanced = new ArrayList<>();
+        boxes.add(settingBox("🆕", "New episode alerts", "On for favourite series", v -> new AlertDialog.Builder(this)
+                .setTitle("New episode alerts")
+                .setMessage("BM Player checks your favourite series while the app is open. New episodes are grouped into one alert with a View series button. Existing episodes are not announced, and alerts wait until you leave full-screen playback.")
+                .setPositiveButton("OK", null).show()));
         boxes.add(settingBox("🔒", "Parental control", prefs.getString("pin", "").isEmpty() ? "Set PIN" : adultUnlocked ? "Unlocked" : "On", v -> parentalControl()));
         for (String kind : new String[]{"live", "film", "series"}) {
             boxes.add(settingBox("⇅", sectionName(kind) + " categories", "Rearrange categories", v -> editCategoryOrder(kind)));
@@ -6537,6 +6639,9 @@ public class MainActivity extends Activity {
         }
         resetShiftAfterClockChange();
         super.onResume();
+        mainResumed = true;
+        scheduleEpisodeAlerts();
+        showNextEpisodeAlert();
         // Only clear when nothing in this screen is still playing (a running preview keeps counting).
         if (preview == null && vlcPreview == null) clearNowPlaying();
         // A channel picked from the full-screen player's Left drawer opens like any guide pick.

@@ -24,6 +24,8 @@ const categoryOrder=require('../category-order.cjs');
 const catchupStart=require('../catchup-start.cjs');
 const channelLink=require('../channel-link.cjs');
 const watchreq=require('../watch-request.cjs');
+const episodeAlerts=require('../episode-alerts.cjs');
+const episodeCrypto=require('node:crypto');
 const nativeVpn=require('../vpn-native.cjs').createNative();
 const vpn=require('../vpn.cjs').createVpn({site,native:nativeVpn,pinger:require('../vpn.cjs').tcpPinger(),changed:state=>send({type:'vpn',state})});
 let vpnReady=null;
@@ -323,6 +325,29 @@ async function syncFavourites(){if(!store.user||!store.token||!gate.unlocked)ret
  if(!r.stored){if((store.favourites||[]).length)pushFavourites();store.favSynced=true;save();return;}
  if(!store.favSynced){const seen=new Set(r.items.map(i=>i.kind+'|'+i.id));const extra=(store.favourites||[]).filter(i=>!seen.has(i.kind+'|'+String(i.id)));store.favourites=[...r.items,...extra];store.favSynced=true;save();if(extra.length)pushFavourites();send({type:'state',state:publicState()});return;}
  if(JSON.stringify(r.items)!==JSON.stringify(store.favourites||[])){store.favourites=r.items;save();send({type:'state',state:publicState()});}}
+/** Favourite-series baselines stay encrypted with the rest of this device's player state. */
+function recordFavouriteSeries(item,response){
+ if(!item||item.kind!=='series'||!store.favourites?.some(i=>i.kind==='series'&&String(i.id)===String(item.id)))return;
+ if(store.settings?.parentalPin&&require('../parental.cjs').isAdult(item.categoryName||item.category))return;
+ const scope=episodeCrypto.createHash('sha256').update(String(store.user||'').trim().toLowerCase()).digest('hex');
+ const key=scope+':'+item.id,previous=store.episodeAlerts?.[key];
+ const compared=episodeAlerts.compare(previous,response);
+ if(compared.save){store.episodeAlerts={...(store.episodeAlerts||{}),[key]:compared.state};save();}
+ if(compared.added.length)send({type:'episode-alert',alert:{item,episodes:compared.added}});
+}
+let episodeCheckBusy=false,episodeAlertOffset=0;
+async function checkFavouriteSeries(){
+ if(episodeCheckBusy||!store.user||!gate.unlocked||!pinPassed||!linkVerified||maintenance||sessions.length)return;
+ episodeCheckBusy=true;
+ try{
+  const batch=episodeAlerts.batch(store.favourites,episodeAlertOffset);episodeAlertOffset=batch.nextOffset;
+  for(const item of batch.items){
+   if(store.settings?.parentalPin&&require('../parental.cjs').isAdult(item.categoryName||item.category))continue;
+   try{recordFavouriteSeries(item,await provider('get_series_info',{series_id:item.id}));}catch{}
+   await new Promise(resolve=>setTimeout(resolve,250));
+  }
+ }finally{episodeCheckBusy=false;}
+}
 function register(name,fn){ipcMain.handle('player:'+name,async(event,value)=>{if(!trusted(event))throw new Error('Untrusted window.');if(!['state','exit','stop','relink','installPin'].includes(name))deviceLock.requireActive(store);if(!['state','relink','link','unlock','exit','openLink','stop','closeAnnouncement','majorSeen','signinChat','signinCode','installPin'].includes(name)){gate.require();if(name!=='pinCheck'&&name!=='pinCreate'&&name!=='usePinInstead'&&name!=='totpConfirm'&&name!=='totpStart'&&name!=='totpResetRequest'&&!pinPassed)throw new Error('Enter your PIN first.');}if(!promptedAt)lastInput=Date.now();return fn(value);});}
 if(!app.requestSingleInstanceLock())app.quit();
 else{
@@ -350,7 +375,7 @@ else{
   register('totpResetRequest',async()=>{await site({action:'totp_reset_request'});return true;});
   register('signinChat',async()=>{if(!store.token){const r=await site({action:'register',platform:PLATFORM.id,name:'BM Player '+PLATFORM.name});store.token=r.device_token;save();}return site({action:'signin_chat'});});register('signinCode',async code=>{if(!/^\d{6}$/.test(String(code||'')))throw new Error('Enter all 6 digits.');if(!store.token){const r=await site({action:'register',platform:PLATFORM.id,name:'BM Player '+PLATFORM.name});store.token=r.device_token;save();}const r=await site({action:'signin_code',code:String(code)});pinPassed=true;pinNeed=false;poll().catch(()=>{});return r;});register('unlock',async number=>{await gate.unlock(number,site);afterUnlock();return publicState();});
   let remoteBusy=false;setInterval(async()=>{if(remoteBusy||!store.user||!store.token||gate.unlocked)return;remoteBusy=true;try{if(await gate.remote(site,()=>send({type:'state',state:publicState()})))afterUnlock();}catch{}finally{remoteBusy=false;}},3000);
-  register('series',async id=>{const r=await provider('get_series_info',{series_id:String(id)});return{info:{plot:String(r.info?.plot||'').slice(0,10000),cover:String(r.info?.cover||'')},episodes:Object.fromEntries(Object.entries(r.episodes||{}).map(([season,rows])=>[season,rows.map(p=>({...core.itemFromProvider('episode',p),name:p.title||'Episode '+p.episode_num,episode:p.episode_num,season,poster:String(p.info?.movie_image||'')}))]))};});
+  register('series',async id=>{const r=await provider('get_series_info',{series_id:String(id)});try{recordFavouriteSeries(store.favourites?.find(i=>i.kind==='series'&&String(i.id)===String(id)),r);}catch{}return{info:{plot:String(r.info?.plot||'').slice(0,10000),cover:String(r.info?.cover||'')},episodes:Object.fromEntries(Object.entries(r.episodes||{}).map(([season,rows])=>[season,rows.map(p=>({...core.itemFromProvider('episode',p),name:p.title||'Episode '+p.episode_num,episode:p.episode_num,season,poster:String(p.info?.movie_image||'')}))]))};});
   electronSession.defaultSession.setPermissionRequestHandler((wc,perm,cb,details)=>cb(perm==='media'&&wc===win?.webContents&&(details?.mediaTypes||['audio']).every(t=>t==='audio')));
   electronSession.defaultSession.setPermissionCheckHandler((wc,perm)=>perm==='media'&&wc===win?.webContents);
   register('micAccess',async()=>{if(MAC&&systemPreferences.getMediaAccessStatus('microphone')!=='granted')return systemPreferences.askForMediaAccess('microphone');return true;});
@@ -439,7 +464,7 @@ else{
   setInterval(()=>{if(store.user&&gate.unlocked&&pinPassed)vpn.health().catch(()=>{});},15000);
   checkin.every(()=>{if(store.user&&gate.unlocked&&pinPassed)return vpn.sync().catch(()=>{});},()=>60000,30000);
   if(!store.user)getCode().catch(e=>send({type:'notice',message:require('../safe-error.cjs').forScreen(e.message,'Something went wrong. Try again.')}));else{poll();}
-  checkin.every(poll,()=>store.user?60000:5000,store.user?60000*Math.random():5000);checkin.every(fetchAnnouncement,()=>15000,15000*Math.random());checkin.every(fetchMajor,()=>60000,15000*Math.random());setInterval(connectionCheck,30000);setInterval(updatePlayback,5000);setInterval(()=>{const i=engine?.p?.clickedPane?.();if(i!=null&&!(win&&!win.isDestroyed()&&win.isFocused()&&!win.isMinimized()))return;if(i!=null&&sessions.some(x=>x.index===i)){audible=i;applyAudio();send({type:'audible',index:i});}},60);setInterval(timers,1000);setInterval(systemInput,15000);connectionCheck();
+  checkin.every(poll,()=>store.user?60000:5000,store.user?60000*Math.random():5000);checkin.every(fetchAnnouncement,()=>15000,15000*Math.random());checkin.every(fetchMajor,()=>60000,15000*Math.random());setTimeout(checkFavouriteSeries,120000);setInterval(checkFavouriteSeries,episodeAlerts.CHECK_INTERVAL_MS);setInterval(connectionCheck,30000);setInterval(updatePlayback,5000);setInterval(()=>{const i=engine?.p?.clickedPane?.();if(i!=null&&!(win&&!win.isDestroyed()&&win.isFocused()&&!win.isMinimized()))return;if(i!=null&&sessions.some(x=>x.index===i)){audible=i;applyAudio();send({type:'audible',index:i});}},60);setInterval(timers,1000);setInterval(systemInput,15000);connectionCheck();
  });
  app.on('activate',foreground);
  app.on('window-all-closed',async()=>{await stopAll();app.quit();});
