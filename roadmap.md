@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Series pages now show the full background picture like films on Android/Amazon, Windows and Mac, keeping the poster if the backdrop fails. Committed; owner chose to ship it with the next release of each app, so no new versions were built.
 - [x] Created and inspected four Christmas still-picture drafts plus two desktop/phone design boards, saved in Files for approval only. Original portal pictures and website unchanged.
 - [x] Applied approved B (Winter Wonderland) pictures to both portal Home screens, keeping exact originals outside December. Shared calendar removes pictures/effects together at midnight and on return. All 12 Christmas checks pass; build OK. Signed-in visual check stopped at required fresh 2FA; publication remains with the owner.
 - [x] Customer cards: staff manual BM Player code entry sends the customer’s saved login atomically; manual and website cards show linked-device ticks, separate profile cards scope their ticks. All 18 focused tests pass; build OK. Live card verification stopped at fresh 2FA; physical BM Player receipt not checked. Full regression: 1939 pass, 9 skip, 0 fail.
