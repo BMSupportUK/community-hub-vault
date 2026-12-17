@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Created and inspected four Christmas still-picture drafts plus two desktop/phone design boards, saved in Files for approval only. Original portal pictures and website unchanged.
+- [ ] Apply a selected Christmas picture direction only after owner visual approval; exact originals must return on 1 January without effects.
 - [x] Customer cards: staff manual BM Player code entry sends the customer’s saved login atomically; manual and website cards show linked-device ticks, separate profile cards scope their ticks. All 18 focused tests pass; build OK. Live card verification stopped at fresh 2FA; physical BM Player receipt not checked. Full regression: 1939 pass, 9 skip, 0 fail.
 - [x] BM Player 7.01 website regression complete: 1928 pass, 11 skip, 0 fail. The isolated order test has a 30s setup allowance with all payment/privacy assertions unchanged; Windows installer PIN checks also pass (3/3).
 - [x] Android/Amazon BM Player 7.01 (512) live: updates skip the website PIN even when unlinked; fresh installs/reinstalls ask before linking. All 501 native tests pass; signed live APK is byte-identical. Guide update path checked and publication requested; deployment and physical Device behaviour not confirmed. Website typecheck passes; the initial full run had one unrelated order-test timeout, which passed alone without packaging contention.
