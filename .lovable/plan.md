@@ -7,7 +7,7 @@ Create visible design previews of Christmas-themed still pictures for the Staff 
 - Home screens only; other portal pages and the public website stay unchanged.
 - Still pictures, not looping videos.
 - Preserve the existing scenes, people, picture dimensions, page layout, greeting, controls, Working Status and subscription information.
-- The existing Home decoration uses the UK calendar for 1–31 December every year. Any later approved picture replacement must follow the same dates and restore the original pictures on 1 January.
+- The existing Home decoration uses the UK calendar for 1–31 December every year. Any later approved picture replacement must follow the same dates. On 1 January, restore the exact original pictures currently displayed and remove all Christmas effects; do not generate replacement normal pictures. Keep the originals untouched.
 
 ## 1. Prepare two visual directions
 Create four picture drafts total: a staff and customer version for each direction, using the existing portal pictures as references.
@@ -21,7 +21,7 @@ Soft blue-and-silver lights, frosted greenery and a Christmas tree with restrain
 Do not add generated text or change the BM Support logo. Keep the lower greeting area visually calm and readable.
 
 ## 2. Show the ideas in the portal design
-Present both directions side by side with clear labels. Include a Staff Home and Customer Home layout preview for each, so the pictures can be judged in their real positions rather than only as isolated images. Use clearly labelled sample account details, never private customer or staff data.
+Show the actual generated pictures in chat, not just written descriptions. Present both directions side by side with clear labels. Include a Staff Home and Customer Home layout preview for each, so the pictures can be judged in their real positions rather than only as isolated images. Use clearly labelled sample account details, never private customer or staff data.
 
 Show desktop previews plus a phone-sized comparison of both directions to check cropping. Keep the existing snow and lights represented without adding decoration elsewhere.
 
@@ -34,6 +34,7 @@ Ask which direction the owner prefers, or what should change. Do not apply a dra
 - Desktop and phone crops keep the main subjects visible.
 - Staff and customer previews retain their respective sidebar contents and current layout.
 - No private account information appears.
+- In the later implementation, verify 30 November and 1 January show the exact original pictures without Christmas effects, and 1–31 December show the approved festive pictures. Check an open page crossing the date boundary as well as a fresh opening.
 
 ## Technical details
 - Current Home presentation: `src/components/app/PortalHome.tsx`.
