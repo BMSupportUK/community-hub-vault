@@ -7,6 +7,7 @@ import {
   DEFAULT_TIMEOUT_MINUTES,
   STAFF_MAX_TIMEOUT_MINUTES,
   shouldLockScreen,
+  computerSlept,
 } from "@/lib/screen-lock-hash";
 import { ScreenLockOverlay } from "@/components/app/ScreenLockOverlay";
 import { resumeTalkPresence, suspendTalkPresence } from "@/hooks/use-talk-channel-presence";
@@ -73,11 +74,23 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
   const [liveConnections, setLiveConnections] = useState(0);
   const generation = useRef(0);
   const tabs = useRef<BroadcastChannel | null>(null);
+  // A lock made while offline (a computer just woken) must reach the server
+  // before any later check is allowed to report the screen as open.
+  const lockPending = useRef(false);
+  const pushLock = useCallback(async () => {
+    try {
+      await verifyScreen({ data: { activity: false, lock: true } });
+      lockPending.current = false;
+      tabs.current?.postMessage("lock");
+      return true;
+    } catch { return false; }
+  }, [verifyScreen]);
   const registerLiveConnection = useCallback(() => {
     setLiveConnections(count => count + 1);
     return () => setLiveConnections(count => Math.max(0, count - 1));
   }, []);
   const refresh = useCallback(async (activity = false) => {
+    if (lockPending.current && !(await pushLock())) return null;
     const request = generation.current;
     try {
       const result = await verifyScreen({ data: { activity, lock: false } });
@@ -90,7 +103,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       // Failed checks keep the current state: locked stays locked, open stays open.
       return null;
     }
-  }, [verifyScreen]);
+  }, [verifyScreen, pushLock]);
 
   // Safety net: never let a stale overlay leftover kill clicks.
   //
@@ -165,11 +178,13 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
     window.dispatchEvent(new CustomEvent(LOCK_STATE_EVENT, { detail: { locked: true } }));
     if (user) void suspendTalkPresence(user.id);
     // Other tabs lock with this one instead of finding out when they are next opened.
-    void verifyScreen({ data: { activity: false, lock: true } }).then(() => tabs.current?.postMessage("lock")).catch(() => {});
+    lockPending.current = true;
+    void pushLock();
     window.dispatchEvent(new Event("bm-access-change"));
-  }, [user?.id, verifyScreen]);
+  }, [user?.id, pushLock]);
   const doUnlock = useCallback(async () => {
     // A callback, storage write or broadcast is not proof of password verification.
+    lockPending.current = false;
     if (await refresh()) {
       tabs.current?.postMessage("unlock");
       resumeTalkPresence();
@@ -196,6 +211,20 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       if (recheck) void poll();
     };
     const expired = () => Boolean(!locked && settings && shouldLockScreen(settings.enabled, false, lastActivity, settings.timeout_minutes));
+    // A sleeping computer stops this page's clock: a jump between two ticks is
+    // the only sign of it, and it locks whatever the idle time says.
+    const phone = Boolean(window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches);
+    let lastTick = Date.now();
+    let away = document.visibilityState !== "visible";
+    const slept = () => {
+      const now = Date.now();
+      const gap = now - lastTick;
+      lastTick = now;
+      const hidden = document.visibilityState !== "visible";
+      const seen = !hidden && !away;
+      away = hidden;
+      return Boolean(!locked && settings?.enabled && computerSlept(gap, seen, phone));
+    };
     const check = () => {
       if (expired()) doLock();
       void poll();
@@ -214,6 +243,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
     const veil = () => {
       leave();
       const el = content();
+      away = true;
       if (!el || locked) return;
       el.setAttribute("data-screen-lock-away", "");
       el.style.visibility = "hidden";
@@ -242,7 +272,8 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       if (document.visibilityState !== "visible") { veil(); return; }
       // Decide here and now from this tab's own idle clock: the page is either
       // locked or open, with no cover, picture or blank screen in between.
-      const lock = expired();
+      const asleep = slept();
+      const lock = expired() || asleep;
       if (frozen) {
         frozen = false;
         const el = content();
@@ -262,7 +293,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
     if (document.visibilityState === "visible") unveil();
     const timer = window.setInterval(check, 5_000);
     // A computer waking from sleep sends no return event; this catches it within a second.
-    const idle = window.setInterval(() => { if (expired()) doLock(); }, 1_000);
+    const idle = window.setInterval(() => { const asleep = slept(); if (asleep || expired()) doLock(); }, 1_000);
     ACTIVITY_EVENTS.forEach(e => window.addEventListener(e, mark, { passive: true }));
     window.addEventListener("focus", back);
     window.addEventListener("pageshow", back);

@@ -28,6 +28,21 @@ export function shouldLockScreen(
   return savedLocked || (Number.isFinite(lastActivity) && lastActivity > 0 && now - lastActivity >= timeoutMs);
 }
 
+export const SLEEP_GAP_SEEN_MS = 10_000;
+export const SLEEP_GAP_HIDDEN_MS = 150_000;
+
+/**
+ * True when the gap between two one-second ticks shows the computer was asleep.
+ * A page in view ticks every second, so ten silent seconds mean sleep. A page
+ * out of view is slowed by the browser to about one tick a minute, so it needs
+ * a longer silence; phones stop hidden pages entirely, so they never count.
+ */
+export function computerSlept(gapMs: number, seen: boolean, phone: boolean): boolean {
+  if (!Number.isFinite(gapMs)) return false;
+  if (seen) return gapMs >= SLEEP_GAP_SEEN_MS;
+  return !phone && gapMs >= SLEEP_GAP_HIDDEN_MS;
+}
+
 /**
  * Wipe every persisted screen-lock flag/idle timestamp.
  *

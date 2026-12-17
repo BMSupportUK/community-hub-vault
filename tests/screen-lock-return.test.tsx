@@ -31,7 +31,7 @@ mock.module("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }
 mock.module("@/lib/screen-lock-admin.functions", () => ({
   getScreenLockAdminAccess: async () => ({ userId: "user-1", expiresAt: null }),
 }));
-mock.module("@/lib/application-access.functions", () => ({ screenAccess: () => access() }));
+mock.module("@/lib/application-access.functions", () => ({ screenAccess: (input: unknown) => (access as (i: unknown) => Promise<AccessResult>)(input) }));
 mock.module("@/hooks/use-talk-channel-presence", () => ({
   resumeTalkPresence: () => undefined,
   suspendTalkPresence: async () => undefined,
@@ -159,6 +159,50 @@ describe("browser return is either open or locked", () => {
       expect(home.container.textContent).not.toContain("PRIVATE HOME");
       expect(home.content()?.hidden).toBe(true);
     } finally { Date.now = realNow; setVisibility("visible"); await home.done(); }
+  });
+
+  it("a computer waking from sleep locks at once, even inside the idle time", async () => {
+    const home = await mountHome();
+    const realNow = Date.now;
+    try {
+      pending();
+      Date.now = () => realNow() + 30_000;
+      await act(async () => { win.dispatchEvent(new win.Event("focus")); });
+      expect(home.container.textContent).toContain("LOCK SCREEN");
+      expect(home.container.textContent).not.toContain("PRIVATE HOME");
+      expect(home.content()?.hidden).toBe(true);
+    } finally { Date.now = realNow; await home.done(); }
+  });
+
+  it("a minute in another window is not mistaken for sleep", async () => {
+    const home = await mountHome();
+    const realNow = Date.now;
+    try {
+      pending();
+      await act(async () => { setVisibility("hidden"); });
+      Date.now = () => realNow() + 60_000;
+      await act(async () => { setVisibility("visible"); });
+      expect(home.content()?.hidden).toBe(false);
+      expect(home.container.textContent).toBe("PRIVATE HOME");
+    } finally { Date.now = realNow; setVisibility("visible"); await home.done(); }
+  });
+
+  it("a sleep lock made while offline is not undone by a later check", async () => {
+    const home = await mountHome();
+    const realNow = Date.now;
+    try {
+      access = async () => { throw new Error("offline"); };
+      Date.now = () => realNow() + 30_000;
+      await act(async () => { win.dispatchEvent(new win.Event("focus")); await Promise.resolve(); });
+      Date.now = realNow;
+      // Back online: the server never heard about the lock and still says open.
+      const calls: boolean[] = [];
+      access = (async (input?: { data?: { lock?: boolean } }) => { calls.push(Boolean(input?.data?.lock)); return { open: !calls.includes(true) ? true : false, enabled: true, timeout_minutes: 10 }; }) as never;
+      await act(async () => { win.dispatchEvent(new win.Event("focus")); await new Promise(r => setTimeout(r, 20)); });
+      expect(calls[0]).toBe(true);
+      expect(home.container.textContent).toContain("LOCK SCREEN");
+      expect(home.content()?.hidden).toBe(true);
+    } finally { Date.now = realNow; await home.done(); }
   });
 
   it("a failed background check leaves the open page open", async () => {
