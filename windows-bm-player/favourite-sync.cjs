@@ -8,15 +8,19 @@ function markSynced(store,login){
  store.favSyncedFor={...(store.favSyncedFor||{}),[scope(login)]:true};
  delete store.favSynced; // Retire the old marker that incorrectly covered every login on this device.
 }
-function reconcile({remote,local,stored,first,localChanged}){
+const key=item=>item.kind+'|'+String(item.id);
+/**
+ * `before` is the local list when the request left. A favourite added or removed while it was
+ * travelling is applied on top of the account copy, so a reinstall's first restore is never lost.
+ */
+function reconcile({remote,local,stored,first,localChanged,before}){
  const mine=Array.isArray(local)?local:[];
- // A local add/remove made while the request was travelling is newer than its response.
- if(localChanged)return {items:mine,push:true};
  if(!stored)return {items:mine,push:mine.length>0};
  const theirs=Array.isArray(remote)?remote:[];
- if(!first)return {items:theirs,push:false};
- const seen=new Set(theirs.map(item=>item.kind+'|'+String(item.id)));
- const extra=mine.filter(item=>!seen.has(item.kind+'|'+String(item.id)));
- return {items:[...theirs,...extra],push:extra.length>0};
+ const was=new Set((Array.isArray(before)?before:[]).map(key)),now=new Set(mine.map(key)),seen=new Set(theirs.map(key));
+ const kept=localChanged?theirs.filter(item=>!was.has(key(item))||now.has(key(item))):theirs;
+ const mineNew=first?mine:localChanged?mine.filter(item=>!was.has(key(item))):[];
+ const extra=mineNew.filter(item=>!seen.has(key(item)));
+ return {items:[...kept,...extra],push:!!localChanged||extra.length>0};
 }
 module.exports={scope,firstSync,markSynced,reconcile};

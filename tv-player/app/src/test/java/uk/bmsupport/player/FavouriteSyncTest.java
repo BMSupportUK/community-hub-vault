@@ -22,7 +22,7 @@ public class FavouriteSyncTest {
 
     @Test public void reinstallRestoresTheAccountCopyIntoEmptyLocalStorage() throws Exception {
         JSONArray remote = new JSONArray().put(favourite("series", "s1", "Saved series"));
-        FavouriteSync.Result result = FavouriteSync.reconcile(remote, new JSONArray(), true, true, false);
+        FavouriteSync.Result result = FavouriteSync.reconcile(remote, new JSONArray(), true, true, false, null);
         assertEquals("Saved series", result.items.getJSONObject(0).getString("name"));
         assertFalse(result.push);
     }
@@ -30,7 +30,7 @@ public class FavouriteSyncTest {
     @Test public void firstRestoreAlsoKeepsLocalOfflineAdditionsWithoutDuplicates() throws Exception {
         JSONArray remote = new JSONArray().put(favourite("series", "s1", "Remote"));
         JSONArray local = new JSONArray().put(favourite("series", "s1", "Old local copy")).put(favourite("film", "f1", "Offline film"));
-        FavouriteSync.Result result = FavouriteSync.reconcile(remote, local, true, true, false);
+        FavouriteSync.Result result = FavouriteSync.reconcile(remote, local, true, true, false, null);
         assertEquals(2, result.items.length());
         assertEquals("Remote", result.items.getJSONObject(0).getString("name"));
         assertEquals("Offline film", result.items.getJSONObject(1).getString("name"));
@@ -38,25 +38,38 @@ public class FavouriteSyncTest {
     }
 
     @Test public void slowReplyCannotOverwriteAFavouriteChangedWhileItWasTravelling() throws Exception {
-        JSONArray remote = new JSONArray().put(favourite("series", "old", "Old reply"));
-        JSONArray local = new JSONArray().put(favourite("series", "new", "Just added"));
-        FavouriteSync.Result result = FavouriteSync.reconcile(remote, local, true, false, true);
-        assertEquals("Just added", result.items.getJSONObject(0).getString("name"));
+        JSONArray remote = new JSONArray().put(favourite("series", "old", "Saved"));
+        JSONArray before = new JSONArray().put(favourite("series", "old", "Saved"));
+        JSONArray local = new JSONArray().put(favourite("series", "old", "Saved")).put(favourite("series", "new", "Just added"));
+        FavouriteSync.Result result = FavouriteSync.reconcile(remote, local, true, false, true, before);
+        assertEquals(2, result.items.length());
+        assertEquals("Just added", result.items.getJSONObject(1).getString("name"));
         assertTrue(result.push);
     }
 
     @Test public void aLocalRemovalDuringTheRequestIsAlsoPushed() throws Exception {
-        FavouriteSync.Result result = FavouriteSync.reconcile(new JSONArray().put(favourite("film", "f1", "Film")), new JSONArray(), true, false, true);
+        JSONArray before = new JSONArray().put(favourite("film", "f1", "Film"));
+        FavouriteSync.Result result = FavouriteSync.reconcile(new JSONArray().put(favourite("film", "f1", "Film")), new JSONArray(), true, false, true, before);
         assertEquals(0, result.items.length());
+        assertTrue(result.push);
+    }
+
+    @Test public void aFavouriteAddedWhileAReinstallIsStillRestoringKeepsTheWholeAccountCopy() throws Exception {
+        JSONArray remote = new JSONArray().put(favourite("series", "s1", "Saved one")).put(favourite("film", "f1", "Saved two"));
+        JSONArray local = new JSONArray().put(favourite("live", "9", "Just added"));
+        FavouriteSync.Result result = FavouriteSync.reconcile(remote, local, true, true, true, new JSONArray());
+        assertEquals(3, result.items.length());
+        assertEquals("Saved one", result.items.getJSONObject(0).getString("name"));
+        assertEquals("Just added", result.items.getJSONObject(2).getString("name"));
         assertTrue(result.push);
     }
 
     @Test public void noSavedAccountCopyKeepsLocalFavourites() throws Exception {
         JSONArray local = new JSONArray().put(favourite("live", "1", "Channel"));
-        FavouriteSync.Result result = FavouriteSync.reconcile(new JSONArray(), local, false, true, false);
+        FavouriteSync.Result result = FavouriteSync.reconcile(new JSONArray(), local, false, true, false, null);
         assertEquals(local.toString(), result.items.toString());
         assertTrue(result.push);
-        assertFalse(FavouriteSync.reconcile(new JSONArray(), new JSONArray(), false, true, false).push);
+        assertFalse(FavouriteSync.reconcile(new JSONArray(), new JSONArray(), false, true, false, null).push);
     }
 
     @Test public void restoreMarkersArePrivateAndSeparateForEachLogin() {

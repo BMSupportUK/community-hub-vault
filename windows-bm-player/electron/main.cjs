@@ -319,26 +319,30 @@ async function timers(){
 }
 function trusted(event){return event.sender===win?.webContents&&event.senderFrame?.url===pathToFileURL(page).href;}
 /** Favourites live on the website per account and provider login, so every BM Player shows the same list. */
-let favouriteRevision=0,favouriteSyncBusy=false,favouriteSyncQueued=false;
+let favouriteRevision=0,favouriteSyncQueued=false;
 function favouriteItems(){return (store.favourites||[]).filter(i=>i&&i.id!=null&&i.kind&&JSON.stringify(i).length<=4000).slice(0,500).map(i=>({...i,id:String(i.id)}));}
 function pushFavourites(){if(!store.user||!store.token)return;favouriteRevision++;site({action:'favourites_set',login:store.user,items:favouriteItems()}).catch(()=>{});}
 async function syncFormats(){if(!store.token)return;const r=await site({action:'formats'});if(!r||typeof r.formats!=='object')return;const ok=Object.fromEntries(Object.entries(r.formats).filter(([,v])=>v==='ts'||v==='m3u8'));store.formatPref={...(store.formatPref||{}),...ok};save();}
-async function syncFavourites(){
- if(!store.user||!store.token||!gate.unlocked)return;
- if(favouriteSyncBusy){favouriteSyncQueued=true;return;}
- favouriteSyncBusy=true;
- try{
-  do{
-   favouriteSyncQueued=false;
-   const login=store.user,requestRevision=favouriteRevision;
-   const r=await site({action:'favourites',login});if(!r||!Array.isArray(r.items))return;
-   if(login!==store.user)continue;
-   const result=favouriteSync.reconcile({remote:r.items,local:store.favourites,stored:!!r.stored,first:favouriteSync.firstSync(store,login),localChanged:requestRevision!==favouriteRevision});
-   store.favourites=result.items;favouriteSync.markSynced(store,login);save();
-   if(result.push)pushFavourites();
-   send({type:'state',state:publicState()});
-  }while(favouriteSyncQueued&&store.user&&gate.unlocked);
- }finally{favouriteSyncBusy=false;}
+/** Every caller shares the restore in flight, so a screen opened mid-restore waits for the restored list. */
+let favouriteSyncActive=null;
+function syncFavourites(){
+ if(!store.user||!store.token||!gate.unlocked)return Promise.resolve();
+ if(favouriteSyncActive){favouriteSyncQueued=true;return favouriteSyncActive;}
+ favouriteSyncActive=(async()=>{
+  try{
+   do{
+    favouriteSyncQueued=false;
+    const login=store.user,requestRevision=favouriteRevision,before=[...(store.favourites||[])];
+    const r=await site({action:'favourites',login});if(!r||!Array.isArray(r.items))return;
+    if(login!==store.user)continue;
+    const result=favouriteSync.reconcile({remote:r.items,local:store.favourites,before,stored:!!r.stored,first:favouriteSync.firstSync(store,login),localChanged:requestRevision!==favouriteRevision});
+    store.favourites=result.items;favouriteSync.markSynced(store,login);save();
+    if(result.push)pushFavourites();
+    send({type:'state',state:publicState()});
+   }while(favouriteSyncQueued&&store.user&&gate.unlocked);
+  }finally{favouriteSyncActive=null;}
+ })();
+ return favouriteSyncActive;
 }
 /** Favourite-series baselines stay encrypted with the rest of this device's player state. */
 function recordFavouriteSeries(item,response){

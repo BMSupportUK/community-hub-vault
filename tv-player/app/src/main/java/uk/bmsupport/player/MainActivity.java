@@ -3775,6 +3775,7 @@ public class MainActivity extends Activity {
         favouriteSyncAt = System.currentTimeMillis();
         if (changed != null) favouriteSyncCallbacks.add(changed);
         final int requestRevision = favouriteRevision;
+        final JSONArray before = saved("fav");
         ratingIo.execute(() -> {
             try {
                 JSONObject r = new JSONObject(Net.postJson("https://bmsupport.uk/api/public/player", new JSONObject().put("action", "favourites").put("device_token", token).put("login", login).toString()));
@@ -3789,7 +3790,7 @@ public class MainActivity extends Activity {
                         return;
                     }
                     boolean first = FavouriteSync.firstSync(prefs, login);
-                    FavouriteSync.Result result = FavouriteSync.reconcile(remote, saved("fav"), r.optBoolean("stored"), first, requestRevision != favouriteRevision);
+                    FavouriteSync.Result result = FavouriteSync.reconcile(remote, saved("fav"), r.optBoolean("stored"), first, requestRevision != favouriteRevision, before);
                     prefs.edit().putString("fav", result.items.toString()).putBoolean(FavouriteSync.marker(login), true).apply();
                     favouriteSyncBusy = false;
                     favouriteSyncFailed = false;

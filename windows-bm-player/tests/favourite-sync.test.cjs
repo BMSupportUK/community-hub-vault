@@ -13,10 +13,15 @@ test('first restore retains local offline additions without duplicating remote i
 });
 
 test('a slow response cannot overwrite a newer local addition or removal',()=>{
- const added=sync.reconcile({remote:[favourite('series','old','Old reply')],local:[favourite('series','new','Just added')],stored:true,first:false,localChanged:true});
- expect(added.items).toEqual([favourite('series','new','Just added')]);expect(added.push).toBe(true);
- const removed=sync.reconcile({remote:[favourite('series','old','Old reply')],local:[],stored:true,first:false,localChanged:true});
+ const added=sync.reconcile({remote:[favourite('series','old','Saved')],local:[favourite('series','old','Saved'),favourite('series','new','Just added')],before:[favourite('series','old','Saved')],stored:true,first:false,localChanged:true});
+ expect(added.items).toEqual([favourite('series','old','Saved'),favourite('series','new','Just added')]);expect(added.push).toBe(true);
+ const removed=sync.reconcile({remote:[favourite('series','old','Old reply')],local:[],before:[favourite('series','old','Old reply')],stored:true,first:false,localChanged:true});
  expect(removed.items).toEqual([]);expect(removed.push).toBe(true);
+});
+
+test('a favourite added while a reinstall is still restoring keeps the whole account copy',()=>{
+ const result=sync.reconcile({remote:[favourite('series','s1','Saved one'),favourite('film','f1','Saved two')],local:[favourite('live','9','Just added')],before:[],stored:true,first:true,localChanged:true});
+ expect(result.items).toEqual([favourite('series','s1','Saved one'),favourite('film','f1','Saved two'),favourite('live','9','Just added')]);expect(result.push).toBe(true);
 });
 
 test('no account copy preserves local favourites without writing an empty row',()=>{
