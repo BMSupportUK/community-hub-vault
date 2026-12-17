@@ -88,6 +88,10 @@ public class MainActivity extends Activity {
     private boolean episodeCheckBusy, episodeAlertScheduled, mainResumed;
     private int episodeAlertOffset;
     private boolean ratingLoading;
+    private boolean favouriteSyncBusy, favouriteSyncFailed;
+    private int favouriteRevision;
+    private long favouriteSyncAt;
+    private final List<Runnable> favouriteSyncCallbacks = new ArrayList<>();
     private TextView seriesRatingLabel;
     private Item seriesRatingItem;
     private String ratingKey(Item it) { return it.kind + ":" + it.name; }
@@ -1512,6 +1516,8 @@ public class MainActivity extends Activity {
         if (!PlayerApplication.pinPassed) { checkPin(); return; }
         screen = "home"; back = null; drawnVersion = appVersion();
         scheduleEpisodeAlerts();
+        // A fresh install gets its account favourites back as soon as it is linked, not only after opening Favourites.
+        syncFavourites(null);
         liveCatId = null; // Each home-screen entry starts at UK | Free to air; playback returns retain their category.
         // Update check waits until the app is fully in (linked, unlocked, past the link screen), once per app start.
         if (!updateChecked) { updateChecked = true; checkForUpdate(false); }
@@ -3758,38 +3764,52 @@ public class MainActivity extends Activity {
     }
 
     /** Favourites live on the website per account and login so every BM Player shows the same list. */
-    private void syncFavourites(Runnable changed) {
-        String token = prefs.getString("token", ""), login = SecureLogin.field(prefs, "user");
-        if (token.isEmpty() || login.isEmpty()) return;
+    private void syncFavourites(Runnable changed) { syncFavourites(changed, false); }
+    private void syncFavourites(Runnable changed, boolean force) {
+        final String token = prefs.getString("token", ""), login = SecureLogin.field(prefs, "user");
+        if (token.isEmpty() || login.isEmpty() || !unlocked) return;
+        if (!force && System.currentTimeMillis() - favouriteSyncAt < 30_000) { if (changed != null) changed.run(); return; }
+        if (favouriteSyncBusy) { if (changed != null) favouriteSyncCallbacks.add(changed); return; }
+        favouriteSyncBusy = true;
+        favouriteSyncFailed = false;
+        favouriteSyncAt = System.currentTimeMillis();
+        if (changed != null) favouriteSyncCallbacks.add(changed);
+        final int requestRevision = favouriteRevision;
         ratingIo.execute(() -> {
             try {
                 JSONObject r = new JSONObject(Net.postJson("https://bmsupport.uk/api/public/player", new JSONObject().put("action", "favourites").put("device_token", token).put("login", login).toString()));
-                if (!r.has("items")) return;
-                if (!r.optBoolean("stored")) { if (saved("fav").length() > 0) pushFavourites(); prefs.edit().putBoolean("fav_synced", true).apply(); return; }
-                JSONArray items = r.getJSONArray("items");
-                if (!prefs.getBoolean("fav_synced", false)) {
-                    // First sync on this device: keep its own favourites as well as the account's, then share the lot.
-                    JSONArray local = saved("fav"); java.util.Set<String> seen = new java.util.HashSet<>();
-                    for (int i = 0; i < items.length(); i++) { JSONObject o = items.optJSONObject(i); if (o != null) seen.add(o.optString("kind") + "|" + o.optString("id")); }
-                    boolean added = false;
-                    for (int i = 0; i < local.length(); i++) { JSONObject o = local.optJSONObject(i); if (o != null && seen.add(o.optString("kind") + "|" + o.optString("id"))) { items.put(o); added = true; } }
-                    final boolean push = added;
-                    final String merged = items.toString();
-                    ui.post(() -> { prefs.edit().putString("fav", merged).putBoolean("fav_synced", true).apply(); if (push) pushFavourites(); if (changed != null) changed.run(); });
-                    return;
-                }
-                String remote = items.toString();
+                final JSONArray remote = r.optJSONArray("items");
+                if (remote == null) throw new Exception("Favourites unavailable");
                 ui.post(() -> {
-                    if (remote.equals(prefs.getString("fav", "[]"))) return;
-                    prefs.edit().putString("fav", remote).apply();
-                    if (changed != null) changed.run();
+                    // Credentials may have changed while this reply was travelling; never apply them to another login.
+                    if (!token.equals(prefs.getString("token", "")) || !login.equals(SecureLogin.field(prefs, "user"))) {
+                        favouriteSyncBusy = false;
+                        finishFavouriteSync();
+                        syncFavourites(null, true);
+                        return;
+                    }
+                    boolean first = FavouriteSync.firstSync(prefs, login);
+                    FavouriteSync.Result result = FavouriteSync.reconcile(remote, saved("fav"), r.optBoolean("stored"), first, requestRevision != favouriteRevision);
+                    prefs.edit().putString("fav", result.items.toString()).putBoolean(FavouriteSync.marker(login), true).apply();
+                    favouriteSyncBusy = false;
+                    favouriteSyncFailed = false;
+                    if (result.push) pushFavourites();
+                    finishFavouriteSync();
                 });
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+                ui.post(() -> { favouriteSyncBusy = false; favouriteSyncFailed = true; finishFavouriteSync(); });
+            }
         });
+    }
+    private void finishFavouriteSync() {
+        List<Runnable> callbacks = new ArrayList<>(favouriteSyncCallbacks);
+        favouriteSyncCallbacks.clear();
+        for (Runnable callback : callbacks) callback.run();
     }
     private void pushFavourites() {
         String token = prefs.getString("token", ""), login = SecureLogin.field(prefs, "user"), items = prefs.getString("fav", "[]");
         if (token.isEmpty() || login.isEmpty()) return;
+        favouriteRevision++;
         ratingIo.execute(() -> {
             try { Net.postJson("https://bmsupport.uk/api/public/player", new JSONObject().put("action", "favourites_set").put("device_token", token).put("login", login).put("items", new JSONArray(items)).toString()); }
             catch (Exception ignored) {}
@@ -3833,7 +3853,7 @@ public class MainActivity extends Activity {
 
     private void showSaved(String key, String title) {
         if (!key.equals(screen)) ProgressSync.pull(this, true, () -> { if (key.equals(screen)) showSaved(key, title); });
-        if ("fav".equals(key) && !"fav".equals(screen)) syncFavourites(() -> { if ("fav".equals(screen)) showSaved(key, title); });
+        if ("fav".equals(key) && !"fav".equals(screen)) syncFavourites(() -> { if ("fav".equals(screen)) showSaved(key, title); }, true);
         screen = key; back = this::showHome;
         LinearLayout root = column();
         // Each list clears from its own screen (moved out of Settings).
@@ -3890,7 +3910,16 @@ public class MainActivity extends Activity {
         list = new ArrayList<>();
         for (Item it : all) if (savedKind(it).equals(tab)) list.add(it);
         final List<Item> shown = list;
-        if (shown.isEmpty()) root.addView(text("Nothing here yet.", 18, MUTED, false));
+        if (shown.isEmpty()) {
+            if (fav && favouriteSyncBusy) root.addView(text("Restoring your favourites…", 18, MUTED, false));
+            else if (fav && favouriteSyncFailed) {
+                root.addView(text("Couldn't restore your favourites. Check the internet and try again.", 18, MUTED, false));
+                root.addView(button("Try again", v -> {
+                    syncFavourites(() -> { if ("fav".equals(screen)) showSaved(key, title); }, true);
+                    showSaved(key, title);
+                }));
+            } else root.addView(text("Nothing here yet.", 18, MUTED, false));
+        }
         // Saved items show as cards sitting side by side inside each tab.
         android.widget.GridView lv = new android.widget.GridView(this);
         lv.setNumColumns(isPhone() ? 2 : 4);
@@ -6641,6 +6670,7 @@ public class MainActivity extends Activity {
         super.onResume();
         mainResumed = true;
         scheduleEpisodeAlerts();
+        syncFavourites(null);
         showNextEpisodeAlert();
         // Only clear when nothing in this screen is still playing (a running preview keeps counting).
         if (preview == null && vlcPreview == null) clearNowPlaying();

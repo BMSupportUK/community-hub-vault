@@ -25,6 +25,7 @@ const catchupStart=require('../catchup-start.cjs');
 const channelLink=require('../channel-link.cjs');
 const watchreq=require('../watch-request.cjs');
 const episodeAlerts=require('../episode-alerts.cjs');
+const favouriteSync=require('../favourite-sync.cjs');
 const episodeCrypto=require('node:crypto');
 const nativeVpn=require('../vpn-native.cjs').createNative();
 const vpn=require('../vpn.cjs').createVpn({site,native:nativeVpn,pinger:require('../vpn.cjs').tcpPinger(),changed:state=>send({type:'vpn',state})});
@@ -318,13 +319,27 @@ async function timers(){
 }
 function trusted(event){return event.sender===win?.webContents&&event.senderFrame?.url===pathToFileURL(page).href;}
 /** Favourites live on the website per account and provider login, so every BM Player shows the same list. */
+let favouriteRevision=0,favouriteSyncBusy=false,favouriteSyncQueued=false;
 function favouriteItems(){return (store.favourites||[]).filter(i=>i&&i.id!=null&&i.kind&&JSON.stringify(i).length<=4000).slice(0,500).map(i=>({...i,id:String(i.id)}));}
-function pushFavourites(){if(!store.user||!store.token)return;site({action:'favourites_set',login:store.user,items:favouriteItems()}).catch(()=>{});}
+function pushFavourites(){if(!store.user||!store.token)return;favouriteRevision++;site({action:'favourites_set',login:store.user,items:favouriteItems()}).catch(()=>{});}
 async function syncFormats(){if(!store.token)return;const r=await site({action:'formats'});if(!r||typeof r.formats!=='object')return;const ok=Object.fromEntries(Object.entries(r.formats).filter(([,v])=>v==='ts'||v==='m3u8'));store.formatPref={...(store.formatPref||{}),...ok};save();}
-async function syncFavourites(){if(!store.user||!store.token||!gate.unlocked)return;const r=await site({action:'favourites',login:store.user});if(!r||!Array.isArray(r.items))return;
- if(!r.stored){if((store.favourites||[]).length)pushFavourites();store.favSynced=true;save();return;}
- if(!store.favSynced){const seen=new Set(r.items.map(i=>i.kind+'|'+i.id));const extra=(store.favourites||[]).filter(i=>!seen.has(i.kind+'|'+String(i.id)));store.favourites=[...r.items,...extra];store.favSynced=true;save();if(extra.length)pushFavourites();send({type:'state',state:publicState()});return;}
- if(JSON.stringify(r.items)!==JSON.stringify(store.favourites||[])){store.favourites=r.items;save();send({type:'state',state:publicState()});}}
+async function syncFavourites(){
+ if(!store.user||!store.token||!gate.unlocked)return;
+ if(favouriteSyncBusy){favouriteSyncQueued=true;return;}
+ favouriteSyncBusy=true;
+ try{
+  do{
+   favouriteSyncQueued=false;
+   const login=store.user,requestRevision=favouriteRevision;
+   const r=await site({action:'favourites',login});if(!r||!Array.isArray(r.items))return;
+   if(login!==store.user)continue;
+   const result=favouriteSync.reconcile({remote:r.items,local:store.favourites,stored:!!r.stored,first:favouriteSync.firstSync(store,login),localChanged:requestRevision!==favouriteRevision});
+   store.favourites=result.items;favouriteSync.markSynced(store,login);save();
+   if(result.push)pushFavourites();
+   send({type:'state',state:publicState()});
+  }while(favouriteSyncQueued&&store.user&&gate.unlocked);
+ }finally{favouriteSyncBusy=false;}
+}
 /** Favourite-series baselines stay encrypted with the rest of this device's player state. */
 function recordFavouriteSeries(item,response){
  if(!item||item.kind!=='series'||!store.favourites?.some(i=>i.kind==='series'&&String(i.id)===String(item.id)))return;
@@ -363,7 +378,7 @@ else{
   win.once('ready-to-show',()=>{win.maximize();win.show();});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
   win.webContents.on('before-input-event',()=>{if(!promptedAt)lastInput=Date.now();});
-  register('swap',async index=>{const session=sessions.find(x=>x.index===Number(index));if(!session||session.item.kind!=='live'||session.catchup)return {items:[]};return swapOptions(session);});register('swapped',({index,to,reason}={})=>{const session=sessions.find(x=>x.index===Number(index));if(!session)return false;const item=session.item;bufferQueue.push({kind:'live',content_id:String(item.id||'').slice(0,200),name:String(item.name||'').slice(0,200),stall_ms:0,reconnected:false,freeze:false,swapped_to:String(to||'').slice(0,200),swap_reason:reason==='auto'?'auto':'manual',...(session.event?.title?{event_name:String(session.event.title).slice(0,200)}:{}),at:Date.now()});flushBuffer();return true;});register('state',request=>{if(request?.refreshProgress){gate.require();if(!pinPassed)throw new Error('Enter your PIN first.');return psync.beforeOpen(()=>syncProgress(true),publicState);}return publicState();});register('link',getCode);register('relink',async()=>{if(!store.unlinked)return publicState();deviceLock.relink(store);save();return getCode();});register('refresh',refresh);register('catalog',kind=>{if(kind==='film'||kind==='series')syncProgress(false).catch(()=>{});return catalogue(kind);});register('epg',epg);register('catchup',catchup);register('sports',async()=>{sportsSnapshot=await site({action:'sports'});return sportsSnapshot;});
+  register('swap',async index=>{const session=sessions.find(x=>x.index===Number(index));if(!session||session.item.kind!=='live'||session.catchup)return {items:[]};return swapOptions(session);});register('swapped',({index,to,reason}={})=>{const session=sessions.find(x=>x.index===Number(index));if(!session)return false;const item=session.item;bufferQueue.push({kind:'live',content_id:String(item.id||'').slice(0,200),name:String(item.name||'').slice(0,200),stall_ms:0,reconnected:false,freeze:false,swapped_to:String(to||'').slice(0,200),swap_reason:reason==='auto'?'auto':'manual',...(session.event?.title?{event_name:String(session.event.title).slice(0,200)}:{}),at:Date.now()});flushBuffer();return true;});register('state',async request=>{if(request?.refreshProgress||request?.refreshFavourites){gate.require();if(!pinPassed)throw new Error('Enter your PIN first.');if(request.refreshFavourites)await syncFavourites().catch(()=>{});if(request.refreshProgress)return psync.beforeOpen(()=>syncProgress(true),publicState);}return publicState();});register('link',getCode);register('relink',async()=>{if(!store.unlinked)return publicState();deviceLock.relink(store);save();return getCode();});register('refresh',refresh);register('catalog',kind=>{if(kind==='film'||kind==='series')syncProgress(false).catch(()=>{});return catalogue(kind);});register('epg',epg);register('catchup',catchup);register('sports',async()=>{sportsSnapshot=await site({action:'sports'});return sportsSnapshot;});
   if(store.token&&store.unlockedFor===store.token){gate.restore();checkPin().catch(()=>{});}
   const afterUnlock=()=>{checkPin().catch(()=>{});if(store.token&&store.unlockedFor!==store.token){store.unlockedFor=store.token;try{save();}catch{}}syncFavourites().catch(()=>{});syncProgress().catch(()=>{});send({type:'state',state:publicState()});refreshAtStartup();connectionCheck();};
   register('pinCreate',async pin=>{if(!/^\d{4}$/.test(String(pin||'')))throw new Error('Enter all 4 digits.');await site({action:'pin_create',pin:String(pin)});pinSetup=false;store.pinRequired=true;try{save();}catch{}totpSetup=true;return afterPin();});
