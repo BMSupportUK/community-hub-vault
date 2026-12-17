@@ -2911,6 +2911,10 @@ public class MainActivity extends Activity {
         LinearLayout btns = row();
         Button firstAction = button(isSaved("fav", show) ? "★ Remove favourite" : "☆ Add favourite", v -> toggleSaved("fav", show));
         btns.addView(firstAction);
+        // One season on the page at a time; this button (hidden until there is a choice) picks another.
+        Button seasonPick = button("Season ▾", v -> {});
+        seasonPick.setVisibility(View.GONE);
+        btns.addView(seasonPick);
         btns.addView(button("☆ Vote", v -> showVote(show)));
         btns.addView(button("⚠ Report a problem", v -> showReport(show)));
         root.addView(btns);
@@ -2973,9 +2977,7 @@ public class MainActivity extends Activity {
                     plot.setText(story);
                     info.setVisibility(bySeason.isEmpty() ? View.VISIBLE : View.GONE);
                     if (bySeason.isEmpty()) info.setText("No episodes for this series.");
-                    for (java.util.Map.Entry<Integer, List<Item>> en : bySeason.entrySet()) {
-                        seasonsBox.addView(seasonRow(show, en.getKey(), en.getValue()));
-                    }
+                    bindSeasonPick(show, seasonPick, seasonsBox, bySeason);
                 });
             } catch (Exception ex) { ui.post(() -> { seriesArtwork(backdrop, show, "", ""); info.setText("Couldn't load episodes."); }); }
         });
@@ -3035,6 +3037,38 @@ public class MainActivity extends Activity {
         if (wide == null || !wide.startsWith("http")) { loadPoster(backdrop, poster); return; }
         posterFallback.put(backdrop, () -> loadPoster(backdrop, poster));
         loadPoster(backdrop, wide, true);
+    }
+
+    /** Series page: only one season's episodes are built and shown (the first to start); the Season button swaps it. */
+    private void bindSeasonPick(Item show, Button pick, LinearLayout box, java.util.SortedMap<Integer, List<Item>> bySeason) {
+        box.removeAllViews();
+        if (bySeason.isEmpty()) { pick.setVisibility(View.GONE); return; }
+        List<Integer> numbers = new ArrayList<>(bySeason.keySet());
+        int[] current = { 0 };
+        Runnable draw = () -> {
+            int season = numbers.get(current[0]);
+            box.removeAllViews();
+            box.addView(seasonRow(show, season, bySeason.get(season)));
+            pick.setText("Season " + season + " ▾");
+        };
+        draw.run();
+        if (numbers.size() < 2) { pick.setVisibility(View.GONE); return; }
+        pick.setVisibility(View.VISIBLE);
+        pick.setOnClickListener(v -> {
+            String[] labels = new String[numbers.size()];
+            for (int i = 0; i < labels.length; i++) {
+                int count = bySeason.get(numbers.get(i)).size();
+                labels[i] = "Season " + numbers.get(i) + "  ·  " + count + (count == 1 ? " episode" : " episodes");
+            }
+            new AlertDialog.Builder(this).setTitle("Choose a season")
+                    .setSingleChoiceItems(labels, current[0], (dialog, which) -> {
+                        dialog.dismiss();
+                        if (which == current[0]) return;
+                        current[0] = which;
+                        draw.run();
+                    })
+                    .setNegativeButton("Close", null).show();
+        });
     }
 
     /** One season: heading, "n / total" counter, sideways row of episode picture cards (OK plays). */

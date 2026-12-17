@@ -130,6 +130,45 @@ public class SeriesBackdropPageTest {
         assertFalse(SeriesArt.fresh(1000, 1000 + SeriesArt.READY_MS));
     }
 
+    @Test public void oneSeasonShowsAndTheSeasonButtonPicksAnother() throws Exception {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
+        Field prefs = MainActivity.class.getDeclaredField("prefs"); prefs.setAccessible(true);
+        prefs.set(activity, activity.getSharedPreferences("bmplayer", 0));
+        MainActivity.Item show = new MainActivity.Item("series", "series-seasons", "Test series", "", "10");
+        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
+        open.invoke(activity, show);
+        ViewGroup frame = (ViewGroup) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
+        ViewGroup root = (ViewGroup) ((ViewGroup) frame.getChildAt(2)).getChildAt(0);
+        ViewGroup buttons = (ViewGroup) root.getChildAt(5);
+        android.widget.Button pick = (android.widget.Button) buttons.getChildAt(1);
+        assertTrue("The Season button sits straight after Add favourite", ((android.widget.Button) buttons.getChildAt(0)).getText().toString().contains("favourite"));
+        assertEquals("Hidden until the seasons are known", View.GONE, pick.getVisibility());
+        android.widget.LinearLayout box = (android.widget.LinearLayout) root.getChildAt(root.getChildCount() - 1);
+        java.util.TreeMap<Integer, List<MainActivity.Item>> seasons = new java.util.TreeMap<>();
+        for (int s = 1; s <= 3; s++) {
+            List<MainActivity.Item> episodes = new ArrayList<>();
+            for (int e = 1; e <= s + 1; e++) { MainActivity.Item ep = new MainActivity.Item("episode", "s" + s + "e" + e, "E" + e, "mp4", "10"); ep.epNum = "" + e; ep.epTitle = "Title"; episodes.add(ep); }
+            seasons.put(s, episodes);
+        }
+        Method bind = MainActivity.class.getDeclaredMethod("bindSeasonPick", MainActivity.Item.class, android.widget.Button.class, android.widget.LinearLayout.class, java.util.SortedMap.class); bind.setAccessible(true);
+        bind.invoke(activity, show, pick, box, seasons);
+        assertEquals("Only the first season is on the page", 1, box.getChildCount());
+        assertEquals("Season 1 ▾", pick.getText().toString());
+        assertEquals(View.VISIBLE, pick.getVisibility());
+        pick.performClick();
+        android.app.AlertDialog dialog = (android.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertNotNull("The Season button opens the list of seasons", dialog);
+        assertEquals(3, dialog.getListView().getCount());
+        assertEquals("Season 3  ·  4 episodes", dialog.getListView().getItemAtPosition(2).toString());
+        org.robolectric.Shadows.shadowOf(dialog.getListView()).performItemClick(2);
+        assertEquals("Season 3 ▾", pick.getText().toString());
+        assertEquals("Still one season on the page", 1, box.getChildCount());
+        java.util.TreeMap<Integer, List<MainActivity.Item>> single = new java.util.TreeMap<>(seasons.headMap(2));
+        bind.invoke(activity, show, pick, box, single);
+        assertEquals("One season: nothing to choose, so no button", View.GONE, pick.getVisibility());
+        assertEquals(1, box.getChildCount());
+    }
+
     /** Full-width containers must be see-through; small cards and buttons keep their own backgrounds. */
     private void assertNoSolidPanel(View view) {
         if (!(view instanceof ViewGroup)) return;
