@@ -35,8 +35,14 @@ function programmes(rows) {
   return (rows || []).map(p => ({ id:String(p.id || p.start_timestamp), title:decode(p.title), desc:decode(p.description || ''), start:Number(p.start_timestamp)*1000, end:Number(p.stop_timestamp || p.end_timestamp)*1000 }))
     .filter(p=>Number.isFinite(p.start) && Number.isFinite(p.end) && p.end > p.start);
 }
+/** The wide picture a row of the provider's series list carries (an array, or one address); '' when it has none. */
+function listedBackdrop(p) {
+  const raw = p && p.backdrop_path, all = Array.isArray(raw) ? raw : [raw];
+  for (const one of all) { const url = String(one || '').trim(); if (/^https?:\/\//i.test(url)) return url; }
+  return '';
+}
 function itemFromProvider(kind, p) {
-  return { kind, id:String(p.stream_id ?? p.series_id ?? p.id), name:String(p.name || p.title || 'Untitled'), category:String(p.category_id || ''), poster:String(p.stream_icon || p.cover || ''), ext:p.container_extension || 'mp4', added:Number(p.added || p.last_modified || 0), rating:Number(p.rating || p.rating_5based || 0), epg: kind === 'live' ? String(p.epg_channel_id || '').trim().toLowerCase() : '', archive: kind === 'live' && Number(p.tv_archive) === 1 ? Math.max(1, Number(p.tv_archive_duration) || 1) : 0 };
+  return { kind, backdrop: kind === 'series' ? listedBackdrop(p) : '', id:String(p.stream_id ?? p.series_id ?? p.id), name:String(p.name || p.title || 'Untitled'), category:String(p.category_id || ''), poster:String(p.stream_icon || p.cover || ''), ext:p.container_extension || 'mp4', added:Number(p.added || p.last_modified || 0), rating:Number(p.rating || p.rating_5based || 0), epg: kind === 'live' ? String(p.epg_channel_id || '').trim().toLowerCase() : '', archive: kind === 'live' && Number(p.tv_archive) === 1 ? Math.max(1, Number(p.tv_archive_duration) || 1) : 0 };
 }
 function inactive(lastInput, promptedAt, now) { return promptedAt ? now - promptedAt >= RESPONSE_MS ? 'exit' : 'prompt' : now - lastInput >= IDLE_MS ? 'prompt' : 'active'; }
 module.exports = { adult, progress, resume, sortItems, watchKey, streamUrls, catchupUrl, catchupProgrammes, programmes, itemFromProvider, inactive, IDLE_MS, RESPONSE_MS };

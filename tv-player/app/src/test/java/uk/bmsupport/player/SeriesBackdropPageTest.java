@@ -169,6 +169,32 @@ public class SeriesBackdropPageTest {
         assertEquals(1, box.getChildCount());
     }
 
+    @Test public void theSeriesListAlreadyNamesTheWidePictureAndThePageOpensWithIt() throws Exception {
+        assertEquals("http://p.test/a.jpg", SeriesArt.listed(new org.json.JSONObject("{\"backdrop_path\":[\"\",\"http://p.test/a.jpg\"]}")));
+        assertEquals("http://p.test/b.jpg", SeriesArt.listed(new org.json.JSONObject("{\"backdrop_path\":\"http://p.test/b.jpg\"}")));
+        assertEquals("", SeriesArt.listed(new org.json.JSONObject("{\"backdrop_path\":[]}")));
+        assertEquals("", SeriesArt.listed(new org.json.JSONObject("{\"cover\":\"http://p.test/c.jpg\"}")));
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
+        Field prefs = MainActivity.class.getDeclaredField("prefs"); prefs.setAccessible(true);
+        prefs.set(activity, activity.getSharedPreferences("bmplayer", 0));
+        Method from = MainActivity.class.getDeclaredMethod("itemFrom", String.class, org.json.JSONObject.class, String.class, int.class); from.setAccessible(true);
+        MainActivity.Item show = (MainActivity.Item) from.invoke(activity, "series",
+                new org.json.JSONObject("{\"series_id\":41,\"name\":\"Listed\",\"cover\":\"http://p.test/cover.jpg\",\"backdrop_path\":[\"http://p.test/listed-wide.jpg\"]}"), "10", 0);
+        assertEquals("http://p.test/listed-wide.jpg", show.wide);
+        assertEquals("A copy shown in another category keeps it", show.wide, show.copyAs("11").wide);
+        MainActivity.Item film = (MainActivity.Item) from.invoke(activity, "film", new org.json.JSONObject("{\"stream_id\":5,\"name\":\"Film\",\"backdrop_path\":[\"http://p.test/x.jpg\"]}"), "10", 0);
+        assertEquals("Films are unchanged", "", film.wide);
+        android.graphics.Bitmap widePicture = android.graphics.Bitmap.createBitmap(32, 18, android.graphics.Bitmap.Config.RGB_565);
+        Field cacheField = MainActivity.class.getDeclaredField("posterCache"); cacheField.setAccessible(true);
+        @SuppressWarnings("unchecked") android.util.LruCache<String, android.graphics.Bitmap> cache = (android.util.LruCache<String, android.graphics.Bitmap>) cacheField.get(activity);
+        cache.put(show.wide, widePicture);
+        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
+        open.invoke(activity, show);
+        ViewGroup frame = (ViewGroup) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
+        ImageView picture = (ImageView) frame.getChildAt(0);
+        assertSame("The page opens with the listed wide picture on screen", widePicture, ((android.graphics.drawable.BitmapDrawable) picture.getDrawable()).getBitmap());
+    }
+
     /** Full-width containers must be see-through; small cards and buttons keep their own backgrounds. */
     private void assertNoSolidPanel(View view) {
         if (!(view instanceof ViewGroup)) return;

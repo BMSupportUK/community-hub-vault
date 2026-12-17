@@ -20,3 +20,12 @@ test('catch up timeshift url uses UK start time and length', () => {
   expect(core.catchupUrl('http://x.tv/', 'u', 'p', 9, start, end)).toBe('http://x.tv/timeshift/u/p/90/2026-07-01:20-00/9.ts');
   expect(core.streamUrls('http://x.tv', 'u', 'p', { kind: 'catchup', id: 9, start, end })).toEqual(['http://x.tv/timeshift/u/p/90/2026-07-01:20-00/9.ts']);
 });
+
+test('series rows keep the wide picture the provider list already carries; films and channels do not',()=>{
+ const {itemFromProvider}=require('../core.cjs');
+ expect(itemFromProvider('series',{series_id:4,name:'S',cover:'http://p.test/c.jpg',backdrop_path:['','http://p.test/w.jpg']}).backdrop).toBe('http://p.test/w.jpg');
+ expect(itemFromProvider('series',{series_id:4,name:'S',backdrop_path:'https://p.test/one.jpg'}).backdrop).toBe('https://p.test/one.jpg');
+ expect(itemFromProvider('series',{series_id:4,name:'S',backdrop_path:[]}).backdrop).toBe('');
+ expect(itemFromProvider('series',{series_id:4,name:'S'}).backdrop).toBe('');
+ expect(itemFromProvider('film',{stream_id:4,name:'F',backdrop_path:['http://p.test/w.jpg']}).backdrop).toBe('');
+});

@@ -13,9 +13,19 @@ final class SeriesArt {
     /** The provider's wide picture from a get_series_info reply, or "" when it has none. */
     static String wide(JSONObject response) {
         JSONObject info = response == null ? null : response.optJSONObject("info");
-        JSONArray pictures = info == null ? null : info.optJSONArray("backdrop_path");
-        String first = pictures != null && pictures.length() > 0 ? pictures.optString(0, "") : "";
-        return first.startsWith("http") ? first : "";
+        return listed(info);
+    }
+
+    /** The wide picture carried by a row of the provider's own series list (an array, or one address), or "". */
+    static String listed(JSONObject row) {
+        if (row == null) return "";
+        JSONArray many = row.optJSONArray("backdrop_path");
+        if (many != null) {
+            for (int i = 0; i < many.length(); i++) { String one = many.optString(i, "").trim(); if (one.startsWith("http")) return one; }
+            return "";
+        }
+        String one = row.optString("backdrop_path", "").trim();
+        return one.startsWith("http") ? one : "";
     }
 
     static String recall(String saved, String id) {

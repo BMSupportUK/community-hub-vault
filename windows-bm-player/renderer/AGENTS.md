@@ -1,6 +1,6 @@
 # Windows BM Player renderer rules
 - Movie selections use the full-page MediaHero mode and existing play/resume commands, not the item modal, so description and controls share one destination with preserved browse state.
-- Series pages use the same MovieArtwork as films (full-brightness picture, poster kept underneath a slow or broken backdrop), with a darker bottom fade for the episode rows; Android showSeries matches.
+- Series pages use MovieArtwork in steady mode: the wide picture named by the series list (item.backdrop, else the details) is the only picture shown, and the poster appears only when there is none or it fails; films keep the poster underneath until their backdrop loads. Android showSeries matches.
 - Movie detail artwork keeps the poster underneath until the provider backdrop loads, so a broken backdrop never blanks the screen; shading is separate from the full-opacity artwork.
 - Movie/episode playback enters native full screen automatically and restores window mode on return only if it entered full screen itself; BackupSwitch forces fit mode through main, backup and reconnect paths to preserve every picture edge.
 - Guide rows are memoised GuideRow components with stable handlers, and VideoSurface only reports a changed position from scrolls that move it, so hover/focus and scrolling never redraw the whole guide or flood the main process.

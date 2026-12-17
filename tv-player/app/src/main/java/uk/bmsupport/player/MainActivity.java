@@ -160,6 +160,8 @@ public class MainActivity extends Activity {
     /** A playable or browsable entry. */
     static final class Item {
         String kind, id, name, ext, category;
+        /** Series only: the wide background picture the provider's series list carries for it. */
+        String wide = "";
         String norm, poster = "", seriesId = "", url = ""; long added; double rating; int pos; int archiveDays; String catchupId = ""; long catchupStart, catchupEnd, catchupListed;
         String epNum = "", epTitle = "";
         String norm() { if (norm == null) norm = normChannel(name == null ? "" : name); return norm; }
@@ -169,7 +171,7 @@ public class MainActivity extends Activity {
         @Override public String toString() { return "live".equals(kind) ? EventChannel.shown(name) : name; }
         Item copyAs(String cat) {
             Item c = new Item(kind, id, name, ext, cat);
-            c.poster = poster; c.seriesId = seriesId; c.url = url; c.added = added; c.rating = rating; c.pos = pos; c.archiveDays = archiveDays;
+            c.poster = poster; c.wide = wide; c.seriesId = seriesId; c.url = url; c.added = added; c.rating = rating; c.pos = pos; c.archiveDays = archiveDays;
             c.epNum = epNum; c.epTitle = epTitle; return c;
         }
         JSONObject toJson() {
@@ -2583,6 +2585,8 @@ public class MainActivity extends Activity {
         String sid = kind.equals("series") ? o.optString("series_id") : o.optString("stream_id");
         Item it = new Item(kind, sid, o.optString("name"), o.optString("container_extension"), category == null ? o.optString("category_id") : category);
         it.poster = kind.equals("series") ? o.optString("cover") : o.optString("stream_icon");
+        // The series list already names each series' wide picture; keeping it lets the page open with it showing.
+        if (kind.equals("series")) it.wide = SeriesArt.listed(o);
         it.added = o.optLong(kind.equals("series") ? "last_modified" : "added", 0);
         it.rating = o.optDouble(o.has("rating_5based") ? "rating_5based" : "rating", 0);
         if (Double.isNaN(it.rating)) it.rating = 0;
@@ -2994,7 +2998,19 @@ public class MainActivity extends Activity {
 
     private String seriesWideKey() { return "series_wide_" + EpisodeAlerts.scope(SecureLogin.field(prefs, "user")); }
 
+    /** The wide picture for a series opened from a saved list (Favourites, Recently watched), read from the series list already in memory. */
+    private String listedSeriesWide(String id) {
+        Object[] hit;
+        synchronized (parsedLists) { hit = parsedLists.get("B:series"); }
+        if (hit == null || !(hit[1] instanceof List)) return "";
+        for (Object o : (List<?>) hit[1]) { Item it = (Item) o; if (id.equals(it.id)) return it.wide == null ? "" : it.wide; }
+        return "";
+    }
+
     private String knownSeriesWide(Item show) {
+        if (show.wide != null && show.wide.startsWith("http")) return show.wide;
+        String listed = listedSeriesWide(show.id);
+        if (!listed.isEmpty()) return listed;
         JSONObject ready = readySeries(show.id);
         if (ready != null) return SeriesArt.wide(ready);
         try { return SeriesArt.recall(prefs.getString(seriesWideKey(), ""), show.id); } catch (Exception e) { return ""; }
@@ -3013,6 +3029,12 @@ public class MainActivity extends Activity {
         if (seriesWarm != null) ui.removeCallbacks(seriesWarm);
         seriesWarm = null;
         if (it == null || !"series".equals(it.kind) || readySeries(it.id) != null) return;
+        if (it.wide != null && it.wide.startsWith("http")) {
+            // The list already told us the picture: just have it downloaded, with no extra question to the provider.
+            seriesWarm = () -> { if (!isDestroyed()) loadPoster(new android.widget.ImageView(MainActivity.this), it.wide); };
+            ui.postDelayed(seriesWarm, 250);
+            return;
+        }
         seriesWarm = () -> {
             if (isDestroyed()) return;
             safeRun(posterIo, () -> {
