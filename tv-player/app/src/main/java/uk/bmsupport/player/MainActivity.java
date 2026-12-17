@@ -2887,6 +2887,8 @@ public class MainActivity extends Activity {
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout root = column(); root.setPadding(dp(28), dp(18), dp(28), dp(18));
+        // column() paints a solid page colour; left solid, it covers the whole picture behind it (films clear it too).
+        root.setBackgroundColor(Color.TRANSPARENT);
         scroll.addView(root);
         frame.addView(scroll, new android.widget.FrameLayout.LayoutParams(-1, -1));
         int w = (int) (getResources().getDisplayMetrics().widthPixels * 0.55f);
@@ -2907,6 +2909,7 @@ public class MainActivity extends Activity {
         TextView info = text("Loading episodes…", 15, MUTED, false);
         root.addView(info);
         LinearLayout seasonsBox = column();
+        seasonsBox.setBackgroundColor(Color.TRANSPARENT);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2); slp.topMargin = dp(10);
         root.addView(seasonsBox, slp);
         setContentView(frame);
@@ -2973,6 +2976,8 @@ public class MainActivity extends Activity {
     /** One season: heading, "n / total" counter, sideways row of episode picture cards (OK plays). */
     private View seasonRow(Item show, int season, List<Item> eps) {
         LinearLayout box = column();
+        // Season rows sit over the series picture; a solid box would hide it again.
+        box.setBackgroundColor(Color.TRANSPARENT);
         LinearLayout head = row(); head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(text("Season " + season, 19, TEXT, true));
         head.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
