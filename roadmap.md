@@ -1,5 +1,6 @@
 # Roadmap
 - [ ] Windows and Mac: release the full-width, uncut film and series description, the series Season picker and the series picture taken from the series list (all built and checked on the real screen; Android/Amazon has them up to 7.08).
+- [x] Released Android/Amazon 7.10 (521): film page opens complete with one picture, film buttons side by side. Windows/Mac film page one-picture change built, waiting with the other desktop changes.
 - [x] Released Android/Amazon 7.09 (520): the series page opens complete (picture, details and episodes together); highlighting a series fetches both in advance. Windows/Mac not changed for this.
 - [x] Released Android/Amazon 7.04 (515): the series page no longer stretches the upright poster across the screen and then swaps to the wide picture; it sets one picture when the details arrive (poster only if there is no wide picture or it fails). Film page and Windows/Mac still swap poster to wide picture; owner not yet asked for those.
 - [x] Released Android/Amazon 7.03 (514): the series page's solid root, seasons and season-row panels covered the background picture in 7.02; they are now transparent like the film page, with a test that fails on the 7.02 code.

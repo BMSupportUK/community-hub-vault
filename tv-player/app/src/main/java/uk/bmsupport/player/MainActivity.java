@@ -2564,7 +2564,17 @@ public class MainActivity extends Activity {
             });
             ui.postDelayed(pending, 300);
         }
-        void fill(Item it, JSONObject i) {
+        /** Film page: everything set in one go from details already fetched, with one picture (wide, else poster). */
+        void open(Item it, JSONObject i) {
+            showing = it.kind + ":" + it.id;
+            if (pending != null) ui.removeCallbacks(pending);
+            title.setText(it.name);
+            if (i == null) { meta.setText(ratingText(it)); people.setText(""); plot.setText("No movie description available."); }
+            else fill(it, i, false);
+            seriesArtwork(backdrop, it, filmWide(i), "");
+        }
+        void fill(Item it, JSONObject i) { fill(it, i, true); }
+        void fill(Item it, JSONObject i, boolean picture) {
             List<String> m = new ArrayList<>();
             String rating = i.optString("rating", ""); if (!rating.isEmpty() && !rating.equals("0")) m.add("★ " + rating);
             String date = i.optString("releasedate", i.optString("releaseDate", "")); if (date.length() >= 4) m.add(date.substring(0, 4));
@@ -2577,8 +2587,57 @@ public class MainActivity extends Activity {
             String description = i.optString("plot", i.optString("description", ""));
             plot.setText(it.kind.equals("film") && description.isEmpty() ? "No movie description available." : description);
             JSONArray bd = i.optJSONArray("backdrop_path");
-            if (bd != null && bd.length() > 0 && !bd.optString(0).isEmpty()) loadPoster(backdrop, bd.optString(0), true);
+            if (picture && bd != null && bd.length() > 0 && !bd.optString(0).isEmpty()) loadPoster(backdrop, bd.optString(0), true);
         }
+    }
+
+    /** The wide picture named in a film's details, or "" when it has none. */
+    private static String filmWide(JSONObject info) {
+        JSONArray bd = info == null ? null : info.optJSONArray("backdrop_path");
+        String wide = bd != null && bd.length() > 0 ? bd.optString(0) : "";
+        return wide.startsWith("http") ? wide : "";
+    }
+
+    private int filmOpenTurn;
+
+    /**
+     * Opens a film as one finished page, like series: details and the one background picture are fetched first
+     * (the list stays up under the "Opening…" note), so the poster is never shown and then swapped for the wide picture.
+     */
+    private void showFilm(Item it) {
+        final int turn = ++filmOpenTurn;
+        final String key = it.kind + ":" + it.id;
+        JSONObject cached = heroInfo.get(key);
+        if (cached != null && pictureSettled(filmPicture(it, cached))) { filmPage(it, cached); return; }
+        android.app.Dialog wait = seriesOpening(it, () -> { if (turn == filmOpenTurn) filmOpenTurn++; });
+        boolean started = safeRun(io, () -> {
+            JSONObject info = cached;
+            if (info == null) {
+                try {
+                    JSONObject response = new JSONObject(Net.get(api("get_vod_info") + "&vod_id=" + it.id));
+                    info = response.optJSONObject("info");
+                    if (info == null) info = new JSONObject();
+                    info.put("plot", MovieDescription.fromResponse(response));
+                    heroInfo.put(key, info);
+                } catch (Exception ignored) { info = null; }
+            }
+            final JSONObject got = info;
+            ui.post(() -> {
+                if (turn != filmOpenTurn || isDestroyed()) { closeQuietly(wait); return; }
+                whenPictureSettled(filmPicture(it, got), SERIES_PICTURE_WAIT_MS, () -> {
+                    closeQuietly(wait);
+                    if (turn != filmOpenTurn || isDestroyed()) return;
+                    filmPage(it, got);
+                });
+            });
+        });
+        if (!started) closeQuietly(wait);
+    }
+
+    private String filmPicture(Item it, JSONObject info) {
+        String wide = filmWide(info);
+        if (!wide.isEmpty()) return wide;
+        return it.poster != null && it.poster.startsWith("http") ? it.poster : "";
     }
 
     private Item itemFrom(String kind, JSONObject o, String category, int pos) {
@@ -2773,7 +2832,8 @@ public class MainActivity extends Activity {
         return c;
     }
 
-    private void showFilm(Item it) {
+    /** Builds the whole film page from details already fetched and shows it in one go. */
+    private void filmPage(Item it, JSONObject info) {
         ViewGroup content = findViewById(android.R.id.content);
         View previous = content.getChildAt(0);
         Runnable previousBack = back;
@@ -2811,20 +2871,26 @@ public class MainActivity extends Activity {
         // Full width inside the page margins: the whole description shows, on fewer lines.
         for (TextView readable : new TextView[]{h.title, h.meta, h.people, h.plot}) overPicture(readable);
         root.addView(h.view, new LinearLayout.LayoutParams(-1, -2));
-        h.show(it);
+        h.open(it, info);
+        // Every action sits side by side on one row (it scrolls sideways if a small screen cannot fit them all).
+        LinearLayout actions = row();
+        android.widget.HorizontalScrollView actionsScroll = new android.widget.HorizontalScrollView(this);
+        actionsScroll.setHorizontalScrollBarEnabled(false);
+        actionsScroll.addView(actions);
+        root.addView(actionsScroll, new LinearLayout.LayoutParams(-1, -2));
         String key = watchKey(it.kind, it.id);
         long position = prefs.getLong(key + ":position", 0), duration = prefs.getLong(key + ":duration", 0);
         if (WatchProgress.resumable(position, duration)) {
-            root.addView(button("▶ Continue watching · " + WatchProgress.percent(position, duration) + "%",
+            actions.addView(button("▶ Continue watching · " + WatchProgress.percent(position, duration) + "%",
                     v -> startPlayback(it, defaultVlc(), position)));
         }
-        root.addView(button(position > 0 ? "▶ Play from beginning" : "▶ Play", v -> startPlayback(it, defaultVlc(), 0)));
-        root.addView(button(isSaved("fav", it) ? "★ Remove favourite" : "☆ Add favourite", v -> {
+        actions.addView(button(position > 0 ? "▶ Play from beginning" : "▶ Play", v -> startPlayback(it, defaultVlc(), 0)));
+        actions.addView(button(isSaved("fav", it) ? "★ Remove favourite" : "☆ Add favourite", v -> {
             toggleSaved("fav", it);
             ((Button) v).setText(isSaved("fav", it) ? "★ Remove favourite" : "☆ Add favourite");
         }));
-        root.addView(button("☆ Vote", v -> showVote(it)));
-        if (platform().equals("phone")) root.addView(button("📺 Cast to TV", v -> castToTv(it)));
+        actions.addView(button("☆ Vote", v -> showVote(it)));
+        if (platform().equals("phone")) actions.addView(button("📺 Cast to TV", v -> castToTv(it)));
         setContentView(frame);
         close.requestFocus();
         scroll.post(() -> scroll.scrollTo(0, 0));
