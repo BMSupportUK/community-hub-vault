@@ -74,6 +74,24 @@ public class SeriesBackdropPageTest {
         assertSame("A broken wide picture falls back to the poster", posterPicture, ((android.graphics.drawable.BitmapDrawable) fallback.getDrawable()).getBitmap());
     }
 
+    @Test public void theWholeDescriptionShowsAcrossThePage() throws Exception {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
+        Field prefs = MainActivity.class.getDeclaredField("prefs"); prefs.setAccessible(true);
+        prefs.set(activity, activity.getSharedPreferences("bmplayer", 0));
+        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
+        open.invoke(activity, new MainActivity.Item("series", "series-plot", "Test series", "", "10"));
+        ViewGroup frame = (ViewGroup) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
+        ViewGroup root = (ViewGroup) ((ViewGroup) frame.getChildAt(2)).getChildAt(0);
+        // Order on the page: title, details line, BM rating, cast, description.
+        for (int i : new int[]{3, 4}) {
+            android.widget.TextView text = (android.widget.TextView) root.getChildAt(i);
+            assertEquals("Runs the full width between the page margins", ViewGroup.LayoutParams.MATCH_PARENT, text.getLayoutParams().width);
+            assertEquals("Never cut to a few lines", Integer.MAX_VALUE, text.getMaxLines());
+            assertNull("Never ends in dots", text.getEllipsize());
+        }
+        assertTrue("The page keeps a margin left and right", root.getPaddingLeft() > 0 && root.getPaddingRight() > 0);
+    }
+
     /** Full-width containers must be see-through; small cards and buttons keep their own backgrounds. */
     private void assertNoSolidPanel(View view) {
         if (!(view instanceof ViewGroup)) return;

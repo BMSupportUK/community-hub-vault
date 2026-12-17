@@ -2803,8 +2803,9 @@ public class MainActivity extends Activity {
         h.people.setMaxLines(Integer.MAX_VALUE); h.people.setEllipsize(null);
         h.plot.setMaxLines(Integer.MAX_VALUE); h.plot.setEllipsize(null);
         h.plot.setFocusable(true); h.plot.setFocusableInTouchMode(true);
-        int width = isPhone() ? -1 : (int) (getResources().getDisplayMetrics().widthPixels * 0.65f);
-        root.addView(h.view, new LinearLayout.LayoutParams(width, -2));
+        // Full width inside the page margins: the whole description shows, on fewer lines.
+        for (TextView readable : new TextView[]{h.title, h.meta, h.people, h.plot}) overPicture(readable);
+        root.addView(h.view, new LinearLayout.LayoutParams(-1, -2));
         h.show(it);
         String key = watchKey(it.kind, it.id);
         long position = prefs.getLong(key + ":position", 0), duration = prefs.getLong(key + ":duration", 0);
@@ -2892,15 +2893,17 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.TRANSPARENT);
         scroll.addView(root);
         frame.addView(scroll, new android.widget.FrameLayout.LayoutParams(-1, -1));
-        int w = (int) (getResources().getDisplayMetrics().widthPixels * 0.55f);
+        // Details run the full width inside the page margins, so the whole description shows on fewer lines.
+        int w = -1;
         TextView title = text(show.name, 30, TEXT, true); title.setSingleLine(true); title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         root.addView(title, new LinearLayout.LayoutParams(w, -2));
         TextView meta = text("", 15, TEXT, false); root.addView(meta, new LinearLayout.LayoutParams(w, -2));
         seriesRatingItem = show; seriesRatingLabel = text(ratingText(show), 13, MUTED, false); root.addView(seriesRatingLabel); requestRating(show);
-        TextView cast = text("", 14, TEXT, false); cast.setMaxLines(1); cast.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        TextView cast = text("", 14, TEXT, false);
         root.addView(cast, new LinearLayout.LayoutParams(w, -2));
-        TextView plot = text("", 14, TEXT, false); plot.setMaxLines(3); plot.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        TextView plot = text("", 14, TEXT, false);
         root.addView(plot, new LinearLayout.LayoutParams(w, -2));
+        for (TextView readable : new TextView[]{title, meta, cast, plot}) overPicture(readable);
         LinearLayout btns = row();
         Button firstAction = button(isSaved("fav", show) ? "★ Remove favourite" : "☆ Add favourite", v -> toggleSaved("fav", show));
         btns.addView(firstAction);
@@ -2971,6 +2974,9 @@ public class MainActivity extends Activity {
             } catch (Exception ex) { ui.post(() -> { seriesArtwork(backdrop, show, "", ""); info.setText("Couldn't load episodes."); }); }
         });
     }
+
+    /** Text laid straight over a film or series picture keeps a dark edge so it stays readable on the bright side. */
+    private void overPicture(TextView t) { t.setShadowLayer(dp(3), 0, dp(1), Color.BLACK); }
 
     /** Series page picture: the wide provider picture when there is one, otherwise (or if it fails) the poster. Set once, so it never changes size. */
     private void seriesArtwork(android.widget.ImageView backdrop, Item show, String wide, String cover) {

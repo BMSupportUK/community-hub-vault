@@ -54,6 +54,9 @@ public class MovieDescriptionPageTest {
             TextView plot = findText(content, description);
             assertNotNull("Complete fetched movie description reaches the detail page", plot);
             assertTrue("Full movie text is reachable by remote focus", plot.isFocusable());
+            assertEquals("The film details run the full width between the page margins",
+                    ViewGroup.LayoutParams.MATCH_PARENT, ((View) plot.getParent().getParent()).getLayoutParams().width);
+            assertEquals("The whole film description shows", Integer.MAX_VALUE, plot.getMaxLines());
             Button back = (Button) findText(content, "← Movies"); assertNotNull(back);
             back.performClick();
             assertSame("Back preserves the original poster selection view", posters, content.getChildAt(0));
