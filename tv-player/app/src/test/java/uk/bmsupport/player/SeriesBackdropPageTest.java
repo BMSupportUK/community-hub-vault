@@ -26,8 +26,8 @@ public class SeriesBackdropPageTest {
         Field prefs = MainActivity.class.getDeclaredField("prefs"); prefs.setAccessible(true);
         prefs.set(activity, activity.getSharedPreferences("bmplayer", 0));
         MainActivity.Item show = new MainActivity.Item("series", "series-backdrop", "Test series", "", "10");
-        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
-        open.invoke(activity, show);
+        Method open = MainActivity.class.getDeclaredMethod("seriesPage", MainActivity.Item.class, org.json.JSONObject.class); open.setAccessible(true);
+        open.invoke(activity, show, new org.json.JSONObject("{}"));
         ViewGroup content = activity.findViewById(android.R.id.content);
         ViewGroup frame = (ViewGroup) content.getChildAt(0);
         assertTrue("The picture is the bottom layer of the series page", frame.getChildAt(0) instanceof ImageView);
@@ -58,11 +58,11 @@ public class SeriesBackdropPageTest {
         failed.put(broken, System.currentTimeMillis());
         MainActivity.Item show = new MainActivity.Item("series", "series-once", "Test series", "", "10");
         show.poster = poster;
-        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
-        open.invoke(activity, show);
+        Method open = MainActivity.class.getDeclaredMethod("seriesPage", MainActivity.Item.class, org.json.JSONObject.class); open.setAccessible(true);
+        open.invoke(activity, show, new org.json.JSONObject("{\"info\":{\"backdrop_path\":[\"" + wide + "\"]}}"));
         ViewGroup frame = (ViewGroup) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
         ImageView picture = (ImageView) frame.getChildAt(0);
-        assertNull("The upright poster is not stretched across the page while the details load", picture.getDrawable());
+        assertSame("The page opens on the wide picture, never the upright poster first", widePicture, ((android.graphics.drawable.BitmapDrawable) picture.getDrawable()).getBitmap());
         Method artwork = MainActivity.class.getDeclaredMethod("seriesArtwork", ImageView.class, MainActivity.Item.class, String.class, String.class); artwork.setAccessible(true);
         artwork.invoke(activity, picture, show, wide, "");
         assertSame("The wide picture goes straight on", widePicture, ((android.graphics.drawable.BitmapDrawable) picture.getDrawable()).getBitmap());
@@ -78,8 +78,8 @@ public class SeriesBackdropPageTest {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
         Field prefs = MainActivity.class.getDeclaredField("prefs"); prefs.setAccessible(true);
         prefs.set(activity, activity.getSharedPreferences("bmplayer", 0));
-        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
-        open.invoke(activity, new MainActivity.Item("series", "series-plot", "Test series", "", "10"));
+        Method open = MainActivity.class.getDeclaredMethod("seriesPage", MainActivity.Item.class, org.json.JSONObject.class); open.setAccessible(true);
+        open.invoke(activity, new MainActivity.Item("series", "series-plot", "Test series", "", "10"), new org.json.JSONObject("{}"));
         ViewGroup frame = (ViewGroup) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
         ViewGroup root = (ViewGroup) ((ViewGroup) frame.getChildAt(2)).getChildAt(0);
         // Order on the page: title, details line, BM rating, cast, description.
@@ -106,8 +106,8 @@ public class SeriesBackdropPageTest {
         remember.invoke(activity, "series-known", wide);
         MainActivity.Item show = new MainActivity.Item("series", "series-known", "Test series", "", "10");
         show.poster = "http://pictures.test/poster.jpg";
-        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
-        open.invoke(activity, show);
+        Method open = MainActivity.class.getDeclaredMethod("seriesPage", MainActivity.Item.class, org.json.JSONObject.class); open.setAccessible(true);
+        open.invoke(activity, show, new org.json.JSONObject("{}"));
         ViewGroup frame = (ViewGroup) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
         ImageView picture = (ImageView) frame.getChildAt(0);
         assertNotNull("No dark page first: the remembered wide picture is already showing", picture.getDrawable());
@@ -135,8 +135,8 @@ public class SeriesBackdropPageTest {
         Field prefs = MainActivity.class.getDeclaredField("prefs"); prefs.setAccessible(true);
         prefs.set(activity, activity.getSharedPreferences("bmplayer", 0));
         MainActivity.Item show = new MainActivity.Item("series", "series-seasons", "Test series", "", "10");
-        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
-        open.invoke(activity, show);
+        Method open = MainActivity.class.getDeclaredMethod("seriesPage", MainActivity.Item.class, org.json.JSONObject.class); open.setAccessible(true);
+        open.invoke(activity, show, new org.json.JSONObject("{}"));
         ViewGroup frame = (ViewGroup) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
         ViewGroup root = (ViewGroup) ((ViewGroup) frame.getChildAt(2)).getChildAt(0);
         ViewGroup buttons = (ViewGroup) root.getChildAt(5);
@@ -188,11 +188,49 @@ public class SeriesBackdropPageTest {
         Field cacheField = MainActivity.class.getDeclaredField("posterCache"); cacheField.setAccessible(true);
         @SuppressWarnings("unchecked") android.util.LruCache<String, android.graphics.Bitmap> cache = (android.util.LruCache<String, android.graphics.Bitmap>) cacheField.get(activity);
         cache.put(show.wide, widePicture);
-        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
-        open.invoke(activity, show);
+        Method open = MainActivity.class.getDeclaredMethod("seriesPage", MainActivity.Item.class, org.json.JSONObject.class); open.setAccessible(true);
+        open.invoke(activity, show, new org.json.JSONObject("{}"));
         ViewGroup frame = (ViewGroup) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
         ImageView picture = (ImageView) frame.getChildAt(0);
         assertSame("The page opens with the listed wide picture on screen", widePicture, ((android.graphics.drawable.BitmapDrawable) picture.getDrawable()).getBitmap());
+    }
+
+    @Test public void theSeriesPageOpensCompleteWithPictureAndDetailsTogether() throws Exception {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
+        Field prefs = MainActivity.class.getDeclaredField("prefs"); prefs.setAccessible(true);
+        prefs.set(activity, activity.getSharedPreferences("bmplayer", 0));
+        View before = new View(activity);
+        activity.setContentView(before);
+        String wide = "http://pictures.test/together-wide.jpg";
+        MainActivity.Item show = new MainActivity.Item("series", "series-together", "Test series", "", "10");
+        show.wide = wide;
+        org.json.JSONObject details = new org.json.JSONObject("{\"info\":{\"plot\":\"The whole story.\",\"cast\":\"A, B\",\"genre\":\"Drama\"},"
+                + "\"episodes\":{\"1\":[{\"id\":\"e1\",\"episode_num\":1,\"title\":\"Pilot\",\"container_extension\":\"mp4\"}]}}");
+        Field readyField = MainActivity.class.getDeclaredField("seriesReady"); readyField.setAccessible(true);
+        @SuppressWarnings("unchecked") android.util.LruCache<String, Object[]> ready = (android.util.LruCache<String, Object[]>) readyField.get(activity);
+        ready.put(show.id, new Object[]{details, System.currentTimeMillis()});
+        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
+
+        // Details are in but the picture is not: the list stays up, nothing half-built is shown.
+        open.invoke(activity, show);
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        assertSame("The page is not shown until its picture is ready too", before, content.getChildAt(0));
+        assertNotNull("The list is held under an Opening note meanwhile", org.robolectric.shadows.ShadowDialog.getLatestDialog());
+        org.robolectric.shadows.ShadowDialog.getLatestDialog().cancel();
+
+        // Both ready (a series that was highlighted): the finished page appears in one go.
+        android.graphics.Bitmap widePicture = android.graphics.Bitmap.createBitmap(32, 18, android.graphics.Bitmap.Config.RGB_565);
+        Field cacheField = MainActivity.class.getDeclaredField("posterCache"); cacheField.setAccessible(true);
+        @SuppressWarnings("unchecked") android.util.LruCache<String, android.graphics.Bitmap> cache = (android.util.LruCache<String, android.graphics.Bitmap>) cacheField.get(activity);
+        cache.put(wide, widePicture);
+        open.invoke(activity, show);
+        ViewGroup frame = (ViewGroup) content.getChildAt(0);
+        assertNotSame(before, frame);
+        assertSame("Picture on", widePicture, ((android.graphics.drawable.BitmapDrawable) ((ImageView) frame.getChildAt(0)).getDrawable()).getBitmap());
+        ViewGroup root = (ViewGroup) ((ViewGroup) frame.getChildAt(2)).getChildAt(0);
+        assertEquals("Description on", "The whole story.", ((android.widget.TextView) root.getChildAt(4)).getText().toString());
+        assertEquals("Cast on", "Cast: A, B", ((android.widget.TextView) root.getChildAt(3)).getText().toString());
+        assertEquals("Episodes on", 1, ((ViewGroup) root.getChildAt(root.getChildCount() - 1)).getChildCount());
     }
 
     /** Full-width containers must be see-through; small cards and buttons keep their own backgrounds. */

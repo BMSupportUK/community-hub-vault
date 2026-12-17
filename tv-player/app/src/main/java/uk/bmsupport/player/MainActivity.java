@@ -2877,7 +2877,107 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    private int seriesOpenTurn;
+
+    /**
+     * Opens a series as one finished page: the details and the background picture are both fetched first (the list
+     * stays on screen under a small "Opening…" note), then the page appears complete. A series that was highlighted
+     * has both already, so it opens at once.
+     */
     private void showSeries(Item show) {
+        final int turn = ++seriesOpenTurn;
+        JSONObject ready = readySeries(show.id);
+        if (ready != null && pictureSettled(seriesPicture(show, ready))) {
+            safeRun(io, () -> recordFavouriteSeries(show, ready));
+            seriesPage(show, ready);
+            return;
+        }
+        android.app.Dialog wait = seriesOpening(show, () -> { if (turn == seriesOpenTurn) seriesOpenTurn++; });
+        // The picture named by the list starts downloading alongside the details, not after them.
+        String early = knownSeriesWide(show);
+        if (!early.isEmpty()) loadPoster(new android.widget.ImageView(this), early);
+        boolean started = safeRun(io, () -> {
+            JSONObject r = ready;
+            if (r == null) {
+                try {
+                    r = new JSONObject(Net.get(api("get_series_info") + "&series_id=" + show.id));
+                    seriesReady.put(show.id, new Object[]{r, System.currentTimeMillis()});
+                } catch (Exception ignored) { r = null; }
+            }
+            if (r != null) { recordFavouriteSeries(show, r); rememberSeriesWide(show.id, SeriesArt.wide(r)); }
+            final JSONObject got = r;
+            ui.post(() -> {
+                if (turn != seriesOpenTurn || isDestroyed()) { closeQuietly(wait); return; }
+                whenPictureSettled(seriesPicture(show, got), SERIES_PICTURE_WAIT_MS, () -> {
+                    closeQuietly(wait);
+                    if (turn != seriesOpenTurn || isDestroyed()) return;
+                    seriesPage(show, got);
+                });
+            });
+        });
+        if (!started) closeQuietly(wait);
+    }
+
+    /** Longest the finished page is held back for its picture; after this it opens and the picture follows. */
+    private static final long SERIES_PICTURE_WAIT_MS = 2500;
+
+    private void closeQuietly(android.app.Dialog d) { try { if (d != null && d.isShowing()) d.dismiss(); } catch (Exception ignored) {} }
+
+    /** The one picture the series page will show: the wide one when known, otherwise the poster. */
+    private String seriesPicture(Item show, JSONObject details) {
+        String wide = knownSeriesWide(show);
+        if (wide.isEmpty() && details != null) wide = SeriesArt.wide(details);
+        if (wide.startsWith("http")) return wide;
+        if (show.poster != null && show.poster.startsWith("http")) return show.poster;
+        JSONObject m = details == null ? null : details.optJSONObject("info");
+        String cover = m == null ? "" : m.optString("cover");
+        return cover.startsWith("http") ? cover : "";
+    }
+
+    /** True when a picture can go on screen without waiting: none to show, already in memory, or known broken. */
+    private boolean pictureSettled(String url) {
+        if (url == null || url.isEmpty() || posterCache.get(url) != null) return true;
+        Long failed = posterFailed.get(url);
+        return failed != null && System.currentTimeMillis() - failed < 60_000;
+    }
+
+    private void whenPictureSettled(String url, long capMs, Runnable then) {
+        if (pictureSettled(url)) { then.run(); return; }
+        final android.widget.ImageView holder = new android.widget.ImageView(this);
+        loadPoster(holder, url);
+        final long until = android.os.SystemClock.uptimeMillis() + capMs;
+        ui.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (isDestroyed()) return;
+                // holder is referenced here so the waiting download keeps its view until it lands.
+                if (pictureSettled(url) || holder.getDrawable() != null || android.os.SystemClock.uptimeMillis() >= until) then.run();
+                else ui.postDelayed(this, 40);
+            }
+        }, 40);
+    }
+
+    /** Blocks the list while a series is fetched; the note itself only fades in if the wait is noticeable. Back cancels. */
+    private android.app.Dialog seriesOpening(Item show, Runnable cancelled) {
+        android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar);
+        android.widget.FrameLayout holder = new android.widget.FrameLayout(this);
+        TextView note = text("Opening " + show.name + "…", 16, TEXT, true);
+        note.setSingleLine(true); note.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        note.setPadding(dp(22), dp(12), dp(22), dp(12));
+        GradientDrawable pill = new GradientDrawable(); pill.setColor(Color.argb(235, 0, 0, 0)); pill.setCornerRadius(dp(24));
+        note.setBackground(pill);
+        note.setAlpha(0f);
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER);
+        lp.leftMargin = dp(28); lp.rightMargin = dp(28);
+        holder.addView(note, lp);
+        d.setContentView(holder);
+        d.setCancelable(true);
+        d.setOnCancelListener(x -> cancelled.run());
+        try { d.show(); note.animate().alpha(1f).setStartDelay(350).setDuration(150).start(); } catch (Exception ignored) {}
+        return d;
+    }
+
+    /** Builds the whole series page from details already fetched, picture included, and shows it in one go. */
+    private void seriesPage(Item show, JSONObject r) {
         back = () -> browse("series");
         // Layout: full-screen backdrop, details top-left (title, rating · year · seasons · genre, cast, plot),
         // then one row per season ("Season N" + a sideways row of episode picture cards with a "1 / 12" counter).
@@ -2886,11 +2986,7 @@ public class MainActivity extends Activity {
         android.widget.ImageView backdrop = new android.widget.ImageView(this);
         backdrop.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); backdrop.setAlpha(1f);
         frame.addView(backdrop, new android.widget.FrameLayout.LayoutParams(-1, -1));
-        // Never the upright poster first: stretched across the screen and then swapped for the wide picture, it looks
-        // like the picture shrinking. The wide picture is normally already known (fetched while the series was
-        // highlighted, or remembered from an earlier visit) and goes on at once; otherwise it follows the details.
-        String knownWide = knownSeriesWide(show);
-        if (!knownWide.isEmpty()) seriesArtwork(backdrop, show, knownWide, "");
+        // One picture, set once below with the details: never the upright poster first and then a swap to the wide one.
         View shade = new View(this);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Color.argb(225, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.argb(150, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.TRANSPARENT}));
         frame.addView(shade, new android.widget.FrameLayout.LayoutParams(-1, -1));
@@ -2922,69 +3018,64 @@ public class MainActivity extends Activity {
         btns.addView(button("☆ Vote", v -> showVote(show)));
         btns.addView(button("⚠ Report a problem", v -> showReport(show)));
         root.addView(btns);
-        TextView info = text("Loading episodes…", 15, MUTED, false);
+        TextView info = text("", 15, MUTED, false);
         root.addView(info);
         LinearLayout seasonsBox = column();
         seasonsBox.setBackgroundColor(Color.TRANSPARENT);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2); slp.topMargin = dp(10);
         root.addView(seasonsBox, slp);
+        if (r == null) {
+            seriesArtwork(backdrop, show, knownSeriesWide(show), "");
+            info.setText("Couldn't load episodes.");
+        } else {
+            JSONObject m = r.optJSONObject("info");
+            JSONObject all = r.optJSONObject("episodes");
+            java.util.TreeMap<Integer, List<Item>> bySeason = new java.util.TreeMap<>();
+            if (all != null) {
+                java.util.Iterator<String> seasons = all.keys();
+                while (seasons.hasNext()) {
+                    String sn = seasons.next();
+                    JSONArray a = all.optJSONArray(sn);
+                    if (a == null) continue;
+                    int num; try { num = Integer.parseInt(sn.trim()); } catch (Exception e) { num = 999; }
+                    List<Item> l = new ArrayList<>();
+                    for (int i = 0; i < a.length(); i++) {
+                        JSONObject e = a.optJSONObject(i);
+                        if (e == null) continue;
+                        String name = "E" + e.optString("episode_num") + ". " + e.optString("title");
+                        Item ep = new Item("episode", e.optString("id"), name, e.optString("container_extension"), show.category);
+                        ep.seriesId = show.id;
+                        ep.epNum = e.optString("episode_num", "").trim();
+                        ep.epTitle = e.optString("title", "").trim();
+                        JSONObject ei = e.optJSONObject("info");
+                        if (ei != null) ep.poster = ei.optString("movie_image");
+                        l.add(ep);
+                    }
+                    bySeason.put(num, l);
+                }
+            }
+            String cover = m == null ? "" : m.optString("cover");
+            String wide = knownSeriesWide(show);
+            if (wide.isEmpty()) wide = SeriesArt.wide(r);
+            List<String> parts = new ArrayList<>();
+            if (m != null) {
+                String rt = m.optString("rating", ""); if (!rt.isEmpty() && !rt.equals("0")) parts.add("★ " + rt);
+                String d = m.optString("releaseDate", m.optString("releasedate", "")); if (d.length() >= 4) parts.add(d.substring(0, 4));
+            }
+            parts.add(bySeason.size() + (bySeason.size() == 1 ? " season" : " seasons"));
+            if (m != null && !m.optString("genre").isEmpty()) parts.add(m.optString("genre"));
+            String castTxt = m == null ? "" : m.optString("cast", "");
+            seriesArtwork(backdrop, show, wide, cover);
+            meta.setText(android.text.TextUtils.join("  •  ", parts));
+            cast.setText(castTxt.isEmpty() ? "" : "Cast: " + castTxt);
+            plot.setText(m == null ? "" : m.optString("plot"));
+            info.setVisibility(bySeason.isEmpty() ? View.VISIBLE : View.GONE);
+            if (bySeason.isEmpty()) info.setText("No episodes for this series.");
+            bindSeasonPick(show, seasonPick, seasonsBox, bySeason);
+        }
         setContentView(frame);
         firstAction.requestFocus();
         scroll.post(() -> scroll.scrollTo(0, 0));
-        io.execute(() -> {
-            try {
-                JSONObject ready = readySeries(show.id);
-                JSONObject r = ready != null ? ready : new JSONObject(Net.get(api("get_series_info") + "&series_id=" + show.id));
-                recordFavouriteSeries(show, r);
-                rememberSeriesWide(show.id, SeriesArt.wide(r));
-                JSONObject m = r.optJSONObject("info");
-                JSONObject all = r.optJSONObject("episodes");
-                java.util.TreeMap<Integer, List<Item>> bySeason = new java.util.TreeMap<>();
-                if (all != null) {
-                    java.util.Iterator<String> seasons = all.keys();
-                    while (seasons.hasNext()) {
-                        String sn = seasons.next();
-                        JSONArray a = all.optJSONArray(sn);
-                        if (a == null) continue;
-                        int num; try { num = Integer.parseInt(sn.trim()); } catch (Exception e) { num = 999; }
-                        List<Item> l = new ArrayList<>();
-                        for (int i = 0; i < a.length(); i++) {
-                            JSONObject e = a.getJSONObject(i);
-                            String name = "E" + e.optString("episode_num") + ". " + e.optString("title");
-                            Item ep = new Item("episode", e.optString("id"), name, e.optString("container_extension"), show.category);
-                            ep.seriesId = show.id;
-                            ep.epNum = e.optString("episode_num", "").trim();
-                            ep.epTitle = e.optString("title", "").trim();
-                            JSONObject ei = e.optJSONObject("info");
-                            if (ei != null) ep.poster = ei.optString("movie_image");
-                            l.add(ep);
-                        }
-                        bySeason.put(num, l);
-                    }
-                }
-                String cover = m == null ? "" : m.optString("cover");
-                JSONArray bd = m == null ? null : m.optJSONArray("backdrop_path");
-                String back2 = bd != null && bd.length() > 0 ? bd.optString(0) : "";
-                List<String> parts = new ArrayList<>();
-                if (m != null) {
-                    String rt = m.optString("rating", ""); if (!rt.isEmpty() && !rt.equals("0")) parts.add("★ " + rt);
-                    String d = m.optString("releaseDate", m.optString("releasedate", "")); if (d.length() >= 4) parts.add(d.substring(0, 4));
-                }
-                parts.add(bySeason.size() + (bySeason.size() == 1 ? " season" : " seasons"));
-                if (m != null && !m.optString("genre").isEmpty()) parts.add(m.optString("genre"));
-                String castTxt = m == null ? "" : m.optString("cast", "");
-                String story = m == null ? "" : m.optString("plot");
-                ui.post(() -> {
-                    seriesArtwork(backdrop, show, back2, cover);
-                    meta.setText(android.text.TextUtils.join("  •  ", parts));
-                    cast.setText(castTxt.isEmpty() ? "" : "Cast: " + castTxt);
-                    plot.setText(story);
-                    info.setVisibility(bySeason.isEmpty() ? View.VISIBLE : View.GONE);
-                    if (bySeason.isEmpty()) info.setText("No episodes for this series.");
-                    bindSeasonPick(show, seasonPick, seasonsBox, bySeason);
-                });
-            } catch (Exception ex) { ui.post(() -> { seriesArtwork(backdrop, show, "", ""); info.setText("Couldn't load episodes."); }); }
-        });
     }
 
     /** Series details fetched while a series was highlighted: {reply, fetched time}. Small, short-lived. */
@@ -3029,14 +3120,10 @@ public class MainActivity extends Activity {
         if (seriesWarm != null) ui.removeCallbacks(seriesWarm);
         seriesWarm = null;
         if (it == null || !"series".equals(it.kind) || readySeries(it.id) != null) return;
-        if (it.wide != null && it.wide.startsWith("http")) {
-            // The list already told us the picture: just have it downloaded, with no extra question to the provider.
-            seriesWarm = () -> { if (!isDestroyed()) loadPoster(new android.widget.ImageView(MainActivity.this), it.wide); };
-            ui.postDelayed(seriesWarm, 250);
-            return;
-        }
         seriesWarm = () -> {
             if (isDestroyed()) return;
+            // The list already names the picture: start it now, while the details are asked for.
+            if (it.wide != null && it.wide.startsWith("http")) loadPoster(new android.widget.ImageView(MainActivity.this), it.wide);
             safeRun(posterIo, () -> {
                 try {
                     JSONObject r = new JSONObject(Net.get(api("get_series_info") + "&series_id=" + it.id));
@@ -3047,7 +3134,7 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) {}
             });
         };
-        ui.postDelayed(seriesWarm, 400);
+        ui.postDelayed(seriesWarm, 300);
     }
 
     /** Text laid straight over a film or series picture keeps a dark edge so it stays readable on the bright side. */
