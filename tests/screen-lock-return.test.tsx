@@ -32,6 +32,16 @@ mock.module("@/lib/screen-lock-admin.functions", () => ({
   getScreenLockAdminAccess: async () => ({ userId: "user-1", expiresAt: null }),
 }));
 mock.module("@/lib/application-access.functions", () => ({ screenAccess: (input: unknown) => (access as (i: unknown) => Promise<AccessResult>)(input) }));
+let computerLocked: (() => void) | null = null;
+let computerWatch = false;
+mock.module("@/lib/computer-lock-watch", () => ({
+  COMPUTER_LOCK_EVENT: "bm-computer-lock-access",
+  COMPUTER_LOCK_ASKED_KEY: "screenlock:computer-lock-asked",
+  computerLockSupported: () => computerWatch,
+  computerLockAccess: async () => (computerWatch ? "granted" : "unsupported"),
+  askComputerLockAccess: async () => false,
+  watchComputerLock: (onLocked: () => void) => { computerLocked = onLocked; return () => { computerLocked = null; }; },
+}));
 let beat: (() => void) | null = null;
 let beating = false;
 mock.module("@/lib/sleep-heartbeat", () => ({
@@ -190,6 +200,19 @@ describe("browser return is either open or locked", () => {
       expect(home.content()?.hidden).toBe(false);
       expect(home.container.textContent).toBe("PRIVATE HOME");
     } finally { Date.now = realNow; setVisibility("visible"); await home.done(); }
+  });
+
+  it("locking the computer locks the app at once, with the browser still running", async () => {
+    computerWatch = true;
+    const home = await mountHome();
+    try {
+      pending();
+      expect(home.container.textContent).toBe("PRIVATE HOME");
+      await act(async () => { computerLocked?.(); });
+      expect(home.container.textContent).toContain("LOCK SCREEN");
+      expect(home.container.textContent).not.toContain("PRIVATE HOME");
+      expect(home.content()?.hidden).toBe(true);
+    } finally { computerWatch = false; await home.done(); }
   });
 
   it("a short sleep that starts with the page already hidden locks before it is seen again", async () => {

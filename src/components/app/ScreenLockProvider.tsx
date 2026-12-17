@@ -10,6 +10,7 @@ import {
   computerSlept,
 } from "@/lib/screen-lock-hash";
 import { startSleepHeartbeat } from "@/lib/sleep-heartbeat";
+import { COMPUTER_LOCK_ASKED_KEY, COMPUTER_LOCK_EVENT, askComputerLockAccess, computerLockAccess, computerLockSupported, watchComputerLock } from "@/lib/computer-lock-watch";
 import { ScreenLockOverlay } from "@/components/app/ScreenLockOverlay";
 import { resumeTalkPresence, suspendTalkPresence } from "@/hooks/use-talk-channel-presence";
 import { BmSplash } from "@/components/app/BmSplash";
@@ -320,6 +321,36 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       document.removeEventListener("visibilitychange", back);
     };
   }, [user?.id, ready, locked, settings?.enabled, settings?.timeout_minutes, refresh, doLock, verifyScreen]);
+
+  // Locking the computer itself (Windows key + L) leaves the browser running,
+  // so only the browser's device-use signal shows it. The browser asks once.
+  const computerLocked = useRef(() => {});
+  computerLocked.current = () => { if (!locked && settings?.enabled) doLock(); };
+  useEffect(() => {
+    if (!user || !ready || !computerLockSupported()) return;
+    if (window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches) return;
+    let active = true;
+    let stop = () => {};
+    const start = () => { stop(); stop = watchComputerLock(() => computerLocked.current()); };
+    const ask = (event: Event) => {
+      if (!event.isTrusted) return;
+      forget();
+      try { localStorage.setItem(COMPUTER_LOCK_ASKED_KEY, "1"); } catch {}
+      void askComputerLockAccess();
+    };
+    const forget = () => { window.removeEventListener("click", ask, true); window.removeEventListener("keydown", ask, true); };
+    start();
+    window.addEventListener(COMPUTER_LOCK_EVENT, start);
+    void computerLockAccess().then(access => {
+      let asked = false;
+      try { asked = localStorage.getItem(COMPUTER_LOCK_ASKED_KEY) === "1"; } catch {}
+      if (!active || access !== "prompt" || asked) return;
+      // The browser only shows its question from a click or key press.
+      window.addEventListener("click", ask, true);
+      window.addEventListener("keydown", ask, true);
+    });
+    return () => { active = false; stop(); forget(); window.removeEventListener(COMPUTER_LOCK_EVENT, start); };
+  }, [user?.id, ready]);
 
   useEffect(() => {
     if (!user) return;

@@ -14,6 +14,7 @@ import {
   USER_TIMEOUT_OPTIONS,
 } from "@/lib/screen-lock-hash";
 import { lockScreenNow } from "@/components/app/ScreenLockProvider";
+import { COMPUTER_LOCK_EVENT, askComputerLockAccess, computerLockAccess, type ComputerLockAccess } from "@/lib/computer-lock-watch";
 
 export function ScreenLockSettingsCard() {
   const { user, hasAny } = useAuth();
@@ -25,6 +26,19 @@ export function ScreenLockSettingsCard() {
   const [loading, setLoading] = useState(true);
   const [enabled, setEnabled] = useState(true);
   const [timeout, setTimeoutMins] = useState(DEFAULT_TIMEOUT_MINUTES);
+
+  const [computerLock, setComputerLock] = useState<ComputerLockAccess | null>(null);
+  useEffect(() => {
+    const read = () => { void computerLockAccess().then(setComputerLock); };
+    read();
+    window.addEventListener(COMPUTER_LOCK_EVENT, read);
+    return () => window.removeEventListener(COMPUTER_LOCK_EVENT, read);
+  }, []);
+  const allowComputerLock = async () => {
+    const granted = await askComputerLockAccess();
+    setComputerLock(await computerLockAccess());
+    if (!granted) toast.error("Your browser did not allow it. Allow \"Your device use\" for this site in the browser's site settings, then try again.");
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -108,6 +122,21 @@ export function ScreenLockSettingsCard() {
                 </Button>
               ))}
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-sm min-w-0">
+              <div className="font-medium">Lock when this computer is locked or asleep</div>
+              <div className="text-xs text-muted-foreground">
+                {computerLock === "granted" && "On. Locking this computer (Windows key + L) locks the app straight away."}
+                {computerLock === "prompt" && "Your browser asks once for permission to tell the app when this computer is locked."}
+                {computerLock === "denied" && "Blocked in this browser. Allow \"Your device use\" for this site in the browser's site settings."}
+                {computerLock === "unsupported" && "Sleep always locks the app. Locking the computer is only noticed in Chrome or Edge on a computer."}
+              </div>
+            </div>
+            {computerLock === "prompt" && (
+              <Button size="sm" className="shrink-0" onClick={() => void allowComputerLock()}>Turn on</Button>
+            )}
           </div>
 
           <Button variant="outline" size="sm" onClick={() => lockScreenNow()}>
