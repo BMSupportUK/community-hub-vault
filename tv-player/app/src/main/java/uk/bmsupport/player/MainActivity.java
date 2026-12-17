@@ -2864,11 +2864,11 @@ public class MainActivity extends Activity {
         android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
         frame.setBackgroundColor(BG);
         android.widget.ImageView backdrop = new android.widget.ImageView(this);
-        backdrop.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); backdrop.setAlpha(0.45f);
+        backdrop.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); backdrop.setAlpha(1f);
         frame.addView(backdrop, new android.widget.FrameLayout.LayoutParams(-1, -1));
         loadPoster(backdrop, show.poster);
         View shade = new View(this);
-        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{BG, Color.argb(170, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.TRANSPARENT}));
+        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Color.argb(225, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.argb(150, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.TRANSPARENT}));
         frame.addView(shade, new android.widget.FrameLayout.LayoutParams(-1, -1));
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
@@ -2939,7 +2939,8 @@ public class MainActivity extends Activity {
                 String castTxt = m == null ? "" : m.optString("cast", "");
                 String story = m == null ? "" : m.optString("plot");
                 ui.post(() -> {
-                    if (!back2.isEmpty()) loadPoster(backdrop, back2);
+                    // Same as films: a broken provider backdrop keeps the series poster on screen.
+                    if (!back2.isEmpty()) loadPoster(backdrop, back2, true);
                     else if ((show.poster == null || show.poster.isEmpty()) && !cover.isEmpty()) loadPoster(backdrop, cover);
                     meta.setText(android.text.TextUtils.join("  •  ", parts));
                     cast.setText(castTxt.isEmpty() ? "" : "Cast: " + castTxt);
