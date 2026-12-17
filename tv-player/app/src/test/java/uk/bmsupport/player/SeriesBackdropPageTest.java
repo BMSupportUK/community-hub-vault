@@ -43,6 +43,37 @@ public class SeriesBackdropPageTest {
         assertFalse("A season row must not paint over the series picture", solid(season.getBackground()));
     }
 
+    @Test public void thePictureIsChosenOnceSoItNeverChangesSize() throws Exception {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
+        Field prefs = MainActivity.class.getDeclaredField("prefs"); prefs.setAccessible(true);
+        prefs.set(activity, activity.getSharedPreferences("bmplayer", 0));
+        String poster = "http://pictures.test/poster.jpg", wide = "http://pictures.test/wide.jpg", broken = "http://pictures.test/broken.jpg";
+        android.graphics.Bitmap posterPicture = android.graphics.Bitmap.createBitmap(20, 30, android.graphics.Bitmap.Config.RGB_565);
+        android.graphics.Bitmap widePicture = android.graphics.Bitmap.createBitmap(32, 18, android.graphics.Bitmap.Config.RGB_565);
+        Field cacheField = MainActivity.class.getDeclaredField("posterCache"); cacheField.setAccessible(true);
+        @SuppressWarnings("unchecked") android.util.LruCache<String, android.graphics.Bitmap> cache = (android.util.LruCache<String, android.graphics.Bitmap>) cacheField.get(activity);
+        cache.put(poster, posterPicture); cache.put(wide, widePicture);
+        Field failedField = MainActivity.class.getDeclaredField("posterFailed"); failedField.setAccessible(true);
+        @SuppressWarnings("unchecked") java.util.Map<String, Long> failed = (java.util.Map<String, Long>) failedField.get(activity);
+        failed.put(broken, System.currentTimeMillis());
+        MainActivity.Item show = new MainActivity.Item("series", "series-once", "Test series", "", "10");
+        show.poster = poster;
+        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
+        open.invoke(activity, show);
+        ViewGroup frame = (ViewGroup) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
+        ImageView picture = (ImageView) frame.getChildAt(0);
+        assertNull("The upright poster is not stretched across the page while the details load", picture.getDrawable());
+        Method artwork = MainActivity.class.getDeclaredMethod("seriesArtwork", ImageView.class, MainActivity.Item.class, String.class, String.class); artwork.setAccessible(true);
+        artwork.invoke(activity, picture, show, wide, "");
+        assertSame("The wide picture goes straight on", widePicture, ((android.graphics.drawable.BitmapDrawable) picture.getDrawable()).getBitmap());
+        ImageView none = new ImageView(activity);
+        artwork.invoke(activity, none, show, "", "");
+        assertSame("No wide picture: the poster is used", posterPicture, ((android.graphics.drawable.BitmapDrawable) none.getDrawable()).getBitmap());
+        ImageView fallback = new ImageView(activity);
+        artwork.invoke(activity, fallback, show, broken, "");
+        assertSame("A broken wide picture falls back to the poster", posterPicture, ((android.graphics.drawable.BitmapDrawable) fallback.getDrawable()).getBitmap());
+    }
+
     /** Full-width containers must be see-through; small cards and buttons keep their own backgrounds. */
     private void assertNoSolidPanel(View view) {
         if (!(view instanceof ViewGroup)) return;

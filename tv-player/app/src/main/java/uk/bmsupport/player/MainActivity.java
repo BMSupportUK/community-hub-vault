@@ -2880,7 +2880,8 @@ public class MainActivity extends Activity {
         android.widget.ImageView backdrop = new android.widget.ImageView(this);
         backdrop.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); backdrop.setAlpha(1f);
         frame.addView(backdrop, new android.widget.FrameLayout.LayoutParams(-1, -1));
-        loadPoster(backdrop, show.poster);
+        // No poster here yet: an upright poster stretched across the screen and then swapped for the wide
+        // picture looks like the picture shrinking. seriesArtwork() picks one picture once the details arrive.
         View shade = new View(this);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Color.argb(225, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.argb(150, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.TRANSPARENT}));
         frame.addView(shade, new android.widget.FrameLayout.LayoutParams(-1, -1));
@@ -2957,9 +2958,7 @@ public class MainActivity extends Activity {
                 String castTxt = m == null ? "" : m.optString("cast", "");
                 String story = m == null ? "" : m.optString("plot");
                 ui.post(() -> {
-                    // Same as films: a broken provider backdrop keeps the series poster on screen.
-                    if (!back2.isEmpty()) loadPoster(backdrop, back2, true);
-                    else if ((show.poster == null || show.poster.isEmpty()) && !cover.isEmpty()) loadPoster(backdrop, cover);
+                    seriesArtwork(backdrop, show, back2, cover);
                     meta.setText(android.text.TextUtils.join("  •  ", parts));
                     cast.setText(castTxt.isEmpty() ? "" : "Cast: " + castTxt);
                     plot.setText(story);
@@ -2969,8 +2968,16 @@ public class MainActivity extends Activity {
                         seasonsBox.addView(seasonRow(show, en.getKey(), en.getValue()));
                     }
                 });
-            } catch (Exception ex) { ui.post(() -> info.setText("Couldn't load episodes.")); }
+            } catch (Exception ex) { ui.post(() -> { seriesArtwork(backdrop, show, "", ""); info.setText("Couldn't load episodes."); }); }
         });
+    }
+
+    /** Series page picture: the wide provider picture when there is one, otherwise (or if it fails) the poster. Set once, so it never changes size. */
+    private void seriesArtwork(android.widget.ImageView backdrop, Item show, String wide, String cover) {
+        String poster = show.poster != null && show.poster.startsWith("http") ? show.poster : cover;
+        if (wide == null || !wide.startsWith("http")) { loadPoster(backdrop, poster); return; }
+        posterFallback.put(backdrop, () -> loadPoster(backdrop, poster));
+        loadPoster(backdrop, wide, true);
     }
 
     /** One season: heading, "n / total" counter, sideways row of episode picture cards (OK plays). */
@@ -7210,6 +7217,9 @@ public class MainActivity extends Activity {
     /** Waiting picture views per poster address, so one address is only downloaded once at a time. */
     private final java.util.Map<String, List<android.widget.ImageView>> posterWaiting = new java.util.HashMap<>();
     private final java.util.Map<String, Long> posterFailed = new java.util.HashMap<>();
+    /** What to show instead when a view's picture cannot be fetched (the series page falls back to its poster). */
+    private final java.util.WeakHashMap<android.widget.ImageView, Runnable> posterFallback = new java.util.WeakHashMap<>();
+    private void posterFellBack(android.widget.ImageView img) { Runnable r = posterFallback.remove(img); if (r != null) r.run(); }
 
     private java.io.File posterFile(String url) {
         java.io.File d = new java.io.File(getCacheDir(), "posters");
@@ -7231,7 +7241,7 @@ public class MainActivity extends Activity {
         // A failed provider backdrop must not erase the movie poster already displayed.
         if (!keepCurrent) img.setImageDrawable(null);
         Long failed = posterFailed.get(url);
-        if (failed != null && System.currentTimeMillis() - failed < 60_000) return;
+        if (failed != null && System.currentTimeMillis() - failed < 60_000) { posterFellBack(img); return; }
         List<android.widget.ImageView> waiting = posterWaiting.get(url);
         if (waiting != null) { if (!waiting.contains(img)) waiting.add(img); return; }
         waiting = new ArrayList<>(); waiting.add(img);
@@ -7269,10 +7279,14 @@ public class MainActivity extends Activity {
             ui.post(() -> {
                 List<android.widget.ImageView> views = posterWaiting.remove(url);
                 if (isDestroyed()) return;
-                if (done == null) { posterFailed.put(url, System.currentTimeMillis()); return; }
+                if (done == null) {
+                    posterFailed.put(url, System.currentTimeMillis());
+                    if (views != null) for (android.widget.ImageView v : views) if (url.equals(v.getTag())) posterFellBack(v);
+                    return;
+                }
                 posterFailed.remove(url);
                 posterCache.put(url, done);
-                if (views != null) for (android.widget.ImageView v : views) if (url.equals(v.getTag())) v.setImageBitmap(done);
+                if (views != null) for (android.widget.ImageView v : views) if (url.equals(v.getTag())) { posterFallback.remove(v); v.setImageBitmap(done); }
             });
         });
     }
