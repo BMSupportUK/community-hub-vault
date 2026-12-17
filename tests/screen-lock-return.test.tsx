@@ -32,6 +32,11 @@ mock.module("@/lib/screen-lock-admin.functions", () => ({
   getScreenLockAdminAccess: async () => ({ userId: "user-1", expiresAt: null }),
 }));
 mock.module("@/lib/application-access.functions", () => ({ screenAccess: (input: unknown) => (access as (i: unknown) => Promise<AccessResult>)(input) }));
+let beat: (() => void) | null = null;
+let beating = false;
+mock.module("@/lib/sleep-heartbeat", () => ({
+  startSleepHeartbeat: (onBeat: () => void) => { if (!beating) return null; beat = onBeat; return () => { beat = null; }; },
+}));
 mock.module("@/hooks/use-talk-channel-presence", () => ({
   resumeTalkPresence: () => undefined,
   suspendTalkPresence: async () => undefined,
@@ -185,6 +190,45 @@ describe("browser return is either open or locked", () => {
       expect(home.content()?.hidden).toBe(false);
       expect(home.container.textContent).toBe("PRIVATE HOME");
     } finally { Date.now = realNow; setVisibility("visible"); await home.done(); }
+  });
+
+  it("a short sleep that starts with the page already hidden locks before it is seen again", async () => {
+    beating = true;
+    const home = await mountHome();
+    const realNow = Date.now;
+    let ahead = 0;
+    try {
+      pending();
+      Date.now = () => realNow() + ahead;
+      await act(async () => { beat?.(); });
+      // The computer hides the page, keeps ticking for a minute in another window: still open.
+      await act(async () => { setVisibility("hidden"); });
+      for (let second = 0; second < 60; second += 1) { ahead += 1_000; await act(async () => { beat?.(); }); }
+      expect(home.container.textContent).not.toContain("LOCK SCREEN");
+      // Then it sleeps for thirty seconds: the first beat after waking locks, still hidden.
+      ahead += 30_000;
+      await act(async () => { beat?.(); });
+      expect(home.container.textContent).toContain("LOCK SCREEN");
+      await act(async () => { setVisibility("visible"); });
+      expect(home.container.textContent).toContain("LOCK SCREEN");
+      expect(home.container.textContent).not.toContain("PRIVATE HOME");
+      expect(home.content()?.hidden).toBe(true);
+    } finally { beating = false; Date.now = realNow; setVisibility("visible"); await home.done(); }
+  });
+
+  it("waking with the return event first still locks before the page is shown", async () => {
+    beating = true;
+    const home = await mountHome();
+    const realNow = Date.now;
+    try {
+      pending();
+      await act(async () => { beat?.(); });
+      await act(async () => { setVisibility("hidden"); });
+      Date.now = () => realNow() + 30_000;
+      await act(async () => { setVisibility("visible"); });
+      expect(home.container.textContent).toContain("LOCK SCREEN");
+      expect(home.content()?.hidden).toBe(true);
+    } finally { beating = false; Date.now = realNow; setVisibility("visible"); await home.done(); }
   });
 
   it("a sleep lock made while offline is not undone by a later check", async () => {

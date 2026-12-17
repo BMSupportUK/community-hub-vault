@@ -9,6 +9,7 @@ import {
   shouldLockScreen,
   computerSlept,
 } from "@/lib/screen-lock-hash";
+import { startSleepHeartbeat } from "@/lib/sleep-heartbeat";
 import { ScreenLockOverlay } from "@/components/app/ScreenLockOverlay";
 import { resumeTalkPresence, suspendTalkPresence } from "@/hooks/use-talk-channel-presence";
 import { BmSplash } from "@/components/app/BmSplash";
@@ -216,6 +217,9 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
     const phone = Boolean(window.matchMedia?.("(hover: none) and (pointer: coarse)")?.matches);
     let lastTick = Date.now();
     let away = document.visibilityState !== "visible";
+    // True once the background beat has arrived: the hidden page then keeps
+    // one-second time, so even a short sleep with the page out of view shows.
+    let steady = false;
     const slept = () => {
       const now = Date.now();
       const gap = now - lastTick;
@@ -223,7 +227,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       const hidden = document.visibilityState !== "visible";
       const seen = !hidden && !away;
       away = hidden;
-      return Boolean(!locked && settings?.enabled && computerSlept(gap, seen, phone));
+      return Boolean(!locked && settings?.enabled && computerSlept(gap, seen, phone, steady));
     };
     const check = () => {
       if (expired()) doLock();
@@ -294,6 +298,13 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
     const timer = window.setInterval(check, 5_000);
     // A computer waking from sleep sends no return event; this catches it within a second.
     const idle = window.setInterval(() => { const asleep = slept(); if (asleep || expired()) doLock(); }, 1_000);
+    // Computers often hide the page a moment before sleeping, and a hidden
+    // page's own timers are too slow to notice a short sleep; this beat is not.
+    const stopBeat = phone ? null : startSleepHeartbeat(() => {
+      const asleep = slept();
+      steady = true;
+      if (asleep) doLock();
+    });
     ACTIVITY_EVENTS.forEach(e => window.addEventListener(e, mark, { passive: true }));
     window.addEventListener("focus", back);
     window.addEventListener("pageshow", back);
@@ -302,6 +313,7 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
     return () => {
       window.clearInterval(timer);
       window.clearInterval(idle);
+      stopBeat?.();
       ACTIVITY_EVENTS.forEach(e => window.removeEventListener(e, mark));
       window.removeEventListener("focus", back); window.removeEventListener("pageshow", back);
       window.removeEventListener("pagehide", freeze);

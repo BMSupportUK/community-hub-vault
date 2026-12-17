@@ -36,10 +36,12 @@ export const SLEEP_GAP_HIDDEN_MS = 150_000;
  * A page in view ticks every second, so ten silent seconds mean sleep. A page
  * out of view is slowed by the browser to about one tick a minute, so it needs
  * a longer silence; phones stop hidden pages entirely, so they never count.
+ * With a steady background beat (see sleep-heartbeat) a computer's hidden page
+ * keeps its one-second ticks, so ten silent seconds mean sleep there too.
  */
-export function computerSlept(gapMs: number, seen: boolean, phone: boolean): boolean {
+export function computerSlept(gapMs: number, seen: boolean, phone: boolean, steady = false): boolean {
   if (!Number.isFinite(gapMs)) return false;
-  if (seen) return gapMs >= SLEEP_GAP_SEEN_MS;
+  if (seen || (steady && !phone)) return gapMs >= SLEEP_GAP_SEEN_MS;
   return !phone && gapMs >= SLEEP_GAP_HIDDEN_MS;
 }
 

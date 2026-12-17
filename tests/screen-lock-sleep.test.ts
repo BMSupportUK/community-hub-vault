@@ -14,4 +14,10 @@ describe("computer sleep detection", () => {
   it("never treats a phone's paused background page as sleep", () => {
     expect(computerSlept(3_600_000, false, true)).toBe(false);
   });
+  it("a computer's hidden page with a steady beat counts ten silent seconds as sleep", () => {
+    expect(computerSlept(1_100, false, false, true)).toBe(false);
+    expect(computerSlept(30_000, false, false, true)).toBe(true);
+    expect(computerSlept(30_000, false, false, false)).toBe(false);
+    expect(computerSlept(3_600_000, false, true, true)).toBe(false);
+  });
 });
