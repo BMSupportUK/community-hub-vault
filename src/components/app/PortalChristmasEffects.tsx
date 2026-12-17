@@ -1,9 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { isPortalChristmas, portalSnowRunning } from "@/lib/portal-christmas";
+import { portalSnowRunning } from "@/lib/portal-christmas";
 
 /** Presentation only; stays inside the protected Home subtree. */
-export function PortalChristmasEffects() {
-  const [active, setActive] = useState(false);
+export function PortalChristmasEffects({ active }: { active: boolean }) {
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(true);
   const [visible, setVisible] = useState(false);
@@ -11,7 +10,6 @@ export function PortalChristmasEffects() {
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
-      setActive(isPortalChristmas(new Date()));
       setReduced(preference.matches);
       setVisible(document.visibilityState === "visible");
     };

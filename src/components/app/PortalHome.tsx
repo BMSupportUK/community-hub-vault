@@ -3,6 +3,9 @@ import { PORTAL_QUICK_LINKS } from "@/components/app/portal-quick-links";
 import { Headphones, Star } from "lucide-react";
 import heroImg from "@/assets/member-hero.jpg";
 import staffHeroImg from "@/assets/staff-portal-hero.jpg";
+import customerWinter from "@/assets/customer-winter.webp.asset.json";
+import staffWinter from "@/assets/staff-winter.webp.asset.json";
+import { usePortalChristmas } from "@/hooks/use-portal-christmas";
 import { useAuth, type AppRole } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
@@ -39,6 +42,7 @@ function GreetingPills() {
 /** Portal home — staff layout for the Staff Portal, member layout for the Customer Portal. */
 
 export function PortalHome({ staff }: { staff: boolean }) {
+  const christmas = usePortalChristmas();
   const { user, hasRole, hasAny, roles } = useAuth();
   const { activeProfile } = useAccountProfiles();
   const isStaffAccount = staff;
@@ -77,7 +81,7 @@ export function PortalHome({ staff }: { staff: boolean }) {
       {/* Hero */}
       <div className="grid min-h-full w-full min-w-0 grid-rows-[1fr_auto] lg:h-full overflow-x-hidden overflow-y-visible">
       <section className="relative min-h-0 min-w-0 w-full border-b border-border p-4 xl:p-6">
-        <PortalChristmasEffects />
+        <PortalChristmasEffects active={christmas} />
         <div className="grid min-h-0 min-w-0 w-full grid-cols-1 items-start md:items-stretch gap-4 lg:h-full md:grid-cols-[minmax(0,1fr)_minmax(280px,320px)] lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] xl:gap-6">
           <div className="relative flex min-h-0 min-w-0 flex-col pb-8 md:h-full lg:pb-10">
             <div className="relative flex min-h-0 flex-col overflow-hidden md:flex-1 rounded-2xl border border-white/15 bg-gradient-to-br from-violet-600 via-fuchsia-600 to-blue-600 shadow-2xl">
@@ -86,9 +90,10 @@ export function PortalHome({ staff }: { staff: boolean }) {
                   <div className={`relative w-full min-w-0 overflow-hidden rounded-2xl bg-blue-950/30 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.6)] ring-2 ring-white/25 min-h-[220px] max-h-[calc(100dvh-14rem)] ${isStaffAccount ? "aspect-[1920/832]" : "aspect-[16/9]"} lg:aspect-auto lg:max-h-none lg:flex-1 lg:min-h-[320px]`}>
                     <div className="absolute inset-0">
                       <img
-                        src={isStaffAccount ? staffHeroImg : heroImg}
+                        src={christmas ? (isStaffAccount ? staffWinter.url : customerWinter.url) : (isStaffAccount ? staffHeroImg : heroImg)}
                         alt={isStaffAccount ? "BM Support staff working at office desks while colleagues walk between them" : "BM Support — community and support"}
                         width={1920}
+                        fetchPriority="high"
                         height={isStaffAccount ? 832 : 1080}
                         className={`h-full w-full object-cover transition-[filter] duration-700 ${band === "morning" ? "brightness-110 saturate-110 sepia-[.15]" : band === "evening" ? "brightness-75 hue-rotate-15 saturate-90" : ""}`}
                       />
