@@ -2478,6 +2478,7 @@ public class MainActivity extends Activity {
         if (posters) items.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
                 if (items.isInTouchMode() || v == null) return;
+                if (kind.equals("series") && pos >= 0 && pos < shown.size()) warmSeries(shown.get(pos));
                 // Keep the whole highlighted card (ring included) on screen: scroll by exactly what is hidden.
                 items.post(() -> {
                     int pad = dp(8), top = v.getTop() - pad, bottom = v.getBottom() + pad, h = items.getHeight();
@@ -2881,8 +2882,11 @@ public class MainActivity extends Activity {
         android.widget.ImageView backdrop = new android.widget.ImageView(this);
         backdrop.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); backdrop.setAlpha(1f);
         frame.addView(backdrop, new android.widget.FrameLayout.LayoutParams(-1, -1));
-        // No poster here yet: an upright poster stretched across the screen and then swapped for the wide
-        // picture looks like the picture shrinking. seriesArtwork() picks one picture once the details arrive.
+        // Never the upright poster first: stretched across the screen and then swapped for the wide picture, it looks
+        // like the picture shrinking. The wide picture is normally already known (fetched while the series was
+        // highlighted, or remembered from an earlier visit) and goes on at once; otherwise it follows the details.
+        String knownWide = knownSeriesWide(show);
+        if (!knownWide.isEmpty()) seriesArtwork(backdrop, show, knownWide, "");
         View shade = new View(this);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Color.argb(225, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.argb(150, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.TRANSPARENT}));
         frame.addView(shade, new android.widget.FrameLayout.LayoutParams(-1, -1));
@@ -2921,8 +2925,10 @@ public class MainActivity extends Activity {
         scroll.post(() -> scroll.scrollTo(0, 0));
         io.execute(() -> {
             try {
-                JSONObject r = new JSONObject(Net.get(api("get_series_info") + "&series_id=" + show.id));
+                JSONObject ready = readySeries(show.id);
+                JSONObject r = ready != null ? ready : new JSONObject(Net.get(api("get_series_info") + "&series_id=" + show.id));
                 recordFavouriteSeries(show, r);
+                rememberSeriesWide(show.id, SeriesArt.wide(r));
                 JSONObject m = r.optJSONObject("info");
                 JSONObject all = r.optJSONObject("episodes");
                 java.util.TreeMap<Integer, List<Item>> bySeason = new java.util.TreeMap<>();
@@ -2973,6 +2979,51 @@ public class MainActivity extends Activity {
                 });
             } catch (Exception ex) { ui.post(() -> { seriesArtwork(backdrop, show, "", ""); info.setText("Couldn't load episodes."); }); }
         });
+    }
+
+    /** Series details fetched while a series was highlighted: {reply, fetched time}. Small, short-lived. */
+    private final android.util.LruCache<String, Object[]> seriesReady = new android.util.LruCache<>(6);
+    private Runnable seriesWarm;
+
+    private JSONObject readySeries(String id) {
+        Object[] hit = seriesReady.get(id);
+        return hit != null && SeriesArt.fresh((Long) hit[1], System.currentTimeMillis()) ? (JSONObject) hit[0] : null;
+    }
+
+    private String seriesWideKey() { return "series_wide_" + EpisodeAlerts.scope(SecureLogin.field(prefs, "user")); }
+
+    private String knownSeriesWide(Item show) {
+        JSONObject ready = readySeries(show.id);
+        if (ready != null) return SeriesArt.wide(ready);
+        try { return SeriesArt.recall(prefs.getString(seriesWideKey(), ""), show.id); } catch (Exception e) { return ""; }
+    }
+
+    private void rememberSeriesWide(String id, String wide) {
+        try {
+            String key = seriesWideKey(), saved = prefs.getString(key, "");
+            if (wide.equals(SeriesArt.recall(saved, id))) return;
+            prefs.edit().putString(key, SeriesArt.remember(saved, id, wide)).apply();
+        } catch (Exception ignored) {}
+    }
+
+    /** A series left highlighted for a moment has its details and wide picture fetched, so its page opens complete. */
+    private void warmSeries(Item it) {
+        if (seriesWarm != null) ui.removeCallbacks(seriesWarm);
+        seriesWarm = null;
+        if (it == null || !"series".equals(it.kind) || readySeries(it.id) != null) return;
+        seriesWarm = () -> {
+            if (isDestroyed()) return;
+            safeRun(posterIo, () -> {
+                try {
+                    JSONObject r = new JSONObject(Net.get(api("get_series_info") + "&series_id=" + it.id));
+                    seriesReady.put(it.id, new Object[]{r, System.currentTimeMillis()});
+                    String wide = SeriesArt.wide(r);
+                    rememberSeriesWide(it.id, wide);
+                    if (!wide.isEmpty()) ui.post(() -> { if (!isDestroyed()) loadPoster(new android.widget.ImageView(MainActivity.this), wide); });
+                } catch (Exception ignored) {}
+            });
+        };
+        ui.postDelayed(seriesWarm, 400);
     }
 
     /** Text laid straight over a film or series picture keeps a dark edge so it stays readable on the bright side. */

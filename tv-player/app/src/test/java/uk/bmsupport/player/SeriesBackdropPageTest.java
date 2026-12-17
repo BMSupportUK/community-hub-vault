@@ -92,6 +92,44 @@ public class SeriesBackdropPageTest {
         assertTrue("The page keeps a margin left and right", root.getPaddingLeft() > 0 && root.getPaddingRight() > 0);
     }
 
+    @Test public void aKnownWidePictureIsOnThePageTheMomentItOpens() throws Exception {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
+        Field prefsField = MainActivity.class.getDeclaredField("prefs"); prefsField.setAccessible(true);
+        android.content.SharedPreferences prefs = activity.getSharedPreferences("bmplayer", 0);
+        prefsField.set(activity, prefs);
+        String wide = "http://pictures.test/known-wide.jpg";
+        android.graphics.Bitmap widePicture = android.graphics.Bitmap.createBitmap(32, 18, android.graphics.Bitmap.Config.RGB_565);
+        Field cacheField = MainActivity.class.getDeclaredField("posterCache"); cacheField.setAccessible(true);
+        @SuppressWarnings("unchecked") android.util.LruCache<String, android.graphics.Bitmap> cache = (android.util.LruCache<String, android.graphics.Bitmap>) cacheField.get(activity);
+        cache.put(wide, widePicture);
+        Method remember = MainActivity.class.getDeclaredMethod("rememberSeriesWide", String.class, String.class); remember.setAccessible(true);
+        remember.invoke(activity, "series-known", wide);
+        MainActivity.Item show = new MainActivity.Item("series", "series-known", "Test series", "", "10");
+        show.poster = "http://pictures.test/poster.jpg";
+        Method open = MainActivity.class.getDeclaredMethod("showSeries", MainActivity.Item.class); open.setAccessible(true);
+        open.invoke(activity, show);
+        ViewGroup frame = (ViewGroup) ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
+        ImageView picture = (ImageView) frame.getChildAt(0);
+        assertNotNull("No dark page first: the remembered wide picture is already showing", picture.getDrawable());
+        assertSame(widePicture, ((android.graphics.drawable.BitmapDrawable) picture.getDrawable()).getBitmap());
+    }
+
+    @Test public void widePicturesAreReadRememberedAndCapped() throws Exception {
+        org.json.JSONObject reply = new org.json.JSONObject("{\"info\":{\"backdrop_path\":[\"http://p.test/w.jpg\",\"http://p.test/x.jpg\"]}}");
+        assertEquals("http://p.test/w.jpg", SeriesArt.wide(reply));
+        assertEquals("", SeriesArt.wide(new org.json.JSONObject("{\"info\":{\"backdrop_path\":[\"\"]}}")));
+        assertEquals("", SeriesArt.wide(new org.json.JSONObject("{}")));
+        String saved = SeriesArt.remember("", "7", "http://p.test/w.jpg");
+        assertEquals("http://p.test/w.jpg", SeriesArt.recall(saved, "7"));
+        assertEquals("A series that lost its wide picture is forgotten", "", SeriesArt.recall(SeriesArt.remember(saved, "7", ""), "7"));
+        assertEquals("Damaged saved data is ignored", "", SeriesArt.recall("not json", "7"));
+        for (int i = 0; i < SeriesArt.REMEMBERED + 20; i++) saved = SeriesArt.remember(saved, "s" + i, "http://p.test/" + i + ".jpg");
+        assertEquals(SeriesArt.REMEMBERED, new org.json.JSONObject(saved).length());
+        assertEquals("The newest is kept", "http://p.test/" + (SeriesArt.REMEMBERED + 19) + ".jpg", SeriesArt.recall(saved, "s" + (SeriesArt.REMEMBERED + 19)));
+        assertTrue(SeriesArt.fresh(1000, 1000 + SeriesArt.READY_MS - 1));
+        assertFalse(SeriesArt.fresh(1000, 1000 + SeriesArt.READY_MS));
+    }
+
     /** Full-width containers must be see-through; small cards and buttons keep their own backgrounds. */
     private void assertNoSolidPanel(View view) {
         if (!(view instanceof ViewGroup)) return;
