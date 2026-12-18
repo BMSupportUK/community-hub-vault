@@ -196,7 +196,7 @@ export function needsSportsEvents(channel: string, official: boolean, eventOnly:
   if (eventOnly) return true;
   // Only positively identified general TV/local stations skip sports. Unknown
   // pass brands still receive overlays, preserving new guides and renamed feeds.
-  return !/^(?:UK\s*\|\s*)?(?:BBC\b|ITV\b|Channel [45]\b|Sky (?:Cinema|Atlantic|Comedy|Witness)\b|Discovery\b|Cartoon\b|Nickelodeon\b|Disney\b|CNN\b|ABC:|CBS:|FOX:|NBC:|PBS:|CW:)/i.test(channel);
+  return !/^(?:UK\s*\|\s*)?(?:BBC\b|ITV\b|Channel [45]\b|Sky (?:Cinema|Atlantic|Comedy|Witness)\b|Discovery\b|Cartoon\b|Nickelodeon\b|Disney\b|CNN\b|USA Network\b|ABC:|CBS:|FOX:|NBC:|PBS:|CW:)/i.test(channel);
 }
 
 /**

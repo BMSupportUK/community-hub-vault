@@ -13,3 +13,11 @@ test("the provider's singular 'TNT Sport' spelling is still the real TNT channel
     expect(isOfficialSportsChannel(name)).toBe(true);
   expect(isOfficialSportsChannel("TNT Sport Ultimate 4K UHD (Events Only)")).toBe(false);
 });
+
+test("New Zealand 'Sky Sport' channels and USA Network keep the provider's real guide", async () => {
+  const { needsSportsEvents } = await import("./real-epg");
+  for (const name of ["Sky Sport 1 | FHD |", "Sky Sport 6 | HD |", "Sky Sport Premier League | FHD |", "Sky Sport Select | HD |"])
+    expect(isOfficialSportsChannel(name)).toBe(true);
+  expect(needsSportsEvents("USA Network", isOfficialSportsChannel("USA Network"), false)).toBe(false);
+  expect(needsSportsEvents("Rugby Pass 03 | Newcastle v Bath Rugby 19:45", false, false)).toBe(true);
+});

@@ -7,8 +7,8 @@ final class FixtureGuide {
     static boolean candidate(String name) {
         if (name.matches("^\\s*\\d{1,4}\\s*\\|.*")) return true; // Today's Live Events always read the Sports Guide
         String n = name.toLowerCase(java.util.Locale.UK);
-        return !n.matches(".*\\b(sky sports|tnt sports?|bt sport|eurosport|premier sports|espn|bein sports|fox sports|nbc sports|cbs sports|tsn|sportsnet(?!\\s*(?:\\+|plus))|supersport|willow|ten sports|star sports|sony sports)\\b.*")
-            && !n.matches("^(uk\\s*\\|\\s*)?(bbc\\b|itv\\b|channel [45]\\b|sky (cinema|atlantic|comedy|witness)\\b|discovery\\b|cartoon\\b|nickelodeon\\b|disney\\b|cnn\\b|abc:|cbs:|fox:|nbc:|pbs:|cw:).*");
+        return !n.matches(".*\\b(sky sports?|tnt sports?|bt sport|eurosport|premier sports|espn|bein sports|fox sports|nbc sports|cbs sports|tsn|sportsnet(?!\\s*(?:\\+|plus))|supersport|willow|ten sports|star sports|sony sports)\\b.*")
+            && !n.matches("^(uk\\s*\\|\\s*)?(bbc\\b|itv\\b|channel [45]\\b|sky (cinema|atlantic|comedy|witness)\\b|discovery\\b|cartoon\\b|nickelodeon\\b|disney\\b|cnn\\b|usa network\\b|abc:|cbs:|fox:|nbc:|pbs:|cw:).*");
     }
     static JSONArray listings(String name, Website website) {
         if (!candidate(name)) return null;
