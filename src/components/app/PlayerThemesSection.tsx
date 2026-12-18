@@ -10,6 +10,10 @@ import moses from "@/assets/moses-itauma-soft-v1.webp.asset.json";
 import mobland from "@/assets/mobland-soft-v1.webp.asset.json";
 import bluey from "@/assets/bluey-soft-v1.webp.asset.json";
 import italianJob from "@/assets/the-italian-job-soft-v2.webp.asset.json";
+import stAndrews from "@/assets/st-andrews-day-soft-v1.webp.asset.json";
+import stPatricks from "@/assets/st-patricks-day-soft-v1.webp.asset.json";
+import stDavids from "@/assets/st-davids-day-soft-v1.webp.asset.json";
+import stGeorges from "@/assets/st-georges-day-soft-v1.webp.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
@@ -19,6 +23,10 @@ const themePictures: Record<string, string> = {
   "mobland-soft-v1.webp": mobland.url,
   "bluey-soft-v1.webp": bluey.url,
   "the-italian-job-soft-v2.webp": italianJob.url,
+  "st-andrews-day-soft-v1.webp": stAndrews.url,
+  "st-patricks-day-soft-v1.webp": stPatricks.url,
+  "st-davids-day-soft-v1.webp": stDavids.url,
+  "st-georges-day-soft-v1.webp": stGeorges.url,
 };
 
 type Theme = { id: string; name: string; grp: string; image_path: string; enabled: boolean; sort: number };
