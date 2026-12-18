@@ -43,6 +43,7 @@ import { Route as JobApplicationTokenRouteImport } from './routes/job-applicatio
 import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as PlayerApproveTokenRouteImport } from './routes/player-approve.$token'
 import { Route as PlayerSigninTokenRouteImport } from './routes/player-signin.$token'
+import { Route as PlayerThemesBlueySoftV1DotwebpRouteImport } from './routes/player-themes.bluey-soft-v1[.]webp'
 import { Route as PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v1[.]webp'
 import { Route as PlayerThemesMoblandSoftV1DotwebpRouteImport } from './routes/player-themes.mobland-soft-v1[.]webp'
 import { Route as PlayerThemesMosesItaumaSoftV1DotwebpRouteImport } from './routes/player-themes.moses-itauma-soft-v1[.]webp'
@@ -368,6 +369,12 @@ const PlayerSigninTokenRoute = PlayerSigninTokenRouteImport.update({
   path: '/player-signin/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayerThemesBlueySoftV1DotwebpRoute =
+  PlayerThemesBlueySoftV1DotwebpRouteImport.update({
+    id: '/player-themes/bluey-soft-v1.webp',
+    path: '/player-themes/bluey-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PlayerThemesLandoAndLewisSoftV1DotwebpRoute =
   PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport.update({
     id: '/player-themes/lando-and-lewis-soft-v1.webp',
@@ -1310,6 +1317,7 @@ export interface FileRoutesByFullPath {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -1500,6 +1508,7 @@ export interface FileRoutesByTo {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -1692,6 +1701,7 @@ export interface FileRoutesById {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -1884,6 +1894,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
@@ -2074,6 +2085,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
@@ -2265,6 +2277,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
@@ -2455,6 +2468,7 @@ export interface RootRouteChildren {
   PayTokenRoute: typeof PayTokenRoute
   PlayerApproveTokenRoute: typeof PlayerApproveTokenRoute
   PlayerSigninTokenRoute: typeof PlayerSigninTokenRoute
+  PlayerThemesBlueySoftV1DotwebpRoute: typeof PlayerThemesBlueySoftV1DotwebpRoute
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   PlayerThemesMoblandSoftV1DotwebpRoute: typeof PlayerThemesMoblandSoftV1DotwebpRoute
   PlayerThemesMosesItaumaSoftV1DotwebpRoute: typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -2773,6 +2787,13 @@ declare module '@tanstack/react-router' {
       path: '/player-signin/$token'
       fullPath: '/player-signin/$token'
       preLoaderRoute: typeof PlayerSigninTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/bluey-soft-v1.webp': {
+      id: '/player-themes/bluey-soft-v1.webp'
+      path: '/player-themes/bluey-soft-v1.webp'
+      fullPath: '/player-themes/bluey-soft-v1.webp'
+      preLoaderRoute: typeof PlayerThemesBlueySoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/lando-and-lewis-soft-v1.webp': {
@@ -4158,6 +4179,7 @@ const rootRouteChildren: RootRouteChildren = {
   PayTokenRoute: PayTokenRoute,
   PlayerApproveTokenRoute: PlayerApproveTokenRoute,
   PlayerSigninTokenRoute: PlayerSigninTokenRoute,
+  PlayerThemesBlueySoftV1DotwebpRoute: PlayerThemesBlueySoftV1DotwebpRoute,
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute:
     PlayerThemesLandoAndLewisSoftV1DotwebpRoute,
   PlayerThemesMoblandSoftV1DotwebpRoute: PlayerThemesMoblandSoftV1DotwebpRoute,
