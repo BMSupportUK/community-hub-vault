@@ -43,6 +43,7 @@ import { Route as JobApplicationTokenRouteImport } from './routes/job-applicatio
 import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as PlayerApproveTokenRouteImport } from './routes/player-approve.$token'
 import { Route as PlayerSigninTokenRouteImport } from './routes/player-signin.$token'
+import { Route as PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v1[.]webp'
 import { Route as PlayerThemesPaddyTheBaddySoftV2DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-soft-v2[.]webp'
 import { Route as PlayerThemesPaddyTheBaddyV1DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-v1[.]webp'
 import { Route as PortalCodeRouteImport } from './routes/portal.$code'
@@ -365,6 +366,12 @@ const PlayerSigninTokenRoute = PlayerSigninTokenRouteImport.update({
   path: '/player-signin/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayerThemesLandoAndLewisSoftV1DotwebpRoute =
+  PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport.update({
+    id: '/player-themes/lando-and-lewis-soft-v1.webp',
+    path: '/player-themes/lando-and-lewis-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PlayerThemesPaddyTheBaddySoftV2DotwebpRoute =
   PlayerThemesPaddyTheBaddySoftV2DotwebpRouteImport.update({
     id: '/player-themes/paddy-the-baddy-soft-v2.webp',
@@ -1289,6 +1296,7 @@ export interface FileRoutesByFullPath {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
@@ -1476,6 +1484,7 @@ export interface FileRoutesByTo {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
@@ -1665,6 +1674,7 @@ export interface FileRoutesById {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
@@ -1854,6 +1864,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/portal/$code'
@@ -2041,6 +2052,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/portal/$code'
@@ -2229,6 +2241,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/portal/$code'
@@ -2416,6 +2429,7 @@ export interface RootRouteChildren {
   PayTokenRoute: typeof PayTokenRoute
   PlayerApproveTokenRoute: typeof PlayerApproveTokenRoute
   PlayerSigninTokenRoute: typeof PlayerSigninTokenRoute
+  PlayerThemesLandoAndLewisSoftV1DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute: typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   PlayerThemesPaddyTheBaddyV1DotwebpRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   PortalCodeRoute: typeof PortalCodeRoute
@@ -2731,6 +2745,13 @@ declare module '@tanstack/react-router' {
       path: '/player-signin/$token'
       fullPath: '/player-signin/$token'
       preLoaderRoute: typeof PlayerSigninTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/lando-and-lewis-soft-v1.webp': {
+      id: '/player-themes/lando-and-lewis-soft-v1.webp'
+      path: '/player-themes/lando-and-lewis-soft-v1.webp'
+      fullPath: '/player-themes/lando-and-lewis-soft-v1.webp'
+      preLoaderRoute: typeof PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/paddy-the-baddy-soft-v2.webp': {
@@ -4095,6 +4116,8 @@ const rootRouteChildren: RootRouteChildren = {
   PayTokenRoute: PayTokenRoute,
   PlayerApproveTokenRoute: PlayerApproveTokenRoute,
   PlayerSigninTokenRoute: PlayerSigninTokenRoute,
+  PlayerThemesLandoAndLewisSoftV1DotwebpRoute:
+    PlayerThemesLandoAndLewisSoftV1DotwebpRoute,
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute:
     PlayerThemesPaddyTheBaddySoftV2DotwebpRoute,
   PlayerThemesPaddyTheBaddyV1DotwebpRoute:
