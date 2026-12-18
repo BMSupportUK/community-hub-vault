@@ -4,6 +4,22 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import paddy from "@/assets/paddy-the-baddy-soft-v2.webp.asset.json";
+import lando from "@/assets/lando-and-lewis-soft-v1.webp.asset.json";
+import moses from "@/assets/moses-itauma-soft-v1.webp.asset.json";
+import mobland from "@/assets/mobland-soft-v1.webp.asset.json";
+import bluey from "@/assets/bluey-soft-v1.webp.asset.json";
+import italianJob from "@/assets/the-italian-job-soft-v1.webp.asset.json";
+
+// Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
+const themePictures: Record<string, string> = {
+  "paddy-the-baddy-soft-v2.webp": paddy.url,
+  "lando-and-lewis-soft-v1.webp": lando.url,
+  "moses-itauma-soft-v1.webp": moses.url,
+  "mobland-soft-v1.webp": mobland.url,
+  "bluey-soft-v1.webp": bluey.url,
+  "the-italian-job-soft-v1.webp": italianJob.url,
+};
 
 type Theme = { id: string; name: string; grp: string; image_path: string; enabled: boolean; sort: number };
 
@@ -35,7 +51,7 @@ export function PlayerThemesSection() {
     {items.length === 0 && <p className="text-sm text-muted-foreground">No themes left.</p>}
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {items.map((t) => <div key={t.id} className="overflow-hidden rounded-xl border border-border bg-surface">
-        <img src={`/player-themes/${t.image_path}`} alt={`${t.name} theme picture`} loading="lazy" className={"aspect-video w-full object-cover" + (t.enabled ? "" : " opacity-40 grayscale")} />
+        <img src={themePictures[t.image_path] ?? `/player-themes/${t.image_path}`} alt={`${t.name} theme picture`} loading="lazy" className={"aspect-video w-full object-cover" + (t.enabled ? "" : " opacity-40 grayscale")} />
         <div className="flex items-center gap-3 p-3">
           <div className="min-w-0 flex-1"><p className="truncate font-semibold">{t.name}</p><p className="text-xs text-muted-foreground">{t.grp} · {t.enabled ? "On" : "Off"}</p></div>
           <Switch aria-label={`Offer ${t.name}`} checked={t.enabled} onCheckedChange={(v) => void toggle(t, v)} />
