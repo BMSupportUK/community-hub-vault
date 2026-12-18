@@ -43,6 +43,7 @@ import { Route as JobApplicationTokenRouteImport } from './routes/job-applicatio
 import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as PlayerApproveTokenRouteImport } from './routes/player-approve.$token'
 import { Route as PlayerSigninTokenRouteImport } from './routes/player-signin.$token'
+import { Route as PlayerThemesPaddyTheBaddyV1DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-v1[.]webp'
 import { Route as PortalCodeRouteImport } from './routes/portal.$code'
 import { Route as RenewalCancelTokenRouteImport } from './routes/renewal-cancel.$token'
 import { Route as VideoTokenRouteImport } from './routes/video.$token'
@@ -363,6 +364,12 @@ const PlayerSigninTokenRoute = PlayerSigninTokenRouteImport.update({
   path: '/player-signin/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayerThemesPaddyTheBaddyV1DotwebpRoute =
+  PlayerThemesPaddyTheBaddyV1DotwebpRouteImport.update({
+    id: '/player-themes/paddy-the-baddy-v1.webp',
+    path: '/player-themes/paddy-the-baddy-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PortalCodeRoute = PortalCodeRouteImport.update({
   id: '/portal/$code',
   path: '/portal/$code',
@@ -1275,6 +1282,7 @@ export interface FileRoutesByFullPath {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
@@ -1460,6 +1468,7 @@ export interface FileRoutesByTo {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
@@ -1647,6 +1656,7 @@ export interface FileRoutesById {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
@@ -1834,6 +1844,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/paddy-the-baddy-v1.webp'
     | '/portal/$code'
     | '/renewal-cancel/$token'
     | '/video/$token'
@@ -2019,6 +2030,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/paddy-the-baddy-v1.webp'
     | '/portal/$code'
     | '/renewal-cancel/$token'
     | '/video/$token'
@@ -2205,6 +2217,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/paddy-the-baddy-v1.webp'
     | '/portal/$code'
     | '/renewal-cancel/$token'
     | '/video/$token'
@@ -2390,6 +2403,7 @@ export interface RootRouteChildren {
   PayTokenRoute: typeof PayTokenRoute
   PlayerApproveTokenRoute: typeof PlayerApproveTokenRoute
   PlayerSigninTokenRoute: typeof PlayerSigninTokenRoute
+  PlayerThemesPaddyTheBaddyV1DotwebpRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   PortalCodeRoute: typeof PortalCodeRoute
   RenewalCancelTokenRoute: typeof RenewalCancelTokenRoute
   VideoTokenRoute: typeof VideoTokenRoute
@@ -2703,6 +2717,13 @@ declare module '@tanstack/react-router' {
       path: '/player-signin/$token'
       fullPath: '/player-signin/$token'
       preLoaderRoute: typeof PlayerSigninTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/paddy-the-baddy-v1.webp': {
+      id: '/player-themes/paddy-the-baddy-v1.webp'
+      path: '/player-themes/paddy-the-baddy-v1.webp'
+      fullPath: '/player-themes/paddy-the-baddy-v1.webp'
+      preLoaderRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal/$code': {
@@ -4053,6 +4074,8 @@ const rootRouteChildren: RootRouteChildren = {
   PayTokenRoute: PayTokenRoute,
   PlayerApproveTokenRoute: PlayerApproveTokenRoute,
   PlayerSigninTokenRoute: PlayerSigninTokenRoute,
+  PlayerThemesPaddyTheBaddyV1DotwebpRoute:
+    PlayerThemesPaddyTheBaddyV1DotwebpRoute,
   PortalCodeRoute: PortalCodeRoute,
   RenewalCancelTokenRoute: RenewalCancelTokenRoute,
   VideoTokenRoute: VideoTokenRoute,
