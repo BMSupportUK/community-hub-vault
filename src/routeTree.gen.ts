@@ -49,9 +49,13 @@ import { Route as PlayerThemesMoblandSoftV1DotwebpRouteImport } from './routes/p
 import { Route as PlayerThemesMosesItaumaSoftV1DotwebpRouteImport } from './routes/player-themes.moses-itauma-soft-v1[.]webp'
 import { Route as PlayerThemesPaddyTheBaddySoftV2DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-soft-v2[.]webp'
 import { Route as PlayerThemesPaddyTheBaddyV1DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-v1[.]webp'
+import { Route as PlayerThemesStAndrewsDayFullV2DotwebpRouteImport } from './routes/player-themes.st-andrews-day-full-v2[.]webp'
 import { Route as PlayerThemesStAndrewsDaySoftV1DotwebpRouteImport } from './routes/player-themes.st-andrews-day-soft-v1[.]webp'
+import { Route as PlayerThemesStDavidsDayFullV2DotwebpRouteImport } from './routes/player-themes.st-davids-day-full-v2[.]webp'
 import { Route as PlayerThemesStDavidsDaySoftV1DotwebpRouteImport } from './routes/player-themes.st-davids-day-soft-v1[.]webp'
+import { Route as PlayerThemesStGeorgesDayFullV2DotwebpRouteImport } from './routes/player-themes.st-georges-day-full-v2[.]webp'
 import { Route as PlayerThemesStGeorgesDaySoftV1DotwebpRouteImport } from './routes/player-themes.st-georges-day-soft-v1[.]webp'
+import { Route as PlayerThemesStPatricksDayFullV2DotwebpRouteImport } from './routes/player-themes.st-patricks-day-full-v2[.]webp'
 import { Route as PlayerThemesStPatricksDaySoftV1DotwebpRouteImport } from './routes/player-themes.st-patricks-day-soft-v1[.]webp'
 import { Route as PlayerThemesTheItalianJobSoftV1DotwebpRouteImport } from './routes/player-themes.the-italian-job-soft-v1[.]webp'
 import { Route as PlayerThemesTheItalianJobSoftV2DotwebpRouteImport } from './routes/player-themes.the-italian-job-soft-v2[.]webp'
@@ -411,10 +415,22 @@ const PlayerThemesPaddyTheBaddyV1DotwebpRoute =
     path: '/player-themes/paddy-the-baddy-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PlayerThemesStAndrewsDayFullV2DotwebpRoute =
+  PlayerThemesStAndrewsDayFullV2DotwebpRouteImport.update({
+    id: '/player-themes/st-andrews-day-full-v2.webp',
+    path: '/player-themes/st-andrews-day-full-v2.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PlayerThemesStAndrewsDaySoftV1DotwebpRoute =
   PlayerThemesStAndrewsDaySoftV1DotwebpRouteImport.update({
     id: '/player-themes/st-andrews-day-soft-v1.webp',
     path: '/player-themes/st-andrews-day-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesStDavidsDayFullV2DotwebpRoute =
+  PlayerThemesStDavidsDayFullV2DotwebpRouteImport.update({
+    id: '/player-themes/st-davids-day-full-v2.webp',
+    path: '/player-themes/st-davids-day-full-v2.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesStDavidsDaySoftV1DotwebpRoute =
@@ -423,10 +439,22 @@ const PlayerThemesStDavidsDaySoftV1DotwebpRoute =
     path: '/player-themes/st-davids-day-soft-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PlayerThemesStGeorgesDayFullV2DotwebpRoute =
+  PlayerThemesStGeorgesDayFullV2DotwebpRouteImport.update({
+    id: '/player-themes/st-georges-day-full-v2.webp',
+    path: '/player-themes/st-georges-day-full-v2.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PlayerThemesStGeorgesDaySoftV1DotwebpRoute =
   PlayerThemesStGeorgesDaySoftV1DotwebpRouteImport.update({
     id: '/player-themes/st-georges-day-soft-v1.webp',
     path: '/player-themes/st-georges-day-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesStPatricksDayFullV2DotwebpRoute =
+  PlayerThemesStPatricksDayFullV2DotwebpRouteImport.update({
+    id: '/player-themes/st-patricks-day-full-v2.webp',
+    path: '/player-themes/st-patricks-day-full-v2.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesStPatricksDaySoftV1DotwebpRoute =
@@ -1365,9 +1393,13 @@ export interface FileRoutesByFullPath {
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
+  '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   '/player-themes/st-andrews-day-soft-v1.webp': typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
+  '/player-themes/st-davids-day-full-v2.webp': typeof PlayerThemesStDavidsDayFullV2DotwebpRoute
   '/player-themes/st-davids-day-soft-v1.webp': typeof PlayerThemesStDavidsDaySoftV1DotwebpRoute
+  '/player-themes/st-georges-day-full-v2.webp': typeof PlayerThemesStGeorgesDayFullV2DotwebpRoute
   '/player-themes/st-georges-day-soft-v1.webp': typeof PlayerThemesStGeorgesDaySoftV1DotwebpRoute
+  '/player-themes/st-patricks-day-full-v2.webp': typeof PlayerThemesStPatricksDayFullV2DotwebpRoute
   '/player-themes/st-patricks-day-soft-v1.webp': typeof PlayerThemesStPatricksDaySoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
@@ -1562,9 +1594,13 @@ export interface FileRoutesByTo {
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
+  '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   '/player-themes/st-andrews-day-soft-v1.webp': typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
+  '/player-themes/st-davids-day-full-v2.webp': typeof PlayerThemesStDavidsDayFullV2DotwebpRoute
   '/player-themes/st-davids-day-soft-v1.webp': typeof PlayerThemesStDavidsDaySoftV1DotwebpRoute
+  '/player-themes/st-georges-day-full-v2.webp': typeof PlayerThemesStGeorgesDayFullV2DotwebpRoute
   '/player-themes/st-georges-day-soft-v1.webp': typeof PlayerThemesStGeorgesDaySoftV1DotwebpRoute
+  '/player-themes/st-patricks-day-full-v2.webp': typeof PlayerThemesStPatricksDayFullV2DotwebpRoute
   '/player-themes/st-patricks-day-soft-v1.webp': typeof PlayerThemesStPatricksDaySoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
@@ -1761,9 +1797,13 @@ export interface FileRoutesById {
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
+  '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   '/player-themes/st-andrews-day-soft-v1.webp': typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
+  '/player-themes/st-davids-day-full-v2.webp': typeof PlayerThemesStDavidsDayFullV2DotwebpRoute
   '/player-themes/st-davids-day-soft-v1.webp': typeof PlayerThemesStDavidsDaySoftV1DotwebpRoute
+  '/player-themes/st-georges-day-full-v2.webp': typeof PlayerThemesStGeorgesDayFullV2DotwebpRoute
   '/player-themes/st-georges-day-soft-v1.webp': typeof PlayerThemesStGeorgesDaySoftV1DotwebpRoute
+  '/player-themes/st-patricks-day-full-v2.webp': typeof PlayerThemesStPatricksDayFullV2DotwebpRoute
   '/player-themes/st-patricks-day-soft-v1.webp': typeof PlayerThemesStPatricksDaySoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
@@ -1960,9 +2000,13 @@ export interface FileRouteTypes {
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
+    | '/player-themes/st-andrews-day-full-v2.webp'
     | '/player-themes/st-andrews-day-soft-v1.webp'
+    | '/player-themes/st-davids-day-full-v2.webp'
     | '/player-themes/st-davids-day-soft-v1.webp'
+    | '/player-themes/st-georges-day-full-v2.webp'
     | '/player-themes/st-georges-day-soft-v1.webp'
+    | '/player-themes/st-patricks-day-full-v2.webp'
     | '/player-themes/st-patricks-day-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
@@ -2157,9 +2201,13 @@ export interface FileRouteTypes {
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
+    | '/player-themes/st-andrews-day-full-v2.webp'
     | '/player-themes/st-andrews-day-soft-v1.webp'
+    | '/player-themes/st-davids-day-full-v2.webp'
     | '/player-themes/st-davids-day-soft-v1.webp'
+    | '/player-themes/st-georges-day-full-v2.webp'
     | '/player-themes/st-georges-day-soft-v1.webp'
+    | '/player-themes/st-patricks-day-full-v2.webp'
     | '/player-themes/st-patricks-day-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
@@ -2355,9 +2403,13 @@ export interface FileRouteTypes {
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
+    | '/player-themes/st-andrews-day-full-v2.webp'
     | '/player-themes/st-andrews-day-soft-v1.webp'
+    | '/player-themes/st-davids-day-full-v2.webp'
     | '/player-themes/st-davids-day-soft-v1.webp'
+    | '/player-themes/st-georges-day-full-v2.webp'
     | '/player-themes/st-georges-day-soft-v1.webp'
+    | '/player-themes/st-patricks-day-full-v2.webp'
     | '/player-themes/st-patricks-day-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
@@ -2552,9 +2604,13 @@ export interface RootRouteChildren {
   PlayerThemesMosesItaumaSoftV1DotwebpRoute: typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute: typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   PlayerThemesPaddyTheBaddyV1DotwebpRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
+  PlayerThemesStAndrewsDayFullV2DotwebpRoute: typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   PlayerThemesStAndrewsDaySoftV1DotwebpRoute: typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
+  PlayerThemesStDavidsDayFullV2DotwebpRoute: typeof PlayerThemesStDavidsDayFullV2DotwebpRoute
   PlayerThemesStDavidsDaySoftV1DotwebpRoute: typeof PlayerThemesStDavidsDaySoftV1DotwebpRoute
+  PlayerThemesStGeorgesDayFullV2DotwebpRoute: typeof PlayerThemesStGeorgesDayFullV2DotwebpRoute
   PlayerThemesStGeorgesDaySoftV1DotwebpRoute: typeof PlayerThemesStGeorgesDaySoftV1DotwebpRoute
+  PlayerThemesStPatricksDayFullV2DotwebpRoute: typeof PlayerThemesStPatricksDayFullV2DotwebpRoute
   PlayerThemesStPatricksDaySoftV1DotwebpRoute: typeof PlayerThemesStPatricksDaySoftV1DotwebpRoute
   PlayerThemesTheItalianJobSoftV1DotwebpRoute: typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   PlayerThemesTheItalianJobSoftV2DotwebpRoute: typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
@@ -2915,11 +2971,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/player-themes/st-andrews-day-full-v2.webp': {
+      id: '/player-themes/st-andrews-day-full-v2.webp'
+      path: '/player-themes/st-andrews-day-full-v2.webp'
+      fullPath: '/player-themes/st-andrews-day-full-v2.webp'
+      preLoaderRoute: typeof PlayerThemesStAndrewsDayFullV2DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/player-themes/st-andrews-day-soft-v1.webp': {
       id: '/player-themes/st-andrews-day-soft-v1.webp'
       path: '/player-themes/st-andrews-day-soft-v1.webp'
       fullPath: '/player-themes/st-andrews-day-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesStAndrewsDaySoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/st-davids-day-full-v2.webp': {
+      id: '/player-themes/st-davids-day-full-v2.webp'
+      path: '/player-themes/st-davids-day-full-v2.webp'
+      fullPath: '/player-themes/st-davids-day-full-v2.webp'
+      preLoaderRoute: typeof PlayerThemesStDavidsDayFullV2DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/st-davids-day-soft-v1.webp': {
@@ -2929,11 +2999,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayerThemesStDavidsDaySoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/player-themes/st-georges-day-full-v2.webp': {
+      id: '/player-themes/st-georges-day-full-v2.webp'
+      path: '/player-themes/st-georges-day-full-v2.webp'
+      fullPath: '/player-themes/st-georges-day-full-v2.webp'
+      preLoaderRoute: typeof PlayerThemesStGeorgesDayFullV2DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/player-themes/st-georges-day-soft-v1.webp': {
       id: '/player-themes/st-georges-day-soft-v1.webp'
       path: '/player-themes/st-georges-day-soft-v1.webp'
       fullPath: '/player-themes/st-georges-day-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesStGeorgesDaySoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/st-patricks-day-full-v2.webp': {
+      id: '/player-themes/st-patricks-day-full-v2.webp'
+      path: '/player-themes/st-patricks-day-full-v2.webp'
+      fullPath: '/player-themes/st-patricks-day-full-v2.webp'
+      preLoaderRoute: typeof PlayerThemesStPatricksDayFullV2DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/st-patricks-day-soft-v1.webp': {
@@ -4315,12 +4399,20 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesPaddyTheBaddySoftV2DotwebpRoute,
   PlayerThemesPaddyTheBaddyV1DotwebpRoute:
     PlayerThemesPaddyTheBaddyV1DotwebpRoute,
+  PlayerThemesStAndrewsDayFullV2DotwebpRoute:
+    PlayerThemesStAndrewsDayFullV2DotwebpRoute,
   PlayerThemesStAndrewsDaySoftV1DotwebpRoute:
     PlayerThemesStAndrewsDaySoftV1DotwebpRoute,
+  PlayerThemesStDavidsDayFullV2DotwebpRoute:
+    PlayerThemesStDavidsDayFullV2DotwebpRoute,
   PlayerThemesStDavidsDaySoftV1DotwebpRoute:
     PlayerThemesStDavidsDaySoftV1DotwebpRoute,
+  PlayerThemesStGeorgesDayFullV2DotwebpRoute:
+    PlayerThemesStGeorgesDayFullV2DotwebpRoute,
   PlayerThemesStGeorgesDaySoftV1DotwebpRoute:
     PlayerThemesStGeorgesDaySoftV1DotwebpRoute,
+  PlayerThemesStPatricksDayFullV2DotwebpRoute:
+    PlayerThemesStPatricksDayFullV2DotwebpRoute,
   PlayerThemesStPatricksDaySoftV1DotwebpRoute:
     PlayerThemesStPatricksDaySoftV1DotwebpRoute,
   PlayerThemesTheItalianJobSoftV1DotwebpRoute:
