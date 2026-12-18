@@ -49,6 +49,7 @@ import { Route as PlayerThemesMoblandSoftV1DotwebpRouteImport } from './routes/p
 import { Route as PlayerThemesMosesItaumaSoftV1DotwebpRouteImport } from './routes/player-themes.moses-itauma-soft-v1[.]webp'
 import { Route as PlayerThemesPaddyTheBaddySoftV2DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-soft-v2[.]webp'
 import { Route as PlayerThemesPaddyTheBaddyV1DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-v1[.]webp'
+import { Route as PlayerThemesTheItalianJobSoftV1DotwebpRouteImport } from './routes/player-themes.the-italian-job-soft-v1[.]webp'
 import { Route as PortalCodeRouteImport } from './routes/portal.$code'
 import { Route as RenewalCancelTokenRouteImport } from './routes/renewal-cancel.$token'
 import { Route as VideoTokenRouteImport } from './routes/video.$token'
@@ -403,6 +404,12 @@ const PlayerThemesPaddyTheBaddyV1DotwebpRoute =
   PlayerThemesPaddyTheBaddyV1DotwebpRouteImport.update({
     id: '/player-themes/paddy-the-baddy-v1.webp',
     path: '/player-themes/paddy-the-baddy-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesTheItalianJobSoftV1DotwebpRoute =
+  PlayerThemesTheItalianJobSoftV1DotwebpRouteImport.update({
+    id: '/player-themes/the-italian-job-soft-v1.webp',
+    path: '/player-themes/the-italian-job-soft-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PortalCodeRoute = PortalCodeRouteImport.update({
@@ -1323,6 +1330,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
+  '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
@@ -1514,6 +1522,7 @@ export interface FileRoutesByTo {
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
+  '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
@@ -1707,6 +1716,7 @@ export interface FileRoutesById {
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
+  '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
@@ -1900,6 +1910,7 @@ export interface FileRouteTypes {
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
+    | '/player-themes/the-italian-job-soft-v1.webp'
     | '/portal/$code'
     | '/renewal-cancel/$token'
     | '/video/$token'
@@ -2091,6 +2102,7 @@ export interface FileRouteTypes {
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
+    | '/player-themes/the-italian-job-soft-v1.webp'
     | '/portal/$code'
     | '/renewal-cancel/$token'
     | '/video/$token'
@@ -2283,6 +2295,7 @@ export interface FileRouteTypes {
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
+    | '/player-themes/the-italian-job-soft-v1.webp'
     | '/portal/$code'
     | '/renewal-cancel/$token'
     | '/video/$token'
@@ -2474,6 +2487,7 @@ export interface RootRouteChildren {
   PlayerThemesMosesItaumaSoftV1DotwebpRoute: typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute: typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   PlayerThemesPaddyTheBaddyV1DotwebpRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
+  PlayerThemesTheItalianJobSoftV1DotwebpRoute: typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   PortalCodeRoute: typeof PortalCodeRoute
   RenewalCancelTokenRoute: typeof RenewalCancelTokenRoute
   VideoTokenRoute: typeof VideoTokenRoute
@@ -2829,6 +2843,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/paddy-the-baddy-v1.webp'
       fullPath: '/player-themes/paddy-the-baddy-v1.webp'
       preLoaderRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/the-italian-job-soft-v1.webp': {
+      id: '/player-themes/the-italian-job-soft-v1.webp'
+      path: '/player-themes/the-italian-job-soft-v1.webp'
+      fullPath: '/player-themes/the-italian-job-soft-v1.webp'
+      preLoaderRoute: typeof PlayerThemesTheItalianJobSoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal/$code': {
@@ -4189,6 +4210,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesPaddyTheBaddySoftV2DotwebpRoute,
   PlayerThemesPaddyTheBaddyV1DotwebpRoute:
     PlayerThemesPaddyTheBaddyV1DotwebpRoute,
+  PlayerThemesTheItalianJobSoftV1DotwebpRoute:
+    PlayerThemesTheItalianJobSoftV1DotwebpRoute,
   PortalCodeRoute: PortalCodeRoute,
   RenewalCancelTokenRoute: RenewalCancelTokenRoute,
   VideoTokenRoute: VideoTokenRoute,
