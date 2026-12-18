@@ -44,6 +44,7 @@ import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as PlayerApproveTokenRouteImport } from './routes/player-approve.$token'
 import { Route as PlayerSigninTokenRouteImport } from './routes/player-signin.$token'
 import { Route as PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v1[.]webp'
+import { Route as PlayerThemesMoblandSoftV1DotwebpRouteImport } from './routes/player-themes.mobland-soft-v1[.]webp'
 import { Route as PlayerThemesMosesItaumaSoftV1DotwebpRouteImport } from './routes/player-themes.moses-itauma-soft-v1[.]webp'
 import { Route as PlayerThemesPaddyTheBaddySoftV2DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-soft-v2[.]webp'
 import { Route as PlayerThemesPaddyTheBaddyV1DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-v1[.]webp'
@@ -371,6 +372,12 @@ const PlayerThemesLandoAndLewisSoftV1DotwebpRoute =
   PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport.update({
     id: '/player-themes/lando-and-lewis-soft-v1.webp',
     path: '/player-themes/lando-and-lewis-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesMoblandSoftV1DotwebpRoute =
+  PlayerThemesMoblandSoftV1DotwebpRouteImport.update({
+    id: '/player-themes/mobland-soft-v1.webp',
+    path: '/player-themes/mobland-soft-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesMosesItaumaSoftV1DotwebpRoute =
@@ -1304,6 +1311,7 @@ export interface FileRoutesByFullPath {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
+  '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
@@ -1493,6 +1501,7 @@ export interface FileRoutesByTo {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
+  '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
@@ -1684,6 +1693,7 @@ export interface FileRoutesById {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
+  '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
@@ -1875,6 +1885,7 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
+    | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
@@ -2064,6 +2075,7 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
+    | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
@@ -2254,6 +2266,7 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
+    | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
@@ -2443,6 +2456,7 @@ export interface RootRouteChildren {
   PlayerApproveTokenRoute: typeof PlayerApproveTokenRoute
   PlayerSigninTokenRoute: typeof PlayerSigninTokenRoute
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
+  PlayerThemesMoblandSoftV1DotwebpRoute: typeof PlayerThemesMoblandSoftV1DotwebpRoute
   PlayerThemesMosesItaumaSoftV1DotwebpRoute: typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute: typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   PlayerThemesPaddyTheBaddyV1DotwebpRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
@@ -2766,6 +2780,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/lando-and-lewis-soft-v1.webp'
       fullPath: '/player-themes/lando-and-lewis-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/mobland-soft-v1.webp': {
+      id: '/player-themes/mobland-soft-v1.webp'
+      path: '/player-themes/mobland-soft-v1.webp'
+      fullPath: '/player-themes/mobland-soft-v1.webp'
+      preLoaderRoute: typeof PlayerThemesMoblandSoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/moses-itauma-soft-v1.webp': {
@@ -4139,6 +4160,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlayerSigninTokenRoute: PlayerSigninTokenRoute,
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute:
     PlayerThemesLandoAndLewisSoftV1DotwebpRoute,
+  PlayerThemesMoblandSoftV1DotwebpRoute: PlayerThemesMoblandSoftV1DotwebpRoute,
   PlayerThemesMosesItaumaSoftV1DotwebpRoute:
     PlayerThemesMosesItaumaSoftV1DotwebpRoute,
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute:
