@@ -27,6 +27,8 @@ export function eventOnlyFeed(channel: string): boolean {
   const n = channel.normalize('NFKD');
   if (/events?\s*only/i.test(n)) return true;
   if (/d\s*a\s*z\s*n/i.test(n) && /\bCA\b/.test(n)) return true;
+  // TNT's overflow feeds ("HBO Max UK | Event 1") have no provider guide at all.
+  if (/\bHBO\s*Max\b/i.test(n) && /\bevents?\s*\d{1,3}\b/i.test(n)) return true;
   const label = n.split('|')[0].trim();
   return /^(?:(?:US|UK|CA)\s*:\s*)?(?:NFL(?:\s+Sunday\s+Ticket|\s+Game\s+Pass)?|NBA(?:\s+League\s+Pass)?|NHL(?:\s+Cent(?:er|re)\s+Ice)?|MLB|MLS|WNBA|Coupang(?:\s+Play)?|Rugby\s*Pass|Peacock|FA\s+Player|Womens\s+Football|Women's\s+Football|Setanta(?:\s+Sports)?|ESPN\s*(?:\+|Plus)|Flo\s*Sports|Triller(?:\s+TV)?|Fox\s+Sports\s+Pass|Stan(?:\s+Sport)?|(?:Sky|TNT|DAZN|Rugby|Season|Sports?)\s+Pass)\s*\d{1,3}\b/i.test(label);
 }

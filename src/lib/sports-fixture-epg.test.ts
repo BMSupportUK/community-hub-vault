@@ -67,3 +67,16 @@ test('numbered event feed with programme text gets its guide fixtures by label',
   expect(r.epg_listings?.map(p => atob(p.title))).toContain('Walker v Rocha');
   expect(sportsFixtureEpg('Boxing 03 | Other 23:00', events, now).source).toBe('none');
 });
+
+test("HBO Max event channels in the TNT folder always show the website Sports Guide", () => {
+  const now = Date.UTC(2026, 11, 18, 12);
+  const start = Date.UTC(2026, 11, 18, 20);
+  const idle: any = sportsFixtureEpg("HBO Max UK | Event 1", [], now);
+  expect(idle.source).toBe("sports");
+  expect(idle.epg_listings.map((l: any) => atob(l.title))).toEqual(["No Event Scheduled"]);
+  const live: any = sportsFixtureEpg("HBO Max UK | Event 2", [{ title: "Newcastle v Bath", start, channels: ["HBO Max UK | Event 2"] }], now);
+  expect(live.source).toBe("sports");
+  expect(live.epg_listings.find((l: any) => atob(l.title) === "Newcastle v Bath")?.start_timestamp).toBe(start / 1000);
+  // The film channel of the same brand keeps the provider's own guide.
+  expect((sportsFixtureEpg("HBO Max", [], now) as any).source).toBe("none");
+});
