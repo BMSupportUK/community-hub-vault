@@ -44,6 +44,7 @@ import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as PlayerApproveTokenRouteImport } from './routes/player-approve.$token'
 import { Route as PlayerSigninTokenRouteImport } from './routes/player-signin.$token'
 import { Route as PlayerThemesBlueySoftV1DotwebpRouteImport } from './routes/player-themes.bluey-soft-v1[.]webp'
+import { Route as PlayerThemesJuninhoPaulistaSoftV1DotwebpRouteImport } from './routes/player-themes.juninho-paulista-soft-v1[.]webp'
 import { Route as PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v1[.]webp'
 import { Route as PlayerThemesMoblandSoftV1DotwebpRouteImport } from './routes/player-themes.mobland-soft-v1[.]webp'
 import { Route as PlayerThemesMosesItaumaSoftV1DotwebpRouteImport } from './routes/player-themes.moses-itauma-soft-v1[.]webp'
@@ -383,6 +384,12 @@ const PlayerThemesBlueySoftV1DotwebpRoute =
   PlayerThemesBlueySoftV1DotwebpRouteImport.update({
     id: '/player-themes/bluey-soft-v1.webp',
     path: '/player-themes/bluey-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute =
+  PlayerThemesJuninhoPaulistaSoftV1DotwebpRouteImport.update({
+    id: '/player-themes/juninho-paulista-soft-v1.webp',
+    path: '/player-themes/juninho-paulista-soft-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesLandoAndLewisSoftV1DotwebpRoute =
@@ -1388,6 +1395,7 @@ export interface FileRoutesByFullPath {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
+  '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -1589,6 +1597,7 @@ export interface FileRoutesByTo {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
+  '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -1792,6 +1801,7 @@ export interface FileRoutesById {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
+  '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -1995,6 +2005,7 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/bluey-soft-v1.webp'
+    | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
@@ -2196,6 +2207,7 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/bluey-soft-v1.webp'
+    | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
@@ -2398,6 +2410,7 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/bluey-soft-v1.webp'
+    | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
@@ -2599,6 +2612,7 @@ export interface RootRouteChildren {
   PlayerApproveTokenRoute: typeof PlayerApproveTokenRoute
   PlayerSigninTokenRoute: typeof PlayerSigninTokenRoute
   PlayerThemesBlueySoftV1DotwebpRoute: typeof PlayerThemesBlueySoftV1DotwebpRoute
+  PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute: typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   PlayerThemesMoblandSoftV1DotwebpRoute: typeof PlayerThemesMoblandSoftV1DotwebpRoute
   PlayerThemesMosesItaumaSoftV1DotwebpRoute: typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -2934,6 +2948,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/bluey-soft-v1.webp'
       fullPath: '/player-themes/bluey-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesBlueySoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/juninho-paulista-soft-v1.webp': {
+      id: '/player-themes/juninho-paulista-soft-v1.webp'
+      path: '/player-themes/juninho-paulista-soft-v1.webp'
+      fullPath: '/player-themes/juninho-paulista-soft-v1.webp'
+      preLoaderRoute: typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/lando-and-lewis-soft-v1.webp': {
@@ -4390,6 +4411,8 @@ const rootRouteChildren: RootRouteChildren = {
   PlayerApproveTokenRoute: PlayerApproveTokenRoute,
   PlayerSigninTokenRoute: PlayerSigninTokenRoute,
   PlayerThemesBlueySoftV1DotwebpRoute: PlayerThemesBlueySoftV1DotwebpRoute,
+  PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute:
+    PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute,
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute:
     PlayerThemesLandoAndLewisSoftV1DotwebpRoute,
   PlayerThemesMoblandSoftV1DotwebpRoute: PlayerThemesMoblandSoftV1DotwebpRoute,
