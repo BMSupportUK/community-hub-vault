@@ -13,7 +13,7 @@ export const sensitiveGateStatus = createServerFn({ method: "POST" })
 
 export const revokeSensitiveGate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(input => z.object({ gate: z.enum(["shop-orders", "discounts"]) }).strict().parse(input))
+  .inputValidator(input => z.object({ gate: z.enum(["shop-orders", "discounts", "player"]) }).strict().parse(input))
   .handler(async ({ data, context }) => {
     const session = context.claims["session_id"];
     if (typeof session !== "string") return { revoked: false };
