@@ -8,6 +8,7 @@ import paddy from "@/assets/paddy-the-baddy-soft-v2.webp.asset.json";
 import lando from "@/assets/lando-and-lewis-soft-v2.webp.asset.json";
 import moses from "@/assets/moses-itauma-soft-v1.webp.asset.json";
 import juninho from "@/assets/juninho-paulista-soft-v1.webp.asset.json";
+import speedway from "@/assets/speedway-grand-prix-soft-v1.webp.asset.json";
 import mobland from "@/assets/mobland-soft-v1.webp.asset.json";
 import bluey from "@/assets/bluey-soft-v1.webp.asset.json";
 import italianJob from "@/assets/the-italian-job-soft-v2.webp.asset.json";
@@ -22,6 +23,7 @@ const themePictures: Record<string, string> = {
   "lando-and-lewis-soft-v2.webp": lando.url,
   "moses-itauma-soft-v1.webp": moses.url,
   "juninho-paulista-soft-v1.webp": juninho.url,
+  "speedway-grand-prix-soft-v1.webp": speedway.url,
   "mobland-soft-v1.webp": mobland.url,
   "bluey-soft-v1.webp": bluey.url,
   "the-italian-job-soft-v2.webp": italianJob.url,
