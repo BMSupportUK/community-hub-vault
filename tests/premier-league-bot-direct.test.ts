@@ -45,3 +45,23 @@ test("unsigned Discord requests never start a fixture import", async () => {
   expect((await send("20/12/2026", true, false)).status).toBe(401);
   expect(starts).toHaveLength(0);
 });
+test("Discord is answered at once and the reply is completed afterwards", async () => {
+  const body = JSON.stringify({ type: 2, application_id: "app", token: "tok", data: { type: 3, target_id: "message", resolved: { messages: { message: { content: "20/12/2026", attachments: [{ url: "https://cdn.discordapp.com/attachments/1/2/fixture.png", filename: "fixture.png", size: 2000 }] } } } } });
+  const timestamp = "1808236800";
+  const request = new Request("http://localhost/api/public/discord/interactions", { method: "POST", body, headers: { "x-signature-timestamp": timestamp, "x-signature-ed25519": sign(null, Buffer.from(timestamp + body), privateKey).toString("hex") } });
+  const tasks: Promise<unknown>[] = [];
+  Object.assign(request, { waitUntil: (task: Promise<unknown>) => { tasks.push(task); } });
+  const realFetch = globalThis.fetch;
+  const edits: { url: string; content: string }[] = [];
+  globalThis.fetch = (async (url: string, init: RequestInit) => { edits.push({ url: String(url), content: JSON.parse(String(init.body)).content }); return new Response("{}"); }) as unknown as typeof fetch;
+  try {
+    const response = await route.server.handlers.POST({ request });
+    expect(await response.json()).toEqual({ type: 5, data: { flags: 64 } });
+    expect(edits).toHaveLength(0);
+    await Promise.all(tasks);
+    expect(starts).toEqual(["post"]);
+    expect(edits).toHaveLength(1);
+    expect(edits[0]?.url).toBe("https://discord.com/api/v10/webhooks/app/tok/messages/@original");
+    expect(edits[0]?.content).toContain("English Premier League TV Channels");
+  } finally { globalThis.fetch = realFetch; }
+});

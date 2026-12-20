@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { withRequestContext } from "./lib/after-response.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -103,7 +104,8 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      // Lets handlers finish slow work after replying (Discord allows three seconds).
+      const response = await withRequestContext(ctx, () => handler.fetch(request, env, ctx));
       if (request.signal.aborted) return clientAbortResponse();
       return await normalizeCatastrophicSsrResponse(response, request);
     } catch (error) {

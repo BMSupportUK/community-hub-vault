@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createPublicKey, verify as cryptoVerify } from "crypto";
 import { splitListingSections } from "@/lib/sports-listing-format";
 import { collectFixtureAttachments } from "@/lib/premier-league-fixture-cards";
+import { afterResponse } from "@/lib/after-response.server";
 
 // Receives Discord interaction webhooks. We register a MESSAGE context-menu
 // command ("Send to Sports Guide") on the user's own bot; right-clicking a
@@ -64,6 +65,97 @@ function postHeading(text: string): string {
   return (line || "Discord listing").slice(0, 300);
 }
 
+/** Queues the chosen post and returns the private reply shown to the staff member. */
+async function queuePost(interaction: any): Promise<string> {
+    const targetId: string | undefined = interaction.data.target_id;
+    const message = targetId ? interaction.data.resolved?.messages?.[targetId] : null;
+    const text: string = extractMessageText(message);
+    const fixtureAttachments = collectFixtureAttachments(message);
+    const channelName: string | null = interaction.channel?.name ?? null;
+
+    if (!text && !fixtureAttachments.length) {
+      return "I couldn't read any text on that message. If it's an image or a bot card with no text, copy the listings and use Paste & Import instead.";
+    }
+
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const sourceRef = `discord:${targetId}`;
+
+      const { data: existing } = await supabaseAdmin
+        .from("discord_import_queue")
+        .select("id,status")
+        .eq("source_ref", sourceRef)
+        .limit(1);
+      if ((existing ?? []).length > 0) {
+        if (fixtureAttachments.length && existing?.[0]?.status === "pending") {
+          const { startDirectFixturePost } = await import("@/lib/premier-league-direct-import.server");
+          await startDirectFixturePost(existing[0].id);
+        }
+        return fixtureAttachments.length
+            ? existing?.[0]?.status === "imported"
+              ? "This fixture picture is already in English Premier League TV Channels — no duplicate created."
+              : "Sending fixture pictures straight to English Premier League TV Channels — no duplicate created."
+            : "Already in the review queue — no duplicate created.";
+      }
+
+      // Never auto-split: every Discord post arrives as ONE pending import.
+      // The admin decides whether to split it inside the importer.
+      void splitListingSections;
+      const blocks = [{ title: postHeading(text), raw: text.slice(0, 50_000) }];
+      const rows = blocks.map((block, index) => ({
+        raw_text: block.raw.slice(0, 50_000),
+        parsed_event: {
+          title: block.title,
+          time: null,
+          date: null,
+          channels: [],
+          raw: block.raw.slice(0, 50_000),
+          suggested_category: null,
+          suggested_subcategory: null,
+          ...(fixtureAttachments.length ? { fixture_attachments: fixtureAttachments } : {}),
+        } as any,
+        status: "pending",
+        source: "discord",
+        source_ref: blocks.length > 1 ? `${sourceRef}#${index + 1}` : sourceRef,
+        forwarded_from: channelName ? `#${channelName}` : "Discord",
+      }));
+      const { data: insertedRows, error } = await supabaseAdmin
+        .from("discord_import_queue")
+        .insert(rows as any)
+        .select("id");
+      if (error) throw new Error(error.message);
+
+      if (fixtureAttachments.length) {
+        const id = insertedRows?.[0]?.id;
+        if (!id) throw new Error("No fixture post was saved.");
+        const { startDirectFixturePost } = await import("@/lib/premier-league-direct-import.server");
+        await startDirectFixturePost(id);
+        return "Sending fixture pictures straight to English Premier League TV Channels. Include the match date in your picture or Discord caption; no manual import is needed.";
+      }
+
+      // Discord posts stay pending for manual review — nothing auto-publishes.
+      return "✅ Added to the Sports Guide review queue.";
+    } catch (e) {
+      console.error("discord ingest failed:", e);
+      return "Couldn't queue that post — try pasting it instead.";
+    }
+  }
+
+/**
+ * Discord drops a command that is not answered within three seconds
+ * ("The application did not respond"). The reply is therefore acknowledged at
+ * once and the queueing finishes afterwards, editing that private reply.
+ */
+async function finishReply(interaction: any) {
+  let content: string;
+  try { content = await queuePost(interaction); }
+  catch (e) { console.error("discord ingest failed:", e); content = "Couldn't queue that post — try pasting it instead."; }
+  const reply = await fetch(`https://discord.com/api/v10/webhooks/${encodeURIComponent(interaction.application_id)}/${encodeURIComponent(interaction.token)}/messages/@original`, {
+    method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ content }),
+  });
+  if (!reply.ok) console.error("discord reply edit failed:", reply.status);
+}
+
 export const Route = createFileRoute("/api/public/discord/interactions")({
   server: {
     handlers: {
@@ -88,94 +180,10 @@ export const Route = createFileRoute("/api/public/discord/interactions")({
 
         // Application command (our message context-menu command is type 2 with data.type 3)
         if (interaction?.type === 2 && interaction?.data?.type === 3) {
-          const targetId: string | undefined = interaction.data.target_id;
-          const message = targetId ? interaction.data.resolved?.messages?.[targetId] : null;
-          const text: string = extractMessageText(message);
-          const fixtureAttachments = collectFixtureAttachments(message);
-          const channelName: string | null = interaction.channel?.name ?? null;
-
-          if (!text && !fixtureAttachments.length) {
-            return Response.json({
-              type: 4,
-              data: {
-                content:
-                  "I couldn't read any text on that message. If it's an image or a bot card with no text, copy the listings and use Paste & Import instead.",
-                flags: 64,
-              },
-            });
+          if (interaction.application_id && interaction.token && afterResponse(request, () => finishReply(interaction))) {
+            return Response.json({ type: 5, data: { flags: 64 } });
           }
-
-          try {
-            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-            const sourceRef = `discord:${targetId}`;
-
-            const { data: existing } = await supabaseAdmin
-              .from("discord_import_queue")
-              .select("id,status")
-              .eq("source_ref", sourceRef)
-              .limit(1);
-            if ((existing ?? []).length > 0) {
-              if (fixtureAttachments.length && existing?.[0]?.status === "pending") {
-                const { startDirectFixturePost } = await import("@/lib/premier-league-direct-import.server");
-                await startDirectFixturePost(existing[0].id);
-              }
-              return Response.json({
-                type: 4,
-                data: { content: fixtureAttachments.length
-                  ? existing?.[0]?.status === "imported"
-                    ? "This fixture picture is already in English Premier League TV Channels — no duplicate created."
-                    : "Sending fixture pictures straight to English Premier League TV Channels — no duplicate created."
-                  : "Already in the review queue — no duplicate created.", flags: 64 },
-              });
-            }
-
-            // Never auto-split: every Discord post arrives as ONE pending import.
-            // The admin decides whether to split it inside the importer.
-            void splitListingSections;
-            const blocks = [{ title: postHeading(text), raw: text.slice(0, 50_000) }];
-            const rows = blocks.map((block, index) => ({
-              raw_text: block.raw.slice(0, 50_000),
-              parsed_event: {
-                title: block.title,
-                time: null,
-                date: null,
-                channels: [],
-                raw: block.raw.slice(0, 50_000),
-                suggested_category: null,
-                suggested_subcategory: null,
-                ...(fixtureAttachments.length ? { fixture_attachments: fixtureAttachments } : {}),
-              } as any,
-              status: "pending",
-              source: "discord",
-              source_ref: blocks.length > 1 ? `${sourceRef}#${index + 1}` : sourceRef,
-              forwarded_from: channelName ? `#${channelName}` : "Discord",
-            }));
-            const { data: insertedRows, error } = await supabaseAdmin
-              .from("discord_import_queue")
-              .insert(rows as any)
-              .select("id");
-            if (error) throw new Error(error.message);
-
-            if (fixtureAttachments.length) {
-              const id = insertedRows?.[0]?.id;
-              if (!id) throw new Error("No fixture post was saved.");
-              const { startDirectFixturePost } = await import("@/lib/premier-league-direct-import.server");
-              await startDirectFixturePost(id);
-              return Response.json({ type: 4, data: { content: "Sending fixture pictures straight to English Premier League TV Channels. Include the match date in your picture or Discord caption; no manual import is needed.", flags: 64 } });
-            }
-
-            // Discord posts stay pending for manual review — nothing auto-publishes.
-            return Response.json({
-              type: 4,
-              data: { content: "✅ Added to the Sports Guide review queue.", flags: 64 },
-            });
-          } catch (e) {
-            console.error("discord ingest failed:", e);
-            return Response.json({
-              type: 4,
-              data: { content: "Couldn't queue that post — try pasting it instead.", flags: 64 },
-            });
-          }
+          return Response.json({ type: 4, data: { content: await queuePost(interaction), flags: 64 } });
         }
 
         // Anything else: acknowledge so Discord doesn't retry
