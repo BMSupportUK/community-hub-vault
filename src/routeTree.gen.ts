@@ -53,6 +53,7 @@ import { Route as PlayerThemesMosesItaumaSoftV1DotwebpRouteImport } from './rout
 import { Route as PlayerThemesPaddyTheBaddySoftV2DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-soft-v2[.]webp'
 import { Route as PlayerThemesPaddyTheBaddyV1DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-v1[.]webp'
 import { Route as PlayerThemesRedWavesSoftV1DotwebpRouteImport } from './routes/player-themes.red-waves-soft-v1[.]webp'
+import { Route as PlayerThemesSantaClausSoftV1DotwebpRouteImport } from './routes/player-themes.santa-claus-soft-v1[.]webp'
 import { Route as PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRouteImport } from './routes/player-themes.speedway-grand-prix-soft-v1[.]webp'
 import { Route as PlayerThemesStAndrewsDayFullV2DotwebpRouteImport } from './routes/player-themes.st-andrews-day-full-v2[.]webp'
 import { Route as PlayerThemesStAndrewsDaySoftV1DotwebpRouteImport } from './routes/player-themes.st-andrews-day-soft-v1[.]webp'
@@ -443,6 +444,12 @@ const PlayerThemesRedWavesSoftV1DotwebpRoute =
   PlayerThemesRedWavesSoftV1DotwebpRouteImport.update({
     id: '/player-themes/red-waves-soft-v1.webp',
     path: '/player-themes/red-waves-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesSantaClausSoftV1DotwebpRoute =
+  PlayerThemesSantaClausSoftV1DotwebpRouteImport.update({
+    id: '/player-themes/santa-claus-soft-v1.webp',
+    path: '/player-themes/santa-claus-soft-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute =
@@ -1439,6 +1446,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
+  '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   '/player-themes/st-andrews-day-soft-v1.webp': typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
@@ -1646,6 +1654,7 @@ export interface FileRoutesByTo {
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
+  '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   '/player-themes/st-andrews-day-soft-v1.webp': typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
@@ -1855,6 +1864,7 @@ export interface FileRoutesById {
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
+  '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   '/player-themes/st-andrews-day-soft-v1.webp': typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
@@ -2064,6 +2074,7 @@ export interface FileRouteTypes {
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/red-waves-soft-v1.webp'
+    | '/player-themes/santa-claus-soft-v1.webp'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/st-andrews-day-full-v2.webp'
     | '/player-themes/st-andrews-day-soft-v1.webp'
@@ -2271,6 +2282,7 @@ export interface FileRouteTypes {
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/red-waves-soft-v1.webp'
+    | '/player-themes/santa-claus-soft-v1.webp'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/st-andrews-day-full-v2.webp'
     | '/player-themes/st-andrews-day-soft-v1.webp'
@@ -2479,6 +2491,7 @@ export interface FileRouteTypes {
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/red-waves-soft-v1.webp'
+    | '/player-themes/santa-claus-soft-v1.webp'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/st-andrews-day-full-v2.webp'
     | '/player-themes/st-andrews-day-soft-v1.webp'
@@ -2686,6 +2699,7 @@ export interface RootRouteChildren {
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute: typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   PlayerThemesPaddyTheBaddyV1DotwebpRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   PlayerThemesRedWavesSoftV1DotwebpRoute: typeof PlayerThemesRedWavesSoftV1DotwebpRoute
+  PlayerThemesSantaClausSoftV1DotwebpRoute: typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute: typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   PlayerThemesStAndrewsDayFullV2DotwebpRoute: typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   PlayerThemesStAndrewsDaySoftV1DotwebpRoute: typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
@@ -3081,6 +3095,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/red-waves-soft-v1.webp'
       fullPath: '/player-themes/red-waves-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesRedWavesSoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/santa-claus-soft-v1.webp': {
+      id: '/player-themes/santa-claus-soft-v1.webp'
+      path: '/player-themes/santa-claus-soft-v1.webp'
+      fullPath: '/player-themes/santa-claus-soft-v1.webp'
+      preLoaderRoute: typeof PlayerThemesSantaClausSoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/speedway-grand-prix-soft-v1.webp': {
@@ -4533,6 +4554,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesPaddyTheBaddyV1DotwebpRoute,
   PlayerThemesRedWavesSoftV1DotwebpRoute:
     PlayerThemesRedWavesSoftV1DotwebpRoute,
+  PlayerThemesSantaClausSoftV1DotwebpRoute:
+    PlayerThemesSantaClausSoftV1DotwebpRoute,
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute:
     PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute,
   PlayerThemesStAndrewsDayFullV2DotwebpRoute:
