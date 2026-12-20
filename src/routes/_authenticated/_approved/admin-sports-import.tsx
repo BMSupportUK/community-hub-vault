@@ -17,6 +17,7 @@ import { formatSportsListingBlock, formatSportsListingEvents, isEplFixturePost, 
 import { suggestListingFixes, saveQueueListing, type ListingFixSuggestion } from "@/lib/listing-web-fix.functions";
 import { checkSportsImport, type ImportCheckResult } from "@/lib/sports-import-check";
 import { readPremierLeaguePictures } from "@/lib/premier-league-fixture-cards.functions";
+import { QueuedFixturePictures } from "@/components/app/QueuedFixturePictures";
 import {
   queuePastedPost,
   setupDiscordBot,
@@ -765,6 +766,7 @@ function QueueRow({
         selected ? "ring-2 ring-primary" : "hover:ring-1 hover:ring-primary/40"
       }`}
     >
+      <QueuedFixturePictures attachments={ev.fixture_attachments} />
       {ev.raw && <pre className="max-h-24 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/50 p-2 text-xs">{normalizedRaw}</pre>}
       <div className="text-xs text-muted-foreground">
         {[ev.date, time].filter(Boolean).join(" · ")}
@@ -1059,24 +1061,23 @@ function QueueSetup({
       {item.parsed_event?.fixture_attachments?.length > 0 && (
         <div className="space-y-2 rounded-lg border border-border p-3">
           <p className="text-sm font-medium">Premier League fixture pictures</p>
-          <p className="text-xs text-muted-foreground">{item.parsed_event.fixture_attachments.length} picture(s). Read the pictures, check the details below, then choose the Premier League guide. Other sports still use text.</p>
+          <QueuedFixturePictures attachments={item.parsed_event.fixture_attachments} />
+          <p className="text-xs text-muted-foreground">Sent directly to English Premier League TV Channels. If a date is missing, enter it here and send again. Other sports still use text.</p>
           <label className="block text-xs">Fixture date (if missing from the picture or post)
             <Input aria-label="Fixture date" placeholder="DD/MM/YYYY" value={fixtureDate} onChange={(e) => setFixtureDate(e.target.value)} />
           </label>
           <Button size="sm" disabled={readingPictures || busy !== null} onClick={async () => {
             setReadingPictures(true);
             try {
-              const result = await readPicturesFn({ data: { id: item.id, date: fixtureDate.trim() } });
-              setEditedRaw(result.raw);
-              setDraft({ ...draft, sourceZone: "gmt" });
+              await readPicturesFn({ data: { id: item.id, date: fixtureDate.trim(), attempt: crypto.randomUUID() } });
               onResolved();
-              toast.success(`${result.count} fixture picture(s) read — check the dates, times and channels before importing`);
+              toast.success("Sending fixture pictures directly to English Premier League TV Channels");
             } catch (e: any) { toast.error(e.message ?? "Couldn't read those pictures"); }
             finally { setReadingPictures(false); }
           }}>
-            {readingPictures ? "Reading fixture pictures…" : "Read Premier League pictures"}
+            {readingPictures ? "Sending fixture pictures…" : "Send to Premier League TV Channels"}
           </Button>
-          <p className="text-xs text-muted-foreground">Picture reading uses AI; nothing publishes until you import.</p>
+          <p className="text-xs text-muted-foreground">Pictures are read automatically and added to the guide. No category or guide selection needed.</p>
         </div>
       )}
       <WebFixPanel

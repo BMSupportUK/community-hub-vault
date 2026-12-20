@@ -111,10 +111,14 @@ export const Route = createFileRoute("/api/public/discord/interactions")({
 
             const { data: existing } = await supabaseAdmin
               .from("discord_import_queue")
-              .select("id")
+              .select("id,status")
               .eq("source_ref", sourceRef)
               .limit(1);
             if ((existing ?? []).length > 0) {
+              if (fixtureAttachments.length && existing?.[0]?.status === "pending") {
+                const { startDirectFixturePost } = await import("@/lib/premier-league-direct-import.server");
+                await startDirectFixturePost(existing[0].id);
+              }
               return Response.json({
                 type: 4,
                 data: { content: "Already in the review queue — no duplicate created.", flags: 64 },
@@ -147,6 +151,14 @@ export const Route = createFileRoute("/api/public/discord/interactions")({
               .insert(rows as any)
               .select("id");
             if (error) throw new Error(error.message);
+
+            if (fixtureAttachments.length) {
+              const id = insertedRows?.[0]?.id;
+              if (!id) throw new Error("No fixture post was saved.");
+              const { startDirectFixturePost } = await import("@/lib/premier-league-direct-import.server");
+              await startDirectFixturePost(id);
+              return Response.json({ type: 4, data: { content: "Sending fixture pictures straight to English Premier League TV Channels. If the match date is missing, enter it in the Sports Guide review queue.", flags: 64 } });
+            }
 
             // Discord posts stay pending for manual review — nothing auto-publishes.
             return Response.json({

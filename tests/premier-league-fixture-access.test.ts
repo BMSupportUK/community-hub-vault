@@ -7,6 +7,8 @@ mock.module("@tanstack/react-start", () => ({ createServerFn: () => {
 mock.module("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 const picture = { title: "Arsenal v Manchester United", date: "Sunday 20 December 2026", time: "16:30", path: "11111111-1111-1111-1111-111111111111/0.png" };
 let signed = 0;
+let started = 0;
+mock.module("@/lib/premier-league-direct-import.server", () => ({ startDirectFixturePost: async () => { started++; } }));
 mock.module("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { storage: { from: (bucket: string) => {
   expect(bucket).toBe("sports-fixture-cards");
   return { createSignedUrls: async (paths: string[], expires: number) => { signed++; expect(paths).toEqual([picture.path]); expect(expires).toBe(3600); return { data: [{ path: picture.path, signedUrl: "https://example.test/private-signed-picture" }], error: null }; } };
@@ -29,4 +31,16 @@ test("other sports and Premier League text-only guides never sign pictures", asy
   expect(await read({ title: "NFL Sunday Ticket", fixture_cards: [picture] })).toEqual({ pictures: [] });
   expect(await read({ title: "Premier League", fixture_cards: [] })).toEqual({ pictures: [] });
   expect(signed).toBe(0);
+});
+test("direct fixture resends require a verified staff role", async () => {
+  started = 0;
+  const fn = (await import("../src/lib/premier-league-fixture-cards.functions")).readPremierLeaguePictures as unknown as { handler: (d: unknown) => Promise<unknown> };
+  const send = (role: string) => {
+    const q = { select: () => q, eq: async () => ({ data: [{ role }], error: null }) };
+    return fn.handler({ data: { id: "11111111-1111-1111-1111-111111111111", date: "20/12/2026", attempt: "22222222-2222-2222-2222-222222222222" }, context: { userId: "user", supabase: { from: () => q } } });
+  };
+  await expect(send("member")).rejects.toThrow("Staff only");
+  expect(started).toBe(0);
+  expect(await send("staff")).toEqual({ started: true });
+  expect(started).toBe(1);
 });

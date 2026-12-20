@@ -27,7 +27,7 @@ export async function readFixtureImage(image: string, post: string, date: string
   return ReadFixture.parse(JSON.parse(text));
 }
 
-export async function readQueuedFixturePictures(id: string, parsed: Record<string, unknown>, explicitDate: string) {
+export async function readQueuedFixturePictures(id: string, parsed: Record<string, unknown>, explicitDate: string, offset = 0) {
   const attachments = z.array(FixtureAttachment).min(1).max(10).parse(parsed.fixture_attachments);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const cards: FixtureCardData[] = [];
@@ -61,7 +61,7 @@ export async function readQueuedFixturePictures(id: string, parsed: Record<strin
     const event = { title: fixture.title, date: labelled, time: fixture.time, channels: fixture.channels };
     if (!safePublicEventTitle(event)) throw new Error("The fixture title could not be read safely. Keep this post for manual review.");
     events.push(event);
-    const path = `${id}/${index}.${ext}`;
+    const path = `${id}/${index + offset}.${ext}`;
     const { error } = await supabaseAdmin.storage.from("sports-fixture-cards").upload(path, bytes, { contentType: mime, upsert: true });
     if (error) throw new Error("The fixture picture could not be saved.");
     cards.push({ title: fixture.title, date: labelled, time: fixture.time, path });

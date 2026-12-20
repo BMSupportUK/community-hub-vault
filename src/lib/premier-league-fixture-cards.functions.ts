@@ -5,22 +5,13 @@ import { fixtureCards, isPremierLeagueGuide } from "./premier-league-fixture-car
 
 export const readPremierLeaguePictures = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), date: z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/).or(z.literal("")) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), date: z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/).or(z.literal("")), attempt: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: roles, error: roleError } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
     if (roleError || !(roles ?? []).some((r) => ["admin", "management", "staff", "moderator"].includes(r.role))) throw new Error("Staff only");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: item, error } = await supabaseAdmin.from("discord_import_queue").select("parsed_event,status").eq("id", data.id).maybeSingle();
-    if (error || !item || item.status !== "pending") throw new Error("This post is no longer pending.");
-    const parsed = (item.parsed_event ?? {}) as Record<string, unknown>;
-    const { readQueuedFixturePictures } = await import("./premier-league-fixture-cards.server");
-    const result = await readQueuedFixturePictures(data.id, parsed, data.date);
-    const { data: saved, error: saveError } = await supabaseAdmin.from("discord_import_queue").update({
-      raw_text: result.raw,
-      parsed_event: { ...parsed, raw: result.raw, fixture_cards: result.cards },
-    }).eq("id", data.id).eq("status", "pending").select("id");
-    if (saveError || saved?.length !== 1) throw new Error("The post changed while pictures were being read. Refresh your queue.");
-    return { raw: result.raw, count: result.cards.length };
+    const { startDirectFixturePost } = await import("./premier-league-direct-import.server");
+    await startDirectFixturePost(data.id, data.date, data.attempt);
+    return { started: true };
   });
 
 export const getGuideFixturePictures = createServerFn({ method: "GET" })
