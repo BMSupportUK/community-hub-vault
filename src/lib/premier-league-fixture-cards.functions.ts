@@ -32,6 +32,7 @@ export const getGuideFixturePictures = createServerFn({ method: "GET" })
     if (error || !guide) throw new Error("Guide not available");
     if (!isPremierLeagueGuide(guide.title)) return { pictures: [] };
     const cards = fixtureCards(guide.fixture_cards);
+    if (!cards.length) return { pictures: [] };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: urls, error: signError } = await supabaseAdmin.storage.from("sports-fixture-cards").createSignedUrls(cards.map((c) => c.path), 3600);
     if (signError) throw new Error("Pictures could not be loaded. Text listings remain available.");

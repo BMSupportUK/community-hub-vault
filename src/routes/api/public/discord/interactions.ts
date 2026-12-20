@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createPublicKey, verify as cryptoVerify } from "crypto";
 import { splitListingSections } from "@/lib/sports-listing-format";
+import { collectFixtureAttachments } from "@/lib/premier-league-fixture-cards";
 
 // Receives Discord interaction webhooks. We register a MESSAGE context-menu
 // command ("Send to Sports Guide") on the user's own bot; right-clicking a
@@ -90,9 +91,10 @@ export const Route = createFileRoute("/api/public/discord/interactions")({
           const targetId: string | undefined = interaction.data.target_id;
           const message = targetId ? interaction.data.resolved?.messages?.[targetId] : null;
           const text: string = extractMessageText(message);
+          const fixtureAttachments = collectFixtureAttachments(message);
           const channelName: string | null = interaction.channel?.name ?? null;
 
-          if (!text) {
+          if (!text && !fixtureAttachments.length) {
             return Response.json({
               type: 4,
               data: {
@@ -133,6 +135,7 @@ export const Route = createFileRoute("/api/public/discord/interactions")({
                 raw: block.raw.slice(0, 50_000),
                 suggested_category: null,
                 suggested_subcategory: null,
+                ...(fixtureAttachments.length ? { fixture_attachments: fixtureAttachments } : {}),
               } as any,
               status: "pending",
               source: "discord",

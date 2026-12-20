@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ukListingInstant } from "./import-time";
 
 export function isPremierLeagueGuide(title: string): boolean {
-  return /\b(?:EPL|Premier League)\b/i.test(title) && !/\b(?:Scottish|Scotland|Irish|Northern|Women|Womens)\b/i.test(title);
+  return /\b(?:EPL|Premier League)\b/i.test(title) && !/\b(?:Scottish|Scotland|Irish|Northern|Women|Womens|Darts|Snooker|Cricket)\b/i.test(title);
 }
 export function discordFixtureUrl(value: string): boolean {
   try {

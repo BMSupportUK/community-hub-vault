@@ -1,0 +1,39 @@
+import { afterAll, expect, test } from "bun:test";
+import { Window } from "happy-dom";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { PremierLeagueFixtureRow } from "../src/components/app/PremierLeagueFixtureRow";
+import { ukListingInstant } from "../src/lib/import-time";
+const win = new Window({ url: "http://localhost:8080" });
+const globals = globalThis as Record<string, unknown>;
+const names = ["window", "document", "navigator", "HTMLElement", "Node", "Event", "IS_REACT_ACT_ENVIRONMENT"];
+const saved = Object.fromEntries(names.map((n) => [n, globals[n]]));
+Object.assign(globals, { window: win, document: win.document, navigator: win.navigator, HTMLElement: win.HTMLElement, Node: win.Node, Event: win.Event, IS_REACT_ACT_ENVIRONMENT: true });
+afterAll(() => Object.assign(globals, saved));
+const picture = { title: "Arsenal vs Manchester United", date: "Sunday 20 December 2026", time: "16:30", path: "11111111-1111-1111-1111-111111111111/0.png", url: "https://example.test/fixture.png" };
+const html = `<div data-tz-row="1" data-tz-utc="${ukListingInstant(picture.date, picture.time)}"><div>Sun 20 Dec · 16:30 UK <span data-tz-day-notice="1">Different local day</span></div><div data-tz-name="1">Arsenal v Manchester United</div><div>Available channels · Sky Sports Main Event</div></div>`;
+test("Premier League fixture picture replaces visible title/channel text but preserves date and local-day notice; failed picture restores text", async () => {
+  const container = win.document.createElement("div") as unknown as HTMLElement;
+  win.document.body.appendChild(container as never);
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<PremierLeagueFixtureRow html={html} pictures={[picture]} />));
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(picture.url);
+    expect(container.textContent).toContain("Sun 20 Dec · 16:30 UK");
+    expect(container.textContent).toContain("Different local day");
+    expect(container.textContent).not.toContain("Available channels");
+    await act(async () => container.querySelector("img")!.dispatchEvent(new win.Event("error") as unknown as Event));
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.textContent).toContain("Available channels · Sky Sports Main Event");
+  } finally { await act(async () => root.unmount()); container.remove(); }
+});
+test("existing text listings remain unchanged when no picture matches", async () => {
+  const container = win.document.createElement("div") as unknown as HTMLElement;
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<PremierLeagueFixtureRow html={html} pictures={[]} />));
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.textContent).toContain("Arsenal v Manchester United");
+    expect(container.textContent).toContain("Available channels");
+  } finally { await act(async () => root.unmount()); }
+});

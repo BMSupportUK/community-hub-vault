@@ -1,7 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, RefreshCw } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getGuideFixturePictures } from "@/lib/premier-league-fixture-cards.functions";
+import { isPremierLeagueGuide } from "@/lib/premier-league-fixture-cards";
+import { PremierLeagueFixtureRow } from "@/components/app/PremierLeagueFixtureRow";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeRichHtml } from "@/lib/sanitize-html";
 import { useAuth } from "@/hooks/use-auth";
@@ -52,6 +56,15 @@ function ReadPage() {
   const [blog, setBlog] = useState<Blog | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const getPictures = useServerFn(getGuideFixturePictures);
+  const pictureQuery = useQuery({
+    queryKey: ["guide-fixture-pictures", user?.id, id],
+    queryFn: () => getPictures({ data: { id } }),
+    enabled: Boolean(user && blog && isPremierLeagueGuide(blog.title) && !isDemo),
+    staleTime: 30 * 60 * 1000,
+    refetchInterval: 30 * 60 * 1000,
+    retry: false,
+  });
   // Re-run the annotator on an interval so events whose stale window
   // (>10h past start) has elapsed drop out of the reader without the user
   // needing to refresh the page. Multi-date guides otherwise kept showing
@@ -340,7 +353,7 @@ function ReadPage() {
               <div ref={stageRef}>
                 <div className="prose prose-invert max-w-none text-purple-50/90 leading-relaxed grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-3 pb-3">
                   {bodyItems.map((html, i) => (
-                    <div key={`bi-${i}`} dangerouslySetInnerHTML={{ __html: html }} />
+                    <PremierLeagueFixtureRow key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} html={html} pictures={pictureQuery.data?.pictures ?? []} />
                   ))}
                 </div>
               </div>

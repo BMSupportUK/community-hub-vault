@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { routeEvent } from "./discord-sport-keywords";
+import { fixtureCards, isPremierLeagueGuide, mergeFixtureCards } from "./premier-league-fixture-cards";
 import {
   formatSportsListingBlock,
   mergeSportsListingBlocks,
@@ -442,6 +443,8 @@ export const splitQueueItem = createServerFn({ method: "POST" })
     if (getErr) throw new Error(getErr.message);
     if (!item) throw new Error("Queue item not found");
     if (item.status !== "pending") throw new Error("Already resolved");
+    const picturePost = (item.parsed_event ?? {}) as Record<string, any>;
+    if (picturePost.fixture_cards?.length || (picturePost.fixture_attachments?.length && (!picturePost.raw?.trim() || isPremierLeagueGuide(picturePost.raw)))) throw new Error("Keep Premier League picture posts together — read the pictures and import the whole post.");
 
     const raw = normalizeSportsListingText(String((item.parsed_event as any)?.raw ?? item.raw_text ?? ""));
     const headDate = headlineListingDate(raw);
@@ -542,6 +545,8 @@ export const splitQueueItemAtLine = createServerFn({ method: "POST" })
     if (getErr) throw new Error(getErr.message);
     if (!item) throw new Error("Queue item not found");
     if (item.status !== "pending") throw new Error("Already resolved");
+    const picturePost = (item.parsed_event ?? {}) as Record<string, any>;
+    if (picturePost.fixture_cards?.length || (picturePost.fixture_attachments?.length && (!picturePost.raw?.trim() || isPremierLeagueGuide(picturePost.raw)))) throw new Error("Keep Premier League picture posts together — read the pictures and import the whole post.");
 
     const raw = normalizeSportsListingText(String((item.parsed_event as any)?.raw ?? item.raw_text ?? ""));
     const [first, second] = splitSportsListingAtLine(raw, data.line);
@@ -592,6 +597,8 @@ export const splitQueueItemByProvider = createServerFn({ method: "POST" })
     if (getErr) throw new Error(getErr.message);
     if (!item) throw new Error("Queue item not found");
     if (item.status !== "pending") throw new Error("Already resolved");
+    const picturePost = (item.parsed_event ?? {}) as Record<string, any>;
+    if (picturePost.fixture_cards?.length || (picturePost.fixture_attachments?.length && (!picturePost.raw?.trim() || isPremierLeagueGuide(picturePost.raw)))) throw new Error("Keep Premier League picture posts together — read the pictures and import the whole post.");
 
     const raw = normalizeSportsListingText(String((item.parsed_event as any)?.raw ?? item.raw_text ?? ""));
     const sections = splitListingSections(raw);
@@ -742,15 +749,21 @@ export const resolveQueueItem = createServerFn({ method: "POST" })
       const ev: any = { ...((item.parsed_event ?? {}) as Record<string, unknown>) };
       if (data.time !== undefined) ev.time = data.time;
       const title = data.title ?? ev.title ?? "Untitled";
+      const pictures = fixtureCards(ev.fixture_cards);
+      if (isPremierLeagueGuide(title) && Array.isArray(ev.fixture_attachments) && ev.fixture_attachments.length && !pictures.length && !data.guideId) {
+        throw new Error("Read the Premier League fixture pictures before importing this post.");
+      }
       if (data.guideId) {
         const { data: guide, error: guideErr } = await supabaseAdmin
           .from("sports_blogs")
-          .select("id, category_id, subcategory, body, title")
+          .select("id, category_id, subcategory, body, title, fixture_cards")
           .eq("id", data.guideId)
           .eq("category_id", (cat as any).id)
           .maybeSingle();
         if (guideErr) throw new Error(guideErr.message);
         if (!guide) throw new Error("That guide is not in the selected category");
+        if (isPremierLeagueGuide(guide.title) && ev.fixture_attachments?.length && !pictures.length) throw new Error("Read the Premier League fixture pictures before importing this post.");
+        if (pictures.length && !isPremierLeagueGuide(guide.title)) throw new Error("Fixture pictures can only go into the Premier League guide.");
         if (data.subcategory !== undefined && (guide.subcategory ?? null) !== (data.subcategory ?? null)) {
           throw new Error("That guide is not in the selected sub category. Pick the matching guide.");
         }
@@ -769,6 +782,7 @@ export const resolveQueueItem = createServerFn({ method: "POST" })
           .update({
             body: safeBody,
             updated_at: new Date().toISOString(),
+            ...(pictures.length ? { fixture_cards: mergeFixtureCards(guide.fixture_cards, pictures) } : {}),
           })
           .eq("id", data.guideId);
         if (updateErr) throw new Error(updateErr.message);
@@ -780,6 +794,7 @@ export const resolveQueueItem = createServerFn({ method: "POST" })
         data.subcategories && data.subcategories.length > 0
           ? Array.from(new Set(data.subcategories))
           : [data.subcategory ?? null];
+      if (pictures.length && !isPremierLeagueGuide(title)) throw new Error("Fixture pictures can only go into the Premier League guide.");
       const rows = await Promise.all(
         chosenSubs.map(async (sub) => ({
           category_id: (cat as any).id,
@@ -790,6 +805,7 @@ export const resolveQueueItem = createServerFn({ method: "POST" })
           image_url: await ensureSportCover((cat as any).id, data.category!, sub),
           published: true,
           created_by: userId,
+          ...(pictures.length ? { fixture_cards: pictures } : {}),
         })),
       );
        const { data: inserted, error: insErr } = await supabaseAdmin
@@ -846,6 +862,8 @@ export const approveAllSuggested = createServerFn({ method: "POST" })
     let imported = 0;
     for (const it of ready as any[]) {
       const ev = it.parsed_event ?? {};
+      // Picture posts require manual review and an explicit Premier League destination.
+      if (ev.fixture_cards?.length || (ev.fixture_attachments?.length && (!ev.raw?.trim() || isPremierLeagueGuide(ev.raw) || isPremierLeagueGuide(ev.title ?? "")))) continue;
       const catId = catMap.get(String(ev.suggested_category));
       if (!catId) continue;
       const sub = ev.suggested_subcategory ?? null;
@@ -979,6 +997,8 @@ export const combineQueueItems = createServerFn({ method: "POST" })
         // to every event when the merged listing is saved.
         parsed_event: {
           ...(first.parsed_event ?? {}),
+          fixture_attachments: items.flatMap((r: any) => r.parsed_event?.fixture_attachments ?? []),
+          fixture_cards: items.flatMap((r: any) => fixtureCards(r.parsed_event?.fixture_cards)),
           raw: merged,
           title: data.title ?? heading ?? "Merged listings",
           date: null,

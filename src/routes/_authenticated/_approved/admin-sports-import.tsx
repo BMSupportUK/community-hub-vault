@@ -16,6 +16,7 @@ import { firstClockIn, firstDateIn, parseClockTime, toSingleZoneTime, type TimeZ
 import { formatSportsListingBlock, formatSportsListingEvents, isEplFixturePost, normalizeSportsListingText, parseSportsListingBlock, splitFixtureChannelBlocks, splitListingSections } from "@/lib/sports-listing-format";
 import { suggestListingFixes, saveQueueListing, type ListingFixSuggestion } from "@/lib/listing-web-fix.functions";
 import { checkSportsImport, type ImportCheckResult } from "@/lib/sports-import-check";
+import { readPremierLeaguePictures } from "@/lib/premier-league-fixture-cards.functions";
 import {
   queuePastedPost,
   setupDiscordBot,
@@ -968,6 +969,10 @@ function QueueSetup({
   // Inline card edits replace the post text (saved to the queue item), so the
   // double-check and the final import both use the corrected version.
   const [editedRaw, setEditedRaw] = useState<string | null>(null);
+  const readPicturesFn = useServerFn(readPremierLeaguePictures);
+  const [readingPictures, setReadingPictures] = useState(false);
+  const [fixtureDate, setFixtureDate] = useState("");
+  useEffect(() => setFixtureDate(""), [item?.id]);
   useEffect(() => setEditedRaw(null), [item?.id]);
   const itemRaw = editedRaw ?? String(item?.parsed_event?.raw ?? item?.raw_text ?? "");
   const check = useMemo(() => checkSportsImport(itemRaw, draft.sourceZone, Date.now(), draft.title), [itemRaw, draft.sourceZone, draft.title]);
@@ -1051,6 +1056,29 @@ function QueueSetup({
       </div>
 
       <ImportCheckPanel check={check} override={override} onOverride={setOverride} />
+      {item.parsed_event?.fixture_attachments?.length > 0 && (
+        <div className="space-y-2 rounded-lg border border-border p-3">
+          <p className="text-sm font-medium">Premier League fixture pictures</p>
+          <p className="text-xs text-muted-foreground">{item.parsed_event.fixture_attachments.length} picture(s). Read the pictures, check the details below, then choose the Premier League guide. Other sports still use text.</p>
+          <label className="block text-xs">Fixture date (if missing from the picture or post)
+            <Input aria-label="Fixture date" placeholder="DD/MM/YYYY" value={fixtureDate} onChange={(e) => setFixtureDate(e.target.value)} />
+          </label>
+          <Button size="sm" disabled={readingPictures || busy !== null} onClick={async () => {
+            setReadingPictures(true);
+            try {
+              const result = await readPicturesFn({ data: { id: item.id, date: fixtureDate.trim() } });
+              setEditedRaw(result.raw);
+              setDraft({ ...draft, sourceZone: "gmt" });
+              onResolved();
+              toast.success(`${result.count} fixture picture(s) read — check the dates, times and channels before importing`);
+            } catch (e: any) { toast.error(e.message ?? "Couldn't read those pictures"); }
+            finally { setReadingPictures(false); }
+          }}>
+            {readingPictures ? "Reading fixture pictures…" : "Read Premier League pictures"}
+          </Button>
+          <p className="text-xs text-muted-foreground">Picture reading uses AI; nothing publishes until you import.</p>
+        </div>
+      )}
       <WebFixPanel
         key={`${item.id}-${draft.sourceZone}`}
         itemId={item.id}
