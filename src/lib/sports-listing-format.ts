@@ -1455,9 +1455,12 @@ export function parseSportsListingBlock(raw: string | null | undefined): SportsL
   // line. Use the stated UK time and ignore schedule labels such as SNF.
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(
-      new RegExp(String.raw`^(NFL)\s*(?:\|\s*)?(\d{1,3})\s*(?::|[-–—])\s*(?:(?:TNF|SNF|MNF)\s+)?(?:${TIME_SOURCE})\s*ET\s*\|\s*(${TIME_SOURCE})\s*UK\s*$`, "i"),
+      new RegExp(String.raw`^(NFL)\s*(?:\|\s*)?(\d{1,3})\s*(?::|[-–—])\s*(?:(?:TNF|SNF|MNF)\s+)?(?:${TIME_SOURCE})\s*ET\s*\|\s*(${TIME_SOURCE})\s*UK(?:\s+(\S.*?))?\s*$`, "i"),
     );
-    if (m && i + 1 < lines.length) {
+    // The fixture is normally on the next line, but some rows carry it after
+    // the UK clock: "NFL 14: SNF 4:25pm ET | 9:05pm UK Cowboys at Rams".
+    const sameRow = m?.[4]?.trim();
+    if (m && (sameRow || i + 1 < lines.length)) {
       const etPm = /pm/i.test(lines[i].split("|")[0] ?? "");
       const ukAm = /^(12|[1-9])(?::\d{2})?\s*am$/i.test(m[3].trim());
       let slot = m[3];
@@ -1466,7 +1469,7 @@ export function parseSportsListingBlock(raw: string | null | undefined): SportsL
         const london = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/London" }));
         slot = `${m[3]} UK ${days[(london.getDay() + 1) % 7]}`;
       }
-      lines.splice(i, 2, slot, lines[i + 1], `${m[1].trim()} ${m[2]}`);
+      lines.splice(i, sameRow ? 1 : 2, slot, sameRow ?? lines[i + 1], `${m[1].trim()} ${m[2]}`);
       i += 2;
     }
   }
