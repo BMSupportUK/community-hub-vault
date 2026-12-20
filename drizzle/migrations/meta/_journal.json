@@ -3081,6 +3081,13 @@
       "when": 1797451075693,
       "tag": "0439_customer_card_player_link",
       "breakpoints": true
+    },
+    {
+      "idx": 440,
+      "version": "7",
+      "when": 1797781352763,
+      "tag": "0440_premier_league_fixture_cards",
+      "breakpoints": true
     }
   ]
 }

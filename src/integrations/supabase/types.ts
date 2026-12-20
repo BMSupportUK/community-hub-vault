@@ -8691,6 +8691,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           excerpt: string | null
+          fixture_cards: NonNullable<Json>
           id: string
           image_url: string | null
           not_guaranteed: boolean
@@ -8713,6 +8714,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           excerpt?: string | null
+          fixture_cards?: NonNullable<Json>
           id?: string
           image_url?: string | null
           not_guaranteed?: boolean
@@ -8734,6 +8736,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           excerpt?: string | null
+          fixture_cards?: NonNullable<Json>
           id?: string
           image_url?: string | null
           not_guaranteed?: boolean

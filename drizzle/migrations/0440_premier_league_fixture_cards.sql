@@ -1,0 +1,4 @@
+ALTER TABLE public.sports_blogs ADD COLUMN fixture_cards jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE public.sports_blogs ADD CONSTRAINT sports_blogs_fixture_cards_array CHECK (jsonb_typeof(fixture_cards) = 'array');
+COMMENT ON COLUMN public.sports_blogs.fixture_cards IS 'Premier League member fixture artwork with title/date/time and private sports-fixture-cards storage paths; body remains the authoritative EPG listing.';
+CREATE POLICY "Staff manage fixture artwork" ON storage.objects FOR ALL TO authenticated USING (bucket_id = 'sports-fixture-cards' AND public.has_any_role(auth.uid(), ARRAY['admin','management','staff','moderator']::public.app_role[])) WITH CHECK (bucket_id = 'sports-fixture-cards' AND public.has_any_role(auth.uid(), ARRAY['admin','management','staff','moderator']::public.app_role[]));

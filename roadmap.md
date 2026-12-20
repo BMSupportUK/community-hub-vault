@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Premier League-only Discord fixture pictures: retain attachments, read and review fixture details, save private pictures, replace member listings; other sports unchanged.
 - [x] Corrected all four Celebration Days themes to full-frame widescreen pictures without side panels, retaining complete artwork and softened colours. Browser checks passed for all four player and direct dashboard picture links; saved rows verified. Publish required; physical player not checked.
 - [ ] Windows and Mac: release the full-width, uncut film and series description, the series Season picker and the series picture taken from the series list (all built and checked on the real screen; Android/Amazon has them up to 7.08).
 - [x] TNT Sport 1–10 (provider spells it "Sport", some with a NowTV label) now count as real TV channels, so they keep the provider guide instead of Sports Guide fixtures. Website fix covers every released app once published; matching app rule saved for the next Android/Windows/Mac versions. Then Sky Sport (NZ, DE, IT spelling) and USA Network moved to the provider guide too, at the owner's request.
