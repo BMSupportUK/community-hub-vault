@@ -35,3 +35,8 @@ NFL 14: SNF 4:25pm ET | 9:05pm UK Cowboys at Rams`);
   expect(ev.map((e) => e.channels)).toEqual([["NFL 13"], ["NFL 14"]]);
   expect(ev.map((e) => e.time)).toEqual(["9:25pm", "9:05pm"]);
 });
+
+test("same-row NFL fixture still imports when the UK clock is mislabelled ET", () => {
+  const ev = parseSportsListingBlock("US | NFL Sunday Ticket\nNFL 06: 1pm ET | 6pm ET Browns at Giants");
+  expect(ev).toEqual([{ date: null, time: "6pm", title: "Browns at Giants", channels: ["NFL 06"] }]);
+});
