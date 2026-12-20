@@ -121,7 +121,11 @@ export const Route = createFileRoute("/api/public/discord/interactions")({
               }
               return Response.json({
                 type: 4,
-                data: { content: "Already in the review queue — no duplicate created.", flags: 64 },
+                data: { content: fixtureAttachments.length
+                  ? existing?.[0]?.status === "imported"
+                    ? "This fixture picture is already in English Premier League TV Channels — no duplicate created."
+                    : "Sending fixture pictures straight to English Premier League TV Channels — no duplicate created."
+                  : "Already in the review queue — no duplicate created.", flags: 64 },
               });
             }
 
@@ -157,7 +161,7 @@ export const Route = createFileRoute("/api/public/discord/interactions")({
               if (!id) throw new Error("No fixture post was saved.");
               const { startDirectFixturePost } = await import("@/lib/premier-league-direct-import.server");
               await startDirectFixturePost(id);
-              return Response.json({ type: 4, data: { content: "Sending fixture pictures straight to English Premier League TV Channels. If the match date is missing, enter it in the Sports Guide review queue.", flags: 64 } });
+              return Response.json({ type: 4, data: { content: "Sending fixture pictures straight to English Premier League TV Channels. Include the match date in your picture or Discord caption; no manual import is needed.", flags: 64 } });
             }
 
             // Discord posts stay pending for manual review — nothing auto-publishes.

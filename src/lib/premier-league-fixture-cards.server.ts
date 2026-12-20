@@ -34,7 +34,10 @@ export async function readQueuedFixturePictures(id: string, parsed: Record<strin
   const events = [];
   for (const [index, attachment] of attachments.entries()) {
     // Never follow redirects from allowlisted Discord URLs into arbitrary hosts.
-    const response = await fetch(attachment.url, { redirect: "error" });
+    // workerd does not support redirect:"error" without an extra flag.
+    // Manual mode still rejects redirects before any untrusted host is fetched.
+    const response = await fetch(attachment.url, { redirect: "manual" });
+    if (response.status >= 300 && response.status < 400) throw new Error("The Discord picture link redirected. Send the original picture to the bot again.");
     if (!response.ok) throw new Error("That Discord picture is no longer available. Send the post to the bot again.");
     const mime = response.headers.get("content-type")?.split(";")[0] ?? "";
     const ext = ({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as Record<string, string>)[mime];

@@ -35,3 +35,21 @@ test("impossible match dates cannot be saved", async () => {
   await expect(readQueuedFixturePictures(id, parsed, "31/02/2026")).rejects.toThrow("valid fixture date");
   expect(uploaded).toHaveLength(0);
 });
+test("live-site downloads use supported manual redirect mode", async () => {
+  globalThis.fetch = (async (_url, options) => {
+    expect(options?.redirect).toBe("manual");
+    return new Response(new Uint8Array([1, 2, 3]), { headers: { "content-type": "image/png" } });
+  }) as typeof fetch;
+  expect((await readQueuedFixturePictures(id, parsed, "20/12/2026")).cards).toHaveLength(1);
+});
+test("Discord redirects are rejected without following them or saving a picture", async () => {
+  let calls = 0;
+  globalThis.fetch = (async (_url, options) => {
+    calls++;
+    expect(options?.redirect).toBe("manual");
+    return new Response(null, { status: 302, headers: { location: "https://untrusted.example/card.png" } });
+  }) as typeof fetch;
+  await expect(readQueuedFixturePictures(id, parsed, "20/12/2026")).rejects.toThrow("redirected");
+  expect(calls).toBe(1);
+  expect(uploaded).toHaveLength(0);
+});

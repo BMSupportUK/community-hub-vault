@@ -31,8 +31,11 @@ test("team-only and image-only fixture posts also start direct processing", asyn
   expect(starts).toEqual(["post", "post"]);
 });
 test("duplicate pending picture posts reuse their existing record", async () => {
-  existing = true; await send("20/12/2026");
+  existing = true; const response = await send("20/12/2026");
   expect(starts).toEqual(["post"]);
+  const message = (await response.json()).data.content;
+  expect(message).toContain("straight to English Premier League TV Channels");
+  expect(message).not.toContain("review queue");
 });
 test("other sports text retains the existing review queue with no picture workflow", async () => {
   await send("NFL Sunday Ticket\nNFL 14: SNF 4:25pm ET | 9:05pm UK Cowboys at Rams", false);
