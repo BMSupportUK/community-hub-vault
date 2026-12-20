@@ -448,6 +448,19 @@ describe("ESPN+ ranked team at line start", () => {
   });
 });
 
+describe("GAA+ rows with a dash after the time", () => {
+  test("weekday time followed by a dash imports both games with their channels", () => {
+    const raw = "**IRE | GAA**\n\nGAA+ 01: Sun 13:30 - All Ireland: Ballyhale Shamrocks v Slaughtneil\nGAA+ 02: Sun 15:30 - All Ireland: Ballygunner v Loughrea";
+    const r = checkSportsImport(raw, "gmt", Date.parse("2026-12-20T10:43:00Z"), "GAA");
+    expect(r.errors).toBe(0);
+    expect(r.warnings).toBe(0);
+    expect(r.events).toHaveLength(2);
+    expect(r.events[0]).toMatchObject({ time: "13:30 GMT", title: "All Ireland: Ballyhale Shamrocks v Slaughtneil", channels: ["GAA+ 01"] });
+    expect(r.events[1]).toMatchObject({ time: "15:30 GMT", title: "All Ireland: Ballygunner v Loughrea", channels: ["GAA+ 02"] });
+    expect(parseSportsListingBlock(r.formatted)).toEqual(r.events);
+  });
+});
+
 describe("Cycling bullet listings", () => {
   test("channel on time line and bullet channels with counters import cleanly", () => {
     const posts = [

@@ -175,9 +175,13 @@ const CHANNEL_NAME_NUMBER_TIME_RE = new RegExp(
   "i",
 );
 
-/** "GAA+ 01:  Fri 19:00 | Antrim: Naomh Seamus vs St Mary's Ahoghill". */
+/**
+ * "GAA+ 01:  Fri 19:00 | Antrim: Naomh Seamus vs St Mary's Ahoghill"; the
+ * same row is also posted with a dash after the time ("Sun 13:30 - All
+ * Ireland: ..."). A dash before a digit is a time range, never a separator.
+ */
 const CHANNEL_NAME_COLON_TIME_RE = new RegExp(
-  `^\\s*([A-Za-z][A-Za-z0-9 +&'./]{1,30}?)\\s+(\\d{1,3})\\s*:\\s+(?:(mon|tue|wed|thu|fri|sat|sun)[a-z]*\\.?\\s+)?(${TIME_WITH_ZONE_SOURCE})\\s*\\|\\s*(.+?)\\s*$`,
+  `^\\s*([A-Za-z][A-Za-z0-9 +&'./]{1,30}?)\\s+(\\d{1,3})\\s*:\\s+(?:(mon|tue|wed|thu|fri|sat|sun)[a-z]*\\.?\\s+)?(${TIME_WITH_ZONE_SOURCE})\\s*(?:\\||[-–—](?!\\s*\\d))\\s*(.+?)\\s*$`,
   "i",
 );
 
