@@ -351,7 +351,7 @@ function ReadPage() {
             </div>
             {blog.body && (
               <div ref={stageRef}>
-                <div className={`prose prose-invert max-w-none text-purple-50/90 leading-relaxed grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 ${isPremierLeagueGuide(blog.title) ? "" : "2xl:grid-cols-3"} gap-3 pb-3`}>
+                <div className={`prose prose-invert max-w-none text-purple-50/90 leading-relaxed grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 ${isPremierLeagueGuide(blog.title) ? "auto-rows-fr" : "2xl:grid-cols-3"} gap-3 pb-3`}>
                   {bodyItems.map((html, i) => (
                     <PremierLeagueFixtureRow key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} html={html} pictures={pictureQuery.data?.pictures ?? []} />
                   ))}

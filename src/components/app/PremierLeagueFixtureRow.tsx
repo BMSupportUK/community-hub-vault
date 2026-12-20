@@ -17,11 +17,13 @@ export function PremierLeagueFixtureRow({ html, pictures }: { html: string; pict
   }, [html, pictures]);
   if (!view || failed) return <div dangerouslySetInnerHTML={{ __html: html }} />;
   return (
-    <div className="min-w-0 rounded-xl border border-border bg-card p-2" data-testid="premier-league-fixture-picture">
-      <div dangerouslySetInnerHTML={{ __html: view.dates }} />
-      <img src={view.picture.url} alt={view.picture.title} width={1365} height={768}
-        loading="lazy" className="m-0 aspect-video w-full rounded-lg object-contain"
-        onError={() => setFailed(true)} />
+    <div className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-2" data-testid="premier-league-fixture-picture">
+      <div className="h-16 shrink-0 overflow-y-auto" dangerouslySetInnerHTML={{ __html: view.dates }} />
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg" data-testid="fixture-picture-frame">
+        <img src={view.picture.url} alt={view.picture.title} width={1365} height={768}
+          loading="lazy" className="absolute inset-0 m-0 h-full w-full object-contain"
+          onError={() => setFailed(true)} />
+      </div>
     </div>
   );
 }
