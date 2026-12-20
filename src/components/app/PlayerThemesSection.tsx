@@ -10,6 +10,7 @@ import moses from "@/assets/moses-itauma-soft-v1.webp.asset.json";
 import juninho from "@/assets/juninho-paulista-soft-v1.webp.asset.json";
 import speedway from "@/assets/speedway-grand-prix-soft-v1.webp.asset.json";
 import cosmicWave from "@/assets/cosmic-wave-soft-v1.webp.asset.json";
+import redWaves from "@/assets/red-waves-soft-v1.webp.asset.json";
 import mobland from "@/assets/mobland-soft-v1.webp.asset.json";
 import bluey from "@/assets/bluey-soft-v1.webp.asset.json";
 import italianJob from "@/assets/the-italian-job-soft-v2.webp.asset.json";
@@ -26,6 +27,7 @@ const themePictures: Record<string, string> = {
   "juninho-paulista-soft-v1.webp": juninho.url,
   "speedway-grand-prix-soft-v1.webp": speedway.url,
   "cosmic-wave-soft-v1.webp": cosmicWave.url,
+  "red-waves-soft-v1.webp": redWaves.url,
   "mobland-soft-v1.webp": mobland.url,
   "bluey-soft-v1.webp": bluey.url,
   "the-italian-job-soft-v2.webp": italianJob.url,
