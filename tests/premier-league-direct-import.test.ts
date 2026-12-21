@@ -1,4 +1,6 @@
-import { beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeEach, expect, mock, setSystemTime, test } from "bun:test";
+// Finished fixtures drop out of the guide, so these checks run on the match day.
+afterAll(() => { setSystemTime(); });
 import { formatSportsListingEvents, plainListingToHtml, parseSportsListingBlock } from "../src/lib/sports-listing-format";
 const card = { title: "Arsenal vs Manchester United", date: "Sunday, 20 December 2026", time: "16:30", path: "64cd79c0-69ab-4293-8f4f-caa67c3e2c84/0.png" };
 const raw = formatSportsListingEvents([{ ...card, channels: ["Sky Sports Main Event"] }], { sourceZone: "gmt" });
@@ -29,6 +31,7 @@ mock.module("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { f
 } } }));
 const { publishDirectFixturePost, directFixtureInput, directFixtureRunKey } = await import("../src/lib/premier-league-direct-import.server");
 beforeEach(() => {
+  setSystemTime(new Date("2026-12-20T12:00:00Z"));
   status = "pending"; collide = false; writes.length = 0; filters.length = 0;
   guide = { id: "guide", title: "English Premier League TV Channels", body: plainListingToHtml(formatSportsListingEvents([{ title: "Brighton v Everton", date: card.date, time: "14:00", channels: ["Fubo Sports"] }], { sourceZone: "gmt" })), fixture_cards: [], updated_at: null };
 });

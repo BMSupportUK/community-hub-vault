@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, expect, mock, test } from "bun:test";
-let fixture: { league: string; title: string; date: string | null; time: string; channels: string[] };
+let fixture: { fixture_card: boolean; league: string; title: string; date: string | null; time: string; channels: string[] };
 const uploaded: string[] = [];
 const originalFetch = globalThis.fetch;
 afterAll(() => { globalThis.fetch = originalFetch; });
@@ -13,7 +13,7 @@ const id = "64cd79c0-69ab-4293-8f4f-caa67c3e2c84";
 const parsed = { raw: "", fixture_attachments: [{ url: "https://cdn.discordapp.com/attachments/1/2/card.png", filename: "card.png", size: 2000 }] };
 beforeEach(() => {
   uploaded.length = 0;
-  fixture = { league: "Premier League", title: "Arsenal v Manchester United", date: null, time: "16:30", channels: ["Sky Sports Main Event"] };
+  fixture = { fixture_card: true, league: "Premier League", title: "Arsenal v Manchester United", date: null, time: "16:30", channels: ["Sky Sports Main Event"] };
   globalThis.fetch = (async () => new Response(new Uint8Array([1, 2, 3]), { headers: { "content-type": "image/png" } })) as typeof fetch;
 });
 test("a fixture picture without a date stays pending rather than guessing today's date", async () => {
@@ -51,5 +51,10 @@ test("Discord redirects are rejected without following them or saving a picture"
   }) as typeof fetch;
   await expect(readQueuedFixturePictures(id, parsed, "20/12/2026")).rejects.toThrow("redirected");
   expect(calls).toBe(1);
+  expect(uploaded).toHaveLength(0);
+});
+test("a logo attached to a listing is never saved as a fixture picture", async () => {
+  fixture.fixture_card = false;
+  await expect(readQueuedFixturePictures(id, parsed, "21/12/2026")).rejects.toThrow("not a fixture card");
   expect(uploaded).toHaveLength(0);
 });

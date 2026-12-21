@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createPublicKey, verify as cryptoVerify } from "crypto";
 import { splitListingSections } from "@/lib/sports-listing-format";
-import { collectFixtureAttachments } from "@/lib/premier-league-fixture-cards";
+import { collectFixtureAttachments, isFixturePicturePost } from "@/lib/premier-league-fixture-cards";
 import { afterResponse } from "@/lib/after-response.server";
 
 // Receives Discord interaction webhooks. We register a MESSAGE context-menu
@@ -70,7 +70,9 @@ async function queuePost(interaction: any): Promise<string> {
     const targetId: string | undefined = interaction.data.target_id;
     const message = targetId ? interaction.data.resolved?.messages?.[targetId] : null;
     const text: string = extractMessageText(message);
-    const fixtureAttachments = collectFixtureAttachments(message);
+    // A text listing with a logo attached (DAZN, Peacock) is an ordinary
+    // listing for review, never a Premier League fixture picture.
+    const fixtureAttachments = isFixturePicturePost(text) ? collectFixtureAttachments(message) : [];
     const channelName: string | null = interaction.channel?.name ?? null;
 
     if (!text && !fixtureAttachments.length) {

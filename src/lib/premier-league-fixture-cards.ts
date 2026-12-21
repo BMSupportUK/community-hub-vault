@@ -32,16 +32,42 @@ export function fixtureKey(card: Pick<FixtureCardData, "title" | "date" | "time"
   const name = card.title.toLowerCase().replace(/\bvs?\.?\b/g, "v").replace(/[^a-z0-9]/g, "");
   return `${name}:${instant ?? "unknown"}`;
 }
-export function mergeFixtureCards(old: unknown, added: FixtureCardData[]): FixtureCardData[] {
-  const merged = new Map(fixtureCards(old).map((c) => [fixtureKey(c), c]));
-  added.forEach((c) => merged.set(fixtureKey(c), c));
-  return [...merged.values()].slice(-200);
+const fixtureName = (title: string) => title.toLowerCase().replace(/\bvs?\.?\b/g, "v").replace(/[^a-z0-9]/g, "");
+const ukDay = (utc: number) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/London" }).format(utc);
+function fixtureDay(card: Pick<FixtureCardData, "title" | "date" | "time">): string | null {
+  const instant = ukListingInstant(card.date, card.time);
+  return instant === null || instant === undefined || !Number.isFinite(instant) ? null : `${fixtureName(card.title)}:${ukDay(instant)}`;
 }
-/** Only complete exact fixture matches replace text. Unknown dates never match. */
+/**
+ * A text listing that happens to carry a logo is not a fixture picture.
+ * Picture posts are the picture alone, or with a short date caption.
+ */
+export function isFixturePicturePost(text: string): boolean {
+  return text.length <= 300 && text.split("\n").filter((line) => line.trim()).length <= 3;
+}
+/** A newer picture of the same match on the same UK day replaces the older one. */
+export function mergeFixtureCards(old: unknown, added: FixtureCardData[]): FixtureCardData[] {
+  let merged = fixtureCards(old);
+  for (const card of added) {
+    const day = fixtureDay(card);
+    const same = (c: FixtureCardData) => fixtureKey(c) === fixtureKey(card) || (day !== null && fixtureDay(c) === day);
+    const at = merged.findIndex(same);
+    if (at < 0) merged.push(card);
+    else merged = merged.filter((c, index) => index === at || !same(c)).map((c) => (same(c) ? card : c));
+  }
+  return merged.slice(-200);
+}
+/**
+ * The exact kick-off wins; otherwise the newest picture of the same match on
+ * the same UK day, so a few minutes' difference between sources keeps the picture.
+ * Unknown dates never match.
+ */
 export function matchingFixturePicture(title: string, utc: number, pictures: FixturePicture[]): FixturePicture | undefined {
   if (!Number.isFinite(utc)) return undefined;
-  return pictures.find((p) => ukListingInstant(p.date, p.time) === utc
-    && fixtureKey(p).split(":")[0] === fixtureKey({ title, date: p.date, time: p.time }).split(":")[0]);
+  const name = fixtureName(title);
+  const same = pictures.filter((p) => fixtureName(p.title) === name);
+  return same.find((p) => ukListingInstant(p.date, p.time) === utc)
+    ?? same.findLast((p) => fixtureDay(p) === `${name}:${ukDay(utc)}`);
 }
 /** Collect only real, bounded Discord attachments, including forwarded posts. */
 export function collectFixtureAttachments(message: unknown): z.infer<typeof FixtureAttachment>[] {

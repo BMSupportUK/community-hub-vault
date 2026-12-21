@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { collectFixtureAttachments, discordFixtureUrl, fixtureCards, isPremierLeagueGuide, matchingFixturePicture, mergeFixtureCards } from "../src/lib/premier-league-fixture-cards";
+import { collectFixtureAttachments, discordFixtureUrl, fixtureCards, isFixturePicturePost, isPremierLeagueGuide, matchingFixturePicture, mergeFixtureCards } from "../src/lib/premier-league-fixture-cards";
 import { ukListingInstant } from "../src/lib/import-time";
 import { formatSportsListingEvents, parseSportsListingBlock, plainListingToHtml } from "../src/lib/sports-listing-format";
 import { assertStableSportsListing } from "../src/lib/public-guide-safety";
@@ -50,4 +50,18 @@ test("picture details still round-trip as authoritative EPG text with times and 
 test("customer scope allows only the guide picture read, never staff picture imports", () => {
   expect(customerActionAllowed("getGuideFixturePictures")).toBe(true);
   expect(customerActionAllowed("readPremierLeaguePictures")).toBe(false);
+});
+
+test("the bot's picture replaces an earlier picture of the same match that day, even with a slightly different kick-off", () => {
+  const logo = { title: "Chelsea vs. Aston Villa", date: "Monday, 21 December 2026", time: "19:57", path: "b53c6e7d-9201-4001-910f-bf61c067f626/0.png" };
+  const sent = { title: "Chelsea v Aston Villa", date: "Monday, 21 December 2026", time: "20:00", path: "06e1c024-158f-4be2-afc6-da48c05b0a14/0.png" };
+  expect(mergeFixtureCards([card, logo], [sent])).toEqual([card, sent]);
+  const listed = ukListingInstant(logo.date, logo.time)!;
+  expect(matchingFixturePicture("Chelsea v Aston Villa", listed, [{ ...sent, url: "u" }])?.path).toBe(sent.path);
+  expect(matchingFixturePicture("Chelsea v Aston Villa", listed + 86400000, [{ ...sent, url: "u" }])).toBeUndefined();
+});
+test("a text listing with a logo attached is not a fixture picture post", () => {
+  expect(isFixturePicturePost("")).toBe(true);
+  expect(isFixturePicturePost("20/12/2026")).toBe(true);
+  expect(isFixturePicturePost("**## DAZN**\n\n`Monday, 21st December`\n\nChelsea vs. Aston Villa\n- 21-12-2026 7:57 PM until 21-12-2026 10:17 PM - Dazn 2 HD")).toBe(false);
 });
