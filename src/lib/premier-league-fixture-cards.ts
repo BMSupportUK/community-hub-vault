@@ -67,7 +67,7 @@ export function matchingFixturePicture(title: string, utc: number, pictures: Fix
   const name = fixtureName(title);
   const same = pictures.filter((p) => fixtureName(p.title) === name);
   return same.find((p) => ukListingInstant(p.date, p.time) === utc)
-    ?? same.findLast((p) => fixtureDay(p) === `${name}:${ukDay(utc)}`);
+    ?? same.filter((p) => fixtureDay(p) === `${name}:${ukDay(utc)}`).at(-1);
 }
 /** Collect only real, bounded Discord attachments, including forwarded posts. */
 export function collectFixtureAttachments(message: unknown): z.infer<typeof FixtureAttachment>[] {
