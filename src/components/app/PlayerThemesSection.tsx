@@ -11,8 +11,8 @@ import juninho from "@/assets/juninho-paulista-soft-v1.webp.asset.json";
 import speedway from "@/assets/speedway-grand-prix-soft-v1.webp.asset.json";
 import cosmicWave from "@/assets/cosmic-wave-soft-v1.webp.asset.json";
 import redWaves from "@/assets/red-waves-soft-v1.webp.asset.json";
-import pinkSparkleWave from "@/assets/pink-sparkle-wave-soft-v1.webp.asset.json";
-import blushPinkWaves from "@/assets/blush-pink-waves-soft-v1.webp.asset.json";
+import pinkSparkleWave from "@/assets/pink-sparkle-wave-soft-v2.webp.asset.json";
+import blushPinkWaves from "@/assets/blush-pink-waves-soft-v2.webp.asset.json";
 import oceanBlueWaves from "@/assets/ocean-blue-waves-soft-v1.webp.asset.json";
 import goldBronzeWaves from "@/assets/gold-bronze-waves-soft-v1.webp.asset.json";
 import redCreamWaves from "@/assets/red-cream-waves-soft-v1.webp.asset.json";
@@ -34,8 +34,8 @@ const themePictures: Record<string, string> = {
   "speedway-grand-prix-soft-v1.webp": speedway.url,
   "cosmic-wave-soft-v1.webp": cosmicWave.url,
   "red-waves-soft-v1.webp": redWaves.url,
-  "pink-sparkle-wave-soft-v1.webp": pinkSparkleWave.url,
-  "blush-pink-waves-soft-v1.webp": blushPinkWaves.url,
+  "pink-sparkle-wave-soft-v2.webp": pinkSparkleWave.url,
+  "blush-pink-waves-soft-v2.webp": blushPinkWaves.url,
   "ocean-blue-waves-soft-v1.webp": oceanBlueWaves.url,
   "gold-bronze-waves-soft-v1.webp": goldBronzeWaves.url,
   "red-cream-waves-soft-v1.webp": redCreamWaves.url,
