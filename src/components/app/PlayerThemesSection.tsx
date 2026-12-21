@@ -15,6 +15,7 @@ import pinkSparkleWave from "@/assets/pink-sparkle-wave-soft-v1.webp.asset.json"
 import blushPinkWaves from "@/assets/blush-pink-waves-soft-v1.webp.asset.json";
 import oceanBlueWaves from "@/assets/ocean-blue-waves-soft-v1.webp.asset.json";
 import goldBronzeWaves from "@/assets/gold-bronze-waves-soft-v1.webp.asset.json";
+import redCreamWaves from "@/assets/red-cream-waves-soft-v1.webp.asset.json";
 import santaClaus from "@/assets/santa-claus-soft-v1.webp.asset.json";
 import mobland from "@/assets/mobland-soft-v1.webp.asset.json";
 import bluey from "@/assets/bluey-soft-v1.webp.asset.json";
@@ -37,6 +38,7 @@ const themePictures: Record<string, string> = {
   "blush-pink-waves-soft-v1.webp": blushPinkWaves.url,
   "ocean-blue-waves-soft-v1.webp": oceanBlueWaves.url,
   "gold-bronze-waves-soft-v1.webp": goldBronzeWaves.url,
+  "red-cream-waves-soft-v1.webp": redCreamWaves.url,
   "santa-claus-soft-v1.webp": santaClaus.url,
   "mobland-soft-v1.webp": mobland.url,
   "bluey-soft-v1.webp": bluey.url,
