@@ -1,8 +1,14 @@
 import { useState } from "react";
-import { collectFixtureAttachments } from "@/lib/premier-league-fixture-cards";
+import { collectFixtureAttachments, isFixturePicturePost } from "@/lib/premier-league-fixture-cards";
 
-export function QueuedFixturePictures({ attachments }: { attachments: unknown }) {
-  const pictures = collectFixtureAttachments({ attachments });
+export function queuedFixturePictures(attachments: unknown, rawText: string) {
+  if (!isFixturePicturePost(rawText)) return [];
+  return collectFixtureAttachments({ attachments }).filter((picture) => !/\b(?:logo|banner)\b/i.test(picture.filename.replace(/[_-]/g, " ")));
+}
+
+export function QueuedFixturePictures({ attachments, rawText }: { attachments: unknown; rawText: string }) {
+  const pictures = queuedFixturePictures(attachments, rawText);
+  if (!pictures.length) return null;
   return <div className="space-y-2">{pictures.map((picture) => <FixturePreview key={picture.url} picture={picture} />)}</div>;
 }
 

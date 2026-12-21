@@ -17,7 +17,7 @@ import { formatSportsListingBlock, formatSportsListingEvents, isEplFixturePost, 
 import { suggestListingFixes, saveQueueListing, type ListingFixSuggestion } from "@/lib/listing-web-fix.functions";
 import { checkSportsImport, type ImportCheckResult } from "@/lib/sports-import-check";
 import { readPremierLeaguePictures } from "@/lib/premier-league-fixture-cards.functions";
-import { QueuedFixturePictures } from "@/components/app/QueuedFixturePictures";
+import { QueuedFixturePictures, queuedFixturePictures } from "@/components/app/QueuedFixturePictures";
 import {
   queuePastedPost,
   setupDiscordBot,
@@ -766,7 +766,7 @@ function QueueRow({
         selected ? "ring-2 ring-primary" : "hover:ring-1 hover:ring-primary/40"
       }`}
     >
-      <QueuedFixturePictures attachments={ev.fixture_attachments} />
+      <QueuedFixturePictures attachments={ev.fixture_attachments} rawText={String(ev.raw ?? item.raw_text ?? "")} />
       {ev.raw && <pre className="max-h-24 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/50 p-2 text-xs">{normalizedRaw}</pre>}
       <div className="text-xs text-muted-foreground">
         {[ev.date, time].filter(Boolean).join(" · ")}
@@ -1058,10 +1058,10 @@ function QueueSetup({
       </div>
 
       <ImportCheckPanel check={check} override={override} onOverride={setOverride} />
-      {item.parsed_event?.fixture_attachments?.length > 0 && (
+      {queuedFixturePictures(item.parsed_event?.fixture_attachments, String(item.parsed_event?.raw ?? item.raw_text ?? "")).length > 0 && (
         <div className="space-y-2 rounded-lg border border-border p-3">
           <p className="text-sm font-medium">Premier League fixture pictures</p>
-          <QueuedFixturePictures attachments={item.parsed_event.fixture_attachments} />
+          <QueuedFixturePictures attachments={item.parsed_event.fixture_attachments} rawText={String(item.parsed_event?.raw ?? item.raw_text ?? "")} />
           <p className="text-xs text-muted-foreground">Sent directly to English Premier League TV Channels. If a date is missing, enter it here and send again. Other sports still use text.</p>
           <label className="block text-xs">Fixture date (if missing from the picture or post)
             <Input aria-label="Fixture date" placeholder="DD/MM/YYYY" value={fixtureDate} onChange={(e) => setFixtureDate(e.target.value)} />
