@@ -44,12 +44,15 @@ import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as PlayerApproveTokenRouteImport } from './routes/player-approve.$token'
 import { Route as PlayerSigninTokenRouteImport } from './routes/player-signin.$token'
 import { Route as PlayerThemesBlueySoftV1DotwebpRouteImport } from './routes/player-themes.bluey-soft-v1[.]webp'
+import { Route as PlayerThemesBlushPinkWavesSoftV1DotwebpRouteImport } from './routes/player-themes.blush-pink-waves-soft-v1[.]webp'
 import { Route as PlayerThemesCosmicWaveSoftV1DotwebpRouteImport } from './routes/player-themes.cosmic-wave-soft-v1[.]webp'
+import { Route as PlayerThemesGoldBronzeWavesSoftV1DotwebpRouteImport } from './routes/player-themes.gold-bronze-waves-soft-v1[.]webp'
 import { Route as PlayerThemesJuninhoPaulistaSoftV1DotwebpRouteImport } from './routes/player-themes.juninho-paulista-soft-v1[.]webp'
 import { Route as PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v1[.]webp'
 import { Route as PlayerThemesLandoAndLewisSoftV2DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v2[.]webp'
 import { Route as PlayerThemesMoblandSoftV1DotwebpRouteImport } from './routes/player-themes.mobland-soft-v1[.]webp'
 import { Route as PlayerThemesMosesItaumaSoftV1DotwebpRouteImport } from './routes/player-themes.moses-itauma-soft-v1[.]webp'
+import { Route as PlayerThemesOceanBlueWavesSoftV1DotwebpRouteImport } from './routes/player-themes.ocean-blue-waves-soft-v1[.]webp'
 import { Route as PlayerThemesPaddyTheBaddySoftV2DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-soft-v2[.]webp'
 import { Route as PlayerThemesPaddyTheBaddyV1DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-v1[.]webp'
 import { Route as PlayerThemesPinkSparkleWaveSoftV1DotwebpRouteImport } from './routes/player-themes.pink-sparkle-wave-soft-v1[.]webp'
@@ -393,10 +396,22 @@ const PlayerThemesBlueySoftV1DotwebpRoute =
     path: '/player-themes/bluey-soft-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PlayerThemesBlushPinkWavesSoftV1DotwebpRoute =
+  PlayerThemesBlushPinkWavesSoftV1DotwebpRouteImport.update({
+    id: '/player-themes/blush-pink-waves-soft-v1.webp',
+    path: '/player-themes/blush-pink-waves-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PlayerThemesCosmicWaveSoftV1DotwebpRoute =
   PlayerThemesCosmicWaveSoftV1DotwebpRouteImport.update({
     id: '/player-themes/cosmic-wave-soft-v1.webp',
     path: '/player-themes/cosmic-wave-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute =
+  PlayerThemesGoldBronzeWavesSoftV1DotwebpRouteImport.update({
+    id: '/player-themes/gold-bronze-waves-soft-v1.webp',
+    path: '/player-themes/gold-bronze-waves-soft-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute =
@@ -427,6 +442,12 @@ const PlayerThemesMosesItaumaSoftV1DotwebpRoute =
   PlayerThemesMosesItaumaSoftV1DotwebpRouteImport.update({
     id: '/player-themes/moses-itauma-soft-v1.webp',
     path: '/player-themes/moses-itauma-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesOceanBlueWavesSoftV1DotwebpRoute =
+  PlayerThemesOceanBlueWavesSoftV1DotwebpRouteImport.update({
+    id: '/player-themes/ocean-blue-waves-soft-v1.webp',
+    path: '/player-themes/ocean-blue-waves-soft-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesPaddyTheBaddySoftV2DotwebpRoute =
@@ -1444,12 +1465,15 @@ export interface FileRoutesByFullPath {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
+  '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
+  '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
+  '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/pink-sparkle-wave-soft-v1.webp': typeof PlayerThemesPinkSparkleWaveSoftV1DotwebpRoute
@@ -1653,12 +1677,15 @@ export interface FileRoutesByTo {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
+  '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
+  '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
+  '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/pink-sparkle-wave-soft-v1.webp': typeof PlayerThemesPinkSparkleWaveSoftV1DotwebpRoute
@@ -1864,12 +1891,15 @@ export interface FileRoutesById {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
+  '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
+  '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
+  '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/pink-sparkle-wave-soft-v1.webp': typeof PlayerThemesPinkSparkleWaveSoftV1DotwebpRoute
@@ -2075,12 +2105,15 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/bluey-soft-v1.webp'
+    | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/cosmic-wave-soft-v1.webp'
+    | '/player-themes/gold-bronze-waves-soft-v1.webp'
     | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
+    | '/player-themes/ocean-blue-waves-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/pink-sparkle-wave-soft-v1.webp'
@@ -2284,12 +2317,15 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/bluey-soft-v1.webp'
+    | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/cosmic-wave-soft-v1.webp'
+    | '/player-themes/gold-bronze-waves-soft-v1.webp'
     | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
+    | '/player-themes/ocean-blue-waves-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/pink-sparkle-wave-soft-v1.webp'
@@ -2494,12 +2530,15 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/bluey-soft-v1.webp'
+    | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/cosmic-wave-soft-v1.webp'
+    | '/player-themes/gold-bronze-waves-soft-v1.webp'
     | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
+    | '/player-themes/ocean-blue-waves-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/pink-sparkle-wave-soft-v1.webp'
@@ -2703,12 +2742,15 @@ export interface RootRouteChildren {
   PlayerApproveTokenRoute: typeof PlayerApproveTokenRoute
   PlayerSigninTokenRoute: typeof PlayerSigninTokenRoute
   PlayerThemesBlueySoftV1DotwebpRoute: typeof PlayerThemesBlueySoftV1DotwebpRoute
+  PlayerThemesBlushPinkWavesSoftV1DotwebpRoute: typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   PlayerThemesCosmicWaveSoftV1DotwebpRoute: typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
+  PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute: typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute: typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   PlayerThemesLandoAndLewisSoftV2DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   PlayerThemesMoblandSoftV1DotwebpRoute: typeof PlayerThemesMoblandSoftV1DotwebpRoute
   PlayerThemesMosesItaumaSoftV1DotwebpRoute: typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
+  PlayerThemesOceanBlueWavesSoftV1DotwebpRoute: typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute: typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   PlayerThemesPaddyTheBaddyV1DotwebpRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   PlayerThemesPinkSparkleWaveSoftV1DotwebpRoute: typeof PlayerThemesPinkSparkleWaveSoftV1DotwebpRoute
@@ -3048,11 +3090,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayerThemesBlueySoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/player-themes/blush-pink-waves-soft-v1.webp': {
+      id: '/player-themes/blush-pink-waves-soft-v1.webp'
+      path: '/player-themes/blush-pink-waves-soft-v1.webp'
+      fullPath: '/player-themes/blush-pink-waves-soft-v1.webp'
+      preLoaderRoute: typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/player-themes/cosmic-wave-soft-v1.webp': {
       id: '/player-themes/cosmic-wave-soft-v1.webp'
       path: '/player-themes/cosmic-wave-soft-v1.webp'
       fullPath: '/player-themes/cosmic-wave-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesCosmicWaveSoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/gold-bronze-waves-soft-v1.webp': {
+      id: '/player-themes/gold-bronze-waves-soft-v1.webp'
+      path: '/player-themes/gold-bronze-waves-soft-v1.webp'
+      fullPath: '/player-themes/gold-bronze-waves-soft-v1.webp'
+      preLoaderRoute: typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/juninho-paulista-soft-v1.webp': {
@@ -3088,6 +3144,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/moses-itauma-soft-v1.webp'
       fullPath: '/player-themes/moses-itauma-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesMosesItaumaSoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/ocean-blue-waves-soft-v1.webp': {
+      id: '/player-themes/ocean-blue-waves-soft-v1.webp'
+      path: '/player-themes/ocean-blue-waves-soft-v1.webp'
+      fullPath: '/player-themes/ocean-blue-waves-soft-v1.webp'
+      preLoaderRoute: typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/paddy-the-baddy-soft-v2.webp': {
@@ -4558,8 +4621,12 @@ const rootRouteChildren: RootRouteChildren = {
   PlayerApproveTokenRoute: PlayerApproveTokenRoute,
   PlayerSigninTokenRoute: PlayerSigninTokenRoute,
   PlayerThemesBlueySoftV1DotwebpRoute: PlayerThemesBlueySoftV1DotwebpRoute,
+  PlayerThemesBlushPinkWavesSoftV1DotwebpRoute:
+    PlayerThemesBlushPinkWavesSoftV1DotwebpRoute,
   PlayerThemesCosmicWaveSoftV1DotwebpRoute:
     PlayerThemesCosmicWaveSoftV1DotwebpRoute,
+  PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute:
+    PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute,
   PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute:
     PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute,
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute:
@@ -4569,6 +4636,8 @@ const rootRouteChildren: RootRouteChildren = {
   PlayerThemesMoblandSoftV1DotwebpRoute: PlayerThemesMoblandSoftV1DotwebpRoute,
   PlayerThemesMosesItaumaSoftV1DotwebpRoute:
     PlayerThemesMosesItaumaSoftV1DotwebpRoute,
+  PlayerThemesOceanBlueWavesSoftV1DotwebpRoute:
+    PlayerThemesOceanBlueWavesSoftV1DotwebpRoute,
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute:
     PlayerThemesPaddyTheBaddySoftV2DotwebpRoute,
   PlayerThemesPaddyTheBaddyV1DotwebpRoute:
