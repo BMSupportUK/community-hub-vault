@@ -35,12 +35,14 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
     let attached: SquareCard | null = null;
     setReady(false); setError(null);
     warmSquareCardEntry();
+    // Start Square's card entry while the order check runs, so the two waits overlap instead of queueing.
+    const early = loadSquareCardSdk('production'); early.catch(() => {});
     void (async () => {
       try {
         const settings = await config({ data: { token, password } });
         if (!active) return;
         setAmount(settings.amountCents);
-        const sdk = await loadSquareCardSdk(settings.environment);
+        const sdk = await (settings.environment === 'production' ? early : loadSquareCardSdk(settings.environment));
         if (!active) return;
         attached = await sdk.payments(settings.applicationId, settings.locationId).card();
         if (!active) { await attached.destroy(); return; }
