@@ -130,6 +130,6 @@
       "Helper calls and dynamic expressions are not followed"
     ]
   },
-  "current": true,
+  "current": false,
   "routePath": "/api/workflows"
 }
