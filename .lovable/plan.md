@@ -1,7 +1,7 @@
-# BM Player full-colour themes
+# BM Player subtle theme colours
 
 ## Goal
-Carry the selected theme's colours throughout BM Player, with noticeably matching menus and panels—not just a coloured outline on Home. Apply the same look across Android/Amazon, Windows and Mac.
+Carry the selected theme's colours throughout BM Player, with matching highlights and softly tinted menus—not strongly coloured screens. Apply the same look across Android/Amazon, Windows and Mac.
 
 ## Confirmed starting point
 - Themes already provide a validated accent colour.
@@ -9,9 +9,9 @@ Carry the selected theme's colours throughout BM Player, with noticeably matchin
 - The shared Windows/Mac theme helper sets the accent on the Home screen. Desktop menus use shared colour variables, providing an app-wide styling entry point.
 
 ## Appearance
-- Build a coordinated dark palette from the selected accent: background, menu surface, raised panel, border, selected fill and focus outline.
-- Give menus and panels a clearly visible theme tint while keeping them dark enough for comfortable viewing. Pink themes produce rose-toned panels; blue themes produce blue-toned panels; gold themes produce warm bronze-toned panels.
-- Apply matching colours to headers, category drawers, tabs, buttons, switches, guide selections, progress bars, settings cards and dialogs.
+- Keep the familiar dark background and derive matching highlights, selected fills, focus outlines and softly tinted menu surfaces from the selected accent.
+- Give menus and panels only a gentle tint: a hint of rose for pink themes, blue for blue themes and warm bronze for gold themes. Avoid strongly coloured backgrounds.
+- Use matching highlights for selected buttons, tabs, switches, guide selections and progress bars. Apply only soft tints to headers, category drawers, settings cards and dialogs.
 - Keep the chosen Home picture and its Light/Medium/Strong shading choice unchanged. Do not spread the Home picture onto every screen.
 - Preserve film/series artwork, full descriptions and their existing layout. Playback remains uncoloured; only its controls and menus receive the theme styling.
 - Keep warnings, errors and connection-status colours distinct from decorative theme colours.
