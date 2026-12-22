@@ -5,6 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ManualCredential } from "@/lib/manual-credentials-schema";
 import { portalCodeSchema, portalLoginCodeSchema } from "@/lib/customer-portal";
 import { portalProfileCredentials } from "@/lib/portal-profile-credentials";
+import { portalPinNeedsSetup } from "@/lib/portal-pin-setup";
 
 const hex = (bytes: ArrayBuffer | Uint8Array) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
 const hash = async (value: string) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
@@ -78,8 +79,16 @@ export const readPortalCredentials = createServerFn({ method: "POST" })
     setResponseHeader("cache-control", "no-store");
     const { hasPortalAdminAccess } = await import("@/lib/portal-admin-access.server");
     const adminAccess = await hasPortalAdminAccess(context.userId);
-    if (!adminAccess && !data.pin) return { pinRequired: true as const, mustChange: false as const, accounts: [], qdCodes: [], created: false, expiresAt: new Date().toISOString() };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (!adminAccess && !data.pin) {
+      const { data: user, error: userError } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+      const email = user.user?.email?.trim().toLowerCase();
+      if (userError || !email) throw new Error("Unable to check your PIN setup. Please try again.");
+      const { data: access, error: accessError } = await supabaseAdmin.from("manual_credential_access")
+        .select("pin_hash").eq("email_key", await hash(email)).maybeSingle();
+      if (accessError) throw new Error("Unable to check your PIN setup. Please try again.");
+      return { pinRequired: true as const, needsPinSetup: portalPinNeedsSetup(access), mustChange: false as const, accounts: [], qdCodes: [], created: false, expiresAt: new Date().toISOString() };
+    }
     let created = false;
     if (!adminAccess) {
     if (!data.pin) throw new Error("Enter your 6-digit PIN.");

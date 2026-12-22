@@ -14,6 +14,7 @@ import { Link } from "@tanstack/react-router";
 import tvLoginIllustration from "@/assets/tv-login-illustration.jpg";
 import { useAccountProfiles } from "@/components/app/AccountProfiles";
 import { useAuth } from "@/hooks/use-auth";
+import { ServiceCredentialsPinSetup } from "@/components/app/ServiceCredentialsPinSetup";
 
 type QdCode = { id: string; label: string; code: string; notes: string | null };
 
@@ -79,6 +80,7 @@ function ProfileLoginsPage() {
   const read = useServerFn(readPortalCredentials);
   const requestReset = useServerFn(requestPortalPinReset);
   const [checkingAccess, setCheckingAccess] = useState(true), [adminAccess, setAdminAccess] = useState(false);
+  const [needsPinSetup, setNeedsPinSetup] = useState(false);
   const [pin, setPin] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [resetBusy, setResetBusy] = useState(false), [resetDone, setResetDone] = useState(false);
   const [accounts, setAccounts] = useState<ManualCredential[] | null>(null), [qdCodes, setQdCodes] = useState<QdCode[]>([]), [expiresAt, setExpiresAt] = useState<number | null>(null), [now, setNow] = useState(() => Date.now());
@@ -87,7 +89,8 @@ function ProfileLoginsPage() {
   useEffect(() => {
     let active = true;
     void read({ data: {} }).then((result) => {
-      if (!active || result.pinRequired) return;
+      if (!active) return;
+      if (result.pinRequired) { setNeedsPinSetup(result.needsPinSetup); return; }
       setAdminAccess(true); setAccounts(result.accounts); setQdCodes(result.qdCodes);
       setExpiresAt(new Date(result.expiresAt).getTime()); setNow(Date.now());
     }).catch((err) => { if (active) setError(err instanceof Error ? err.message : "Please try again."); })
@@ -105,9 +108,9 @@ function ProfileLoginsPage() {
     } else if (!adminAccess && !/^\d{6}$/.test(pin)) { setError("Enter your 6-digit PIN."); return; }
     setBusy(true);
     try { const r = await read({ data: adminAccess ? {} : tempPin ? { pin: tempPin, newPin } : { pin } });
-      if (r.pinRequired) { setAdminAccess(false); setError("Enter your 6-digit PIN."); return; }
+      if (r.pinRequired) { setAdminAccess(false); setNeedsPinSetup(r.needsPinSetup); setError("Enter your 6-digit PIN."); return; }
       if (r.mustChange) { setTempPin(pin); toast.info("That was a temporary PIN. Please choose your own new PIN."); return; }
-      if (tempPin) { toast.success("Your new PIN is saved."); setTempPin(null); setNewPin(""); setNewPin2(""); } setAccounts(r.accounts); setQdCodes(r.qdCodes); setExpiresAt(new Date(r.expiresAt).getTime()); setNow(Date.now()); if (r.created) toast.success("Your PIN is saved. Use it next time to view your logins."); }
+      if (tempPin) { toast.success("Your new PIN is saved."); setTempPin(null); setNewPin(""); setNewPin2(""); } setNeedsPinSetup(false); setAccounts(r.accounts); setQdCodes(r.qdCodes); setExpiresAt(new Date(r.expiresAt).getTime()); setNow(Date.now()); if (r.created) toast.success("Your PIN is saved. Use it next time to view your logins."); }
     catch (err) { setError(err instanceof Error ? err.message : "Please try again."); }
     finally { setPin(""); setBusy(false); }
   }
@@ -128,21 +131,21 @@ function ProfileLoginsPage() {
         <input aria-label="New 6-digit PIN" type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={newPin} onChange={(e) => setNewPin(e.target.value.replace(/\D/g, "").slice(0, 6))} className="w-full rounded-md border border-border bg-surface-2 px-3 py-3 text-center font-mono text-lg tracking-[0.5em]" />
         <input aria-label="Repeat new PIN" type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={newPin2} onChange={(e) => setNewPin2(e.target.value.replace(/\D/g, "").slice(0, 6))} className="w-full rounded-md border border-border bg-surface-2 px-3 py-3 text-center font-mono text-lg tracking-[0.5em]" />
         <Button type="submit" className="w-full" disabled={busy}>{busy ? <Loader2 className="animate-spin" /> : <KeyRound />}Save new PIN</Button>
-      </form> : !accounts ? <form onSubmit={submit} className="max-w-sm space-y-4 rounded-xl border border-border bg-surface p-5">
+      </form> : !accounts ? <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]"><form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl border border-border bg-surface p-5">
         <div className="flex items-center gap-2 font-semibold"><Lock className="size-4 text-primary" />Enter your 6-digit PIN</div>
-        <p className="text-xs text-muted-foreground">First time? The PIN you enter now becomes your PIN. Five wrong tries locks access for one hour.</p>
+        <p className="text-xs text-muted-foreground">{needsPinSetup ? "Choose a 6-digit PIN to save and view your logins." : "Enter the PIN you previously saved. Five wrong tries locks access for one hour."}</p>
         <input aria-label="6-digit PIN" type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} className="w-full rounded-md border border-border bg-surface-2 px-3 py-3 text-center font-mono text-lg tracking-[0.5em]" />
         <Button type="submit" className="w-full" disabled={busy}>{busy ? <Loader2 className="animate-spin" /> : <KeyRound />}Show my logins</Button>
         {resetDone ? <p role="status" className="rounded-md border border-border bg-surface-2 p-3 text-xs text-muted-foreground">Your PIN has been cleared and our team has been told. Enter a new 6-digit PIN above — it becomes your new PIN.</p>
         : <button type="button" disabled={resetBusy} onClick={async () => {
             setError(""); setResetBusy(true);
-            try { await requestReset(); setResetDone(true); }
+            try { await requestReset(); setResetDone(true); setNeedsPinSetup(true); }
             catch (err) { setError(err instanceof Error ? err.message : "Please try again."); }
             finally { setResetBusy(false); }
           }} className="flex w-full items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-primary hover:underline disabled:opacity-60">
           {resetBusy ? <Loader2 className="size-3.5 animate-spin" /> : null}Forgot your PIN? Reset it
         </button>}
-      </form> : <>
+      </form><ServiceCredentialsPinSetup needsSetup={needsPinSetup} /></div> : <>
         <div role="timer" className="mb-6 rounded-lg border border-border bg-surface p-4"><div className="flex items-center justify-between text-sm"><span>These details hide automatically for your security</span><span className="font-mono text-lg font-semibold text-primary">{Math.floor(remaining / 60000)}:{String(Math.floor(remaining / 1000) % 60).padStart(2, "0")}</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-[width] duration-1000" style={{ width: `${(remaining / 600000) * 100}%` }} /></div></div>
         {accounts.length ? <ManualCredentialCards readOnly customers={[{ userId: "portal", displayName: "My accounts", accounts }]} aside={<AppInformationPanel codes={qdCodes} />} />
         : <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">
