@@ -60,3 +60,30 @@ test('a card prepared before the password is handed out once, then later opens b
   const second = await takeSquareCard(settings) as unknown as { id: number };
   expect(second.id).toBe(2);
 });
+test('card fields drawn before the password are moved into the page without being drawn again', async () => {
+  const { scripts, windowMock } = browser();
+  const moved: unknown[] = [];
+  const appended: Record<string, unknown>[] = [];
+  const doc = document as unknown as Record<string, unknown>;
+  const createScript = doc['createElement'] as () => object;
+  doc['createElement'] = (tag: string) => tag === 'div' ? { id: '', style: { cssText: '' }, inert: false, setAttribute() {}, removeAttribute() {}, remove() {} } : createScript();
+  doc['body'] = { moveBefore() {}, appendChild: (node: Record<string, unknown>) => appended.push(node) };
+  const { prepareSquareCard, showSquareCard } = await import('../src/lib/square-card-sdk?early') as typeof import('../src/lib/square-card-sdk');
+  const settings = { applicationId: 'app-2', locationId: 'loc-2', environment: 'sandbox' as const };
+  const attaches: string[] = [];
+  let built = 0;
+  windowMock.Square = { payments: () => ({ card: async () => ({ id: ++built, attach: async (selector: string) => { attaches.push(selector); }, destroy: async () => {} }) }) };
+  prepareSquareCard(settings);
+  scripts.at(-1)?.onload?.();
+  const slot = { id: 'slot', moveBefore: (node: unknown) => moved.push(node) } as unknown as HTMLElement;
+  const first = await showSquareCard(settings, slot);
+  expect(attaches).toEqual([`#${String(appended[0]?.['id'])}`]);
+  expect(moved).toEqual([appended[0]]);
+  expect((appended[0]?.['style'] as { cssText: string }).cssText).toBe('');
+  expect((first.card as unknown as { id: number }).id).toBe(1);
+  // A later open (retry, second visit) has no early card left and draws its own in the slot.
+  const second = await showSquareCard(settings, slot);
+  expect(attaches.at(-1)).toBe('#slot');
+  expect(moved.length).toBe(1);
+  expect((second.card as unknown as { id: number }).id).toBe(2);
+});

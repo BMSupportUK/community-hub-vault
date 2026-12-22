@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { billingCountries } from '@/lib/billing-countries';
-import { knownSquareSettings, takeSquareCard, warmSquareCardEntry, type SquareCard } from '@/lib/square-card-sdk';
+import { knownSquareSettings, showSquareCard, warmSquareCardEntry, type SquareCard } from '@/lib/square-card-sdk';
 import { checkoutSquareCharge, checkoutSquareConfig, checkoutSquareStatus } from '@/lib/checkout-pay.functions';
 import { cardSubmissionStillPending } from '@/lib/pay-choice-lock';
 
@@ -21,6 +21,7 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
   const callback = useRef(onPaid); callback.current = onPaid;
   const submissionCallback = useRef(onSubmissionChange); submissionCallback.current = onSubmissionChange;
   const [ready, setReady] = useState(false);
+  const [shown, setShown] = useState(false);
   const [amount, setAmount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState(submitted);
@@ -32,24 +33,25 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
   const [country, setCountry] = useState('GB');
   useEffect(() => {
     let active = true;
-    let attached: SquareCard | null = null;
-    setReady(false); setError(null);
+    let remove: (() => void) | null = null;
+    setReady(false); setShown(false); setError(null);
     warmSquareCardEntry();
     void (async () => {
       try {
-        // The order check and the card entry run side by side; the card was usually prepared while the password was typed.
+        // The order check and the card entry run side by side; the fields were usually drawn while the password was typed.
         const checked = config({ data: { token, password } });
         checked.catch(() => {});
         const settings = knownSquareSettings() ?? await checked;
-        if (!active) return;
-        attached = await takeSquareCard(settings);
-        if (!active) { await attached.destroy(); return; }
-        await attached.attach(`#${id}`);
+        const slot = document.getElementById(id);
+        if (!active || !slot) return;
+        const entry = await showSquareCard(settings, slot);
+        if (!active) { entry.remove(); return; }
+        remove = entry.remove; setShown(true);
         const order = await checked;
-        if (active) { card.current = attached; setAmount(order.amountCents); setReady(true); }
+        if (active) { card.current = entry.card; setAmount(order.amountCents); setReady(true); }
       } catch (e) { if (active) setError(e instanceof Error ? e.message : 'Card entry could not load'); }
     })();
-    return () => { active = false; card.current = null; if (attached) void attached.destroy(); };
+    return () => { active = false; card.current = null; remove?.(); };
   }, [token, password, retry, id]);
 
   async function check() {
@@ -113,8 +115,8 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
     </div>
     <div className="space-y-1"><Label htmlFor={`${id}-country`}>Billing country</Label><Select value={country} onValueChange={setCountry} name="billing-country" required disabled={busy || pending}><SelectTrigger id={`${id}-country`} className="w-full"><SelectValue /></SelectTrigger><SelectContent>{billingCountries.map(c => <SelectItem key={c.code} value={c.code}>{c.name}</SelectItem>)}</SelectContent></Select></div>
     <div id={id} className="min-h-32 w-full rounded-md bg-card" />
-    {!ready && !error && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Loading secure card entry…</p>}
-    <Button type="submit" className="min-h-11 w-full" disabled={!ready || busy || pending}>{busy ? <Loader2 className="size-4 animate-spin" /> : <LockKeyhole className="size-4" />}{pending ? 'Confirming payment…' : busy ? 'Processing…' : `Pay £${(amount / 100).toFixed(2)}`}</Button>
+    {!shown && !error && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Loading secure card entry…</p>}
+    <Button type="submit" className="min-h-11 w-full" disabled={!ready || busy || pending}>{busy ? <Loader2 className="size-4 animate-spin" /> : <LockKeyhole className="size-4" />}{pending ? 'Confirming payment…' : busy ? 'Processing…' : ready ? `Pay £${(amount / 100).toFixed(2)}` : 'Pay by card'}</Button>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {error && !ready && <Button type="button" variant="outline" onClick={() => setRetry(n => n + 1)}><RefreshCw className="size-4" />Reload card entry</Button>}
     {(pending || error && ready) && <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => void check()}><RefreshCw className="size-4" />Check payment status</Button>}

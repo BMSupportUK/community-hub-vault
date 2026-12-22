@@ -46,23 +46,41 @@ export function loadSquareCardSdk(environment: Environment): Promise<SquareSdk> 
 export type SquareCardSettings = { applicationId: string; locationId: string; environment: Environment };
 const keyOf = (s: SquareCardSettings) => `${s.environment}:${s.applicationId}:${s.locationId}`;
 let known: SquareCardSettings | null = null;
-let prepared: { key: string; card: Promise<SquareCard> } | null = null;
+let prepared: { key: string; card: Promise<SquareCard>; drawn: Promise<HTMLElement | null> } | null = null;
 
 export function createSquareCard(settings: SquareCardSettings): Promise<SquareCard> {
   return loadSquareCardSdk(settings.environment).then(sdk => sdk.payments(settings.applicationId, settings.locationId).card());
 }
 
+type Movable = { moveBefore?: (node: Node, child: Node | null) => void };
+const OFFSCREEN = 'position:fixed;left:-10000px;top:0;width:480px;visibility:hidden;pointer-events:none';
+
 /**
- * Builds the card entry while the customer is still typing their order password, so only
- * drawing it remains afterwards. Nothing is shown and no order data is involved: Square's
- * application and location IDs are public by design.
+ * Draws the card fields out of sight so they can be shown the instant the order unlocks.
+ * Only where the browser can move them without reloading (moveBefore); elsewhere they are
+ * drawn after unlock as before. Hidden, inert and unreachable until then.
+ */
+async function drawOffscreen(card: Promise<SquareCard>): Promise<HTMLElement | null> {
+  if (typeof document === 'undefined' || typeof (document.body as Movable | null)?.moveBefore !== 'function') return null;
+  const host = document.createElement('div');
+  host.id = `square-card-early-${Math.random().toString(36).slice(2)}`;
+  host.style.cssText = OFFSCREEN; host.setAttribute('aria-hidden', 'true'); host.inert = true;
+  document.body.appendChild(host);
+  try { await (await card).attach(`#${host.id}`); return host; }
+  catch { host.remove(); return null; }
+}
+
+/**
+ * Builds and draws the card entry while the customer is still typing their order password.
+ * Nothing is visible and no order data is involved: Square's application and location IDs
+ * are public by design, and a charge still needs the order password on the server.
  */
 export function prepareSquareCard(settings: SquareCardSettings) {
   known = settings;
   const key = keyOf(settings);
   if (prepared?.key === key) return;
   const card = createSquareCard(settings);
-  const entry = { key, card };
+  const entry = { key, card, drawn: drawOffscreen(card) };
   card.catch(() => { if (prepared === entry) prepared = null; });
   prepared = entry;
 }
@@ -74,4 +92,28 @@ export function takeSquareCard(settings: SquareCardSettings): Promise<SquareCard
   if (prepared?.key !== keyOf(settings)) return createSquareCard(settings);
   const card = prepared.card; prepared = null;
   return card.catch(() => createSquareCard(settings));
+}
+
+/**
+ * Puts a card's fields into the page slot. Fields already drawn out of sight are moved in
+ * without reloading; otherwise they are drawn in the slot now.
+ */
+export async function showSquareCard(settings: SquareCardSettings, slot: HTMLElement): Promise<{ card: SquareCard; remove: () => void }> {
+  const entry = prepared?.key === keyOf(settings) ? prepared : null;
+  if (entry) {
+    prepared = null;
+    const host = await entry.drawn.catch(() => null);
+    if (host) {
+      const card = await entry.card;
+      (slot as Movable).moveBefore?.(host, null);
+      host.style.cssText = ''; host.removeAttribute('aria-hidden'); host.inert = false;
+      return { card, remove: () => { void card.destroy().catch(() => {}); host.remove(); } };
+    }
+    // Drawing early was not possible or failed: that card is spent, so build a fresh one.
+    void entry.card.then(c => c.destroy()).catch(() => {});
+  }
+  const card = await createSquareCard(settings);
+  if (!slot.id) slot.id = `square-card-${Math.random().toString(36).slice(2)}`;
+  await card.attach(`#${slot.id}`);
+  return { card, remove: () => { void card.destroy().catch(() => {}); } };
 }
