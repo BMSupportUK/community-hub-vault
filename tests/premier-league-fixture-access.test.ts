@@ -44,3 +44,10 @@ test("direct fixture resends require a verified staff role", async () => {
   expect(await send("staff")).toEqual({ started: true });
   expect(started).toBe(1);
 });
+test("iFollow pictures keep the same member-access check and private signed links", async () => {
+  signed = 0;
+  for (const title of ["iFollow | Championship", "iFollow | League One", "iFollow | League Two"]) {
+    expect(await read({ title, fixture_cards: [picture] })).toEqual({ pictures: [{ ...picture, url: "https://example.test/private-signed-picture" }] });
+  }
+  expect(signed).toBe(3);
+});

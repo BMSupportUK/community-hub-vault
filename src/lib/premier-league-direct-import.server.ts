@@ -64,6 +64,6 @@ export async function startDirectFixturePost(id: string, date = "", attempt?: st
     if (saveError) throw new Error("The fixture send attempt could not be saved.");
   }
   const { startRun } = await import("@lovable.dev/workflows-sdk");
-  const { premierLeagueCards } = await import("./workflows/premier-league-cards");
-  return startRun(premierLeagueCards, input, { idempotencyKey: directFixtureRunKey(input) });
+  const { footballFixtureCards } = await import("./workflows/football-fixture-cards");
+  return startRun(footballFixtureCards, input, { idempotencyKey: directFixtureRunKey(input) });
 }

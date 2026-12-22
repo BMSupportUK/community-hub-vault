@@ -1,0 +1,63 @@
+import { beforeEach, afterAll, expect, mock, setSystemTime, test } from "bun:test";
+import { fixtureGuideTitles } from "../src/lib/football-fixture-target";
+import { formatSportsListingEvents, parseSportsListingBlock } from "../src/lib/sports-listing-format";
+let status = "pending";
+let missing = "";
+let queueFails = false;
+const targets: string[] = [];
+const guides = new Map<string, { id: string; title: string; body: string; fixture_cards: unknown; updated_at: null }>();
+mock.module("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: (table: string) => {
+  let target = ""; let values: Record<string, unknown> | undefined;
+  const q = {
+    select: () => q,
+    eq: (column: string, value: string) => { if (column === "title") { target = value; targets.push(value); } if (column === "id" && table === "sports_blogs") target = value; return q; },
+    is: () => q,
+    maybeSingle: async () => ({ data: table === "sports_blogs" ? target === missing ? null : guides.get(target) : { status }, error: null }),
+    update: (v: Record<string, unknown>) => { values = v; return q; },
+    then: (resolve: (v: unknown) => void) => {
+      if (table === "discord_import_queue" && queueFails) return resolve({ error: new Error("failed") });
+      if (values && table === "sports_blogs") Object.assign(guides.get(target)!, values);
+      if (values && table === "discord_import_queue") status = String(values.status);
+      resolve({ data: [{ id: target }], error: null });
+    },
+  }; return q;
+} } }));
+const { publishFootballFixtures } = await import("../src/lib/football-fixture-publish.server");
+beforeEach(() => {
+  setSystemTime(new Date("2026-12-22T10:00:00Z")); status = "pending"; missing = ""; queueFails = false; targets.length = 0; guides.clear();
+  for (const title of fixtureGuideTitles) guides.set(title, { id: title, title, body: "", fixture_cards: [], updated_at: null });
+});
+afterAll(() => setSystemTime());
+function result(guideTitle: typeof fixtureGuideTitles[number], index = 0) {
+  const card = { title: "Mansfield Town v Leyton Orient", date: "Tuesday, 22 December 2026", time: "19:45", path: `11111111-1111-1111-1111-111111111111/${index}.png` };
+  return { guideTitle, cards: [card], raw: formatSportsListingEvents([{ ...card, channels: ["Mansfield Town", "Leyton Orient"] }], { sourceZone: "gmt", guideTitle }) };
+}
+for (const title of fixtureGuideTitles.slice(1)) test(`bot card goes only to ${title} with EPG details`, async () => {
+  expect(await publishFootballFixtures("post", [result(title)])).toEqual({ imported: 1 });
+  expect(targets).toEqual([title]); expect(status).toBe("imported");
+  const events = parseSportsListingBlock(guides.get(title)!.body);
+  expect(events[0]?.title).toBe("Mansfield Town v Leyton Orient");
+  expect(events[0]?.time).toBe("19:45 GMT");
+  expect(events[0]?.channels).toEqual(["Mansfield Town", "Leyton Orient"]);
+  for (const other of fixtureGuideTitles.filter((t) => t !== title)) expect(guides.get(other)!.fixture_cards).toEqual([]);
+});
+test("mixed leagues are separated before the queue item is marked imported", async () => {
+  expect(await publishFootballFixtures("post", [result(fixtureGuideTitles[1]), result(fixtureGuideTitles[2], 1), result(fixtureGuideTitles[3], 2)])).toEqual({ imported: 3 });
+  expect(targets).toEqual(fixtureGuideTitles.slice(1)); expect(status).toBe("imported");
+});
+test("missing destination leaves the post pending and repeated partial saves do not duplicate", async () => {
+  missing = fixtureGuideTitles[2];
+  const results = [result(fixtureGuideTitles[1]), result(fixtureGuideTitles[2], 1)];
+  await expect(publishFootballFixtures("post", results)).rejects.toThrow("could not be found uniquely");
+  expect(status).toBe("pending"); missing = "";
+  expect(await publishFootballFixtures("post", results)).toEqual({ imported: 2 });
+  expect(guides.get(fixtureGuideTitles[1])!.fixture_cards).toHaveLength(1);
+});
+test("failed queue completion can be retried without duplicating cards", async () => {
+  queueFails = true; const results = [result(fixtureGuideTitles[2])];
+  await expect(publishFootballFixtures("post", results)).rejects.toThrow("queue status");
+  expect(status).toBe("pending"); queueFails = false;
+  await publishFootballFixtures("post", results);
+  expect(guides.get(fixtureGuideTitles[2])!.fixture_cards).toHaveLength(1);
+  expect(await publishFootballFixtures("post", results)).toEqual({ imported: 0 });
+});

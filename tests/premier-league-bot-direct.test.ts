@@ -24,7 +24,7 @@ async function send(caption: string, picture = true, validSignature = true) {
 test("date-only fixture captions go straight to picture league validation", async () => {
   const response = await send("20/12/2026");
   expect(starts).toEqual(["post"]);
-  expect((await response.json()).data.content).toContain("English Premier League TV Channels");
+  expect((await response.json()).type).toBe(4);
 });
 test("team-only and image-only fixture posts also start direct processing", async () => {
   await send("Arsenal v Manchester United"); await send("");
@@ -34,7 +34,6 @@ test("duplicate pending picture posts reuse their existing record", async () => 
   existing = true; const response = await send("20/12/2026");
   expect(starts).toEqual(["post"]);
   const message = (await response.json()).data.content;
-  expect(message).toContain("straight to English Premier League TV Channels");
   expect(message).not.toContain("review queue");
 });
 test("other sports text retains the existing review queue with no picture workflow", async () => {
@@ -62,6 +61,5 @@ test("Discord is answered at once and the reply is completed afterwards", async 
     expect(starts).toEqual(["post"]);
     expect(edits).toHaveLength(1);
     expect(edits[0]?.url).toBe("https://discord.com/api/v10/webhooks/app/tok/messages/@original");
-    expect(edits[0]?.content).toContain("English Premier League TV Channels");
   } finally { globalThis.fetch = realFetch; }
 });

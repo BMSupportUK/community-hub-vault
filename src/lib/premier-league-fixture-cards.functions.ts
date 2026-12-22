@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { fixtureCards, isPremierLeagueGuide } from "./premier-league-fixture-cards";
+import { fixtureCards } from "./premier-league-fixture-cards";
+
+import { isFixturePictureGuide } from "./football-fixture-target";
 
 export const readPremierLeaguePictures = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -21,7 +23,7 @@ export const getGuideFixturePictures = createServerFn({ method: "GET" })
     // The existing guide's RLS is authoritative: no anonymous/public picture access.
     const { data: guide, error } = await context.supabase.from("sports_blogs").select("title,fixture_cards").eq("id", data.id).maybeSingle();
     if (error || !guide) throw new Error("Guide not available");
-    if (!isPremierLeagueGuide(guide.title)) return { pictures: [] };
+    if (!isFixturePictureGuide(guide.title)) return { pictures: [] };
     const cards = fixtureCards(guide.fixture_cards);
     if (!cards.length) return { pictures: [] };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

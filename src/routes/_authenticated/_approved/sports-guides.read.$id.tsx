@@ -4,7 +4,7 @@ import { ArrowLeft, RefreshCw } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getGuideFixturePictures } from "@/lib/premier-league-fixture-cards.functions";
-import { isPremierLeagueGuide } from "@/lib/premier-league-fixture-cards";
+import { isFixturePictureGuide } from "@/lib/football-fixture-target";
 import { PremierLeagueFixtureRow } from "@/components/app/PremierLeagueFixtureRow";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeRichHtml } from "@/lib/sanitize-html";
@@ -60,7 +60,7 @@ function ReadPage() {
   const pictureQuery = useQuery({
     queryKey: ["guide-fixture-pictures", user?.id, id],
     queryFn: () => getPictures({ data: { id } }),
-    enabled: Boolean(user && blog && isPremierLeagueGuide(blog.title) && !isDemo),
+    enabled: Boolean(user && blog && isFixturePictureGuide(blog.title) && !isDemo),
     staleTime: 30 * 60 * 1000,
     refetchInterval: 30 * 60 * 1000,
     retry: false,
@@ -351,7 +351,7 @@ function ReadPage() {
             </div>
             {blog.body && (
               <div ref={stageRef}>
-                <div className={`prose prose-invert max-w-none text-purple-50/90 leading-relaxed grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 ${isPremierLeagueGuide(blog.title) ? "auto-rows-fr" : "2xl:grid-cols-3"} gap-3 pb-3`}>
+                <div className={`prose prose-invert max-w-none text-purple-50/90 leading-relaxed grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 ${isFixturePictureGuide(blog.title) ? "auto-rows-fr" : "2xl:grid-cols-3"} gap-3 pb-3`}>
                   {bodyItems.map((html, i) => (
                     <PremierLeagueFixtureRow key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} html={html} pictures={pictureQuery.data?.pictures ?? []} />
                   ))}
