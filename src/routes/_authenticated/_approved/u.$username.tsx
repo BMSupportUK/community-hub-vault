@@ -40,6 +40,7 @@ import { SubscriptionDetailsCard } from "@/components/app/SubscriptionDetailsCar
 import { useViewportLockable } from "@/hooks/use-viewport-lock";
 import { getMyStaffPinStatus } from "@/lib/staff-pin.functions";
 import { Button } from "@/components/ui/button";
+import { PasswordPhonetic } from "@/components/app/PasswordPhonetic";
 
 export const Route = createFileRoute("/_authenticated/_approved/u/$username")({
   validateSearch: (search: Record<string, unknown>): { tab?: string; edit?: 1 } => ({
@@ -1819,6 +1820,7 @@ function CredentialsReveal({ targetUserId, isOwner }: { targetUserId: string; is
                             {copied === c.id ? <Check className="size-4 text-emerald-500" /> : <Copy className="size-4" />}
                           </button>
                         </div>
+                        <PasswordPhonetic password={c.password} visible={!!reveal[c.id]} />
                       </div>
 
                       <div>

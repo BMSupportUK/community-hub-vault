@@ -9,6 +9,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { listCredentialBackups, restoreCredentialBackup, type CredentialBackupFile } from "@/lib/credentials-restore.functions";
 import { resetUserVaultPin } from "@/lib/vault-pin-admin.functions";
 import { CREDENTIAL_TIME_STEP, credentialTimeInput, formatCredentialTime } from "@/lib/credential-time";
+import { PasswordPhonetic } from "@/components/app/PasswordPhonetic";
 
 export interface CredentialRow {
   id: string;
@@ -145,6 +146,7 @@ export function MemberCredentialsSection({ ownerId, ownerLabel, currentUserId, s
                   </button>
                   <button onClick={() => { navigator.clipboard.writeText(c.password); toast.success("Copied"); }} className="text-muted-foreground hover:text-foreground">Copy</button>
                 </div>
+                <PasswordPhonetic password={c.password} visible={!!revealed[c.id]} />
               </div>
             );
           })}
