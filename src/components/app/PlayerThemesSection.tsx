@@ -24,9 +24,11 @@ import stAndrews from "@/assets/st-andrews-day-full-v2.webp.asset.json";
 import stPatricks from "@/assets/st-patricks-day-full-v2.webp.asset.json";
 import stDavids from "@/assets/st-davids-day-full-v2.webp.asset.json";
 import stGeorges from "@/assets/st-georges-day-full-v2.webp.asset.json";
+import middlesbrough from "@/assets/middlesbrough-anniversary-v7.webp.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "middlesbrough-anniversary-v7.webp": middlesbrough.url,
   "paddy-the-baddy-soft-v2.webp": paddy.url,
   "lando-and-lewis-soft-v2.webp": lando.url,
   "moses-itauma-soft-v1.webp": moses.url,
