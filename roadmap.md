@@ -423,4 +423,5 @@
 - [x] Helper code stays put: Activator 1.0.4 (Windows + Mac) opens Helper once after its final check, and Helper 2.9 keeps one code until "New code" is pressed. All three are live on bmsupport.uk (live Windows download byte-identical to the build). Checked with a simulated Device only.
 
 - [x] BM Player subtle theme colours: selected themes replace navy with a softly theme-coloured background across Android/Amazon and shared Windows/Mac screens; readable menu colours and Standard reset checked with palette tests and desktop browser checks.
-- [ ] Release updated BM Player downloads with theme colours — awaiting the owner's release request; physical-device appearance not checked.
+- [x] Released Android/Amazon BM Player 7.11 (522) first for the owner's check: 533 native tests passed, signature verified, live version and download bytes match. Physical-device appearance awaits the owner's check.
+- [ ] Release Windows/Mac theme-colour updates — held until the owner approves after checking Android/Amazon.
