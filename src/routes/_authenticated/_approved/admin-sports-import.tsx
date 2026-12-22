@@ -1060,9 +1060,9 @@ function QueueSetup({
       <ImportCheckPanel check={check} override={override} onOverride={setOverride} />
       {queuedFixturePictures(item.parsed_event?.fixture_attachments, String(item.parsed_event?.raw ?? item.raw_text ?? "")).length > 0 && (
         <div className="space-y-2 rounded-lg border border-border p-3">
-          <p className="text-sm font-medium">Premier League / iFollow fixture pictures</p>
+          <p className="text-sm font-medium">Premier League / iFollow / EFL Trophy fixture pictures</p>
           <QueuedFixturePictures attachments={item.parsed_event.fixture_attachments} rawText={String(item.parsed_event?.raw ?? item.raw_text ?? "")} />
-          <p className="text-xs text-muted-foreground">Sent straight to the matching Premier League or iFollow guide (Championship, League One or League Two). If a date is missing, enter it here and send again. Other sports still use text.</p>
+          <p className="text-xs text-muted-foreground">Sent straight to the matching Premier League, iFollow (Championship, League One or League Two) or EFL Trophy Streams guide. If a date is missing, enter it here and send again. Other sports still use text.</p>
           <label className="block text-xs">Fixture date (if missing from the picture or post)
             <Input aria-label="Fixture date" placeholder="DD/MM/YYYY" value={fixtureDate} onChange={(e) => setFixtureDate(e.target.value)} />
           </label>

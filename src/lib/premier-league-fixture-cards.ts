@@ -19,6 +19,7 @@ export const FixtureAttachment = z.object({
 export const FixtureCard = z.object({
   title: z.string().min(1).max(300), date: z.string().min(1).max(100),
   time: z.string().min(1).max(40),
+  crop: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1), width: z.number().positive().max(1), height: z.number().positive().max(1) }).refine((c) => c.x + c.width <= 1.001 && c.y + c.height <= 1.001).optional(),
   path: z.string().regex(/^[0-9a-f-]{36}\/\d+\.(?:png|jpg|webp)$/i),
 });
 export type FixtureCardData = z.infer<typeof FixtureCard>;

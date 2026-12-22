@@ -4,7 +4,7 @@ import { FixtureAttachment, type FixtureCardData } from "./premier-league-fixtur
 import { formatSportsListingEvents, parseSportsListingBlock, plainListingToHtml } from "./sports-listing-format";
 import { assertStableSportsListing, safePublicEventTitle } from "./public-guide-safety";
 
-import { footballFixtureTarget } from "./football-fixture-target";
+import { footballFixtureTarget } from "./football-fixture-target.v1";
 
 const ReadFixture = z.object({ fixture_card: z.boolean(), league: z.string(), title: z.string().min(1).max(300), date: z.string().nullable(), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), channels: z.array(z.string().min(1).max(100)).min(1).max(50) });
 const schema = { type: "object", properties: { fixture_card: { type: "boolean" }, league: { type: "string" }, title: { type: "string" }, date: { type: ["string", "null"] }, time: { type: "string" }, channels: { type: "array", items: { type: "string" } } }, required: ["fixture_card", "league", "title", "date", "time", "channels"], additionalProperties: false };

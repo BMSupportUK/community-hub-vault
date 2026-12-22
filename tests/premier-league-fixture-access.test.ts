@@ -51,3 +51,11 @@ test("iFollow pictures keep the same member-access check and private signed link
   }
   expect(signed).toBe(3);
 });
+
+test("EFL Trophy pictures require guide access and remain private", async () => {
+  signed = 0;
+  expect(await read({ title: "EFL Trophy Streams", fixture_cards: [picture] })).toEqual({ pictures: [{ ...picture, url: "https://example.test/private-signed-picture" }] });
+  expect(signed).toBe(1);
+  await expect(read(null)).rejects.toThrow("Guide not available");
+  expect(signed).toBe(1);
+});

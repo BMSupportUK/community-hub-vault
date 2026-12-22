@@ -1,0 +1,24 @@
+import { isPremierLeagueGuide } from "./premier-league-fixture-cards";
+
+export const fixtureGuideTitles = ["English Premier League TV Channels", "iFollow | Championship", "iFollow | League One", "iFollow | League Two"] as const;
+export type FixtureGuideTitle = typeof fixtureGuideTitles[number];
+
+/** Only explicit competition labels decide routing; never infer a league from teams. */
+export function footballFixtureTarget(label: string): FixtureGuideTitle | null {
+  if (isPremierLeagueGuide(label)) return fixtureGuideTitles[0];
+  if (/\b(?:Scottish|Scotland|Irish|Northern|Women|Womens|Rugby)\b/i.test(label)) return null;
+  const competition = label.replace(/[|:]/g, " ").replace(/\s+/g, " ").trim();
+  if (!/^(?:(?:iFollow|EFL|Sky Bet|English)\s+)*(?:Championship|League\s*(?:One|Two|1|2))$/i.test(competition)) return null;
+  const matches = [
+    /\bChampionship\b/i.test(label),
+    /\bLeague\s*(?:One|1)\b/i.test(label),
+    /\bLeague\s*(?:Two|2)\b/i.test(label),
+  ];
+  if (matches.filter(Boolean).length !== 1) return null;
+  if (matches[0]) return fixtureGuideTitles[1];
+  if (matches[1]) return fixtureGuideTitles[2];
+  return fixtureGuideTitles[3];
+}
+export function isFixturePictureGuide(title: string): boolean {
+  return isPremierLeagueGuide(title) || fixtureGuideTitles.slice(1).some((name) => name.toLowerCase() === title.trim().toLowerCase());
+}

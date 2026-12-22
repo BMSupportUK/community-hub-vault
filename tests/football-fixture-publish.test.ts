@@ -43,7 +43,7 @@ for (const title of fixtureGuideTitles.slice(1)) test(`bot card goes only to ${t
 });
 test("mixed leagues are separated before the queue item is marked imported", async () => {
   expect(await publishFootballFixtures("post", [result(fixtureGuideTitles[1]), result(fixtureGuideTitles[2], 1), result(fixtureGuideTitles[3], 2)])).toEqual({ imported: 3 });
-  expect(targets).toEqual(fixtureGuideTitles.slice(1)); expect(status).toBe("imported");
+  expect(targets).toEqual(fixtureGuideTitles.slice(1, 4)); expect(status).toBe("imported");
 });
 test("missing destination leaves the post pending and repeated partial saves do not duplicate", async () => {
   missing = fixtureGuideTitles[2];
@@ -60,4 +60,17 @@ test("failed queue completion can be retried without duplicating cards", async (
   await publishFootballFixtures("post", results);
   expect(guides.get(fixtureGuideTitles[2])!.fixture_cards).toHaveLength(1);
   expect(await publishFootballFixtures("post", results)).toEqual({ imported: 0 });
+});
+
+test("EFL Trophy grid saves all four fixtures with their own numbered channels", async () => {
+  const title = "EFL Trophy Streams";
+  const names = ["Notts County v Blackpool", "Wycombe Wanderers v Arsenal U21", "Barnet v Leicester City", "Luton Town v Crystal Palace U21"];
+  const cards = names.map((name) => ({ title: name, date: "Tuesday, 22 December 2026", time: "19:00", path: "11111111-1111-1111-1111-111111111111/0.png" }));
+  const raw = formatSportsListingEvents(cards.map((card, i) => ({ ...card, channels: [`EFL 0${i + 1}`] })), { sourceZone: "gmt", guideTitle: title });
+  expect(await publishFootballFixtures("post", [{ guideTitle: title, raw, cards }])).toEqual({ imported: 4 });
+  const events = parseSportsListingBlock(guides.get(title)!.body);
+  expect(events.map((e) => e.title)).toEqual(names);
+  expect(events.map((e) => e.channels)).toEqual([["EFL 01"], ["EFL 02"], ["EFL 03"], ["EFL 04"]]);
+  expect(events.every((e) => e.time === "19:00 GMT")).toBe(true);
+  expect(targets).toEqual([title]);
 });

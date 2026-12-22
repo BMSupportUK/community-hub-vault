@@ -37,3 +37,17 @@ test("existing text listings remain unchanged when no picture matches", async ()
     expect(container.textContent).toContain("Available channels");
   } finally { await act(async () => root.unmount()); }
 });
+test("Trophy grid crop is uncapped while full-frame pictures stay contained", async () => {
+  const container = win.document.createElement("div") as unknown as HTMLElement;
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<PremierLeagueFixtureRow html={html} pictures={[{ ...picture, crop: { x: 0.5, y: 0, width: 0.5, height: 0.5 } }]} />));
+    const image = container.querySelector("img")!;
+    expect(image.style.maxWidth).toBe("none");
+    expect(image.style.width).toBe("200%");
+    expect(image.style.left).toBe("-100%");
+    await act(async () => root.render(<PremierLeagueFixtureRow html={html} pictures={[{ ...picture, crop: { x: 0, y: 0, width: 1, height: 1 } }]} />));
+    expect(container.querySelector("img")!.style.objectFit).toBe("");
+    expect(container.querySelector("img")!.className).toContain("object-contain");
+  } finally { await act(async () => root.unmount()); }
+});

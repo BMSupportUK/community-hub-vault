@@ -1,0 +1,36 @@
+import { afterAll, beforeEach, expect, mock, test } from "bun:test";
+const names = ["Notts County v Blackpool", "Wycombe Wanderers v Arsenal U21", "Barnet v Leicester City", "Luton Town v Crystal Palace U21"];
+let fixtures = names.map((title, i) => ({ fixture_card: true, title, league: "EFL Trophy", date: "22/12/2026", time: "19:00", channels: [`EFL 0${i + 1}`], crop: { x: (i % 2) / 2, y: Math.floor(i / 2) / 2, width: 0.5, height: 0.5 } }));
+const original = structuredClone(fixtures);
+let uploaded = 0;
+mock.module("@lovable.dev/ai-gateway", () => ({ streamResponse: async () => (async function* () { yield { type: "response.output_text.delta", delta: JSON.stringify({ fixtures }) }; yield { type: "response.completed" }; })() }));
+mock.module("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { storage: { from: () => ({ upload: async () => { uploaded++; return { error: null }; } }) } } }));
+const saved = globalThis.fetch;
+globalThis.fetch = (async () => new Response(new Uint8Array([1, 2]), { headers: { "content-type": "image/png" } })) as typeof fetch;
+afterAll(() => { globalThis.fetch = saved; });
+beforeEach(() => { uploaded = 0; fixtures = structuredClone(original); });
+const { readQueuedFootballGridPictures } = await import("../src/lib/football-fixture-grid.server");
+const read = () => readQueuedFootballGridPictures("11111111-1111-1111-1111-111111111111", { fixture_attachments: [{ url: "https://cdn.discordapp.com/attachments/1/2/grid.png", filename: "grid.png", size: 2 }] }, "");
+test("four-match Trophy grid retains all crops, times and individual EFL channels", async () => {
+  const result = await read();
+  expect(result.guideTitle).toBe("EFL Trophy Streams");
+  expect(result.cards.map((c) => c.title)).toEqual(names);
+  expect(result.cards.map((c) => c.crop)).toEqual(original.map((f) => f.crop));
+  expect(result.cards.every((c) => c.time === "19:00")).toBe(true);
+  expect(uploaded).toBe(1);
+});
+test("logo or unknown competition never writes a picture", async () => {
+  fixtures[0]!.fixture_card = false;
+  await expect(read()).rejects.toThrow("not a fixture card");
+  expect(uploaded).toBe(0);
+  fixtures = structuredClone(original); fixtures[0]!.league = "EFL Competitions";
+  await expect(read()).rejects.toThrow("explicitly identify");
+  expect(uploaded).toBe(0);
+});
+test("missing date or mixed competition stays pending without a saved grid", async () => {
+  fixtures[0]!.date = "";
+  await expect(read()).rejects.toThrow("fixture date");
+  fixtures = structuredClone(original); fixtures[3]!.league = "League One";
+  await expect(read()).rejects.toThrow("mixed leagues");
+  expect(uploaded).toBe(0);
+});

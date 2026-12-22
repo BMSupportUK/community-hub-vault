@@ -22,6 +22,7 @@ export function PremierLeagueFixtureRow({ html, pictures }: { html: string; pict
       <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg" data-testid="fixture-picture-frame">
         <img src={view.picture.url} alt={view.picture.title} width={1365} height={768}
           loading="lazy" className="absolute inset-0 m-0 h-full w-full object-contain"
+          style={view.picture.crop && (view.picture.crop.width < 1 || view.picture.crop.height < 1) ? { maxWidth: "none", objectFit: "fill", width: `${100 / view.picture.crop.width}%`, height: `${100 / view.picture.crop.height}%`, left: `${-100 * view.picture.crop.x / view.picture.crop.width}%`, top: `${-100 * view.picture.crop.y / view.picture.crop.height}%` } : undefined}
           onError={() => setFailed(true)} />
       </div>
     </div>
