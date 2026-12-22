@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.1.0",
+  "sdkVersion": "1.2.0",
   "workflowId": "premier-league-cards",
   "description": "Sends Discord Premier League fixture cards directly to English Premier League TV Channels. Missing dates and unreadable pictures stay in review; other sports remain unchanged.",
   "workflowVersion": "v1",
@@ -8,7 +8,7 @@
   "graph": {
     "source": "inferred",
     "scope": "handler",
-    "complete": false,
+    "complete": true,
     "nodes": [
       {
         "id": "node-0",
@@ -78,11 +78,6 @@
             "hasCustomShouldRetry": false
           }
         }
-      },
-      {
-        "id": "node-5",
-        "label": "Helper calls and dynamic expressions are not followed",
-        "unknown": {}
       }
     ],
     "edges": [
@@ -112,23 +107,9 @@
         "branch": {
           "outcome": true
         }
-      },
-      {
-        "source": "node-4",
-        "target": "node-5",
-        "order": {}
-      },
-      {
-        "source": "node-3",
-        "target": "node-5",
-        "branch": {
-          "outcome": false
-        }
       }
     ],
-    "diagnostics": [
-      "Helper calls and dynamic expressions are not followed"
-    ]
+    "diagnostics": []
   },
   "current": true,
   "routePath": "/api/workflows"
