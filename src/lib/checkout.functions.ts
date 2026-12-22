@@ -4,6 +4,7 @@ import { unlock } from "@/lib/checkout.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { canCompleteCheckoutSteps } from "@/lib/checkout-access";
 import { canViewCheckoutAppLogin } from "@/lib/checkout-app-login";
+import { checkoutSyncPlan } from "@/lib/checkout-sync-plan";
 
 /**
  * Public secure checkout page for manual orders. Every call is gated by the
@@ -23,65 +24,76 @@ export const getCheckout = createServerFn({ method: "POST" })
     const u = await unlock(data.token, data.password);
     if (!u) return { ok: false as const };
     const { supabaseAdmin, link } = u;
-    const { data: order } = await supabaseAdmin
-      .from("orders")
-      .select("id,user_id,order_ref,shipping_name,email,customer_type,existing_username,discount_code,wants_adult_content,total_cents,discount_cents,paid_at,completed_at,created_at,manual_pay_method,status")
-      .eq("id", link.order_id)
-      .maybeSingle();
+    // One round of reads instead of a dozen one after another: the order used to take seconds to open.
+    const qdId = (link as any).qd_code_id as string | null;
+    const [{ data: order }, { data: items }, payRead, invoiceRead, { data: invoiceSetting }, { data: qd }] = await Promise.all([
+      supabaseAdmin
+        .from("orders")
+        .select("id,user_id,order_ref,shipping_name,email,customer_type,existing_username,discount_code,wants_adult_content,total_cents,discount_cents,paid_at,completed_at,created_at,manual_pay_method,status")
+        .eq("id", link.order_id)
+        .maybeSingle(),
+      supabaseAdmin.from("order_items").select("product_name,quantity,unit_price_cents").eq("order_id", link.order_id),
+      supabaseAdmin.from("order_payments").select("provider,status").eq("order_id", link.order_id).maybeSingle(),
+      supabaseAdmin.from("order_invoices").select("order_id").eq("order_id", link.order_id).maybeSingle(),
+      supabaseAdmin.from("app_settings").select("value").eq("key", "invoice_template").maybeSingle(),
+      // QD login code: the one staff picked for this order, else the first DNS code from the admin dashboard.
+      qdId
+        ? supabaseAdmin.from("qd_dns_codes").select("label,code").eq("id", qdId).maybeSingle()
+        : supabaseAdmin.from("qd_dns_codes").select("label,code").order("label").limit(1).maybeSingle(),
+    ]);
     if (!order) return { ok: false as const };
-    const { data: items } = await supabaseAdmin
-      .from("order_items").select("product_name,quantity,unit_price_cents").eq("order_id", link.order_id);
     const method = String(order.manual_pay_method ?? "");
-    if (!order.paid_at && ['square', 'stripe', ''].includes(method) && process.env['SQUARE_LOCATION_ID']) {
+    const plan = checkoutSyncPlan({
+      paid: Boolean(order.paid_at), method,
+      paymentRow: Boolean(payRead.data), paymentReadFailed: Boolean(payRead.error),
+      cardAttempt: Boolean((link as { square_attempt_key?: string | null }).square_attempt_key),
+      invoiceRow: Boolean(invoiceRead.data), invoiceReadFailed: Boolean(invoiceRead.error),
+      squareConfigured: Boolean(process.env['SQUARE_LOCATION_ID']),
+    });
+    // The provider checks themselves are unchanged and still run one at a time; ones with nothing to check are skipped.
+    if (plan.square) {
       const { syncSquareCheckout } = await import('@/lib/square-checkout.server');
-      await syncSquareCheckout(supabaseAdmin, link.order_id, process.env['SQUARE_LOCATION_ID']).catch(error => console.error('[square-checkout-sync]', error instanceof Error ? error.message : 'failed'));
+      await syncSquareCheckout(supabaseAdmin, link.order_id, process.env['SQUARE_LOCATION_ID'] as string).catch(error => console.error('[square-checkout-sync]', error instanceof Error ? error.message : 'failed'));
     }
     // Stripe is the default gateway whatever method the order was created with.
-    if (!order.paid_at) {
+    if (plan.stripe) {
       const { syncStripeSession } = await import("@/lib/checkout-pay.functions");
       await syncStripeSession(supabaseAdmin, link.order_id).catch(() => undefined);
     }
-    if (!order.paid_at && method === "crypto") {
+    if (plan.crypto) {
       const { syncCryptoPayment } = await import("@/lib/checkout-pay.functions");
       await syncCryptoPayment(supabaseAdmin, link.order_id).catch(() => undefined);
     }
-    if (!order.paid_at) {
+    if (plan.wise) {
       const { syncWiseOrder } = await import("@/lib/wise-pay.server");
       await syncWiseOrder(supabaseAdmin, link.order_id).catch(() => undefined);
     }
-    const { syncProviderInvoice } = await import('@/lib/provider-invoices.server');
-    await syncProviderInvoice(supabaseAdmin, link.order_id).catch(error => console.error('[checkout-invoice-sync]', link.order_id, error instanceof Error ? error.message : 'failed'));
-    const invoice = null;
-    const { data: fresh } = await supabaseAdmin.from("orders").select("paid_at,completed_at,status").eq("id", link.order_id).maybeSingle();
-    const { readCheckoutPaymentState } = await import('./checkout-payment-state.server');
-    const paymentState = await readCheckoutPaymentState(supabaseAdmin, link.order_id);
-    let bank: null | { account_name: string | null; sort_code: string | null; account_number: string | null; iban: string | null; bic: string | null } = null;
-    if (method === "wise") {
-      const { data: b } = await supabaseAdmin.from("bank_transfer_details").select("account_name,sort_code,account_number,iban,bic").limit(1).maybeSingle();
-      bank = b ?? null;
+    if (plan.invoice) {
+      const { syncProviderInvoice } = await import('@/lib/provider-invoices.server');
+      await syncProviderInvoice(supabaseAdmin, link.order_id).catch(error => console.error('[checkout-invoice-sync]', link.order_id, error instanceof Error ? error.message : 'failed'));
     }
+    const invoice = null;
+    const synced = plan.square || plan.stripe || plan.crypto || plan.wise || plan.invoice;
     // Card orders owned by a bank-approved customer can still switch to bank
     // transfer on this page — the method is never a one-way door.
     const { checkoutCardGateway } = await import("@/lib/payment-methods");
     const cardGateway = checkoutCardGateway({ customer_type: (order as any).customer_type, manual_pay_method: method });
-    let canPayByBank = false;
     const squareLocked = (order as any).customer_type === "manual" && !!method && method !== "stripe";
-    if (!squareLocked && !order.paid_at && ["square", "stripe", "crypto", ""].includes(method) && (order as any).user_id) {
-      const { data: allowed } = await supabaseAdmin.rpc("can_pay_by_bank_transfer", { _user_id: String((order as any).user_id) });
-      canPayByBank = Boolean(allowed);
-    }
-    const { data: pay } = await supabaseAdmin.from("order_payments").select("provider,status").eq("order_id", link.order_id).maybeSingle();
-    const { data: invoiceSetting } = await supabaseAdmin.from("app_settings").select("value").eq("key", "invoice_template").maybeSingle();
+    const { readCheckoutPaymentState } = await import('./checkout-payment-state.server');
+    const [freshRead, paymentState, payAfter, bankRead, bankAllowed] = await Promise.all([
+      synced ? supabaseAdmin.from("orders").select("paid_at,completed_at,status").eq("id", link.order_id).maybeSingle() : null,
+      readCheckoutPaymentState(supabaseAdmin, link.order_id),
+      synced || payRead.error ? supabaseAdmin.from("order_payments").select("provider,status").eq("order_id", link.order_id).maybeSingle() : null,
+      method === "wise" ? supabaseAdmin.from("bank_transfer_details").select("account_name,sort_code,account_number,iban,bic").limit(1).maybeSingle() : null,
+      !squareLocked && !order.paid_at && ["square", "stripe", "crypto", ""].includes(method) && (order as any).user_id
+        ? supabaseAdmin.rpc("can_pay_by_bank_transfer", { _user_id: String((order as any).user_id) }) : null,
+    ]);
+    const fresh = freshRead ? freshRead.data : order;
+    const pay = payAfter ? payAfter.data : payRead.data;
+    const bank: null | { account_name: string | null; sort_code: string | null; account_number: string | null; iban: string | null; bic: string | null } = bankRead?.data ?? null;
+    const canPayByBank = Boolean(bankAllowed?.data);
+    const qdCode: { label: string; code: string } | null = qd ? { label: String(qd.label ?? "QD"), code: String(qd.code ?? "") } : null;
     const cryptoConfirming = pay?.provider === "nowpayments" && ["confirming", "confirmed", "sending", "partially_paid"].includes(String(pay.status));
-    // QD login code: the one staff picked for this order, else the first DNS code from the admin dashboard.
-    let qdCode: { label: string; code: string } | null = null;
-    {
-      const qdId = (link as any).qd_code_id as string | null;
-      const { data: qd } = qdId
-        ? await supabaseAdmin.from("qd_dns_codes").select("label,code").eq("id", qdId).maybeSingle()
-        : await supabaseAdmin.from("qd_dns_codes").select("label,code").order("label").limit(1).maybeSingle();
-      if (qd) qdCode = { label: String(qd.label ?? "QD"), code: String(qd.code ?? "") };
-    }
     return {
       ok: true as const,
       order: {
