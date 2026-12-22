@@ -19,13 +19,13 @@ function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)
 function palette(theme){
  const colour=theme&&theme.id?safeAccent(theme):null;
  if(!colour)return {...STANDARD};
- const surface=mix(STANDARD.surface,colour,.12),raised=mix(STANDARD.raised,colour,.16);
+ const background=mix('#101219',colour,.22),surface=mix('#1b1d23',colour,.24),raised=mix('#252730',colour,.26);
  let accent=colour;
  for(let n=1;contrast(accent,surface)<3||contrast(accent,raised)<3;n++){accent=mix(colour,'#ffffff',n/100);if(n===100)break;}
  const accentForeground=contrast(accent,'#ffffff')>=contrast(accent,STANDARD.background)?'#ffffff':STANDARD.background;
  let textAccent=accent;for(let n=1;contrast(textAccent,surface)<4.5||contrast(textAccent,raised)<4.5;n++){textAccent=mix(accent,'#ffffff',n/100);if(n===100)break;}
  let muted=STANDARD.muted;for(let n=1;contrast(muted,surface)<4.5||contrast(muted,raised)<4.5;n++){muted=mix(STANDARD.muted,'#ffffff',n/100);if(n===100)break;}
- return {...STANDARD,muted,textAccent,surface,raised,border:mix(STANDARD.border,colour,.22),track:mix(STANDARD.track,colour,.20),accent,accentForeground};
+ return {...STANDARD,background,muted,textAccent,surface,raised,border:mix('#33363e',colour,.30),track:mix('#434650',colour,.30),accent,accentForeground};
 }
 function appStyle(theme){const p=palette(theme);return {'--background':p.background,'--surface':p.surface,'--muted':p.muted,'--raised':p.raised,'--border':p.border,'--accent':p.accent,'--accent-foreground':p.accentForeground,'--accent-text':p.textAccent||p.accent,'--track':p.track,'--overlay':p.background+'eb','--scrim':p.background+'b8'};}
 module.exports={clean,safeImage,stillOffered,PREFIX,SHADES,shadeId,safeAccent,homeStyle,palette,appStyle,contrast};

@@ -422,4 +422,5 @@
 - [ ] Windows/Mac BM Support Installer shares the same fault in its connection wrapper (`windows-tv-enabler/electron/main.cjs`); offered to the owner, not yet changed.
 - [x] Helper code stays put: Activator 1.0.4 (Windows + Mac) opens Helper once after its final check, and Helper 2.9 keeps one code until "New code" is pressed. All three are live on bmsupport.uk (live Windows download byte-identical to the build). Checked with a simulated Device only.
 
-- [ ] BM Player subtle theme colours: Android/Amazon and shared Windows/Mac UI, palette/reset tests, visual checks and updated packages.
+- [x] BM Player subtle theme colours: selected themes replace navy with a softly theme-coloured background across Android/Amazon and shared Windows/Mac screens; readable menu colours and Standard reset checked with palette tests and desktop browser checks.
+- [ ] Release updated BM Player downloads with theme colours — awaiting the owner's release request; physical-device appearance not checked.
