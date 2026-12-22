@@ -52,6 +52,7 @@ import { Route as PlayerThemesJuninhoPaulistaSoftV1DotwebpRouteImport } from './
 import { Route as PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v1[.]webp'
 import { Route as PlayerThemesLandoAndLewisSoftV2DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v2[.]webp'
 import { Route as PlayerThemesMiddlesbroughAnniversaryV7DotwebpRouteImport } from './routes/player-themes.middlesbrough-anniversary-v7[.]webp'
+import { Route as PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRouteImport } from './routes/player-themes.middlesbrough-riverside-sunset-v8[.]webp'
 import { Route as PlayerThemesMoblandSoftV1DotwebpRouteImport } from './routes/player-themes.mobland-soft-v1[.]webp'
 import { Route as PlayerThemesMosesItaumaSoftV1DotwebpRouteImport } from './routes/player-themes.moses-itauma-soft-v1[.]webp'
 import { Route as PlayerThemesOceanBlueWavesSoftV1DotwebpRouteImport } from './routes/player-themes.ocean-blue-waves-soft-v1[.]webp'
@@ -446,6 +447,12 @@ const PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute =
   PlayerThemesMiddlesbroughAnniversaryV7DotwebpRouteImport.update({
     id: '/player-themes/middlesbrough-anniversary-v7.webp',
     path: '/player-themes/middlesbrough-anniversary-v7.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute =
+  PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRouteImport.update({
+    id: '/player-themes/middlesbrough-riverside-sunset-v8.webp',
+    path: '/player-themes/middlesbrough-riverside-sunset-v8.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesMoblandSoftV1DotwebpRoute =
@@ -1501,6 +1508,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   '/player-themes/middlesbrough-anniversary-v7.webp': typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
+  '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
@@ -1717,6 +1725,7 @@ export interface FileRoutesByTo {
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   '/player-themes/middlesbrough-anniversary-v7.webp': typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
+  '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
@@ -1935,6 +1944,7 @@ export interface FileRoutesById {
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   '/player-themes/middlesbrough-anniversary-v7.webp': typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
+  '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
@@ -2153,6 +2163,7 @@ export interface FileRouteTypes {
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
     | '/player-themes/middlesbrough-anniversary-v7.webp'
+    | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
@@ -2369,6 +2380,7 @@ export interface FileRouteTypes {
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
     | '/player-themes/middlesbrough-anniversary-v7.webp'
+    | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
@@ -2586,6 +2598,7 @@ export interface FileRouteTypes {
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
     | '/player-themes/middlesbrough-anniversary-v7.webp'
+    | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
@@ -2802,6 +2815,7 @@ export interface RootRouteChildren {
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   PlayerThemesLandoAndLewisSoftV2DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute: typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
+  PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute: typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   PlayerThemesMoblandSoftV1DotwebpRoute: typeof PlayerThemesMoblandSoftV1DotwebpRoute
   PlayerThemesMosesItaumaSoftV1DotwebpRoute: typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
   PlayerThemesOceanBlueWavesSoftV1DotwebpRoute: typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
@@ -3200,6 +3214,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/middlesbrough-anniversary-v7.webp'
       fullPath: '/player-themes/middlesbrough-anniversary-v7.webp'
       preLoaderRoute: typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/middlesbrough-riverside-sunset-v8.webp': {
+      id: '/player-themes/middlesbrough-riverside-sunset-v8.webp'
+      path: '/player-themes/middlesbrough-riverside-sunset-v8.webp'
+      fullPath: '/player-themes/middlesbrough-riverside-sunset-v8.webp'
+      preLoaderRoute: typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/mobland-soft-v1.webp': {
@@ -4721,6 +4742,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesLandoAndLewisSoftV2DotwebpRoute,
   PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute:
     PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute,
+  PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute:
+    PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute,
   PlayerThemesMoblandSoftV1DotwebpRoute: PlayerThemesMoblandSoftV1DotwebpRoute,
   PlayerThemesMosesItaumaSoftV1DotwebpRoute:
     PlayerThemesMosesItaumaSoftV1DotwebpRoute,
