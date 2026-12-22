@@ -49,7 +49,8 @@ export function PortalCounters({ staff, staffName = "" }: { staff: boolean; staf
   const tiles: Tile[] = [
     { label: "Open tickets", value: tickets, Icon: LifeBuoy, to: "/tickets" },
     ...(inbox.enabled ? [{ label: "Unread inbox", value: inbox.data?.unread ?? 0, Icon: MessagesSquare, to: "/inbox" }] : []),
-    { label: "In Talk", value: talk, Icon: Radio, to: "/talk" },
+    // Talk is staff-only: customers never see its tile.
+    ...(staff ? [{ label: "In Talk", value: talk, Icon: Radio, to: "/talk" }] : []),
     ...(canOrders
       ? [{ label: "Orders waiting", value: orders, Icon: Receipt, to: "/admin", search: { tab: "order-status" } }]
       : !staff
