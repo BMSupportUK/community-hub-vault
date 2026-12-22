@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Peacock imports: a quality tag ("HD") wrapped onto its own line between a title and its slot is dropped, so the title keeps its own channel. This morning's real post now passes the import check with no errors; 2,026 tests pass. Publish required.
 - [x] Brightened Pink Sparkle Wave and Blush Pink Waves (BM Player Colours) with new v2 pictures close to the originals and brighter pink outlines; old v1 addresses kept for players that cached them. Publish required; physical BM Player not checked.
 - [x] Added Red & Cream Waves under BM Player Colours with a dimmed full-frame picture and muted red outline. Browser verified the trusted picture address, exact WebP bytes and 1672x941 dimensions; enabled Colours row verified. Publish required; physical BM Player not checked.
 - [x] Added Blush Pink Waves, Ocean Blue Waves and Gold & Bronze Waves under BM Player Colours, with dimmed full-frame pictures and muted matching outlines. All three picture addresses display exact uploaded WebP bytes in the browser; enabled Colours rows verified. Publish required for player picture addresses; physical BM Player not checked.

@@ -1530,7 +1530,7 @@ export function parseSportsListingBlock(raw: string | null | undefined): SportsL
   // with the slot beneath it.
   for (let i = lines.length - 2; i >= 1; i--) {
     if (
-      /^[A-Za-z]$/.test(lines[i]) &&
+      /^(?:[A-Za-z]|U?HD|FHD|SD|4K)$/i.test(lines[i]) &&
       !DATE_TIME_SPAN_RE.test(lines[i - 1].replace(/^[-–—•]\s*/, "")) &&
       DATE_TIME_SPAN_RE.test(lines[i + 1].replace(/^[-–—•]\s*/, ""))
     ) {
