@@ -24,9 +24,12 @@ export const vpnPaySummary = createServerFn({ method: "POST" })
     if (o.status === "cancelled") return { error: "This VPN payment was cancelled. Press Get VPN on your BM Player for a new one." } as const;
     const { vpnFinish } = await import("@/lib/vpn-purchase.server");
     const done = await vpnFinish(o.id as string);
-    const { data: p } = await u.supabaseAdmin.from("vpn_purchases").select("days, paid_until").eq("order_id", String(o.id)).maybeSingle();
     const { readCheckoutPaymentState } = await import('./checkout-payment-state.server');
-    const paymentState = await readCheckoutPaymentState(u.supabaseAdmin, String(o.id));
+    // Read together once the payment check has finished, so the page opens sooner.
+    const [{ data: p }, paymentState] = await Promise.all([
+      u.supabaseAdmin.from("vpn_purchases").select("days, paid_until").eq("order_id", String(o.id)).maybeSingle(),
+      readCheckoutPaymentState(u.supabaseAdmin, String(o.id)),
+    ]);
     return { pence: Number(o.total_cents), days: Number(p?.days ?? 0), until: String(p?.paid_until ?? ""), ref: String(o.order_ref ?? ""), paid: done.paid, paymentState } as const;
   });
 

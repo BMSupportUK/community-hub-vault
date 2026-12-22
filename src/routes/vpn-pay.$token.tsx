@@ -4,6 +4,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { vpnPayConfirm, vpnPaySummary } from "@/lib/vpn-pay.functions";
+import { checkoutSquareCardSettings } from "@/lib/checkout-pay.functions";
+import { prepareSquareCard, warmSquareCardEntry } from "@/lib/square-card-sdk";
 import { CheckoutCardPayment } from "@/components/checkout/CheckoutCardPayment";
 import { Button } from "@/components/ui/button";
 import type { CheckoutPaymentState } from '@/lib/pay-choice-lock';
@@ -31,6 +33,12 @@ function VpnPayPage() {
   const { token } = Route.useParams();
   const summary = useServerFn(vpnPaySummary);
   const confirmBuy = useServerFn(vpnPayConfirm);
+  const readSquareSettings = useServerFn(checkoutSquareCardSettings);
+  // Build the card entry while the payment summary loads; nothing shows until the payment opens.
+  useEffect(() => {
+    warmSquareCardEntry();
+    void readSquareSettings().then((settings) => { if (settings) prepareSquareCard(settings); }).catch(() => {});
+  }, []);
   const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState<string | null>(null);
   const [info, setInfo] = useState<Summary | null>(null);
