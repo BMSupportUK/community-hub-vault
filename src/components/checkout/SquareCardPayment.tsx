@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { billingCountries } from '@/lib/billing-countries';
-import { loadSquareCardSdk, warmSquareCardEntry, type SquareCard } from '@/lib/square-card-sdk';
+import { knownSquareSettings, takeSquareCard, warmSquareCardEntry, type SquareCard } from '@/lib/square-card-sdk';
 import { checkoutSquareCharge, checkoutSquareConfig, checkoutSquareStatus } from '@/lib/checkout-pay.functions';
 import { cardSubmissionStillPending } from '@/lib/pay-choice-lock';
 
@@ -35,19 +35,18 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
     let attached: SquareCard | null = null;
     setReady(false); setError(null);
     warmSquareCardEntry();
-    // Start Square's card entry while the order check runs, so the two waits overlap instead of queueing.
-    const early = loadSquareCardSdk('production'); early.catch(() => {});
     void (async () => {
       try {
-        const settings = await config({ data: { token, password } });
+        // The order check and the card entry run side by side; the card was usually prepared while the password was typed.
+        const checked = config({ data: { token, password } });
+        checked.catch(() => {});
+        const settings = knownSquareSettings() ?? await checked;
         if (!active) return;
-        setAmount(settings.amountCents);
-        const sdk = await (settings.environment === 'production' ? early : loadSquareCardSdk(settings.environment));
-        if (!active) return;
-        attached = await sdk.payments(settings.applicationId, settings.locationId).card();
+        attached = await takeSquareCard(settings);
         if (!active) { await attached.destroy(); return; }
         await attached.attach(`#${id}`);
-        if (active) { card.current = attached; setAmount(settings.amountCents); setReady(true); }
+        const order = await checked;
+        if (active) { card.current = attached; setAmount(order.amountCents); setReady(true); }
       } catch (e) { if (active) setError(e instanceof Error ? e.message : 'Card entry could not load'); }
     })();
     return () => { active = false; card.current = null; if (attached) void attached.destroy(); };

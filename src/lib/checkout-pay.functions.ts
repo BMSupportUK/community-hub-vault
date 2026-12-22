@@ -125,6 +125,18 @@ export const checkoutSquareConfig = createServerFn({ method: "POST" })
     return { applicationId: appId, locationId, environment: env as "sandbox" | "production", amountCents: Number(order.total_cents) };
   });
 
+/**
+ * Square's application and location IDs are public by design (every card form ships them to the
+ * browser). Read before the order password so the card entry can be prepared early; no order data.
+ */
+export const checkoutSquareCardSettings = createServerFn({ method: "GET" }).handler(async () => {
+  const applicationId = process.env.SQUARE_APPLICATION_ID;
+  const locationId = process.env.SQUARE_LOCATION_ID;
+  if (!applicationId || !locationId) return null;
+  const environment = (process.env.SQUARE_ENVIRONMENT ?? "production").toLowerCase() === "sandbox" ? "sandbox" as const : "production" as const;
+  return { applicationId, locationId, environment };
+});
+
 export const checkoutSquareCharge = createServerFn({ method: "POST" })
   .inputValidator((d) => creds.extend({ sourceId: z.string().min(4).max(512) }).parse(d))
   .handler(async ({ data }) => {

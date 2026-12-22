@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, KeyRound, Loader2, Lock, ShieldCheck, UserCheck } from "lucide-react";
 import { continueCheckoutToAccountSetup, getCheckout, markPaymentSent, startCheckoutAccountSetup } from "@/lib/checkout.functions";
-import { switchCheckoutPayMethod } from "@/lib/checkout-pay.functions";
+import { checkoutSquareCardSettings, switchCheckoutPayMethod } from "@/lib/checkout-pay.functions";
 import { OrderRemoteTabs } from "@/components/checkout/OrderRemoteTabs";
 import { OrderAppLogin } from "@/components/checkout/OrderAppLogin";
 import { CheckoutTemplate, type CheckoutView } from "@/components/checkout/CheckoutTemplate";
@@ -20,7 +20,7 @@ import { toast } from "sonner";
 import { DEMO_CHECKOUT_VIEW } from "@/lib/demo-data";
 import { usesCustomerOrderRemoteTabs } from "@/lib/order-remote-tabs";
 import { Button } from "@/components/ui/button";
-import { warmSquareCardEntry } from "@/lib/square-card-sdk";
+import { prepareSquareCard, warmSquareCardEntry } from "@/lib/square-card-sdk";
 
 export const Route = createFileRoute("/pay/$token")({
   validateSearch: (search: Record<string, unknown>): { pw?: string } => ({
@@ -80,6 +80,7 @@ function PayPage() {
   const canManage = !!user && (hasRole("admin") || hasRole("management"));
   const canMoveToSetup = canManage;
   const fetchCheckout = useServerFn(getCheckout);
+  const readSquareSettings = useServerFn(checkoutSquareCardSettings);
   const sendPaymentSent = useServerFn(markPaymentSent);
   const startAccountSetup = useServerFn(startCheckoutAccountSetup);
   const continueToAccountSetup = useServerFn(continueCheckoutToAccountSetup);
@@ -112,6 +113,8 @@ function PayPage() {
       return;
     }
     warmSquareCardEntry();
+    // Build the card entry while the password is typed; nothing shows until the order unlocks.
+    void readSquareSettings().then((settings) => { if (settings) prepareSquareCard(settings); }).catch(() => {});
     // Require a fresh entry whenever the customer opens this order page, including
     // when a bank approval sends them back here: the order never unlocks by itself.
     setPassword(null);

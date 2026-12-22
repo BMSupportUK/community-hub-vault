@@ -42,3 +42,36 @@ export function loadSquareCardSdk(environment: Environment): Promise<SquareSdk> 
   loads.set(environment, promise);
   return promise;
 }
+
+export type SquareCardSettings = { applicationId: string; locationId: string; environment: Environment };
+const keyOf = (s: SquareCardSettings) => `${s.environment}:${s.applicationId}:${s.locationId}`;
+let known: SquareCardSettings | null = null;
+let prepared: { key: string; card: Promise<SquareCard> } | null = null;
+
+export function createSquareCard(settings: SquareCardSettings): Promise<SquareCard> {
+  return loadSquareCardSdk(settings.environment).then(sdk => sdk.payments(settings.applicationId, settings.locationId).card());
+}
+
+/**
+ * Builds the card entry while the customer is still typing their order password, so only
+ * drawing it remains afterwards. Nothing is shown and no order data is involved: Square's
+ * application and location IDs are public by design.
+ */
+export function prepareSquareCard(settings: SquareCardSettings) {
+  known = settings;
+  const key = keyOf(settings);
+  if (prepared?.key === key) return;
+  const card = createSquareCard(settings);
+  const entry = { key, card };
+  card.catch(() => { if (prepared === entry) prepared = null; });
+  prepared = entry;
+}
+
+export function knownSquareSettings(): SquareCardSettings | null { return known; }
+
+/** A card can be attached once, so the prepared one is handed out a single time; later opens build their own. */
+export function takeSquareCard(settings: SquareCardSettings): Promise<SquareCard> {
+  if (prepared?.key !== keyOf(settings)) return createSquareCard(settings);
+  const card = prepared.card; prepared = null;
+  return card.catch(() => createSquareCard(settings));
+}

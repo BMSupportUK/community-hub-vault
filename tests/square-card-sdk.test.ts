@@ -43,3 +43,20 @@ test('a downloaded SDK without Square can be reloaded instead of caching failure
   scripts[1]?.onload?.();
   expect(await retry).toBe(sdk);
 });
+test('a card prepared before the password is handed out once, then later opens build their own', async () => {
+  const { scripts, windowMock } = browser();
+  const { prepareSquareCard, takeSquareCard, knownSquareSettings } = await import('../src/lib/square-card-sdk?fresh') as typeof import('../src/lib/square-card-sdk');
+  const settings = { applicationId: 'app-1', locationId: 'loc-1', environment: 'sandbox' as const };
+  let built = 0;
+  const sdk = { payments: () => ({ card: async () => ({ id: ++built }) }) };
+  windowMock.Square = sdk;
+  prepareSquareCard(settings);
+  prepareSquareCard(settings);
+  scripts.at(-1)?.onload?.();
+  expect(knownSquareSettings()).toEqual(settings);
+  const first = await takeSquareCard(settings) as unknown as { id: number };
+  expect(first.id).toBe(1);
+  expect(built).toBe(1);
+  const second = await takeSquareCard(settings) as unknown as { id: number };
+  expect(second.id).toBe(2);
+});
