@@ -77,8 +77,13 @@ final class PlayerTheme {
         return 0xFF000000 | Integer.parseInt(hex.substring(1), 16);
     }
 
+    static void refresh(SharedPreferences prefs) {
+        ThemePalette.current = ThemePalette.from(prefs.getString(PREF, "").isEmpty() ? null : prefs.getString(ACCENT, ""));
+    }
+
     static void clear(Context c, SharedPreferences prefs) {
         prefs.edit().remove(PREF).remove(ACCENT).apply();
+        refresh(prefs);
         //noinspection ResultOfMethodCallIgnored
         file(c).delete();
     }
@@ -98,6 +103,7 @@ final class PlayerTheme {
             if (BitmapFactory.decodeFile(tmp.getAbsolutePath()) == null) return false;
             if (!tmp.renameTo(file(c))) return false;
             prefs.edit().putString(PREF, id).putString(ACCENT, accent == null ? "" : accent).apply();
+            refresh(prefs);
             return true;
         } catch (Throwable e) { return false; }
         finally { //noinspection ResultOfMethodCallIgnored

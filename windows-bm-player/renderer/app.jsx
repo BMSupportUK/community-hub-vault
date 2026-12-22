@@ -24,7 +24,7 @@ import {ParentalSetting} from './parental-setting';
 import {filterCatalog,hideChosen} from '../parental.cjs';
 import {ThemeSetting} from './theme-setting';
 import {VpnBadge,VpnSetting,VpnLocations,GetVpnPill,DnsPill} from './vpn-controls';
-import {homeStyle as themeStyle,stillOffered as themeOffered} from '../theme.cjs';
+import {homeStyle as themeStyle,appStyle as themeAppStyle,stillOffered as themeOffered} from '../theme.cjs';
 import {introFilm} from '../intro-season.cjs';
 import {heading as episodeHeading,label as episodeLabel} from '../episode-alerts.cjs';
 const bm=window.bm;
@@ -187,6 +187,8 @@ async function keepCatalogues(){const user=stateRef.current?.user;for(const k of
  async function openGuide(){setRadioMode(false);setView('guide');setLoading(true);const raw=await act(()=>bm.catalog('live')),d=raw?splitRadioChannels(raw,false):null;if(d){setData(d);const first=d.items.slice(0,15);for(let at=0;at<first.length;at+=3){await Promise.all(first.slice(at,at+3).map(async c=>{const p=await act(()=>cachedEpg(c.id));if(p)setGuide(g=>({...g,[c.id]:p}));}));}}setLoading(false);}
  async function reminder(item,p){const old=state.reminders.find(r=>r.id===`${item.id}:${p.start}`);setModal({type:'reminder-confirm',item,p,old});}
  async function changeReminder(m){if(m.old){const s=await act(()=>bm.reminder({remove:true,id:m.old.id}));if(s)setState(s);}else{const s=await act(()=>bm.reminder({...m.p,item:m.item}));if(s)setState(s);}setModal(null);}
+ // Root variables also reach sibling announcements and dialogs. Removing a theme restores all defaults.
+ useEffect(()=>{const style=themeAppStyle(state?.settings?.theme);for(const [key,value] of Object.entries(style))document.documentElement.style.setProperty(key,value);return()=>{for(const key of Object.keys(style))document.documentElement.style.removeProperty(key);};},[state?.settings?.theme]);
  const inApp=!intro&&linkGo&&!!state&&!!state.linked&&!state.locked&&!!state.signedIn;useEffect(()=>{setInApp(inApp);},[inApp]);
  if(state?.unlinked)return <main className="link-screen"><h1>This device has been unlinked</h1><button className="primary" autoFocus onClick={()=>bm.relink().then(next=>{revoked.current=false;setState(next);}).catch(e=>toast(e.message||'Something went wrong. Try again.'))}>Link this device again</button>{notice&&<p role="alert">{notice}</p>}</main>;
  if(intro)return <main className="opening"><video src={introFilm()} autoPlay playsInline onEnded={()=>setIntro(false)} onError={()=>setIntro(false)} aria-label="BM Player family opening intro"/></main>;

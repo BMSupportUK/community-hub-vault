@@ -421,3 +421,5 @@
 - [x] Helper Activator 1.0.3 (Windows + Mac): a Device without the Helper no longer fails with "Could not communicate with the Device"; errors now state the real reason. Activator downloads read the current release from the database, so 1.0.3 is live without a republish once the release-lookup code is published. Reproduced and checked with a simulated Device only.
 - [ ] Windows/Mac BM Support Installer shares the same fault in its connection wrapper (`windows-tv-enabler/electron/main.cjs`); offered to the owner, not yet changed.
 - [x] Helper code stays put: Activator 1.0.4 (Windows + Mac) opens Helper once after its final check, and Helper 2.9 keeps one code until "New code" is pressed. All three are live on bmsupport.uk (live Windows download byte-identical to the build). Checked with a simulated Device only.
+
+- [ ] BM Player subtle theme colours: Android/Amazon and shared Windows/Mac UI, palette/reset tests, visual checks and updated packages.

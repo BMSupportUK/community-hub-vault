@@ -26,6 +26,7 @@ final class LiveChannelDrawer extends LinearLayout {
         channels.setVisibility(GONE);
         Button back = new Button(context);
         back.setText("‹ Categories");
+        back.setTextColor(0xFFF1F5F9); back.setBackgroundColor(ThemePalette.surface());
         back.setOnClickListener(v -> showCategories());
         channels.addView(back);
         channelList = new ListView(context);

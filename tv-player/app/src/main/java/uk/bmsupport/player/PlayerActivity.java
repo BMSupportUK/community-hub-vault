@@ -1200,10 +1200,10 @@ public class PlayerActivity extends Activity implements FilmPicture.Target {
     private void focusBorder(android.widget.Button b) {
         final float d = getResources().getDisplayMetrics().density;
         final android.graphics.drawable.GradientDrawable normal = new android.graphics.drawable.GradientDrawable();
-        normal.setColor(0xB30B1220); normal.setCornerRadius(12 * d);
+        normal.setColor((ThemePalette.surface() & 0xFFFFFF) | 0xB3000000); normal.setCornerRadius(12 * d);
         final android.graphics.drawable.GradientDrawable focused = new android.graphics.drawable.GradientDrawable();
-        focused.setColor(0xB30B1220); focused.setCornerRadius(12 * d);
-        focused.setStroke((int) (3 * d), 0xFFFBBF24);
+        focused.setColor((ThemePalette.surface() & 0xFFFFFF) | 0xB3000000); focused.setCornerRadius(12 * d);
+        focused.setStroke((int) (3 * d), ThemePalette.accent());
         b.setBackground(normal);
         b.setTextColor(0xFFFFFFFF);
         b.setOnFocusChangeListener((v, has) -> v.setBackground(has ? focused : normal));
@@ -1250,7 +1250,7 @@ public class PlayerActivity extends Activity implements FilmPicture.Target {
 
         drawerPanel = new LinearLayout(this);
         drawerPanel.setOrientation(LinearLayout.VERTICAL);
-        drawerPanel.setBackgroundColor(0xFF0B1220);
+        drawerPanel.setBackgroundColor(ThemePalette.surface());
         drawerPanel.setPadding((int) (18 * d), (int) (24 * d), (int) (18 * d), (int) (16 * d));
         TextView title = new TextView(this);
         title.setText("Categories");

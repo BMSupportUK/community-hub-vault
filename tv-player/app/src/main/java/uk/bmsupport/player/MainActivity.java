@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends Activity {
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(PhoneScale.wrap(b)); }
-    private static final int BG = 0xFF0B1220, CARD = 0xFF16213A, ACCENT = 0xFFE11D48, TEXT = 0xFFF1F5F9, MUTED = 0xFF94A3B8;
+    private static final int TEXT = 0xFFF1F5F9;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -136,7 +136,7 @@ public class MainActivity extends Activity {
         if (!unlocked || !("film".equals(it.kind) || "series".equals(it.kind))) return;
         JSONObject mine = bmRatings.get(ratingKey(it));
         if (mine != null && mine.optInt("mine") > 0) {
-            new AlertDialog.Builder(this).setTitle("Already voted").setMessage("You gave " + it.name + " " + mine.optInt("mine") + "/5. Votes can't be changed.")
+            new ThemeDialog.Builder(this).setTitle("Already voted").setMessage("You gave " + it.name + " " + mine.optInt("mine") + "/5. Votes can't be changed.")
                     .setPositiveButton("OK", null).show();
             return;
         }
@@ -192,11 +192,12 @@ public class MainActivity extends Activity {
         StreamClaim.host = this;
         StreamClaim.onMainTaken = () -> {
             stopPreview(); stopMulti();
-            if (!isFinishing()) new AlertDialog.Builder(this).setTitle("Playback moved")
+            if (!isFinishing()) new ThemeDialog.Builder(this).setTitle("Playback moved")
                     .setMessage("Another device on your login chose to watch, so it stopped here.").setPositiveButton("OK", null).show();
         };
         PlayerActivity.loadHeavy(this);
         prefs = getSharedPreferences("bmplayer", MODE_PRIVATE);
+        PlayerTheme.refresh(prefs);
         prefs.edit().remove("external_players").apply(); // Outside players were removed: they exposed the stream address.
         PrivateDns.enabled = prefs.getBoolean(PrivateDns.PREF, true);
         PrivateDns.choose(prefs.getInt(PrivateDns.SERVER_PREF, 0));
@@ -258,7 +259,7 @@ public class MainActivity extends Activity {
                 ? new String[]{"🔍 Search TV", "🔍 Search Movies", "🔍 Search Series", "🎤 Voice search TV", "🎤 Voice search Movies", "🎤 Voice search Series"}
                 : new String[]{"🔍 Search TV", "🔍 Search Movies", "🔍 Search Series"};
         String[] kinds = {"live", "film", "series"};
-        new AlertDialog.Builder(this).setTitle("Search")
+        new ThemeDialog.Builder(this).setTitle("Search")
                 .setItems(names, (d, w) -> { if (w < 3) showSearch(kinds[w], ""); else startVoice(kinds[w - 3]); })
                 .setNegativeButton("Cancel", null).show();
     }
@@ -267,7 +268,7 @@ public class MainActivity extends Activity {
         // One screen is just the normal TV guide, so Multi-screen only offers 2 or 3.
         if (max < 3) { showMultiScreen(2); return; }
         String[] names = {"2 screens – stacked vertically", "3 screens – one large above two small"};
-        new AlertDialog.Builder(this).setTitle("Multi-screen – how many?")
+        new ThemeDialog.Builder(this).setTitle("Multi-screen – how many?")
                 .setItems(names, (d, w) -> showMultiScreen(w + 2)).setNegativeButton("Cancel", null).show();
     }
 
@@ -443,7 +444,7 @@ public class MainActivity extends Activity {
                     if (!busy) { go.run(); return; }
                     multiPicked.remove(n);
                     label.setText("Screens maxed – press OK to try again");
-                    new AlertDialog.Builder(this).setTitle("Number of screens is already maxed")
+                    new ThemeDialog.Builder(this).setTitle("Number of screens is already maxed")
                             .setMessage(who)
                             .setPositiveButton("Watch here instead", (d, w) -> StreamClaim.check(this, "live", names, true, want, (b2, x) -> { if (!multiCurrent(n, session) || multiSelections[n] != selection) return; multiPicked.add(n); go.run(); }))
                             .setNegativeButton("Cancel", null).show();
@@ -534,7 +535,7 @@ public class MainActivity extends Activity {
         if (ch == null || up.isEmpty()) { Toast.makeText(this, "Highlight a channel with upcoming programmes in its TV guide first", Toast.LENGTH_LONG).show(); return; }
         String[] labels = new String[up.size()];
         for (int i = 0; i < up.size(); i++) labels[i] = clock((long) up.get(i)[1]) + "   " + up.get(i)[0] + (hasReminder(ch.id, (long) up.get(i)[1]) ? "   ⏰ set" : "");
-        new AlertDialog.Builder(this).setTitle("Remind me – " + EventChannel.shown(ch.name)).setItems(labels, (d, w) -> {
+        new ThemeDialog.Builder(this).setTitle("Remind me – " + EventChannel.shown(ch.name)).setItems(labels, (d, w) -> {
             long st = (long) up.get(w)[1];
             String title = (String) up.get(w)[0];
             if (hasReminder(ch.id, st)) confirmRemoveReminder(ch, title, st, null);
@@ -545,7 +546,7 @@ public class MainActivity extends Activity {
     /** Ask before booking a reminder so a stray OK never silently sets one. */
     private void confirmAddReminder(final Item ch, final String title, final long st, final Runnable after) {
         if (st <= System.currentTimeMillis() / 1000) { Toast.makeText(this, "That programme has already started – reminders are only for programmes that haven't begun", Toast.LENGTH_LONG).show(); if (after != null) after.run(); return; }
-        new AlertDialog.Builder(this).setTitle("Set a reminder?")
+        new ThemeDialog.Builder(this).setTitle("Set a reminder?")
                 .setMessage("We'll remind you 5 minutes before " + title + " on " + ch.name + " at " + clock(st) + ".")
                 .setPositiveButton("Set reminder", (d, w) -> {
                     addReminder(ch, title, st);
@@ -559,7 +560,7 @@ public class MainActivity extends Activity {
 
     /** Ask before cancelling a reminder so it can't be dropped by accident. */
     private void confirmRemoveReminder(final Item ch, final String title, final long st, final Runnable after) {
-        new AlertDialog.Builder(this).setTitle("Remove reminder?")
+        new ThemeDialog.Builder(this).setTitle("Remove reminder?")
                 .setMessage("Stop the reminder for " + title + " on " + ch.name + " at " + clock(st) + "?")
                 .setPositiveButton("Remove reminder", (d, w) -> {
                     removeReminder(ch.id, st);
@@ -618,7 +619,7 @@ public class MainActivity extends Activity {
         reminderShowing = true;
         ReminderReceiver.cancel(this, id, st);
         long mins = Math.max(0, (st - System.currentTimeMillis() / 1000 + 59) / 60);
-        AlertDialog dlg = new AlertDialog.Builder(this).setTitle("⏰ " + title)
+        AlertDialog dlg = new ThemeDialog.Builder(this).setTitle("⏰ " + title)
                 .setMessage((mins > 0 ? "Starts in " + mins + (mins == 1 ? " minute" : " minutes") : "Starting now") + " at " + clock(st) + " on " + name + ".")
                 .setPositiveButton("▶ Go to " + name, (d, w) -> play(new Item("live", id, name, "ts", category), defaultVlc()))
                 .setNegativeButton("Dismiss", null)
@@ -737,7 +738,7 @@ public class MainActivity extends Activity {
         if (panelOpen()) { hidePanel(); return; }
         if (back != null) { Runnable r = back; r.run(); return; }
         if ("home".equals(screen)) {
-            new AlertDialog.Builder(this).setTitle("Exit BM Player?")
+            new ThemeDialog.Builder(this).setTitle("Exit BM Player?")
                     .setPositiveButton("Exit", (d, w) -> { stopPreview(); stopMulti(); PlayerApplication.closeApp(this); })
                     .setNegativeButton("Stay", null).show();
             return;
@@ -1030,13 +1031,13 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.addView(text("Welcome to BM Player", 26, TEXT, true));
         if (SecureLogin.field(prefs, "dns").isEmpty() && !SecureLogin.field(prefs, "user").isEmpty()) {
-            root.addView(text("Login received — waiting for the server address from BM Support.", 16, MUTED, false));
+            root.addView(text("Login received — waiting for the server address from BM Support.", 16, ThemePalette.muted(), false));
             setContentView(familyFrame(root)); return;
         }
-        root.addView(text("Sign in at bmsupport.uk and open Link Device. Enter this code and choose your app login.", 16, MUTED, false));
+        root.addView(text("Sign in at bmsupport.uk and open Link Device. Enter this code and choose your app login.", 16, ThemePalette.muted(), false));
         TextView code = text("Getting your code…", 36, TEXT, true);
         root.addView(code);
-        TextView status = text("Waiting for you to link this device…", 14, MUTED, false);
+        TextView status = text("Waiting for you to link this device…", 14, ThemePalette.muted(), false);
         root.addView(status);
         Runnable refresh = () -> {
             code.setText("Getting your code…");
@@ -1052,7 +1053,7 @@ public class MainActivity extends Activity {
             });
         };
         root.addView(button("New code", v -> refresh.run()));
-        root.addView(text("No website account? Create one at bmsupport.uk/signup", 14, MUTED, false));
+        root.addView(text("No website account? Create one at bmsupport.uk/signup", 14, ThemePalette.muted(), false));
         setContentView(familyFrame(root));
         refresh.run();
     }
@@ -1068,15 +1069,15 @@ public class MainActivity extends Activity {
         LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL);
         left.addView(logo());
         left.addView(text("Enter your website PIN", 26, TEXT, true));
-        left.addView(text("Sign in at bmsupport.uk, open Install Guides and follow the BM Player steps. The last step shows your 6-digit website PIN. You only do this once per install.", 16, MUTED, false));
+        left.addView(text("Sign in at bmsupport.uk, open Install Guides and follow the BM Player steps. The last step shows your 6-digit website PIN. You only do this once per install.", 16, ThemePalette.muted(), false));
         EditText in = new EditText(this);
         in.setInputType(InputType.TYPE_CLASS_NUMBER);
         in.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(6) });
-        in.setTextSize(36); in.setTextColor(ACCENT); in.setGravity(Gravity.CENTER);
-        in.setLetterSpacing(0.3f); in.setHint("••••••"); in.setHintTextColor(MUTED);
+        in.setTextSize(36); in.setTextColor(ThemePalette.textAccent()); in.setGravity(Gravity.CENTER);
+        in.setLetterSpacing(0.3f); in.setHint("••••••"); in.setHintTextColor(ThemePalette.muted());
         in.setContentDescription("Website PIN");
         left.addView(in, new LinearLayout.LayoutParams(dp(300), ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView status = text("", 16, MUTED, false);
+        TextView status = text("", 16, ThemePalette.muted(), false);
         final boolean[] busy = { false };
         Button go = button("Continue", v -> {
             String pin = InstallPin.clean(in.getText().toString());
@@ -1102,8 +1103,8 @@ public class MainActivity extends Activity {
         });
         left.addView(go);
         left.addView(status);
-        left.addView(text("No website account? Create one at bmsupport.uk/signup", 14, MUTED, false));
-        LinearLayout pad = NumberPad.build(this, in, 6, CARD, ACCENT, TEXT, go::performClick);
+        left.addView(text("No website account? Create one at bmsupport.uk/signup", 14, ThemePalette.muted(), false));
+        LinearLayout pad = NumberPad.build(this, in, 6, ThemePalette.surface(), ThemePalette.accent(), TEXT, go::performClick);
         cols.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.1f));
         LinearLayout.LayoutParams padLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         padLp.leftMargin = dp(24);
@@ -1130,16 +1131,16 @@ public class MainActivity extends Activity {
         LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL);
         left.addView(logo());
         left.addView(text("Enter your account number", 26, TEXT, true));
-        left.addView(text("Type the 6-digit account number from your subscription box. You only need to do this again if you log out or clear the app's data.", 16, MUTED, false));
+        left.addView(text("Type the 6-digit account number from your subscription box. You only need to do this again if you log out or clear the app's data.", 16, ThemePalette.muted(), false));
         EditText in = new EditText(this);
         in.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         in.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(6) });
-        in.setTextSize(36); in.setTextColor(ACCENT); in.setGravity(Gravity.CENTER);
-        in.setLetterSpacing(0.3f); in.setHint("••••••"); in.setHintTextColor(MUTED);
+        in.setTextSize(36); in.setTextColor(ThemePalette.textAccent()); in.setGravity(Gravity.CENTER);
+        in.setLetterSpacing(0.3f); in.setHint("••••••"); in.setHintTextColor(ThemePalette.muted());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(300), ViewGroup.LayoutParams.WRAP_CONTENT);
         in.setLayoutParams(lp);
         left.addView(in);
-        TextView status = text("", 16, MUTED, false);
+        TextView status = text("", 16, ThemePalette.muted(), false);
         Button go = button("Unlock", v -> {
             String n = in.getText().toString().trim();
             if (!n.matches("\\d{6}")) { status.setText("Enter all 6 digits."); return; }
@@ -1163,12 +1164,12 @@ public class MainActivity extends Activity {
         // Customers without a website account get a QR: scan it and type the account number to approve.
         android.widget.ImageView qrView = new android.widget.ImageView(this);
         qrView.setVisibility(View.GONE);
-        TextView qrText = text("No website account? Scan this with your phone and enter your account number.", 15, MUTED, false);
+        TextView qrText = text("No website account? Scan this with your phone and enter your account number.", 15, ThemePalette.muted(), false);
         qrText.setVisibility(View.GONE);
         left.addView(qrText);
         left.addView(qrView, new LinearLayout.LayoutParams(dp(170), dp(170)));
         unlockQr = qrView; unlockQrText = qrText; unlockQrUrl = "";
-        LinearLayout pad = NumberPad.build(this, in, 6, CARD, ACCENT, TEXT, go::performClick);
+        LinearLayout pad = NumberPad.build(this, in, 6, ThemePalette.surface(), ThemePalette.accent(), TEXT, go::performClick);
         cols.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.1f));
         LinearLayout.LayoutParams padLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         padLp.leftMargin = dp(24);
@@ -1195,7 +1196,7 @@ public class MainActivity extends Activity {
             LinearLayout p = column(); p.setGravity(Gravity.CENTER_HORIZONTAL);
             p.addView(logo());
             p.addView(text("Welcome to BM Player", 24, TEXT, true));
-            p.addView(text("\u2705 Your device is linked", 18, MUTED, false));
+            p.addView(text("\u2705 Your device is linked", 18, ThemePalette.muted(), false));
             setContentView(familyFrame(p));
         }
         io.execute(() -> {
@@ -1234,12 +1235,12 @@ public class MainActivity extends Activity {
         screen = "pin"; back = null;
         LinearLayout p = new LinearLayout(this); p.setOrientation(LinearLayout.VERTICAL);
         p.addView(logo());
-        p.addView(text("STEP 2 OF 2  \u2022  Turn on 2FA", 14, ACCENT, true));
+        p.addView(text("STEP 2 OF 2  \u2022  Turn on 2FA", 14, ThemePalette.accent(), true));
         p.addView(text("Device linked \u2713", 28, TEXT, true));
-        p.addView(text("Now keep your account safe. Set up 2-step verification once with an authenticator app on your phone \u2014 it only takes a minute.", 16, MUTED, false));
+        p.addView(text("Now keep your account safe. Set up 2-step verification once with an authenticator app on your phone \u2014 it only takes a minute.", 16, ThemePalette.muted(), false));
         Button go = button("Set up 2FA  \u203A", v -> loadTotpSetup());
         p.addView(go);
-        p.addView(text("\uD83D\uDD12 You'll scan a QR code with Google Authenticator or Microsoft Authenticator.", 14, MUTED, false));
+        p.addView(text("\uD83D\uDD12 You'll scan a QR code with Google Authenticator or Microsoft Authenticator.", 14, ThemePalette.muted(), false));
         setContentView(familyFrame(p));
         go.requestFocus();
     }
@@ -1252,7 +1253,7 @@ public class MainActivity extends Activity {
         LinearLayout p = column(); p.setGravity(Gravity.CENTER_HORIZONTAL);
         p.addView(logo());
         p.addView(text("Welcome to BM Player", 24, TEXT, true));
-        linkCheckMsg = text("\u23F3 Checking your linked device… please wait", 18, MUTED, false);
+        linkCheckMsg = text("\u23F3 Checking your linked device… please wait", 18, ThemePalette.muted(), false);
         p.addView(linkCheckMsg);
         linkCheckPanel = p;
         setContentView(familyFrame(p));
@@ -1274,7 +1275,7 @@ public class MainActivity extends Activity {
     /** Family-watching-TV picture behind a frosted panel on the right (2FA welcome and daily code screens). */
     private View familyFrame(LinearLayout panel) {
         android.widget.FrameLayout f = new android.widget.FrameLayout(this);
-        f.setBackgroundColor(BG);
+        f.setBackgroundColor(ThemePalette.background());
         android.widget.ImageView bg = new android.widget.ImageView(this);
         bg.setImageResource(R.drawable.family_tv); bg.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
         f.addView(bg, new android.widget.FrameLayout.LayoutParams(-1, -1));
@@ -1282,7 +1283,7 @@ public class MainActivity extends Activity {
         shade.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0x00000000, 0x660B1220, 0xE60B1220}));
         f.addView(shade, new android.widget.FrameLayout.LayoutParams(-1, -1));
         android.graphics.drawable.GradientDrawable card = new android.graphics.drawable.GradientDrawable();
-        card.setColor(0xD916213A); card.setCornerRadius(dp(20)); card.setStroke(dp(1), 0x33FFFFFF);
+        card.setColor(ThemePalette.colour(0xD916213A)); card.setCornerRadius(dp(20)); card.setStroke(dp(1), 0x33FFFFFF);
         panel.setBackground(card);
         panel.setPadding(dp(22), dp(12), dp(22), dp(12));
         android.widget.ScrollView sc = new android.widget.ScrollView(this);
@@ -1300,7 +1301,7 @@ public class MainActivity extends Activity {
         stopPreview(); stopMulti();
         screen = "pin"; back = null;
         LinearLayout wait = column(); wait.setGravity(Gravity.CENTER);
-        wait.addView(logo()); wait.addView(text("Loading 2FA set up…", 18, MUTED, false));
+        wait.addView(logo()); wait.addView(text("Loading 2FA set up…", 18, ThemePalette.muted(), false));
         setContentView(wait);
         io.execute(() -> {
             JSONObject r = null; String err = null;
@@ -1312,7 +1313,7 @@ public class MainActivity extends Activity {
                 if (fr == null) {
                     if (fe != null && (fe.contains("409") || fe.contains("already set up"))) { totpSetup = false; PlayerApplication.pinPassed = true; showHome(); return; }
                     LinearLayout box = column(); box.setGravity(Gravity.CENTER); box.addView(logo());
-                    box.addView(text("Couldn't load 2FA set up. Check the internet and try again.", 18, MUTED, false));
+                    box.addView(text("Couldn't load 2FA set up. Check the internet and try again.", 18, ThemePalette.muted(), false));
                     box.addView(button("Try again", v -> loadTotpSetup()));
                     setContentView(box); return;
                 }
@@ -1328,11 +1329,11 @@ public class MainActivity extends Activity {
         LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL);
         left.addView(logo());
         left.addView(text("Set up 2FA", 26, TEXT, true));
-        left.addView(text("1. Scan this QR code with an authenticator app on your phone.\n2. Type the 6-digit code it shows.\nBM Player will ask for a code once a day. 10 backup codes are then saved in Security settings on bmsupport.uk.", 16, MUTED, false));
+        left.addView(text("1. Scan this QR code with an authenticator app on your phone.\n2. Type the 6-digit code it shows.\nBM Player will ask for a code once a day. 10 backup codes are then saved in Security settings on bmsupport.uk.", 16, ThemePalette.muted(), false));
         android.widget.ImageView q = new android.widget.ImageView(this);
         q.setImageBitmap(qr(otpauth, dp(180)));
         left.addView(q, new LinearLayout.LayoutParams(dp(180), dp(180)));
-        left.addView(text("Or type this key: " + secret, 13, MUTED, false));
+        left.addView(text("Or type this key: " + secret, 13, ThemePalette.muted(), false));
         left.addView(text("No authenticator app? Get one:", 15, TEXT, true));
         LinearLayout storeRow = row();
         String apple = apps == null ? "" : apps.optString("apple"), playUrl = apps == null ? "" : apps.optString("android");
@@ -1342,14 +1343,14 @@ public class MainActivity extends Activity {
         EditText in = new EditText(this);
         in.setInputType(InputType.TYPE_CLASS_NUMBER);
         in.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(6) });
-        in.setTextSize(32); in.setTextColor(ACCENT); in.setGravity(Gravity.CENTER);
-        in.setLetterSpacing(0.3f); in.setHint("••••••"); in.setHintTextColor(MUTED);
+        in.setTextSize(32); in.setTextColor(ThemePalette.textAccent()); in.setGravity(Gravity.CENTER);
+        in.setLetterSpacing(0.3f); in.setHint("••••••"); in.setHintTextColor(ThemePalette.muted());
         in.setLayoutParams(new LinearLayout.LayoutParams(dp(240), ViewGroup.LayoutParams.WRAP_CONTENT));
         // The box the customer reads is the CodeBox below; this field only holds what the keypad types.
         in.setVisibility(View.GONE);
         left.addView(in);
-        left.addView(CodeBox.build(this, in, 6, CARD, ACCENT, TEXT, MUTED));
-        TextView status = text("", 16, MUTED, false);
+        left.addView(CodeBox.build(this, in, 6, ThemePalette.surface(), ThemePalette.accent(), TEXT, ThemePalette.muted()));
+        TextView status = text("", 16, ThemePalette.muted(), false);
         Button go = button("Turn on 2FA", v -> {
             String n = in.getText().toString().trim();
             if (!n.matches("\\d{6}")) { status.setText("Enter all 6 digits."); return; }
@@ -1373,7 +1374,7 @@ public class MainActivity extends Activity {
             });
         });
         left.addView(go); left.addView(status);
-        LinearLayout pad = NumberPad.build(this, in, 6, CARD, ACCENT, TEXT, go::performClick);
+        LinearLayout pad = NumberPad.build(this, in, 6, ThemePalette.surface(), ThemePalette.accent(), TEXT, go::performClick);
         cols.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.1f));
         LinearLayout.LayoutParams padLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         padLp.leftMargin = dp(24);
@@ -1390,7 +1391,7 @@ public class MainActivity extends Activity {
         android.widget.ImageView q = new android.widget.ImageView(this);
         q.setImageBitmap(qr(url, dp(240)));
         q.setPadding(dp(16), dp(16), dp(16), dp(16));
-        new android.app.AlertDialog.Builder(this).setTitle(title).setMessage("Scan with your phone's camera to download it.")
+        new ThemeDialog.Builder(this).setTitle(title).setMessage("Scan with your phone's camera to download it.")
                 .setView(q).setPositiveButton("Close", null).show();
     }
 
@@ -1408,18 +1409,18 @@ public class MainActivity extends Activity {
         final int nd = pinDigits == 8 ? 8 : 6; final boolean totp = nd == 6;
         left.addView(text(totp ? "Welcome back" : "Enter a backup code", 22, TEXT, true));
         left.addView(text(totp ? "Enter today's 6-digit code from your authenticator app."
-                : "Type an 8-digit backup code from Security settings on bmsupport.uk. Each works once.", 16, MUTED, false));
+                : "Type an 8-digit backup code from Security settings on bmsupport.uk. Each works once.", 16, ThemePalette.muted(), false));
         EditText in = new EditText(this);
         in.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         in.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(nd) });
-        in.setTextSize(36); in.setTextColor(ACCENT); in.setGravity(Gravity.CENTER);
-        in.setLetterSpacing(0.3f); in.setHint(totp ? "••••••" : "••••••••"); in.setHintTextColor(MUTED);
+        in.setTextSize(36); in.setTextColor(ThemePalette.textAccent()); in.setGravity(Gravity.CENTER);
+        in.setLetterSpacing(0.3f); in.setHint(totp ? "••••••" : "••••••••"); in.setHintTextColor(ThemePalette.muted());
         in.setLayoutParams(new LinearLayout.LayoutParams(dp(220), ViewGroup.LayoutParams.WRAP_CONTENT));
         // The box the customer reads is the CodeBox below; this field only holds what the keypad types.
         in.setVisibility(View.GONE);
         left.addView(in);
-        left.addView(CodeBox.build(this, in, nd, CARD, ACCENT, TEXT, MUTED));
-        TextView status = text("", 16, MUTED, false);
+        left.addView(CodeBox.build(this, in, nd, ThemePalette.surface(), ThemePalette.accent(), TEXT, ThemePalette.muted()));
+        TextView status = text("", 16, ThemePalette.muted(), false);
         Button go = button(create && first == null ? "Next" : create ? "Save PIN" : "Open BM Player", v -> {
             String n = in.getText().toString().trim();
             if (!n.matches("\\d{" + nd + "}")) { status.setText("Enter all " + nd + " digits."); return; }
@@ -1474,7 +1475,7 @@ public class MainActivity extends Activity {
             });
         }), iconWeight());
         left.addView(helpRow);
-        LinearLayout pad = NumberPad.build(this, in, nd, CARD, ACCENT, TEXT, go::performClick);
+        LinearLayout pad = NumberPad.build(this, in, nd, ThemePalette.surface(), ThemePalette.accent(), TEXT, go::performClick);
         LinearLayout.LayoutParams padLp = new LinearLayout.LayoutParams(-1, -2);
         padLp.topMargin = dp(8); padLp.bottomMargin = dp(8);
         left.addView(pad, left.indexOfChild(go), padLp);
@@ -1575,7 +1576,7 @@ public class MainActivity extends Activity {
             Button dnsBtn = headerPill("", v -> {
                 String[] opts = {"Cloudflare (recommended)", "Google", "Off"};
                 int sel = !prefs.getBoolean(PrivateDns.PREF, true) ? 2 : PrivateDns.chosen;
-                new AlertDialog.Builder(this).setTitle("Private DNS")
+                new ThemeDialog.Builder(this).setTitle("Private DNS")
                         .setSingleChoiceItems(opts, sel, (d, w) -> {
                             boolean now = w != 2;
                             prefs.edit().putBoolean(PrivateDns.PREF, now).putInt(PrivateDns.SERVER_PREF, now ? w : PrivateDns.chosen).apply();
@@ -1899,7 +1900,7 @@ public class MainActivity extends Activity {
     /** Another device on this login is watching: offer to move playback here. */
     private void askTakeover(Item it, String who, Runnable go) {
         int max = Math.max(1, consPref(1));
-        new AlertDialog.Builder(this).setTitle("Your login is already watching")
+        new ThemeDialog.Builder(this).setTitle("Your login is already watching")
                 .setMessage(who + " Your login only allows " + max + (max == 1 ? " connection" : " connections") + ", so both can't play at once.")
                 .setPositiveButton("Watch here instead", (d, w) -> StreamClaim.check(this, it.kind, it.name, true, (b, x) -> go.run()))
                 .setNegativeButton("Cancel", null).show();
@@ -2177,7 +2178,7 @@ public class MainActivity extends Activity {
             // Films/Series: one Search pill; it offers typing or voice where voice works.
             head.addView(headerPill("🔍 Search", v -> {
                 if (!VoiceEntry.available(Build.MANUFACTURER)) { showSearch(kind, ""); return; }
-                new AlertDialog.Builder(this).setTitle("Search")
+                new ThemeDialog.Builder(this).setTitle("Search")
                         .setItems(new String[]{"🔍 Type a search", "🎤 Voice search"}, (d, w) -> { if (w == 0) showSearch(kind, ""); else startVoice(kind); })
                         .setNegativeButton("Cancel", null).show();
             }));
@@ -2188,7 +2189,7 @@ public class MainActivity extends Activity {
         head.setPadding(0, 0, dp(PlayerApplication.MAJOR_ICON_SLOT_DP), 0);
 
         root.addView(head);
-        TextView epg = text(kind.equals("live") ? "Pick a category" : "◀ Press Left on your remote for the categories", 15, MUTED, false);
+        TextView epg = text(kind.equals("live") ? "Pick a category" : "◀ Press Left on your remote for the categories", 15, ThemePalette.muted(), false);
         root.addView(epg);
         // Films/Series details panel: the highlighted title's backdrop, rating · year · length · genre, cast, director and plot.
         // Films/Series: posters fill the screen; pressing one opens its details (review, cast, plot) with the play options.
@@ -2206,7 +2207,7 @@ public class MainActivity extends Activity {
             openSort[0] = () -> {
                 String[] labels = new String[opts.length]; int sel = 0;
                 for (int i = 0; i < opts.length; i++) { labels[i] = opts[i][1]; if (opts[i][0].equals(sortKey[0])) sel = i; }
-                new android.app.AlertDialog.Builder(this).setTitle("Sort by").setSingleChoiceItems(labels, sel, (d, w) -> {
+                new ThemeDialog.Builder(this).setTitle("Sort by").setSingleChoiceItems(labels, sel, (d, w) -> {
                     sortKey[0] = opts[w][0]; prefs.edit().putString("sort_" + kind, opts[w][0]).apply();
                     if (applySort[0] != null) applySort[0].run();
                     d.dismiss();
@@ -2241,7 +2242,7 @@ public class MainActivity extends Activity {
                     GradientDrawable ring = new GradientDrawable();
                     ring.setColor(Color.TRANSPARENT);
                     ring.setCornerRadius(dp(10));
-                    ring.setStroke(dp(3), ACCENT);
+                    ring.setStroke(dp(3), ThemePalette.accent());
                     v.setForeground(ring);
                 } else v.setForeground(null);
             });
@@ -2264,7 +2265,7 @@ public class MainActivity extends Activity {
                 if (side.getHeight() > 0) h = Math.min(h, side.getHeight() * 2 / 5);
                 if (h > 0 && Math.abs(v.getHeight() - h) > 2) { ViewGroup.LayoutParams lp = v.getLayoutParams(); lp.height = h; v.post(() -> v.setLayoutParams(lp)); }
             });
-            pvStatus = text("Press OK on a channel to preview it · press OK twice on the preview for full screen", 14, MUTED, false);
+            pvStatus = text("Press OK on a channel to preview it · press OK twice on the preview for full screen", 14, ThemePalette.muted(), false);
             side.addView(pvStatus);
             pv.setClickable(true);
             pv.setContentDescription("Channel preview · press OK twice to open full screen");
@@ -2290,7 +2291,7 @@ public class MainActivity extends Activity {
         if (posters) {
             LinearLayout panel = new LinearLayout(this);
             panel.setOrientation(LinearLayout.VERTICAL);
-            panel.setBackgroundColor(CARD);
+            panel.setBackgroundColor(ThemePalette.surface());
             panel.setPadding(dp(18), dp(24), dp(18), dp(16));
             panel.addView(text("Categories", 22, TEXT, true));
             panel.addView(cats, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
@@ -2518,7 +2519,7 @@ public class MainActivity extends Activity {
         final android.widget.FrameLayout view = new android.widget.FrameLayout(MainActivity.this);
         final android.widget.ImageView backdrop = new android.widget.ImageView(MainActivity.this);
         final LinearLayout details = column();
-        final TextView title = text("", 22, TEXT, true), meta = text("", 14, MUTED, false), people = text("", 14, TEXT, false), plot = text("", 14, TEXT, false);
+        final TextView title = text("", 22, TEXT, true), meta = text("", 14, ThemePalette.muted(), false), people = text("", 14, TEXT, false), plot = text("", 14, TEXT, false);
         String showing = "";
         Runnable pending;
         MediaHero() {
@@ -2803,7 +2804,7 @@ public class MainActivity extends Activity {
     }
 
     private AlertDialog.Builder itemDialog(Item it) {
-        return new AlertDialog.Builder(this).setTitle(it.name);
+        return new ThemeDialog.Builder(this).setTitle(it.name);
     }
 
     private AlertDialog compactDialog(AlertDialog dialog) {
@@ -2844,7 +2845,7 @@ public class MainActivity extends Activity {
         };
         back = returnToPosters;
         android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
-        frame.setBackgroundColor(BG);
+        frame.setBackgroundColor(ThemePalette.background());
         MediaHero h = new MediaHero();
         h.view.removeView(h.backdrop);
         h.backdrop.setAlpha(1f);
@@ -2852,8 +2853,8 @@ public class MainActivity extends Activity {
         frame.addView(h.backdrop, new android.widget.FrameLayout.LayoutParams(-1, -1));
         View shade = new View(this);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{Color.argb(225, Color.red(BG), Color.green(BG), Color.blue(BG)),
-                        Color.argb(150, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.TRANSPARENT}));
+                new int[]{Color.argb(225, Color.red(ThemePalette.background()), Color.green(ThemePalette.background()), Color.blue(ThemePalette.background())),
+                        Color.argb(150, Color.red(ThemePalette.background()), Color.green(ThemePalette.background()), Color.blue(ThemePalette.background())), Color.TRANSPARENT}));
         frame.addView(shade, new android.widget.FrameLayout.LayoutParams(-1, -1));
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
@@ -2898,7 +2899,7 @@ public class MainActivity extends Activity {
 
     /** Phone: find DLNA smart TVs on the same Wi-Fi and send this item's stream to the chosen one. */
     void castToTv(Item it) {
-        AlertDialog wait = new AlertDialog.Builder(this).setTitle("Cast to TV")
+        AlertDialog wait = new ThemeDialog.Builder(this).setTitle("Cast to TV")
                 .setMessage("Looking for TVs on your Wi-Fi…").setNegativeButton("Cancel", null).show();
         new Thread(() -> {
             android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
@@ -2911,14 +2912,14 @@ public class MainActivity extends Activity {
                 if (!wait.isShowing()) return;
                 wait.dismiss();
                 if (found.isEmpty()) {
-                    new AlertDialog.Builder(this).setTitle("Cast to TV")
+                    new ThemeDialog.Builder(this).setTitle("Cast to TV")
                             .setMessage("No TVs found. Make sure the TV is switched on, on the same Wi-Fi, and has screen sharing / DLNA turned on.")
                             .setPositiveButton("Try again", (d, w) -> castToTv(it)).setNegativeButton("Close", null).show();
                     return;
                 }
                 String[] names = new String[found.size()];
                 for (int i = 0; i < names.length; i++) names[i] = found.get(i).name;
-                new AlertDialog.Builder(this).setTitle("Pick a TV").setItems(names, (d, w) -> sendToTv(found.get(w), it))
+                new ThemeDialog.Builder(this).setTitle("Pick a TV").setItems(names, (d, w) -> sendToTv(found.get(w), it))
                         .setNegativeButton("Cancel", null).show();
             });
         }).start();
@@ -2931,12 +2932,12 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             try {
                 DlnaCast.cast(tv, url, it.name);
-                ui.post(() -> new AlertDialog.Builder(this).setTitle("Casting to " + tv.name)
+                ui.post(() -> new ThemeDialog.Builder(this).setTitle("Casting to " + tv.name)
                         .setMessage(it.name + " is playing on your TV.")
                         .setPositiveButton("Stop casting", (d, w) -> new Thread(() -> { try { DlnaCast.stop(tv); } catch (Exception ignored) {} }).start())
                         .setNegativeButton("Close", null).show());
             } catch (Exception e) {
-                ui.post(() -> new AlertDialog.Builder(this).setTitle("Cast to TV")
+                ui.post(() -> new ThemeDialog.Builder(this).setTitle("Cast to TV")
                         .setMessage(tv.name + " couldn't play this. Some TVs don't support this kind of stream.")
                         .setPositiveButton("OK", null).show());
             }
@@ -3048,13 +3049,13 @@ public class MainActivity extends Activity {
         // Layout: full-screen backdrop, details top-left (title, rating · year · seasons · genre, cast, plot),
         // then one row per season ("Season N" + a sideways row of episode picture cards with a "1 / 12" counter).
         android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
-        frame.setBackgroundColor(BG);
+        frame.setBackgroundColor(ThemePalette.background());
         android.widget.ImageView backdrop = new android.widget.ImageView(this);
         backdrop.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); backdrop.setAlpha(1f);
         frame.addView(backdrop, new android.widget.FrameLayout.LayoutParams(-1, -1));
         // One picture, set once below with the details: never the upright poster first and then a swap to the wide one.
         View shade = new View(this);
-        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Color.argb(225, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.argb(150, Color.red(BG), Color.green(BG), Color.blue(BG)), Color.TRANSPARENT}));
+        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Color.argb(225, Color.red(ThemePalette.background()), Color.green(ThemePalette.background()), Color.blue(ThemePalette.background())), Color.argb(150, Color.red(ThemePalette.background()), Color.green(ThemePalette.background()), Color.blue(ThemePalette.background())), Color.TRANSPARENT}));
         frame.addView(shade, new android.widget.FrameLayout.LayoutParams(-1, -1));
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFillViewport(true);
@@ -3068,7 +3069,7 @@ public class MainActivity extends Activity {
         TextView title = text(show.name, 30, TEXT, true); title.setSingleLine(true); title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         root.addView(title, new LinearLayout.LayoutParams(w, -2));
         TextView meta = text("", 15, TEXT, false); root.addView(meta, new LinearLayout.LayoutParams(w, -2));
-        seriesRatingItem = show; seriesRatingLabel = text(ratingText(show), 13, MUTED, false); root.addView(seriesRatingLabel); requestRating(show);
+        seriesRatingItem = show; seriesRatingLabel = text(ratingText(show), 13, ThemePalette.muted(), false); root.addView(seriesRatingLabel); requestRating(show);
         TextView cast = text("", 14, TEXT, false);
         root.addView(cast, new LinearLayout.LayoutParams(w, -2));
         TextView plot = text("", 14, TEXT, false);
@@ -3084,7 +3085,7 @@ public class MainActivity extends Activity {
         btns.addView(button("☆ Vote", v -> showVote(show)));
         btns.addView(button("⚠ Report a problem", v -> showReport(show)));
         root.addView(btns);
-        TextView info = text("", 15, MUTED, false);
+        TextView info = text("", 15, ThemePalette.muted(), false);
         root.addView(info);
         LinearLayout seasonsBox = column();
         seasonsBox.setBackgroundColor(Color.TRANSPARENT);
@@ -3235,7 +3236,7 @@ public class MainActivity extends Activity {
                 int count = bySeason.get(numbers.get(i)).size();
                 labels[i] = "Season " + numbers.get(i) + "  ·  " + count + (count == 1 ? " episode" : " episodes");
             }
-            new AlertDialog.Builder(this).setTitle("Choose a season")
+            new ThemeDialog.Builder(this).setTitle("Choose a season")
                     .setSingleChoiceItems(labels, current[0], (dialog, which) -> {
                         dialog.dismiss();
                         if (which == current[0]) return;
@@ -3272,7 +3273,7 @@ public class MainActivity extends Activity {
             loadPoster(img, ep.poster == null || ep.poster.isEmpty() ? show.poster : ep.poster);
             boolean numbered = ep.epNum != null && !ep.epNum.isEmpty();
             if (numbered) {
-                TextView no = text("Episode " + ep.epNum, 11, MUTED, true);
+                TextView no = text("Episode " + ep.epNum, 11, ThemePalette.muted(), true);
                 no.setSingleLine(true); no.setPadding(dp(4), dp(4), dp(4), 0);
                 card.addView(no);
             }
@@ -3312,7 +3313,7 @@ public class MainActivity extends Activity {
         List<Button> buttons = new ArrayList<>();
         Button[] active = new Button[1];
         GradientDrawable ring = new GradientDrawable();
-        ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(8)); ring.setStroke(dp(3), ACCENT);
+        ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(8)); ring.setStroke(dp(3), ThemePalette.accent());
         eps.setSelector(ring);
         eps.setDrawSelectorOnTop(true);
         eps.setItemsCanFocus(false);
@@ -3342,7 +3343,7 @@ public class MainActivity extends Activity {
         for (java.util.Map.Entry<Integer, List<Item>> entry : bySeason.entrySet()) {
             Button b = button(entry.getKey() == 999 ? "Extras" : "Season " + entry.getKey(), null);
             GradientDrawable chosen = new GradientDrawable();
-            chosen.setColor(CARD); chosen.setCornerRadius(dp(12)); chosen.setStroke(dp(3), ACCENT);
+            chosen.setColor(ThemePalette.surface()); chosen.setCornerRadius(dp(12)); chosen.setStroke(dp(3), ThemePalette.accent());
             StateListDrawable background = new StateListDrawable();
             background.addState(new int[]{android.R.attr.state_selected}, chosen);
             background.addState(new int[]{}, focusBg(12));
@@ -3393,7 +3394,7 @@ public class MainActivity extends Activity {
         long position = prefs.getLong(key + ":position", 0), duration = prefs.getLong(key + ":duration", 0);
         if (WatchProgress.eligible(it.kind) && WatchProgress.resumable(position, duration)) {
             String time = String.format(java.util.Locale.UK, "%d:%02d", position / 60000, (position / 1000) % 60);
-            new AlertDialog.Builder(this).setTitle(it.name)
+            new ThemeDialog.Builder(this).setTitle(it.name)
                     .setItems(new String[]{"Resume · " + time, "Play from beginning"},
                             (d, w) -> startPlayback(it, vlc, w == 0 ? position : 0)).show();
         } else startPlayback(it, vlc, 0);
@@ -3537,7 +3538,7 @@ public class MainActivity extends Activity {
         android.widget.ProgressBar level = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         level.setMax(4000); box.addView(level, new LinearLayout.LayoutParams(-1, dp(18)));
         VoiceRecorder[] rec = new VoiceRecorder[1];
-        AlertDialog dlg = new AlertDialog.Builder(this).setTitle("🎤 Voice search").setView(box)
+        AlertDialog dlg = new ThemeDialog.Builder(this).setTitle("🎤 Voice search").setView(box)
                 .setPositiveButton("Talk now", null).setNegativeButton("Type instead", null).create();
         dlg.setOnDismissListener(d -> { if (rec[0] != null) rec[0].stop(); });
         dlg.setOnShowListener(d -> {
@@ -3698,7 +3699,7 @@ public class MainActivity extends Activity {
             else showSearch(kind, want);
         };
         q.setOnEditorActionListener((tv, a, ev) -> { go.run(); return true; });
-        dlg[0] = new AlertDialog.Builder(this).setTitle("Voice search").setView(box)
+        dlg[0] = new ThemeDialog.Builder(this).setTitle("Voice search").setView(box)
                 .setPositiveButton("Search", null).setNegativeButton("Cancel", null).create();
         dlg[0].setOnShowListener(d -> {
             dlg[0].getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> go.run());
@@ -3734,7 +3735,7 @@ public class MainActivity extends Activity {
             runSearch(kind, want);
         };
         q.setOnEditorActionListener((tv, a, ev) -> { go.run(); return true; });
-        dlg[0] = new AlertDialog.Builder(this).setTitle("Search " + label).setView(box)
+        dlg[0] = new ThemeDialog.Builder(this).setTitle("Search " + label).setView(box)
                 .setPositiveButton("Search", null).setNegativeButton("Cancel", null).create();
         dlg[0].setOnShowListener(d -> dlg[0].getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> go.run()));
         keepEntryVisible(dlg[0], q);
@@ -3776,7 +3777,7 @@ public class MainActivity extends Activity {
                                     name.setText(names[i]); name.setTextSize(16); name.setTextColor(TEXT);
                                     row.addView(name);
                                 } else row.addView(text(names[i], 16, TEXT, false));
-                                row.addView(text(searchCategoryLabel(hits.get(i), searchCategories), 13, MUTED, false));
+                                row.addView(text(searchCategoryLabel(hits.get(i), searchCategories), 13, ThemePalette.muted(), false));
                                 // Films show how much has been watched; series show it per episode on their own page.
                                 if (kind.equals("film")) row.addView(watchedBar(hits.get(i)));
                                 return row;
@@ -3796,7 +3797,7 @@ public class MainActivity extends Activity {
     private int liveVoiceRequest;
     private void runLiveVoiceSearch(String spoken) {
         int request = ++liveVoiceRequest;
-        AlertDialog wait = new AlertDialog.Builder(this).setMessage("Searching categories and TV channels…")
+        AlertDialog wait = new ThemeDialog.Builder(this).setMessage("Searching categories and TV channels…")
                 .setNegativeButton("Cancel", (d, w) -> liveVoiceRequest++).create();
         wait.setOnCancelListener(d -> liveVoiceRequest++); wait.show();
         io.execute(() -> {
@@ -3817,9 +3818,9 @@ public class MainActivity extends Activity {
                         LiveVoiceSearch.Row hit = rows.get(i);
                         LinearLayout row = column();
                         ChannelNameView name = new ChannelNameView(this);
-                        name.setText(hit.title); name.setTextSize(hit.selectable() ? 16 : 14); name.setTextColor(hit.selectable() ? TEXT : MUTED);
+                        name.setText(hit.title); name.setTextSize(hit.selectable() ? 16 : 14); name.setTextColor(hit.selectable() ? TEXT : ThemePalette.muted());
                         row.addView(name);
-                        if (!hit.subtitle.isEmpty()) row.addView(text(hit.subtitle, 13, MUTED, false));
+                        if (!hit.subtitle.isEmpty()) row.addView(text(hit.subtitle, 13, ThemePalette.muted(), false));
                         return row;
                     }, i -> {
                         LiveVoiceSearch.Row hit = rows.get(i);
@@ -3862,9 +3863,9 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
         android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
-        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ThemePalette.accent()));
         box.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6)));
-        TextView label = text("", 12, MUTED, false); box.addView(label);
+        TextView label = text("", 12, ThemePalette.muted(), false); box.addView(label);
         Runnable refresh = () -> {
             long duration = prefs.getLong(key + ":duration", 0), position = prefs.getLong(key + ":position", 0);
             boolean done = WatchProgress.remembered(prefs, key);
@@ -3872,7 +3873,7 @@ public class MainActivity extends Activity {
             bar.setProgress(WatchProgress.percent(position, duration));
             String value = done ? "\u2713 Watched" : WatchProgress.percent(position, duration) + "% watched";
             label.setText("series".equals(it.kind) ? "Last episode · " + value : value);
-            label.setTextColor(done ? Color.rgb(83, 212, 163) : MUTED);
+            label.setTextColor(done ? Color.rgb(83, 212, 163) : ThemePalette.muted());
             label.setTypeface(null, done ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         };
         SharedPreferences.OnSharedPreferenceChangeListener listener = (p, changed) -> {
@@ -3962,7 +3963,7 @@ public class MainActivity extends Activity {
     private void showNextEpisodeAlert() {
         if (!mainResumed || "multi".equals(screen) || episodeAlertDialog != null || pendingEpisodeAlerts.isEmpty() || !unlocked || !PlayerApplication.pinPassed || isFinishing() || isDestroyed()) return;
         PendingEpisodeAlert next = pendingEpisodeAlerts.remove(0);
-        episodeAlertDialog = new AlertDialog.Builder(this)
+        episodeAlertDialog = new ThemeDialog.Builder(this)
                 .setTitle(EpisodeAlerts.heading(next.episodes.size()))
                 .setMessage(EpisodeAlerts.summary(next.item.name, next.episodes))
                 .setPositiveButton("View series", (dialog, which) -> showSeries(next.item))
@@ -4142,7 +4143,7 @@ public class MainActivity extends Activity {
         heading.addView(text(title, 26, TEXT, true), weight(1, ViewGroup.LayoutParams.WRAP_CONTENT));
         Button clear = smallButton(fav ? "🗑 Clear favourites" : "🗑 Clear history", v -> {
             if (fav) { chooseFavouritesToClear(); return; }
-            new AlertDialog.Builder(this)
+            new ThemeDialog.Builder(this)
                 .setMessage(fav ? "Remove all favourites from all your BM Players?" : "Clear everything in Recently watched?")
                 .setPositiveButton("Clear", (d, w) -> {
                     prefs.edit().remove(key).apply();
@@ -4190,14 +4191,14 @@ public class MainActivity extends Activity {
         for (Item it : all) if (savedKind(it).equals(tab)) list.add(it);
         final List<Item> shown = list;
         if (shown.isEmpty()) {
-            if (fav && favouriteSyncBusy) root.addView(text("Restoring your favourites…", 18, MUTED, false));
+            if (fav && favouriteSyncBusy) root.addView(text("Restoring your favourites…", 18, ThemePalette.muted(), false));
             else if (fav && favouriteSyncFailed) {
-                root.addView(text("Couldn't restore your favourites. Check the internet and try again.", 18, MUTED, false));
+                root.addView(text("Couldn't restore your favourites. Check the internet and try again.", 18, ThemePalette.muted(), false));
                 root.addView(button("Try again", v -> {
                     syncFavourites(() -> { if ("fav".equals(screen)) showSaved(key, title); }, true);
                     showSaved(key, title);
                 }));
-            } else root.addView(text("Nothing here yet.", 18, MUTED, false));
+            } else root.addView(text("Nothing here yet.", 18, ThemePalette.muted(), false));
         }
         // Saved items show as cards sitting side by side inside each tab.
         android.widget.GridView lv = new android.widget.GridView(this);
@@ -4231,7 +4232,7 @@ public class MainActivity extends Activity {
         LinearLayout t = column();
         t.setGravity(Gravity.CENTER);
         StateListDrawable bg = focusBg(16);
-        GradientDrawable ring = new GradientDrawable(); ring.setColor(CARD); ring.setCornerRadius(dp(16)); ring.setStroke(dp(3), ACCENT);
+        GradientDrawable ring = new GradientDrawable(); ring.setColor(ThemePalette.surface()); ring.setCornerRadius(dp(16)); ring.setStroke(dp(3), ThemePalette.accent());
         StateListDrawable sel = new StateListDrawable();
         sel.addState(new int[]{android.R.attr.state_selected}, ring);
         sel.addState(new int[]{}, bg);
@@ -4279,9 +4280,9 @@ public class MainActivity extends Activity {
         issue.setHint("Briefly tell us what's wrong (e.g. buffering, no sound, won't play)");
         issue.setMinLines(3); issue.setMaxLines(5);
         issue.setFilters(new android.text.InputFilter[]{ new android.text.InputFilter.LengthFilter(1000) });
-        issue.setTextColor(TEXT); issue.setHintTextColor(MUTED);
+        issue.setTextColor(TEXT); issue.setHintTextColor(ThemePalette.muted());
         box.addView(issue);
-        AlertDialog dlg = new AlertDialog.Builder(this).setTitle("Report a problem").setView(box)
+        AlertDialog dlg = new ThemeDialog.Builder(this).setTitle("Report a problem").setView(box)
                 .setNegativeButton("Cancel", null).setPositiveButton("Send to BM Support", null).create();
         dlg.setOnShowListener(x -> dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String msg = issue.getText().toString().trim();
@@ -4368,7 +4369,7 @@ public class MainActivity extends Activity {
     }
 
     private void chooseExplained(String title, String explanation, String key, String def, String[] labels, String[] values) {
-        new AlertDialog.Builder(this).setTitle(title).setMessage(explanation)
+        new ThemeDialog.Builder(this).setTitle(title).setMessage(explanation)
                 .setPositiveButton("Choose", (d,w) -> choose(title, key, def, labels, values))
                 .setNegativeButton("Cancel", null).show();
     }
@@ -4378,7 +4379,7 @@ public class MainActivity extends Activity {
         String cur = prefs.getString(key, def);
         int sel = 0;
         for (int i = 0; i < values.length; i++) if (values[i].equals(cur)) sel = i;
-        new AlertDialog.Builder(this).setTitle(title).setSingleChoiceItems(labels, sel, (d, w) -> {
+        new ThemeDialog.Builder(this).setTitle(title).setSingleChoiceItems(labels, sel, (d, w) -> {
             prefs.edit().putString(key, values[w]).apply();
             d.dismiss();
             showSettings();
@@ -4395,7 +4396,7 @@ public class MainActivity extends Activity {
         String[] names = {"Live TV", "Movies", "Series"};
         String[] kinds = {"live", "film", "series"};
         boolean[] selected = {false, false, false};
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Which favourites would you like to clear?")
+        AlertDialog dialog = new ThemeDialog.Builder(this).setTitle("Which favourites would you like to clear?")
                 .setMultiChoiceItems(names, selected, (d, index, checked) -> selected[index] = checked)
                 .setPositiveButton("Next", null).setNegativeButton("Cancel", null).create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
@@ -4404,7 +4405,7 @@ public class MainActivity extends Activity {
             for (int i = 0; i < selected.length; i++) if (selected[i]) { sections.add(kinds[i]); labels.add(names[i]); }
             if (sections.isEmpty()) { Toast.makeText(this, "Choose at least one section", Toast.LENGTH_SHORT).show(); return; }
             dialog.dismiss();
-            new AlertDialog.Builder(this).setTitle("Clear favourites?")
+            new ThemeDialog.Builder(this).setTitle("Clear favourites?")
                     .setMessage("Remove " + android.text.TextUtils.join(", ", labels) + " favourites from all your BM Players? Other sections will be kept.")
                     .setPositiveButton("Clear", (confirm, which) -> clearFavouriteSections(sections))
                     .setNegativeButton("Cancel", null).show();
@@ -4433,7 +4434,7 @@ public class MainActivity extends Activity {
         t.setOnClickListener(l);
         TextView ic = text(icon, 30, TEXT, false); ic.setGravity(Gravity.CENTER);
         TextView lb = text(title, 17, TEXT, true); lb.setGravity(Gravity.CENTER);
-        TextView vl = text(value, 13, MUTED, false); vl.setGravity(Gravity.CENTER);
+        TextView vl = text(value, 13, ThemePalette.muted(), false); vl.setGravity(Gravity.CENTER);
         lb.setMaxLines(2); lb.setEllipsize(android.text.TextUtils.TruncateAt.END);
         vl.setMaxLines(3); vl.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.addView(ic); t.addView(lb); t.addView(vl);
@@ -4464,7 +4465,7 @@ public class MainActivity extends Activity {
             return;
         }
         String[] opts = {BoxVpn.enabled ? "Switch VPN off" : "Switch VPN on", "Use the best server", "Choose a server"};
-        new AlertDialog.Builder(this).setTitle("VPN" + (BoxVpn.server.isEmpty() ? "" : " · " + BoxVpn.server)).setItems(opts, (d, w) -> {
+        new ThemeDialog.Builder(this).setTitle("VPN" + (BoxVpn.server.isEmpty() ? "" : " · " + BoxVpn.server)).setItems(opts, (d, w) -> {
             if (w == 0) BoxVpn.command(this, token, BoxVpn.enabled ? "off" : "on", this::showSettings);
             else if (w == 1) BoxVpn.command(this, token, "best", this::showSettings);
             else io.execute(() -> {
@@ -4484,7 +4485,7 @@ public class MainActivity extends Activity {
         screen = "settings"; back = this::showHome; drawnVersion = appVersion();
         LinearLayout root = column();
         root.addView(text("Settings", 26, TEXT, true));
-        root.addView(text("Account: " + SecureLogin.field(prefs, "user") + "  ·  " + deviceLabel() + "  ·  Version " + appVersion(), 15, MUTED, false));
+        root.addView(text("Account: " + SecureLogin.field(prefs, "user") + "  ·  " + deviceLabel() + "  ·  Version " + appVersion(), 15, ThemePalette.muted(), false));
 
         String[] playerL = {"BM Player (built-in, with backup engine)"}, playerV = {"internal"};
         String[] fmtL = {"Auto", "MPEG-TS (.ts)", "HLS (.m3u8)"}, fmtV = {"auto", "ts", "hls"};
@@ -4494,7 +4495,7 @@ public class MainActivity extends Activity {
 
         List<View> boxes = new ArrayList<>();
         List<View> advanced = new ArrayList<>();
-        boxes.add(settingBox("🆕", "New episode alerts", "On for favourite series", v -> new AlertDialog.Builder(this)
+        boxes.add(settingBox("🆕", "New episode alerts", "On for favourite series", v -> new ThemeDialog.Builder(this)
                 .setTitle("New episode alerts")
                 .setMessage("BM Player checks your favourite series while the app is open. New episodes are grouped into one alert with a View series button. Existing episodes are not announced, and alerts wait until you leave full-screen playback.")
                 .setPositiveButton("OK", null).show()));
@@ -4506,7 +4507,7 @@ public class MainActivity extends Activity {
         int cuNow = CatchupStart.offset(prefs);
         boxes.add(settingBox("🕘", "Catch-up starts", cuNow == 0 ? cuL[0] : "+" + cuNow + (cuNow == 1 ? " minute" : " minutes"), v -> {
             int sel = 0; for (int i = 0; i < CatchupStart.CHOICES.length; i++) if (CatchupStart.CHOICES[i] == CatchupStart.offset(prefs)) sel = i;
-            new AlertDialog.Builder(this).setTitle("Catch-up starts")
+            new ThemeDialog.Builder(this).setTitle("Catch-up starts")
                     .setSingleChoiceItems(cuL, sel, (d, w) -> { prefs.edit().putInt(CatchupStart.PREF, CatchupStart.CHOICES[w]).apply(); d.dismiss(); showSettings(); })
                     .setMessage(null).setNegativeButton("Cancel", null).show();
             Toast.makeText(this, "Guide times are slot times and recordings often begin early. Catch up opens this many minutes after the listed start. If the show before is still on, press Fast forward (each press +1 min, presses add up); BM Player remembers where that channel really starts next time.", Toast.LENGTH_LONG).show();
@@ -4514,7 +4515,7 @@ public class MainActivity extends Activity {
         advanced.add(settingBox("📡", "Stream format", label("format", "auto", fmtL, fmtV),
                 v -> choose("Live stream format", "format", "auto", fmtL, fmtV)));
         advanced.add(settingBox("🛡", "Anti-Freeze: On", "Automatic stream recovery",
-                v -> new AlertDialog.Builder(this).setTitle("Anti-Freeze: On")
+                v -> new ThemeDialog.Builder(this).setTitle("Anti-Freeze: On")
                         .setMessage("BM Player watches every channel, film and episode while you watch. If the picture freezes, the stream drops or live TV falls behind, it quietly fixes it. It can't fix a slow internet connection or a problem at the provider.")
                         .setPositiveButton("OK", null).show()));
         advanced.add(settingBox("⏳", "Buffer size", label("buffer", StreamRecovery.DEFAULT_BUFFER, bufL, bufV),
@@ -4524,7 +4525,7 @@ public class MainActivity extends Activity {
         advanced.add(settingBox("🌐", "User agent", label("ua", PlayerActivity.UA, uaL, uaV) + " · App name sent to provider",
                 v -> chooseExplained("User agent", "This is the name BM Player sends to your TV provider when asking to play a stream — like introducing itself. It is not an assistant and does not monitor you. A provider may accept one name but reject another. Leave it on Standard unless support asks you to change it; it will not improve speed, sound or picture quality. This setting applies to Movies and Series in the original built-in player (and its fallback playback), not the Live TV, Catch-up, guide preview or Multi-screen engine. Stop and reopen playback after changing it.", "ua", PlayerActivity.UA, uaL, uaV)));
         advanced.add(settingBox("📺", "4K check", PlayerActivity.device4k(this) ? "4K device" : "Non 4K Device", v ->
-                new AlertDialog.Builder(this).setTitle("4K check")
+                new ThemeDialog.Builder(this).setTitle("4K check")
                         .setMessage(PlayerActivity.device4k(this)
                                 ? "This TV and streaming device can play 4K."
                                 : "Non 4K Device\n\nThis TV or streaming device can't show 4K. 4K channels and films may not play smoothly.")
@@ -4539,12 +4540,12 @@ public class MainActivity extends Activity {
         advanced.add(settingBox("📅", "EPG time shift", (shift > 0 ? "+" : "") + shift + " h", v -> {
             String[] l = new String[25];
             for (int i = 0; i < 25; i++) l[i] = (i - 12 > 0 ? "+" : "") + (i - 12) + " hours";
-            new AlertDialog.Builder(this).setTitle("EPG time shift").setSingleChoiceItems(l, prefs.getInt("epg_shift", 0) + 12, (d, w) -> {
+            new ThemeDialog.Builder(this).setTitle("EPG time shift").setSingleChoiceItems(l, prefs.getInt("epg_shift", 0) + 12, (d, w) -> {
                 prefs.edit().putInt("epg_shift", w - 12).putInt("epg_shift_offset", deviceOffsetMins()).apply(); d.dismiss(); showSettings();
             }).setNegativeButton("Cancel", null).show();
         }));
         if (!SoundBoost.fixed()) boxes.add(settingBox("🔊", "Sound booster", SoundBoost.label(this), v ->
-                new AlertDialog.Builder(this).setTitle("Sound booster")
+                new ThemeDialog.Builder(this).setTitle("Sound booster")
                         .setSingleChoiceItems(SoundBoost.LABELS, SoundBoost.index(SoundBoost.current(this)), (d, w) -> {
                             SoundBoost.set(this, SoundBoost.IDS[w]); d.dismiss();
                             if (w == SoundBoost.IDS.length - 1) Toast.makeText(this, SoundBoost.HIGH_NOTE, Toast.LENGTH_LONG).show();
@@ -4559,7 +4560,7 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Cache cleared – lists will reload", Toast.LENGTH_SHORT).show();
         }));
         boxes.add(settingBox("⬆", "Update app", "Version " + appVersion(), v -> checkForUpdate(true)));
-        advanced.add(settingBox("🔗", "Unlink device", "Signs out and locks this device", v -> new AlertDialog.Builder(this)
+        advanced.add(settingBox("🔗", "Unlink device", "Signs out and locks this device", v -> new ThemeDialog.Builder(this)
                 .setMessage("This signs out, wipes this device's saved data and locks BM Player. You won't be able to link it again in the app.")
                 .setPositiveButton("Unlink", (d, w) -> io.execute(() -> {
                     try { Net.postJson(Net.SITE + "/api/public/player",
@@ -4635,7 +4636,7 @@ public class MainActivity extends Activity {
                     LinearLayout content = column();
                     ListView list = CategoryEditor.create(this, rows, hidden, false);
                     content.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.min(dp(240), getResources().getDisplayMetrics().heightPixels / 2)));
-                    compactDialog(new AlertDialog.Builder(this).setTitle(sectionName(kind) + " category order").setView(content)
+                    compactDialog(new ThemeDialog.Builder(this).setTitle(sectionName(kind) + " category order").setView(content)
                         .setPositiveButton("Save", (d,w) -> { CategoryOrder.save(prefs, kind, rows); prefs.edit().putStringSet(CategoryOrder.hiddenKey(prefs, kind), new java.util.HashSet<>(hidden)).apply(); showSettings(); Toast.makeText(this, "Categories saved", Toast.LENGTH_SHORT).show(); })
                         .setNeutralButton("Reset", (d,w) -> { CategoryOrder.save(prefs, kind, original); showSettings(); })
                         .setNegativeButton("Cancel", null).create());
@@ -4842,24 +4843,24 @@ public class MainActivity extends Activity {
         if (plDialog != null && plDialog.isShowing()) return;
         LinearLayout box = column();
         box.setPadding(dp(28), dp(24), dp(28), dp(20));
-        box.setBackgroundColor(CARD);
+        box.setBackgroundColor(ThemePalette.surface());
         box.addView(text("Updating your playlists", 22, TEXT, true));
-        box.addView(text("Your channels, films and series are being downloaded. Lists will open as soon as this finishes.", 15, MUTED, false));
+        box.addView(text("Your channels, films and series are being downloaded. Lists will open as soon as this finishes.", 15, ThemePalette.muted(), false));
         plBar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         plBar.setMax(1000);
-        plBar.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));
+        plBar.setProgressTintList(android.content.res.ColorStateList.valueOf(ThemePalette.accent()));
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(14));
         bl.topMargin = dp(14);
         box.addView(plBar, bl);
         LinearLayout r = row();
         plText = text("", 15, TEXT, false);
-        plPct = text("", 15, ACCENT, true);
+        plPct = text("", 15, ThemePalette.accent(), true);
         r.addView(plText, weight(1, ViewGroup.LayoutParams.WRAP_CONTENT));
         r.addView(plPct);
         box.addView(r);
         Button hide = button("Hide – keep updating in the background", v -> { if (plDialog != null) plDialog.dismiss(); });
         box.addView(hide);
-        plDialog = new AlertDialog.Builder(this).setView(box).create();
+        plDialog = new ThemeDialog.Builder(this).setView(box).create();
         plDialog.setOnDismissListener(d -> plDialog = null);
         plDialog.show();
         hide.requestFocus();
@@ -4980,7 +4981,7 @@ public class MainActivity extends Activity {
         art.setAdjustViewBounds(true);
         art.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         root.addView(art, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        TextView h = text("Your subscription has expired", 30, ACCENT, true); h.setGravity(Gravity.CENTER);
+        TextView h = text("Your subscription has expired", 30, ThemePalette.accent(), true); h.setGravity(Gravity.CENTER);
         TextView m = text("Please visit BM Support at bmsupport.uk to renew. Once renewed, open BM Player and link it again with a new code.", 18, TEXT, false); m.setGravity(Gravity.CENTER);
         root.addView(h); root.addView(m);
         Button close = button("Close", v -> {
@@ -5003,9 +5004,9 @@ public class MainActivity extends Activity {
         LinearLayout root = column();
         root.setGravity(Gravity.CENTER);
         root.addView(logo());
-        TextView h = text("Down for maintenance", 30, ACCENT, true); h.setGravity(Gravity.CENTER);
+        TextView h = text("Down for maintenance", 30, ThemePalette.accent(), true); h.setGravity(Gravity.CENTER);
         TextView m = text(msg, 20, TEXT, false); m.setGravity(Gravity.CENTER);
-        TextView s = text("BM Player will come back on by itself when we're finished.", 15, MUTED, false); s.setGravity(Gravity.CENTER);
+        TextView s = text("BM Player will come back on by itself when we're finished.", 15, ThemePalette.muted(), false); s.setGravity(Gravity.CENTER);
         root.addView(h); root.addView(m); root.addView(s);
         setContentView(root);
     }
@@ -5027,8 +5028,8 @@ public class MainActivity extends Activity {
         e.setHint("4 digit PIN");
         e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
         LinearLayout content = column(); content.addView(e);
-        AlertDialog dlg = new AlertDialog.Builder(this).setTitle(title).setView(content).setNegativeButton("Cancel", null).create();
-        LinearLayout pad = NumberPad.build(this, e, 4, CARD, ACCENT, TEXT, () -> {
+        AlertDialog dlg = new ThemeDialog.Builder(this).setTitle(title).setView(content).setNegativeButton("Cancel", null).create();
+        LinearLayout pad = NumberPad.build(this, e, 4, ThemePalette.surface(), ThemePalette.accent(), TEXT, () -> {
             String value = e.getText().toString();
             if (!value.matches("\\d{4}")) { e.setError("Use 4 numbers"); return; }
             dlg.dismiss(); done.accept(value);
@@ -5051,7 +5052,7 @@ public class MainActivity extends Activity {
             return;
         }
         String[] opts = {adultUnlocked ? "Lock adult categories again" : "Unlock adult categories (until the app closes)", "Hide categories", "Change PIN", "Turn parental control off"};
-        new AlertDialog.Builder(this).setTitle("Parental control").setItems(opts, (d, w) -> {
+        new ThemeDialog.Builder(this).setTitle("Parental control").setItems(opts, (d, w) -> {
             if (w == 0 && adultUnlocked) { adultUnlocked = false; showSettings(); return; }
             askPin("Enter your PIN", p -> {
                 if (!p.equals(prefs.getString("pin", ""))) { Toast.makeText(this, "Wrong PIN", Toast.LENGTH_SHORT).show(); return; }
@@ -5068,7 +5069,7 @@ public class MainActivity extends Activity {
     private void pickHideKind() {
         String[] kinds = {"live", "film", "series"};
         String[] names = {sectionName("live"), sectionName("film"), sectionName("series")};
-        new AlertDialog.Builder(this).setTitle("Hide categories in…").setItems(names, (d, w) -> hideCategories(kinds[w])).setNegativeButton("Cancel", null).show();
+        new ThemeDialog.Builder(this).setTitle("Hide categories in…").setItems(names, (d, w) -> hideCategories(kinds[w])).setNegativeButton("Cancel", null).show();
     }
 
     private void hideCategories(String kind) {
@@ -5086,7 +5087,7 @@ public class MainActivity extends Activity {
                     java.util.Set<String> hidden = CategoryOrder.hidden(prefs, kind);
                     String[] names = new String[rows.size()]; boolean[] ticked = new boolean[rows.size()];
                     for (int i = 0; i < rows.size(); i++) { names[i] = rows.get(i)[1]; ticked[i] = hidden.contains(rows.get(i)[0]); }
-                    compactDialog(new AlertDialog.Builder(this).setTitle("Tick categories to hide · " + sectionName(kind))
+                    compactDialog(new ThemeDialog.Builder(this).setTitle("Tick categories to hide · " + sectionName(kind))
                         .setMultiChoiceItems(names, ticked, (d, i, on) -> { if (on) hidden.add(rows.get(i)[0]); else hidden.remove(rows.get(i)[0]); })
                         .setPositiveButton("Save", (d, w) -> { prefs.edit().putStringSet(CategoryOrder.hiddenKey(prefs, kind), new java.util.HashSet<>(hidden)).apply(); showSettings(); Toast.makeText(this, "Hidden categories saved", Toast.LENGTH_SHORT).show(); })
                         .setNeutralButton("Show all", (d, w) -> { prefs.edit().remove(CategoryOrder.hiddenKey(prefs, kind)).apply(); showSettings(); })
@@ -5100,11 +5101,11 @@ public class MainActivity extends Activity {
 
     private void speedTest() {
         if (broadbandBusy) return;
-        new AlertDialog.Builder(this).setTitle("Broadband speed test")
+        new ThemeDialog.Builder(this).setTitle("Broadband speed test")
                 .setMessage("Measure this box's broadband download, upload and response time? Takes about 25 seconds and may affect anything playing. This is separate from a channel's download rate.")
                 .setNegativeButton("Cancel", null).setPositiveButton("Test", (d, w) -> {
             broadbandBusy = true;
-            AlertDialog dlg = new AlertDialog.Builder(this).setTitle("Broadband speed test")
+            AlertDialog dlg = new ThemeDialog.Builder(this).setTitle("Broadband speed test")
                     .setMessage("Testing download, upload and latency…").setPositiveButton("Close", null).show();
             io.execute(() -> {
                 try {
@@ -5122,7 +5123,7 @@ public class MainActivity extends Activity {
     }
 
     private void accountInfo() {
-        AlertDialog dlg = new AlertDialog.Builder(this).setTitle("Account info").setMessage("Loading…").setPositiveButton("Close", null).show();
+        AlertDialog dlg = new ThemeDialog.Builder(this).setTitle("Account info").setMessage("Loading…").setPositiveButton("Close", null).show();
         io.execute(() -> {
             try {
                 JSONObject info = new JSONObject(Net.get(api(""))).optJSONObject("user_info");
@@ -5167,7 +5168,7 @@ public class MainActivity extends Activity {
                 String latest = o.optString("version");
                 ui.post(() -> {
                     if (newer(latest, appVersion())) {
-                        new AlertDialog.Builder(this).setTitle("Update available – version " + latest)
+                        new ThemeDialog.Builder(this).setTitle("Update available – version " + latest)
                                 .setMessage((o.optString("notes").isEmpty() ? "" : o.optString("notes") + "\n\n") + "You have version " + appVersion() + ".")
                                 .setPositiveButton("Update now", (d, w) -> downloadUpdate())
                                 .setNegativeButton("Later", (d, w) -> { if (!manual) finishStartupUpdateCheck(); })
@@ -5186,7 +5187,7 @@ public class MainActivity extends Activity {
 
     private void downloadUpdate() {
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-            new AlertDialog.Builder(this).setTitle("Allow BM Player to update")
+            new ThemeDialog.Builder(this).setTitle("Allow BM Player to update")
                     .setMessage("Turn on \"Allow from this source\" for BM Player, then press Back and choose Update now again.")
                     .setPositiveButton("Open settings", (d, w) -> {
                         try { startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); }
@@ -5194,7 +5195,7 @@ public class MainActivity extends Activity {
                     }).setNegativeButton("Cancel", null).show();
             return;
         }
-        AlertDialog progress = new AlertDialog.Builder(this).setTitle("Downloading update…").setMessage("0%").setCancelable(false).show();
+        AlertDialog progress = new ThemeDialog.Builder(this).setTitle("Downloading update…").setMessage("0%").setCancelable(false).show();
         io.execute(() -> {
             try {
                 java.io.File dir = new java.io.File(getCacheDir(), "updates");
@@ -5383,7 +5384,7 @@ public class MainActivity extends Activity {
         stopPreview();
         LinearLayout root = column();
         root.addView(text("🕘 Catch up · " + ch.name, 26, TEXT, true));
-        TextView status = text("Loading programmes from the last " + ch.archiveDays + (ch.archiveDays == 1 ? " day…" : " days…"), 15, MUTED, false);
+        TextView status = text("Loading programmes from the last " + ch.archiveDays + (ch.archiveDays == 1 ? " day…" : " days…"), 15, ThemePalette.muted(), false);
         root.addView(status);
         Button retry = button("↻ Try again", v -> showCatchup(ch, backTo));
         retry.setVisibility(View.GONE);
@@ -5436,7 +5437,7 @@ public class MainActivity extends Activity {
                     @Override public View getView(int i, View cv, ViewGroup parent) {
                         View v = styleRow(super.getView(i, cv, parent));
                         if (i == chosen[0]) {
-                            GradientDrawable box = new GradientDrawable(); box.setColor(CARD); box.setCornerRadius(dp(6)); box.setStroke(dp(3), ACCENT);
+                            GradientDrawable box = new GradientDrawable(); box.setColor(ThemePalette.surface()); box.setCornerRadius(dp(6)); box.setStroke(dp(3), ThemePalette.accent());
                             v.setBackground(box);
                         } else v.setBackground(null);
                         return v;
@@ -5582,7 +5583,7 @@ public class MainActivity extends Activity {
         frame.setOnClickListener(v -> openPreviewFullScreen());
         addPreviewFullIcon(frame, this::openPreviewFullScreen);
         previewColumn.addView(frame, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-        TextView status = text("Choose a radio station to preview it", 15, MUTED, false);
+        TextView status = text("Choose a radio station to preview it", 15, ThemePalette.muted(), false);
         previewColumn.addView(status);
         // Give the studio picture a proper widescreen frame rather than a tall, cropped side panel.
         // Radio has no programme grid beneath it, so let the picture use most of the available width.
@@ -5683,12 +5684,12 @@ public class MainActivity extends Activity {
         }
         LinearLayout top = row();
         LinearLayout info = column();
-        TextView heading = text(live ? ("phone".equals(platform()) ? "Current programme" : "Pick a programme") : "TV guide", live ? 16 : 26, live ? MUTED : TEXT, !live);
+        TextView heading = text(live ? ("phone".equals(platform()) ? "Current programme" : "Pick a programme") : "TV guide", live ? 16 : 26, live ? ThemePalette.muted() : TEXT, !live);
         TextView progTitle = text("Loading your channels…", 20, TEXT, true);
-        TextView progTime = text("", 15, MUTED, false);
-        TextView pvStatus = text("", 13, MUTED, false);
+        TextView progTime = text("", 15, ThemePalette.muted(), false);
+        TextView pvStatus = text("", 13, ThemePalette.muted(), false);
         info.addView(heading); info.addView(progTitle); info.addView(progTime);
-        TextView selectedCategory = text("Category: UK | Free to air", 15, MUTED, false);
+        TextView selectedCategory = text("Category: UK | Free to air", 15, ThemePalette.muted(), false);
         // Phones: "Preview channel" loads the selected channel into the preview box; once it kicks in,
         // the box and the button both bring up that channel's play menu.
         final Runnable[] previewSelected = { null };
@@ -5714,9 +5715,9 @@ public class MainActivity extends Activity {
         LinearLayout side = column();
         // TV boxes (photo layout): preview on the left, programme info beside it with the search pills top right.
         LinearLayout boxInfo = column();
-        TextView boxDesc = text("", 15, MUTED, false), boxNext = text("", 15, TEXT, false), boxCat = text("", 14, MUTED, false), boxStar = text("", 20, TEXT, false);
+        TextView boxDesc = text("", 15, ThemePalette.muted(), false), boxNext = text("", 15, TEXT, false), boxCat = text("", 14, ThemePalette.muted(), false), boxStar = text("", 20, TEXT, false);
         android.widget.ProgressBar boxBar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        TextView dateLbl = text("", 18, ACCENT, true);
+        TextView dateLbl = text("", 18, ThemePalette.accent(), true);
         if (boxLive) {
             info.removeView(progTitle); info.removeView(progTime);
             boxInfo.setPadding(dp(18), 0, dp(8), 0);
@@ -5832,7 +5833,7 @@ public class MainActivity extends Activity {
             boxCatPill.setFocusable(false);
             dr.addView(boxCatPill);
             // Bold stand-out hint: Left on the remote lists the categories from the on-now programme.
-            leftHint[0] = text("Press Left button on your remote to open categories", 15, ACCENT, true);
+            leftHint[0] = text("Press Left button on your remote to open categories", 15, ThemePalette.accent(), true);
             leftHint[0].setSingleLine(true);
             leftHint[0].setPadding(dp(10), 0, 0, 0);
             dr.addView(leftHint[0]);
@@ -5897,14 +5898,14 @@ public class MainActivity extends Activity {
         if (phoneLive) {
             grid.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
             LinearLayout tabBar = row();
-            tabBar.setBackgroundColor(CARD);
+            tabBar.setBackgroundColor(ThemePalette.surface());
             String[] labels = { "📺 Channels", "📅 Guide", "★ Favourites" };
             for (int i = 0; i < 3; i++) {
                 tabs[i] = button(labels[i], v -> {});
                 tabBar.addView(tabs[i], new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             }
             // The preview/play-menu button sits in the bottom bar so it is always on screen.
-            if (previewMenuButton != null) { info.removeView(previewMenuButton); previewMenuButton.setTextColor(ACCENT); tabBar.addView(previewMenuButton, 0, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1)); }
+            if (previewMenuButton != null) { info.removeView(previewMenuButton); previewMenuButton.setTextColor(ThemePalette.textAccent()); tabBar.addView(previewMenuButton, 0, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1)); }
             root.addView(tabBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         // TV boxes: Left on the on-now programme opens categories; on future listings it steps back.
@@ -5915,7 +5916,7 @@ public class MainActivity extends Activity {
         // The category list pops out from the left edge instead of a pop-up at the top.
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackgroundColor(CARD);
+        panel.setBackgroundColor(ThemePalette.surface());
         panel.setPadding(dp(18), dp(24), dp(18), dp(16));
         panel.addView(text("Categories", 22, TEXT, true));
         previewSelected[0] = () -> {
@@ -6158,7 +6159,7 @@ public class MainActivity extends Activity {
                                java.util.function.Consumer<String[]> applyCat) {
         final String[] lastRealCat = { null };
         final int[] tab = { 0 };
-        Runnable paintTabs = () -> { for (int i = 0; i < 3; i++) { tabs[i].setTextColor(i == tab[0] ? ACCENT : TEXT); tabs[i].setSelected(i == tab[0]); } };
+        Runnable paintTabs = () -> { for (int i = 0; i < 3; i++) { tabs[i].setTextColor(i == tab[0] ? ThemePalette.accent() : TEXT); tabs[i].setSelected(i == tab[0]); } };
         android.widget.BaseAdapter adapter = new android.widget.BaseAdapter() {
             @Override public int getCount() { return shownCh.size(); }
             @Override public Object getItem(int i) { return shownCh.get(i); }
@@ -6168,7 +6169,7 @@ public class MainActivity extends Activity {
                 LinearLayout r = row(); r.setGravity(Gravity.CENTER_VERTICAL); r.setBaselineAligned(false);
                 r.setMinimumHeight(dp(64)); r.setPadding(dp(8), dp(6), dp(8), dp(6));
                 boolean playing = previewItem != null && ch.id.equals(previewItem.id);
-                if (playing) { GradientDrawable bg = new GradientDrawable(); bg.setColor(0x33E11D48); bg.setCornerRadius(dp(8)); r.setBackground(bg); }
+                if (playing) { GradientDrawable bg = new GradientDrawable(); bg.setColor(ThemePalette.colour(0x33E11D48)); bg.setCornerRadius(dp(8)); r.setBackground(bg); }
                 android.widget.ImageView logo = new android.widget.ImageView(MainActivity.this);
                 logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
                 android.graphics.Bitmap bm = GuideLogoLoader.get(MainActivity.this, ch.poster, u -> notifyDataSetChanged());
@@ -6176,7 +6177,7 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(52), dp(40)); lp.rightMargin = dp(10);
                 r.addView(logo, lp);
                 LinearLayout col = column();
-                TextView name = text(EventChannel.shown(ch.name), 16, playing ? ACCENT : TEXT, true); name.setSingleLine(true); name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                TextView name = text(EventChannel.shown(ch.name), 16, playing ? ThemePalette.accent() : TEXT, true); name.setSingleLine(true); name.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 col.addView(name);
                 List<GuideGridView.Prog> l = guideCache.get(ch.id);
                 if (l == null) grid.need(i);
@@ -6189,17 +6190,17 @@ public class MainActivity extends Activity {
                 if (pct >= 0) {
                     android.widget.ProgressBar bar = new android.widget.ProgressBar(MainActivity.this, null, android.R.attr.progressBarStyleHorizontal);
                     bar.setMax(100); bar.setProgress(pct);
-                    bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));
+                    bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ThemePalette.accent()));
                     LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(dp(140), dp(4)); bp.setMargins(0, dp(3), 0, dp(3));
                     col.addView(bar, bp);
                 }
                 if (nn[1] != null) {
-                    TextView nx = text("Next " + clock(nn[1].st) + "  " + EventChannel.progTitle(ch.name, nn[1].title), 13, MUTED, false);
+                    TextView nx = text("Next " + clock(nn[1].st) + "  " + EventChannel.progTitle(ch.name, nn[1].title), 13, ThemePalette.muted(), false);
                     nx.setSingleLine(true); nx.setEllipsize(android.text.TextUtils.TruncateAt.END);
                     col.addView(nx);
                 }
                 r.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-                TextView star = text(isSaved("fav", ch) ? "★" : "☆", 24, isSaved("fav", ch) ? ACCENT : MUTED, false);
+                TextView star = text(isSaved("fav", ch) ? "★" : "☆", 24, isSaved("fav", ch) ? ThemePalette.accent() : ThemePalette.muted(), false);
                 star.setPadding(dp(12), dp(8), dp(4), dp(8));
                 star.setContentDescription("Favourite");
                 star.setOnClickListener(v -> { toggleSaved("fav", ch); notifyDataSetChanged(); });
@@ -6223,7 +6224,7 @@ public class MainActivity extends Activity {
             for (String[] c : catRows) {
                 boolean sel = c[0].equals(applied[0]);
                 Button b = button(c[1], v -> { tab[0] = 0; paintTabs.run(); closeBig.run(); applyCat.accept(c); });
-                GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(dp(18)); bg.setColor(sel ? ACCENT : CARD);
+                GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(dp(18)); bg.setColor(sel ? ThemePalette.accent() : ThemePalette.surface());
                 b.setBackground(bg); b.setTextColor(TEXT); b.setAllCaps(false); b.setSingleLine(true);
                 b.setPadding(dp(14), dp(6), dp(14), dp(6));
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -6266,7 +6267,7 @@ public class MainActivity extends Activity {
         stopPreview();
         LinearLayout root = column();
         root.setPadding(dp(24), dp(16), dp(24), dp(16));
-        TextView status = text("", 13, MUTED, false);
+        TextView status = text("", 13, ThemePalette.muted(), false);
         root.addView(sportsHeader(status), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         sportsDays = row();
         sportsDays.setGravity(Gravity.CENTER_VERTICAL);
@@ -6285,7 +6286,7 @@ public class MainActivity extends Activity {
         body.addView(lv, lp);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable pbg = new GradientDrawable(); pbg.setColor(CARD); pbg.setCornerRadius(dp(12));
+        GradientDrawable pbg = new GradientDrawable(); pbg.setColor(ThemePalette.surface()); pbg.setCornerRadius(dp(12));
         panel.setBackground(pbg);
         panel.setPadding(dp(14), dp(10), dp(14), dp(10));
         // Preview box: OK on a channel previews it here; OK again grows that same picture to full
@@ -6312,13 +6313,13 @@ public class MainActivity extends Activity {
             if (h > 0 && Math.abs(v.getHeight() - h) > 2) { ViewGroup.LayoutParams vlp = v.getLayoutParams(); vlp.height = h; v.post(() -> v.setLayoutParams(vlp)); }
         });
         addPreviewFullIcon(spFrame, this::openPreviewFullScreen);
-        sportsPreviewStatus = text("Press OK on a channel to preview it · OK again for full screen", 13, MUTED, false);
+        sportsPreviewStatus = text("Press OK on a channel to preview it · OK again for full screen", 13, ThemePalette.muted(), false);
         sportsPreviewStatus.setSingleLine(true); sportsPreviewStatus.setEllipsize(android.text.TextUtils.TruncateAt.END);
         panel.addView(sportsPreviewStatus);
         sportsPreviewView = spv;
         sportsPanelTitle = text("", 19, TEXT, true);
         sportsPanelTitle.setMaxLines(2); sportsPanelTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        sportsPanelSub = text("", 13, MUTED, false);
+        sportsPanelSub = text("", 13, ThemePalette.muted(), false);
         panel.addView(sportsPanelTitle); panel.addView(sportsPanelSub);
         sportsChannelList = list();
         sportsChannelList.setBackgroundColor(Color.TRANSPARENT);
@@ -6382,7 +6383,7 @@ public class MainActivity extends Activity {
     private void askSportsMode() {
         // Fire TV has no in-app voice, so there is nothing to choose: go straight to browsing.
         if (!VoiceEntry.available(Build.MANUFACTURER)) { resetSportsFilters(); showSports(); return; }
-        new AlertDialog.Builder(this).setTitle("Sports guide")
+        new ThemeDialog.Builder(this).setTitle("Sports guide")
                 .setMessage("How would you like to find an event?")
                 .setPositiveButton("📂 Search manually", (d, w) -> { resetSportsFilters(); showSports(); })
                 .setNegativeButton("🎤 Voice search", (d, w) -> { resetSportsFilters(); showSports(); startVoice("sports"); })
@@ -6409,7 +6410,7 @@ public class MainActivity extends Activity {
             }
         }
         if (hits.isEmpty()) {
-            new AlertDialog.Builder(this).setTitle("Nothing found for \"" + spoken + "\"")
+            new ThemeDialog.Builder(this).setTitle("Nothing found for \"" + spoken + "\"")
                     .setMessage("Try saying a team or event name again, or browse the categories.")
                     .setPositiveButton("🎤 Try again", (d, w) -> startVoice("sports"))
                     .setNegativeButton("Browse", null).show();
@@ -6456,13 +6457,13 @@ public class MainActivity extends Activity {
     private void showSportsLoading() {
         if (sportsLoadingDialog != null && sportsLoadingDialog.isShowing()) return;
         LinearLayout box = column();
-        box.setPadding(dp(28), dp(24), dp(28), dp(24)); box.setBackgroundColor(CARD);
+        box.setPadding(dp(28), dp(24), dp(28), dp(24)); box.setBackgroundColor(ThemePalette.surface());
         box.addView(text("Loading sports listings… please wait", 22, TEXT, true));
         android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        bar.setIndeterminate(true); bar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(ACCENT));
+        bar.setIndeterminate(true); bar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(ThemePalette.accent()));
         box.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(24)));
         sportsLoadingStatus = text("Fetching listings…", 16, TEXT, false); box.addView(sportsLoadingStatus);
-        sportsLoadingDialog = new AlertDialog.Builder(this).setView(box).create();
+        sportsLoadingDialog = new ThemeDialog.Builder(this).setView(box).create();
         sportsLoadingDialog.show();
     }
     private void stopSports() {
@@ -6593,7 +6594,7 @@ public class MainActivity extends Activity {
             boolean more = (sb != null && sb.length() > 0) || (gd != null && gd.length() > 1);
             labels[i] = (names.get(i).equals(sportsSport) ? "✓ " : "") + names.get(i) + "  (" + n + ")" + (more ? "   ›" : "");
         }
-        new AlertDialog.Builder(this).setTitle("Choose a category").setItems(labels, (d, w) -> {
+        new ThemeDialog.Builder(this).setTitle("Choose a category").setItems(labels, (d, w) -> {
             String name = names.get(w); JSONArray sb = subs.get(w);
             if (sb == null || sb.length() == 0) {
                 JSONArray gd = sportsGuidesOf(name, null);
@@ -6621,7 +6622,7 @@ public class MainActivity extends Activity {
             JSONArray gd = sportsGuidesOf(sport, s);
             labels[i + 1] = (sport.equals(sportsSport) && s.equals(sportsSub) ? "✓ " : "") + s + "  (" + n + ")" + (gd != null && gd.length() > 1 ? "   ›" : "");
         }
-        new AlertDialog.Builder(this).setTitle(sport).setItems(labels, (d, w) -> {
+        new ThemeDialog.Builder(this).setTitle(sport).setItems(labels, (d, w) -> {
             if (w == 0) { applySportsCategory(sport, null); return; }
             String s = shownSubs.optString(w - 1); JSONArray gd = sportsGuidesOf(sport, s);
             if (gd != null && gd.length() > 1) showSportsGuides(sport, s, up, () -> showSportsSubCategories(sport, shownSubs, up));
@@ -6640,7 +6641,7 @@ public class MainActivity extends Activity {
             for (JSONObject e : up) if (inSportsCategory(e.optString("sport"), e.optString("subcategory", ""), e.optString("competition"), sport, sub, g)) n++;
             labels[i + 1] = (g.equals(sportsGuide) ? "✓ " : "") + g + "  (" + n + ")";
         }
-        new AlertDialog.Builder(this).setTitle(sub == null ? sport : sport + " › " + sub)
+        new ThemeDialog.Builder(this).setTitle(sub == null ? sport : sport + " › " + sub)
                 .setItems(labels, (d, w) -> applySportsCategory(sport, sub, w == 0 ? null : gd.optString(w - 1)))
                 .setNegativeButton("◀ Back", (d, w) -> back.run()).show();
     }
@@ -6678,7 +6679,7 @@ public class MainActivity extends Activity {
                 final int day = d;
                 String label = d == 0 ? "Today" : d == 1 ? "Tomorrow" : dn.format(new java.util.Date(now + d * 86400_000L));
                 Button b = miniPill(label + (perDay[d] > 0 ? "  " + perDay[d] : ""), label, () -> { sportsDay = day; renderSports(sportsData); });
-                if (d == sportsDay) { GradientDrawable on = new GradientDrawable(); on.setColor(ACCENT); on.setCornerRadius(dp(12)); b.setBackground(on); }
+                if (d == sportsDay) { GradientDrawable on = new GradientDrawable(); on.setColor(ThemePalette.accent()); on.setCornerRadius(dp(12)); b.setBackground(on); b.setTextColor(ThemePalette.current.accentForeground); }
                 sportsDays.addView(b);
             }
         }
@@ -6734,20 +6735,20 @@ public class MainActivity extends Activity {
             LinearLayout r = row(); r.setGravity(Gravity.CENTER_VERTICAL); r.setPadding(dp(12), dp(10), dp(12), dp(10));
             r.setBaselineAligned(false);
             boolean done = sportsEnd(e) <= now;
-            TextView t = text(done ? "Finished" : st <= now ? "LIVE" : clock(st / 1000), done ? 14 : 20, done ? MUTED : st <= now ? ACCENT : TEXT, true);
+            TextView t = text(done ? "Finished" : st <= now ? "LIVE" : clock(st / 1000), done ? 14 : 20, done ? ThemePalette.muted() : st <= now ? ThemePalette.accent() : TEXT, true);
             r.setAlpha(done ? 0.55f : 1f);
             r.addView(t, new LinearLayout.LayoutParams(dp(78), ViewGroup.LayoutParams.WRAP_CONTENT));
             LinearLayout mid = new LinearLayout(MainActivity.this); mid.setOrientation(LinearLayout.VERTICAL);
             TextView name = text(e.optString("title"), 17, TEXT, true); name.setPadding(0, 0, 0, 0);
             name.setMaxLines(2); name.setEllipsize(android.text.TextUtils.TruncateAt.END);
             String sub = e.optString("subcategory", "");
-            TextView comp = text(e.optString("competition") + (sub.isEmpty() ? "" : "  ·  " + sub), 13, MUTED, false); comp.setPadding(0, dp(2), 0, 0);
+            TextView comp = text(e.optString("competition") + (sub.isEmpty() ? "" : "  ·  " + sub), 13, ThemePalette.muted(), false); comp.setPadding(0, dp(2), 0, 0);
             comp.setSingleLine(true); comp.setEllipsize(android.text.TextUtils.TruncateAt.END);
             mid.addView(name); mid.addView(comp);
             r.addView(mid, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             JSONArray ch = e.optJSONArray("channels"); int n = ch == null ? 0 : ch.length();
             TextView pill = text(n + (n == 1 ? " channel" : " channels"), 12, TEXT, false);
-            GradientDrawable pb = new GradientDrawable(); pb.setColor(0xFF22314F); pb.setCornerRadius(dp(12));
+            GradientDrawable pb = new GradientDrawable(); pb.setColor(ThemePalette.current.raised); pb.setCornerRadius(dp(12));
             pill.setBackground(pb); pill.setPadding(dp(10), dp(4), dp(10), dp(4));
             r.addView(pill);
             return r;
@@ -6900,6 +6901,7 @@ public class MainActivity extends Activity {
     @Override public void setContentView(View v) {
         if (DeviceLock.locked()) { finish(); return; }
         super.setContentView(v);
+        ThemeDialog.widgets(v);
         getWindow().getDecorView().post(() -> BoxVpn.badge(this));
     }
 
@@ -7007,7 +7009,7 @@ public class MainActivity extends Activity {
         box.addView(new android.widget.ProgressBar(this), new LinearLayout.LayoutParams(dp(40), dp(40)));
         TextView t = text("Finding channels… please wait", 18, TEXT, true); t.setPadding(dp(16), 0, 0, 0);
         box.addView(t);
-        AlertDialog d = new AlertDialog.Builder(this).setView(box).setCancelable(true).create();
+        AlertDialog d = new ThemeDialog.Builder(this).setView(box).setCancelable(true).create();
         d.show();
         return d;
     }
@@ -7041,7 +7043,7 @@ public class MainActivity extends Activity {
         back = () -> { screen = prevScreen; back = prevBack; showSportsKeep(); };
         LinearLayout root = column();
         root.addView(text(e.optString("title"), 26, TEXT, true));
-        root.addView(text(retry ? "Not showing it? Pick another channel" : "Pick a channel to watch this event", 15, MUTED, false));
+        root.addView(text(retry ? "Not showing it? Pick another channel" : "Pick a channel to watch this event", 15, ThemePalette.muted(), false));
         ListView lv = list();
         lv.setAdapter(adapter(labels));
         lv.setOnItemClickListener((p, v, w, id) -> {
@@ -7063,7 +7065,7 @@ public class MainActivity extends Activity {
     private void searchChannels(JSONObject e, List<String[]> aliases, String start) {
         android.widget.EditText q = new android.widget.EditText(this);
         q.setSingleLine(true); q.setText(start); q.setSelectAllOnFocus(true);
-        AlertDialog dlg = new AlertDialog.Builder(this).setTitle("Search channels").setView(q)
+        AlertDialog dlg = new ThemeDialog.Builder(this).setTitle("Search channels").setView(q)
                 .setPositiveButton("Search", (d, w) -> {
                     String want = normChannel(q.getText().toString());
                     List<Item> hits = new ArrayList<>();
@@ -7074,7 +7076,7 @@ public class MainActivity extends Activity {
                     if (hits.isEmpty()) { Toast.makeText(this, "No channels found", Toast.LENGTH_SHORT).show(); searchChannels(e, aliases, q.getText().toString()); return; }
                     String[] names = new String[hits.size()];
                     for (int i = 0; i < names.length; i++) names[i] = "▶ " + hits.get(i).name;
-                    new AlertDialog.Builder(this).setTitle(hits.size() + " channels")
+                    new ThemeDialog.Builder(this).setTitle(hits.size() + " channels")
                             .setItems(names, (d2, i) -> { retryEvent = e; retryAliases = aliases; play(hits.get(i), defaultVlc()); })
                             .setNegativeButton("Back", (d2, i) -> pickSportsChannel(e, aliases, false)).show();
                 })
@@ -7097,7 +7099,7 @@ public class MainActivity extends Activity {
     private FrameLayout sideDrawer(LinearLayout content, LinearLayout panel) {
         int w = dp(300);
         FrameLayout frame = new FrameLayout(this);
-        frame.setBackgroundColor(BG);
+        frame.setBackgroundColor(ThemePalette.background());
         drawerWrap = new FrameLayout(this);
         drawerWrap.addView(content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         frame.addView(drawerWrap, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -7162,7 +7164,7 @@ public class MainActivity extends Activity {
     private LinearLayout column() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setBackgroundColor(BG);
+        l.setBackgroundColor(ThemePalette.background());
         l.setPadding(dp(32), dp(24), dp(32), dp(24));
         return l;
     }
@@ -7171,7 +7173,7 @@ public class MainActivity extends Activity {
     private void chooseThemeShade() {
         String cur = prefs.getString(PlayerTheme.SHADE, "medium"); int sel = 1;
         for (int i = 0; i < PlayerTheme.SHADE_IDS.length; i++) if (PlayerTheme.SHADE_IDS[i].equals(cur)) sel = i;
-        new AlertDialog.Builder(this).setTitle("Theme shading").setSingleChoiceItems(PlayerTheme.SHADE_LABELS, sel, (d, w) -> {
+        new ThemeDialog.Builder(this).setTitle("Theme shading").setSingleChoiceItems(PlayerTheme.SHADE_LABELS, sel, (d, w) -> {
             d.dismiss(); prefs.edit().putString(PlayerTheme.SHADE, PlayerTheme.SHADE_IDS[w]).apply(); showSettings();
         }).setNegativeButton("Cancel", null).show();
     }
@@ -7206,7 +7208,7 @@ public class MainActivity extends Activity {
                     labels[i + 1] = t.optString("group") + " · " + t.optString("name");
                     if (t.optString("id").equals(cur)) sel = i + 1;
                 }
-                new AlertDialog.Builder(this).setTitle("Theme").setSingleChoiceItems(labels, sel, (d, w) -> {
+                new ThemeDialog.Builder(this).setTitle("Theme").setSingleChoiceItems(labels, sel, (d, w) -> {
                     d.dismiss();
                     if (w == 0) { PlayerTheme.clear(this, prefs); prefs.edit().remove(PlayerTheme.PREF + "_name").apply(); showSettings(); return; }
                     org.json.JSONObject t = items.optJSONObject(w - 1);
@@ -7214,7 +7216,7 @@ public class MainActivity extends Activity {
                     io.execute(() -> {
                         boolean ok = PlayerTheme.choose(this, prefs, t.optString("id"), t.optString("image"), t.optString("accent"));
                         if (ok) prefs.edit().putString(PlayerTheme.PREF + "_name", t.optString("name")).apply();
-                        ui.post(() -> { Toast.makeText(this, ok ? t.optString("name") + " theme on — see your home screen" : "Couldn't download that theme. Try again.", Toast.LENGTH_LONG).show(); showSettings(); });
+                        ui.post(() -> { Toast.makeText(this, ok ? t.optString("name") + " theme on — colours apply throughout BM Player" : "Couldn't download that theme. Try again.", Toast.LENGTH_LONG).show(); showSettings(); });
                     });
                 }).setNegativeButton("Cancel", null).show();
             });
@@ -7234,7 +7236,7 @@ public class MainActivity extends Activity {
     /** Front screen backdrop: the family-watching-TV illustration, dimmed so text stays readable. */
     private FrameLayout withHomeBackground(LinearLayout content) {
         FrameLayout frame = new FrameLayout(this);
-        frame.setBackgroundColor(BG);
+        frame.setBackgroundColor(ThemePalette.background());
         ImageView bg = new ImageView(this);
         android.graphics.Bitmap themed = PlayerTheme.picture(this, prefs);
         if (themed != null) bg.setImageBitmap(themed); else bg.setImageResource(R.drawable.home_background);
@@ -7243,7 +7245,7 @@ public class MainActivity extends Activity {
         View scrim = new View(this);
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 PlayerTheme.shading(prefs.getString(PlayerTheme.SHADE, "medium"))));
-        if (themed != null) { glassTiles(content, PlayerTheme.accent(prefs, ACCENT)); } else glassTiles(content, ACCENT);
+        if (themed != null) { glassTiles(content, ThemePalette.accent()); } else glassTiles(content, ThemePalette.accent());
         frame.addView(scrim, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         content.setBackgroundColor(Color.TRANSPARENT);
         android.widget.ScrollView sc = new android.widget.ScrollView(this);
@@ -7257,7 +7259,7 @@ public class MainActivity extends Activity {
     private android.widget.ScrollView scrollable(LinearLayout content) {
         android.widget.ScrollView sc = new android.widget.ScrollView(this);
         sc.setFillViewport(true);
-        sc.setBackgroundColor(BG);
+        sc.setBackgroundColor(ThemePalette.background());
         sc.addView(content, new android.widget.ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return sc;
     }
@@ -7287,8 +7289,8 @@ public class MainActivity extends Activity {
     }
 
     private StateListDrawable focusBg(int radius) {
-        GradientDrawable on = new GradientDrawable(); on.setColor(CARD); on.setCornerRadius(dp(radius)); on.setStroke(dp(3), ACCENT);
-        GradientDrawable off = new GradientDrawable(); off.setColor(CARD); off.setCornerRadius(dp(radius));
+        GradientDrawable on = new GradientDrawable(); on.setColor(ThemePalette.surface()); on.setCornerRadius(dp(radius)); on.setStroke(dp(3), ThemePalette.accent());
+        GradientDrawable off = new GradientDrawable(); off.setColor(ThemePalette.surface()); off.setCornerRadius(dp(radius));
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[]{android.R.attr.state_focused}, on);
         s.addState(new int[]{android.R.attr.state_pressed}, on);
@@ -7383,7 +7385,7 @@ public class MainActivity extends Activity {
 
     private ListView list() {
         ListView l = new ListView(this);
-        l.setBackgroundColor(CARD);
+        l.setBackgroundColor(ThemePalette.surface());
         l.setSelector(focusBg(8));
         l.setDivider(null);
         l.setPadding(dp(6), dp(6), dp(6), dp(6));
@@ -7404,7 +7406,7 @@ public class MainActivity extends Activity {
 
     private android.widget.GridView posterGrid() {
         android.widget.GridView g = new android.widget.GridView(this);
-        g.setBackgroundColor(CARD);
+        g.setBackgroundColor(ThemePalette.surface());
         // Nothing is drawn over the posters: the selected card paints its own ring around the picture.
         g.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         g.setColumnWidth(dp(130));
@@ -7454,13 +7456,13 @@ public class MainActivity extends Activity {
                 if (wb == null || wb.getVisibility() == View.GONE) {
                     wb = new LinearLayout(MainActivity.this); wb.setOrientation(LinearLayout.VERTICAL);
                     wb.addView(new View(MainActivity.this), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6)));
-                    wb.addView(text("0% watched", 12, MUTED, false));
+                    wb.addView(text("0% watched", 12, ThemePalette.muted(), false));
                     wb.setVisibility(View.INVISIBLE);
                 }
                 progress.addView(wb);
                 t.setLines(2); t.setText(it.name);
                 // Rating always sits on its own single line under any watched bar, so the score and vote count are never cut off.
-                TextView rt = text(ratingText(it), 12, MUTED, false); rt.setSingleLine(true); rt.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                TextView rt = text(ratingText(it), 12, ThemePalette.muted(), false); rt.setSingleLine(true); rt.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 progress.addView(rt); requestRating(it);
                 loadPoster(img, it.poster);
                 return card;
@@ -7470,8 +7472,8 @@ public class MainActivity extends Activity {
     }
 
     private StateListDrawable posterCardBg() {
-        GradientDrawable on = new GradientDrawable(); on.setColor(BG); on.setCornerRadius(dp(8)); on.setStroke(dp(4), ACCENT);
-        GradientDrawable off = new GradientDrawable(); off.setColor(BG); off.setCornerRadius(dp(8));
+        GradientDrawable on = new GradientDrawable(); on.setColor(ThemePalette.background()); on.setCornerRadius(dp(8)); on.setStroke(dp(4), ThemePalette.accent());
+        GradientDrawable off = new GradientDrawable(); off.setColor(ThemePalette.background()); off.setCornerRadius(dp(8));
         StateListDrawable st = new StateListDrawable();
         st.addState(new int[]{android.R.attr.state_selected}, on);
         st.addState(new int[]{android.R.attr.state_focused}, on);
@@ -7570,7 +7572,7 @@ public class MainActivity extends Activity {
     private AlertDialog resultList(String title, int count, java.util.function.IntFunction<View> row, java.util.function.IntConsumer pick,
                                    String posLabel, Runnable pos, String negLabel, Runnable neg, java.util.function.IntPredicate enabled) {
         ListView lv = list();
-        GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(8)); ring.setStroke(dp(3), ACCENT);
+        GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(8)); ring.setStroke(dp(3), ThemePalette.accent());
         StateListDrawable sel = new StateListDrawable();
         sel.addState(new int[]{android.R.attr.state_focused}, ring);
         sel.addState(new int[]{android.R.attr.state_pressed}, ring);
@@ -7602,7 +7604,7 @@ public class MainActivity extends Activity {
                 return v;
             }
         });
-        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle(title).setView(lv);
+        AlertDialog.Builder b = new ThemeDialog.Builder(this).setTitle(title).setView(lv);
         if (posLabel != null) b.setPositiveButton(posLabel, (d, w) -> { if (pos != null) pos.run(); });
         if (negLabel != null) b.setNegativeButton(negLabel, (d, w) -> { if (neg != null) neg.run(); });
         AlertDialog dlg = b.create();

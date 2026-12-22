@@ -18,7 +18,7 @@ test('shading defaults to medium and strong is darker than light',()=>{
  expect(theme.shadeId('nonsense')).toBe('medium');
  expect(theme.SHADES.strong[1]).toBeGreaterThan(theme.SHADES.light[1]);
  const s=theme.homeStyle({...boro,accent:'#E11D2E'},'light');
- expect(s['--accent']).toBe('#E11D2E');
+ expect(s['--accent']).toBe(theme.palette({...boro,accent:'#E11D2E'}).accent);
  expect(s.backgroundImage).toContain(boro.image);
  expect(theme.homeStyle(null,'light')).toBe(undefined);
 });

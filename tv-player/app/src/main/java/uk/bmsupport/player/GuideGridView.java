@@ -378,7 +378,7 @@ public class GuideGridView extends View {
         float gridW = W - ch, pxPerSec = gridW / WINDOW;
         long nowS = now();
         // header
-        fill.setColor(0xFF0F1A30); c.drawRect(0, 0, W, hh, fill);
+        fill.setColor(ThemePalette.colour(0xFF0F1A30)); c.drawRect(0, 0, W, hh, fill);
         txt.setColor(0xFFF1F5F9); txt.setTextSize(15 * d); txt.setFakeBoldText(true);
         // No date above the channel list: the corner stays empty.
         txt.setFakeBoldText(false);
@@ -395,7 +395,7 @@ public class GuideGridView extends View {
         for (long t : marks) {
             float x = xAt(t);
             boolean half = (t - windowStart) % SLOT == 0;
-            fill.setColor(half ? 0xFF334155 : 0xFF475569); c.drawRect(x, half ? 0 : hh * 0.75f, x + 1, half ? H : hh, fill);
+            fill.setColor(half ? ThemePalette.colour(0xFF334155) : 0xFF475569); c.drawRect(x, half ? 0 : hh * 0.75f, x + 1, half ? H : hh, fill);
             float w = txt.measureText(hhmm(t));
             if (x + 4 * d >= lastLabel) { txt.setColor(half ? 0xFFF1F5F9 : 0xFFFDE68A); c.drawText(hhmm(t), x + 4 * d, hh * 0.68f, txt); lastLabel = x + 4 * d + w + 6 * d; }
         }
@@ -406,7 +406,7 @@ public class GuideGridView extends View {
             int r = topRow + i;
             float y = hh + i * rh;
             boolean selR = r == selRow;
-            fill.setColor(selR ? 0xFF1E2C4D : 0xFF16213A);
+            fill.setColor(selR ? ThemePalette.colour(0xFF1E2C4D) : ThemePalette.colour(0xFF16213A));
             c.drawRect(0, y + 1, ch - 2, y + rh - 1, fill);
             txt.setColor(0xFFF1F5F9); txt.setTextSize(15 * d); txt.setFakeBoldText(selR);
             String label = EventChannel.guideLabel(names.get(r), r);
@@ -441,7 +441,7 @@ public class GuideGridView extends View {
             Prog sel = selR ? selected() : null;
             if (l == null || l.isEmpty()) {
                 fill.setColor(0xFF111a2e); c.drawRect(ch + 2, y + 2, W - 2, y + rh - 2, fill);
-                txt.setColor(0xFF94A3B8); txt.setTextSize(13 * d);
+                txt.setColor(ThemePalette.muted()); txt.setTextSize(13 * d);
                 c.drawText(l == null ? "Loading…" : "No guide information", ch + 10 * d, y + rh / 2 + 5 * d, txt);
                 if (selR) drawRing(c, new RectF(ch + 2, y + 2, W - 2, y + rh - 2));
                 continue;
@@ -458,13 +458,13 @@ public class GuideGridView extends View {
                 // True time scale: every box starts exactly under its start time on the header.
                 RectF box = new RectF(x1 + 2, y + 2, Math.max(x1 + 4, x2 - 2), y + rh - 2);
                 boolean onNow = p.st <= nowS && nowS < en;
-                fill.setColor(p == sel ? 0xFFE11D48 : onNow ? 0xFF24345A : 0xFF1A2742);
+                fill.setColor(p == sel ? ThemePalette.colour(0xFFE11D48) : onNow ? ThemePalette.colour(0xFF24345A) : ThemePalette.colour(0xFF1A2742));
                 c.drawRoundRect(box, 6 * d, 6 * d, fill);
                 if (onNow && p != sel) {
                     float px = box.left + (box.width()) * Math.min(1f, (nowS - Math.max(p.st, windowStart)) / (float) Math.max(1, en - Math.max(p.st, windowStart)));
                     fill.setColor(0x33FFFFFF); c.drawRoundRect(new RectF(box.left, box.top, px, box.bottom), 6 * d, 6 * d, fill);
                 }
-                txt.setColor(0xFFF1F5F9); txt.setTextSize(14 * d); txt.setFakeBoldText(p == sel);
+                txt.setColor(p == sel ? ThemePalette.current.accentForeground : 0xFFF1F5F9); txt.setTextSize(14 * d); txt.setFakeBoldText(p == sel);
                 boolean rem = listener != null && listener.hasReminder(r, p.st);
                 boolean reminderIcon = GuideReminder.eligible(p, nowS);
                 String t = p.title;
@@ -518,7 +518,7 @@ public class GuideGridView extends View {
 
     private void drawRing(Canvas c, RectF r) {
         if (!isFocused()) return;
-        Paint s = new Paint(Paint.ANTI_ALIAS_FLAG); s.setStyle(Paint.Style.STROKE); s.setStrokeWidth(3 * d); s.setColor(0xFFFFFFFF);
+        Paint s = new Paint(Paint.ANTI_ALIAS_FLAG); s.setStyle(Paint.Style.STROKE); s.setStrokeWidth(3 * d); s.setColor(ThemePalette.accent());
         c.drawRoundRect(r, 6 * d, 6 * d, s);
     }
 

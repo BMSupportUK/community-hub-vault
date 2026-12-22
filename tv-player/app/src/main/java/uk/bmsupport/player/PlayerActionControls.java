@@ -65,7 +65,7 @@ final class PlayerActionControls {
         if (names.isEmpty()) { Toast.makeText(a, "This film or episode has no subtitles from your provider", Toast.LENGTH_LONG).show(); return; }
         String[] items = new String[names.size() + 1]; items[0] = "Off";
         for (int i = 0; i < names.size(); i++) items[i + 1] = names.get(i);
-        new AlertDialog.Builder(a).setTitle("Subtitles").setSingleChoiceItems(items, selected + 1, (d, which) -> { choose.accept(which - 1); d.dismiss(); })
+        new ThemeDialog.Builder(a).setTitle("Subtitles").setSingleChoiceItems(items, selected + 1, (d, which) -> { choose.accept(which - 1); d.dismiss(); })
             .setNegativeButton("Close", null).show();
     }
     static String trackName(String label, String lang, int n) {
@@ -78,9 +78,9 @@ final class PlayerActionControls {
         Button b = new Button(a); b.setAllCaps(false); b.setText(text);
         float d = a.getResources().getDisplayMetrics().density;
         android.graphics.drawable.GradientDrawable normal = new android.graphics.drawable.GradientDrawable();
-        normal.setColor(0xB30B1220); normal.setCornerRadius(12*d);
+        normal.setColor((ThemePalette.surface() & 0xFFFFFF) | 0xB3000000); normal.setCornerRadius(12*d);
         android.graphics.drawable.GradientDrawable focused = new android.graphics.drawable.GradientDrawable();
-        focused.setColor(0xB30B1220); focused.setCornerRadius(12*d); focused.setStroke((int)(3*d), 0xFFFBBF24);
+        focused.setColor((ThemePalette.surface() & 0xFFFFFF) | 0xB3000000); focused.setCornerRadius(12*d); focused.setStroke((int)(3*d), ThemePalette.accent());
         b.setBackground(normal); b.setTextColor(0xFFFFFFFF); b.setOnFocusChangeListener((v, has) -> v.setBackground(has ? focused : normal)); return b;
     }
     static void report(Activity a) {
@@ -89,7 +89,7 @@ final class PlayerActionControls {
         String kind = rk != null ? rk : "live".equals(kind(a)) ? "live" : "film".equals(kind(a)) ? "film" : "series";
         String cat = a.getIntent().getStringExtra("report_category");
         PlayerActivity.ReportBox rb = PlayerActivity.buildReportBox(a, title, kind, cat);
-        AlertDialog dialog = new AlertDialog.Builder(a).setView(rb.box).create();
+        AlertDialog dialog = new ThemeDialog.Builder(a).setView(rb.box).create();
         rb.cancel.setOnClickListener(v -> dialog.dismiss());
         rb.issue.setOnEditorActionListener((tv, action, e) -> { if (action == android.view.inputmethod.EditorInfo.IME_ACTION_SEND) { rb.send.performClick(); return true; } return false; });
         final String finalTitle = title;
@@ -171,7 +171,7 @@ final class PlayerActionControls {
         final JSONArray choices = options;
         String[] names = new String[options.length()];
         for (int i=0;i<names.length;i++) names[i] = options.optJSONObject(i).optString("label", options.optJSONObject(i).optString("name"));
-        new AlertDialog.Builder(a).setTitle(auto ? "This channel is struggling — swap to another?" : "Swap channel")
+        new ThemeDialog.Builder(a).setTitle(auto ? "This channel is struggling — swap to another?" : "Swap channel")
             .setItems(names, (dialog, index) -> {
                 try {
                     JSONObject selected = choices.getJSONObject(index);

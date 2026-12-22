@@ -78,6 +78,7 @@ public final class PlayerApplication extends Application implements Application.
     @Override public void onCreate() {
         super.onCreate(); registerActivityLifecycleCallbacks(this);
         instance = this; DeviceLock.init(this);
+        PlayerTheme.refresh(getSharedPreferences("bmplayer", MODE_PRIVATE));
         try {
             android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
             ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(mi);
@@ -129,7 +130,7 @@ public final class PlayerApplication extends Application implements Application.
         }
         if (!visible) return;
         promptOwner = a;
-        prompt = new AlertDialog.Builder(a).setTitle("Still watching?")
+        prompt = new ThemeDialog.Builder(a).setTitle("Still watching?")
                 .setMessage("Continue viewing?")
                 .setPositiveButton("Continue viewing", (d, w) -> {
                     long answeredAt = SystemClock.elapsedRealtime();
@@ -228,9 +229,9 @@ public final class PlayerApplication extends Application implements Application.
             b.setText("📣"); b.setTextSize(18); b.setGravity(android.view.Gravity.CENTER);
             b.setContentDescription("Announcements");
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-            bg.setShape(android.graphics.drawable.GradientDrawable.OVAL); bg.setColor(0xFF16213A);
+            bg.setShape(android.graphics.drawable.GradientDrawable.OVAL); bg.setColor(ThemePalette.colour(0xFF16213A));
             android.graphics.drawable.GradientDrawable fb = new android.graphics.drawable.GradientDrawable();
-            fb.setShape(android.graphics.drawable.GradientDrawable.OVAL); fb.setColor(0xFF16213A); fb.setStroke((int) (3 * d), 0xFFE11D48);
+            fb.setShape(android.graphics.drawable.GradientDrawable.OVAL); fb.setColor(ThemePalette.colour(0xFF16213A)); fb.setStroke((int) (3 * d), ThemePalette.colour(0xFFE11D48));
             android.graphics.drawable.StateListDrawable sl = new android.graphics.drawable.StateListDrawable();
             sl.addState(new int[]{android.R.attr.state_focused}, fb); sl.addState(new int[]{}, bg);
             b.setBackground(sl);
@@ -242,7 +243,7 @@ public final class PlayerApplication extends Application implements Application.
             badge.setTextColor(0xFFFFFFFF); badge.setTextSize(11); badge.setGravity(android.view.Gravity.CENTER);
             badge.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             android.graphics.drawable.GradientDrawable rb = new android.graphics.drawable.GradientDrawable();
-            rb.setShape(android.graphics.drawable.GradientDrawable.OVAL); rb.setColor(0xFFE11D48);
+            rb.setShape(android.graphics.drawable.GradientDrawable.OVAL); rb.setColor(ThemePalette.colour(0xFFE11D48));
             badge.setBackground(rb);
             int bs = (int) (20 * d);
             box.addView(badge, new android.widget.FrameLayout.LayoutParams(bs, bs, android.view.Gravity.TOP | android.view.Gravity.END));
@@ -310,7 +311,7 @@ public final class PlayerApplication extends Application implements Application.
             card.setOrientation(android.widget.LinearLayout.VERTICAL);
             card.setPadding((int) (4 * d), (int) (4 * d), (int) (4 * d), (int) (4 * d));
             android.graphics.drawable.GradientDrawable fb = new android.graphics.drawable.GradientDrawable();
-            fb.setCornerRadius(10 * d); fb.setStroke((int) (3 * d), 0xFFE11D48); fb.setColor(0x22FFFFFF);
+            fb.setCornerRadius(10 * d); fb.setStroke((int) (3 * d), ThemePalette.colour(0xFFE11D48)); fb.setColor(0x22FFFFFF);
             android.graphics.drawable.StateListDrawable sl = new android.graphics.drawable.StateListDrawable();
             sl.addState(new int[]{android.R.attr.state_focused}, fb); sl.addState(new int[]{}, new android.graphics.drawable.ColorDrawable(0));
             card.setBackground(sl);
@@ -318,7 +319,7 @@ public final class PlayerApplication extends Application implements Application.
             card.setOnClickListener(v -> openMajor(idx));
             final android.widget.ImageView img = new android.widget.ImageView(a);
             img.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
-            img.setBackgroundColor(0xFF16213A);
+            img.setBackgroundColor(ThemePalette.colour(0xFF16213A));
             android.widget.FrameLayout pic = new android.widget.FrameLayout(a) {
                 @Override protected void onMeasure(int w, int hh) { int pw = MeasureSpec.getSize(w); super.onMeasure(w, MeasureSpec.makeMeasureSpec(pw * 9 / 16, MeasureSpec.EXACTLY)); }
             };
@@ -397,7 +398,7 @@ public final class PlayerApplication extends Application implements Application.
         }
         col.addView(t);
         sv.addView(col);
-        new AlertDialog.Builder(a).setTitle(o.optString("title")).setView(sv)
+        new ThemeDialog.Builder(a).setTitle(o.optString("title")).setView(sv)
                 .setPositiveButton("Close", (dd, w) -> { if (majorPage != null && majorPage.isShowing()) openMajorList(); })
                 .show();
     }
@@ -532,6 +533,7 @@ public final class PlayerApplication extends Application implements Application.
     }
     @Override public void onActivityResumed(Activity a) {
         foreground = a;
+        ThemeDialog.widgets(a.getWindow().getDecorView());
         if (DeviceLock.locked()) {
             if (!(a instanceof UnlinkedActivity)) { a.startActivity(new Intent(a, UnlinkedActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)); a.finish(); }
             showAnnouncement(); showMajorIcon(); return;

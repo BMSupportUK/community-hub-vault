@@ -35,7 +35,7 @@ final class LiveDrawerOverlay {
         root.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
         panel = new LinearLayout(a);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackgroundColor(0xFF0B1220);
+        panel.setBackgroundColor(ThemePalette.surface());
         panel.setPadding((int) (18 * d), (int) (24 * d), (int) (18 * d), (int) (16 * d));
         TextView title = new TextView(a);
         title.setText("Categories"); title.setTextSize(22); title.setTextColor(0xFFFFFFFF);
