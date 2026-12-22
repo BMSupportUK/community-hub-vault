@@ -87,3 +87,17 @@ test('card fields drawn before the password are moved into the page without bein
   expect(moved.length).toBe(1);
   expect((second.card as unknown as { id: number }).id).toBe(2);
 });
+test('a browser that cannot move drawn fields still uses the card prepared before the password', async () => {
+  const { scripts, windowMock } = browser();
+  const { prepareSquareCard, showSquareCard } = await import('../src/lib/square-card-sdk?nomove') as typeof import('../src/lib/square-card-sdk');
+  const settings = { applicationId: 'app-3', locationId: 'loc-3', environment: 'sandbox' as const };
+  const attaches: string[] = [];
+  let built = 0;
+  windowMock.Square = { payments: () => ({ card: async () => ({ id: ++built, attach: async (selector: string) => { attaches.push(selector); }, destroy: async () => {} }) }) };
+  prepareSquareCard(settings);
+  scripts.at(-1)?.onload?.();
+  const shown = await showSquareCard(settings, { id: 'slot' } as unknown as HTMLElement);
+  expect((shown.card as unknown as { id: number }).id).toBe(1);
+  expect(built).toBe(1);
+  expect(attaches).toEqual(['#slot']);
+});

@@ -46,7 +46,7 @@ export function loadSquareCardSdk(environment: Environment): Promise<SquareSdk> 
 export type SquareCardSettings = { applicationId: string; locationId: string; environment: Environment };
 const keyOf = (s: SquareCardSettings) => `${s.environment}:${s.applicationId}:${s.locationId}`;
 let known: SquareCardSettings | null = null;
-let prepared: { key: string; card: Promise<SquareCard>; drawn: Promise<HTMLElement | null> } | null = null;
+let prepared: { key: string; card: Promise<SquareCard>; drawn: Promise<HTMLElement | 'unused' | 'spent'> } | null = null;
 
 export function createSquareCard(settings: SquareCardSettings): Promise<SquareCard> {
   return loadSquareCardSdk(settings.environment).then(sdk => sdk.payments(settings.applicationId, settings.locationId).card());
@@ -60,14 +60,14 @@ const OFFSCREEN = 'position:fixed;left:-10000px;top:0;width:480px;visibility:hid
  * Only where the browser can move them without reloading (moveBefore); elsewhere they are
  * drawn after unlock as before. Hidden, inert and unreachable until then.
  */
-async function drawOffscreen(card: Promise<SquareCard>): Promise<HTMLElement | null> {
-  if (typeof document === 'undefined' || typeof (document.body as Movable | null)?.moveBefore !== 'function') return null;
+async function drawOffscreen(card: Promise<SquareCard>): Promise<HTMLElement | 'unused' | 'spent'> {
+  if (typeof document === 'undefined' || typeof (document.body as Movable | null)?.moveBefore !== 'function') return 'unused';
   const host = document.createElement('div');
   host.id = `square-card-early-${Math.random().toString(36).slice(2)}`;
   host.style.cssText = OFFSCREEN; host.setAttribute('aria-hidden', 'true'); host.inert = true;
   document.body.appendChild(host);
   try { await (await card).attach(`#${host.id}`); return host; }
-  catch { host.remove(); return null; }
+  catch { host.remove(); return 'spent'; }
 }
 
 /**
@@ -102,17 +102,18 @@ export async function showSquareCard(settings: SquareCardSettings, slot: HTMLEle
   const entry = prepared?.key === keyOf(settings) ? prepared : null;
   if (entry) {
     prepared = null;
-    const host = await entry.drawn.catch(() => null);
-    if (host) {
+    const host = await entry.drawn.catch(() => 'spent' as const);
+    if (typeof host !== 'string') {
       const card = await entry.card;
       (slot as Movable).moveBefore?.(host, null);
       host.style.cssText = ''; host.removeAttribute('aria-hidden'); host.inert = false;
       return { card, remove: () => { void card.destroy().catch(() => {}); host.remove(); } };
     }
-    // Drawing early was not possible or failed: that card is spent, so build a fresh one.
-    void entry.card.then(c => c.destroy()).catch(() => {});
+    // A failed early drawing spends that card; a browser that cannot move fields keeps it ready to draw here.
+    if (host === 'spent') void entry.card.then(c => c.destroy()).catch(() => {});
   }
-  const card = await createSquareCard(settings);
+  const ready = entry && (await entry.drawn.catch(() => 'spent')) === 'unused' ? await entry.card.catch(() => null) : null;
+  const card = ready ?? await createSquareCard(settings);
   if (!slot.id) slot.id = `square-card-${Math.random().toString(36).slice(2)}`;
   await card.attach(`#${slot.id}`);
   return { card, remove: () => { void card.destroy().catch(() => {}); } };
