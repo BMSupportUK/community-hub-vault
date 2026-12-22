@@ -64,7 +64,7 @@ async function drawOffscreen(card: Promise<SquareCard>): Promise<HTMLElement | '
   if (typeof document === 'undefined' || typeof (document.body as Movable | null)?.moveBefore !== 'function') return 'unused';
   const host = document.createElement('div');
   host.id = `square-card-early-${Math.random().toString(36).slice(2)}`;
-  host.style.cssText = OFFSCREEN; host.setAttribute('aria-hidden', 'true'); host.inert = true;
+  hide(host);
   document.body.appendChild(host);
   try { await (await card).attach(`#${host.id}`); return host; }
   catch { host.remove(); return 'spent'; }
@@ -94,27 +94,54 @@ export function takeSquareCard(settings: SquareCardSettings): Promise<SquareCard
   return card.catch(() => createSquareCard(settings));
 }
 
+function hide(host: HTMLElement) { host.style.cssText = OFFSCREEN; host.setAttribute('aria-hidden', 'true'); host.inert = true; }
+function reveal(host: HTMLElement) { host.style.cssText = ''; host.removeAttribute('aria-hidden'); host.inert = false; }
+
 /**
  * Puts a card's fields into the page slot. Fields already drawn out of sight are moved in
- * without reloading; otherwise they are drawn in the slot now.
+ * without reloading; otherwise they are drawn in the slot now. `release(true)` puts the drawn
+ * fields back out of sight for the next open (switching payment option and back), so they
+ * never have to load twice; `release(false)` destroys them (paid, or the browser cannot move them).
  */
-export async function showSquareCard(settings: SquareCardSettings, slot: HTMLElement): Promise<{ card: SquareCard; remove: () => void }> {
-  const entry = prepared?.key === keyOf(settings) ? prepared : null;
+export function showSquareCard(settings: SquareCardSettings, slot: HTMLElement): Promise<{ card: SquareCard; release: (keep: boolean) => void }> {
+  // One at a time: an open that starts while another is finishing waits for it to hand its fields back, instead of drawing a second set.
+  const turn = showing.then(() => new Promise<void>(resolve => setTimeout(resolve, 0))).then(() => placeSquareCard(settings, slot));
+  showing = turn.catch(() => {});
+  return turn;
+}
+let showing: Promise<unknown> = Promise.resolve();
+async function placeSquareCard(settings: SquareCardSettings, slot: HTMLElement): Promise<{ card: SquareCard; release: (keep: boolean) => void }> {
+  const key = keyOf(settings);
+  const movable = typeof (slot as Movable).moveBefore === 'function' && typeof (document.body as Movable | null)?.moveBefore === 'function';
+  const handle = (card: SquareCard, host: HTMLElement) => ({ card, release: (keep: boolean) => {
+    if (keep && movable && !prepared && host.isConnected !== false) {
+      try {
+        (document.body as Movable).moveBefore?.(host, null); hide(host);
+        prepared = { key, card: Promise.resolve(card), drawn: Promise.resolve(host) };
+        return;
+      } catch { /* fall through and destroy */ }
+    }
+    void card.destroy().catch(() => {}); host.remove();
+  } });
+  const entry = prepared?.key === key ? prepared : null;
+  let ready: SquareCard | null = null;
   if (entry) {
     prepared = null;
-    const host = await entry.drawn.catch(() => 'spent' as const);
-    if (typeof host !== 'string') {
+    const drawn = await entry.drawn.catch(() => 'spent' as const);
+    if (typeof drawn !== 'string') {
       const card = await entry.card;
-      (slot as Movable).moveBefore?.(host, null);
-      host.style.cssText = ''; host.removeAttribute('aria-hidden'); host.inert = false;
-      return { card, remove: () => { void card.destroy().catch(() => {}); host.remove(); } };
+      (slot as Movable).moveBefore?.(drawn, null); reveal(drawn);
+      return handle(card, drawn);
     }
     // A failed early drawing spends that card; a browser that cannot move fields keeps it ready to draw here.
-    if (host === 'spent') void entry.card.then(c => c.destroy()).catch(() => {});
+    if (drawn === 'spent') void entry.card.then(c => c.destroy()).catch(() => {});
+    else ready = await entry.card.catch(() => null);
   }
-  const ready = entry && (await entry.drawn.catch(() => 'spent')) === 'unused' ? await entry.card.catch(() => null) : null;
   const card = ready ?? await createSquareCard(settings);
-  if (!slot.id) slot.id = `square-card-${Math.random().toString(36).slice(2)}`;
-  await card.attach(`#${slot.id}`);
-  return { card, remove: () => { void card.destroy().catch(() => {}); } };
+  const host = document.createElement('div');
+  host.id = `square-card-${Math.random().toString(36).slice(2)}`;
+  slot.appendChild(host);
+  try { await card.attach(`#${host.id}`); }
+  catch (error) { host.remove(); throw error; }
+  return handle(card, host);
 }

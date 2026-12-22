@@ -189,16 +189,15 @@ export const switchCheckoutPayMethod = createServerFn({ method: "POST" })
     if (manualLockedMethod(order)) throw new Error("This order can only be paid using the payment option shown on this page.");
     const { readCheckoutPaymentState } = await import('./checkout-payment-state.server');
     if ((await readCheckoutPaymentState(supabaseAdmin, link.order_id)).locked) throw new Error('A payment is awaiting confirmation. Do not pay another way.');
-    await expireOpenStripeSession(supabaseAdmin, order.id);
     const { cancelUnapprovedGoCardlessCheckout } = await import('./gocardless.server');
-    await cancelUnapprovedGoCardlessCheckout(supabaseAdmin, order.id);
     const { closeWiseLink } = await import('./wise-pay.server');
-    await closeWiseLink(supabaseAdmin, order.id);
-    const { data: linkRow } = await supabaseAdmin
-      .from("order_checkout_links")
-      .select("payment_sent_at")
-      .eq("order_id", link.order_id)
-      .maybeSingle();
+    // An order has one saved payment, so at most one of these has anything to cancel; checking them together saves seconds.
+    const [, , , { data: linkRow }] = await Promise.all([
+      expireOpenStripeSession(supabaseAdmin, order.id),
+      cancelUnapprovedGoCardlessCheckout(supabaseAdmin, order.id),
+      closeWiseLink(supabaseAdmin, order.id),
+      supabaseAdmin.from("order_checkout_links").select("payment_sent_at").eq("order_id", link.order_id).maybeSingle(),
+    ]);
     if (linkRow?.payment_sent_at) {
       throw new Error("You've already told us a payment was sent for this order. Please wait for us to confirm it, or message us in the chat before paying another way.");
     }

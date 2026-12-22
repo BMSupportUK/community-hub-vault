@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { CreditCard, Loader2, LockKeyhole, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,9 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
   const card = useRef<SquareCard | null>(null);
   const source = useRef<string | null>(null);
   const inFlight = useRef(false);
+  const settled = useRef(false);
+  const release = useRef<((keep: boolean) => void) | null>(null);
+  const putAway = () => { const done = release.current; release.current = null; done?.(!settled.current); };
   const callback = useRef(onPaid); callback.current = onPaid;
   const submissionCallback = useRef(onSubmissionChange); submissionCallback.current = onSubmissionChange;
   const [ready, setReady] = useState(false);
@@ -33,7 +36,6 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
   const [country, setCountry] = useState('GB');
   useEffect(() => {
     let active = true;
-    let remove: (() => void) | null = null;
     setReady(false); setShown(false); setError(null);
     warmSquareCardEntry();
     void (async () => {
@@ -45,21 +47,24 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
         const slot = document.getElementById(id);
         if (!active || !slot) return;
         const entry = await showSquareCard(settings, slot);
-        if (!active) { entry.remove(); return; }
-        remove = entry.remove; setShown(true);
+        if (!active) { entry.release(!settled.current); return; }
+        release.current = entry.release; setShown(true);
         const order = await checked;
         if (active) { card.current = entry.card; setAmount(order.amountCents); setReady(true); }
       } catch (e) { if (active) setError(e instanceof Error ? e.message : 'Card entry could not load'); }
     })();
-    return () => { active = false; card.current = null; remove?.(); };
+    return () => { active = false; card.current = null; putAway(); };
   }, [token, password, retry, id]);
+  // Runs while the fields are still on the page, the only moment they can be moved out of sight
+  // and kept for the next open (switching payment option and back). Destroyed once the order is paid.
+  useLayoutEffect(() => putAway, [token, password, retry, id]);
 
   async function check() {
     if (inFlight.current) return;
     inFlight.current = true; setBusy(true); setError(null);
     try {
       const result = await checkStatus({ data: { token, password } });
-      if (result.paid) await callback.current();
+      if (result.paid) { settled.current = true; await callback.current(); }
       else {
         const unresolved = ['APPROVED', 'PENDING', 'CONFIRMATION_PENDING'].includes(result.status);
         setPending(unresolved); submissionCallback.current?.(unresolved);
@@ -97,7 +102,7 @@ export function SquareCardPayment({ token, password, onPaid, onSubmissionChange,
         setPending(result.submitted); submissionCallback.current?.(result.submitted);
         setError(result.error); return;
       }
-      if (result.paid) await callback.current();
+      if (result.paid) { settled.current = true; await callback.current(); }
       else { setPending(true); setError('We are confirming your payment. Do not pay again.'); }
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Could not confirm the payment. Do not pay again.';
