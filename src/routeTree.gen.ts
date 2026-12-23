@@ -58,6 +58,7 @@ import { Route as PlayerThemesJuninhoPaulistaSoftV1DotwebpRouteImport } from './
 import { Route as PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v1[.]webp'
 import { Route as PlayerThemesLandoAndLewisSoftV2DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v2[.]webp'
 import { Route as PlayerThemesLeedsEllandRoadV4DotpngRouteImport } from './routes/player-themes.leeds-elland-road-v4[.]png'
+import { Route as PlayerThemesLionessDesertShadowsV1DotpngRouteImport } from './routes/player-themes.lioness-desert-shadows-v1[.]png'
 import { Route as PlayerThemesManCityEtihadV4DotpngRouteImport } from './routes/player-themes.man-city-etihad-v4[.]png'
 import { Route as PlayerThemesMiddlesbroughAnniversaryV7DotwebpRouteImport } from './routes/player-themes.middlesbrough-anniversary-v7[.]webp'
 import { Route as PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRouteImport } from './routes/player-themes.middlesbrough-riverside-sunset-v8[.]webp'
@@ -494,6 +495,12 @@ const PlayerThemesLeedsEllandRoadV4DotpngRoute =
   PlayerThemesLeedsEllandRoadV4DotpngRouteImport.update({
     id: '/player-themes/leeds-elland-road-v4.png',
     path: '/player-themes/leeds-elland-road-v4.png',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesLionessDesertShadowsV1DotpngRoute =
+  PlayerThemesLionessDesertShadowsV1DotpngRouteImport.update({
+    id: '/player-themes/lioness-desert-shadows-v1.png',
+    path: '/player-themes/lioness-desert-shadows-v1.png',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesManCityEtihadV4DotpngRoute =
@@ -1591,6 +1598,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   '/player-themes/leeds-elland-road-v4.png': typeof PlayerThemesLeedsEllandRoadV4DotpngRoute
+  '/player-themes/lioness-desert-shadows-v1.png': typeof PlayerThemesLionessDesertShadowsV1DotpngRoute
   '/player-themes/man-city-etihad-v4.png': typeof PlayerThemesManCityEtihadV4DotpngRoute
   '/player-themes/middlesbrough-anniversary-v7.webp': typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
   '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
@@ -1819,6 +1827,7 @@ export interface FileRoutesByTo {
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   '/player-themes/leeds-elland-road-v4.png': typeof PlayerThemesLeedsEllandRoadV4DotpngRoute
+  '/player-themes/lioness-desert-shadows-v1.png': typeof PlayerThemesLionessDesertShadowsV1DotpngRoute
   '/player-themes/man-city-etihad-v4.png': typeof PlayerThemesManCityEtihadV4DotpngRoute
   '/player-themes/middlesbrough-anniversary-v7.webp': typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
   '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
@@ -2049,6 +2058,7 @@ export interface FileRoutesById {
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   '/player-themes/leeds-elland-road-v4.png': typeof PlayerThemesLeedsEllandRoadV4DotpngRoute
+  '/player-themes/lioness-desert-shadows-v1.png': typeof PlayerThemesLionessDesertShadowsV1DotpngRoute
   '/player-themes/man-city-etihad-v4.png': typeof PlayerThemesManCityEtihadV4DotpngRoute
   '/player-themes/middlesbrough-anniversary-v7.webp': typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
   '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
@@ -2279,6 +2289,7 @@ export interface FileRouteTypes {
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
     | '/player-themes/leeds-elland-road-v4.png'
+    | '/player-themes/lioness-desert-shadows-v1.png'
     | '/player-themes/man-city-etihad-v4.png'
     | '/player-themes/middlesbrough-anniversary-v7.webp'
     | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
@@ -2507,6 +2518,7 @@ export interface FileRouteTypes {
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
     | '/player-themes/leeds-elland-road-v4.png'
+    | '/player-themes/lioness-desert-shadows-v1.png'
     | '/player-themes/man-city-etihad-v4.png'
     | '/player-themes/middlesbrough-anniversary-v7.webp'
     | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
@@ -2736,6 +2748,7 @@ export interface FileRouteTypes {
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
     | '/player-themes/leeds-elland-road-v4.png'
+    | '/player-themes/lioness-desert-shadows-v1.png'
     | '/player-themes/man-city-etihad-v4.png'
     | '/player-themes/middlesbrough-anniversary-v7.webp'
     | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
@@ -2964,6 +2977,7 @@ export interface RootRouteChildren {
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   PlayerThemesLandoAndLewisSoftV2DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
   PlayerThemesLeedsEllandRoadV4DotpngRoute: typeof PlayerThemesLeedsEllandRoadV4DotpngRoute
+  PlayerThemesLionessDesertShadowsV1DotpngRoute: typeof PlayerThemesLionessDesertShadowsV1DotpngRoute
   PlayerThemesManCityEtihadV4DotpngRoute: typeof PlayerThemesManCityEtihadV4DotpngRoute
   PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute: typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
   PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute: typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
@@ -3410,6 +3424,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/leeds-elland-road-v4.png'
       fullPath: '/player-themes/leeds-elland-road-v4.png'
       preLoaderRoute: typeof PlayerThemesLeedsEllandRoadV4DotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/lioness-desert-shadows-v1.png': {
+      id: '/player-themes/lioness-desert-shadows-v1.png'
+      path: '/player-themes/lioness-desert-shadows-v1.png'
+      fullPath: '/player-themes/lioness-desert-shadows-v1.png'
+      preLoaderRoute: typeof PlayerThemesLionessDesertShadowsV1DotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/man-city-etihad-v4.png': {
@@ -4983,6 +5004,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesLandoAndLewisSoftV2DotwebpRoute,
   PlayerThemesLeedsEllandRoadV4DotpngRoute:
     PlayerThemesLeedsEllandRoadV4DotpngRoute,
+  PlayerThemesLionessDesertShadowsV1DotpngRoute:
+    PlayerThemesLionessDesertShadowsV1DotpngRoute,
   PlayerThemesManCityEtihadV4DotpngRoute:
     PlayerThemesManCityEtihadV4DotpngRoute,
   PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute:

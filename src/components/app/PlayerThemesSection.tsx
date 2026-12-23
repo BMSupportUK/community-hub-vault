@@ -37,9 +37,11 @@ import airwolf from "@/assets/airwolf-desert-canyon-v1.png.asset.json";
 import dukesOfHazzard from "@/assets/dukes-of-hazzard-v1.png.asset.json";
 import callOfDuty from "@/assets/call-of-duty-v1.png.asset.json";
 import fawltyTowers from "@/assets/fawlty-towers-v1.png.asset.json";
+import lioness from "@/assets/lioness-desert-shadows-v1.png.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "lioness-desert-shadows-v1.png": lioness.url,
   "fawlty-towers-v1.png": fawltyTowers.url,
   "call-of-duty-v1.png": callOfDuty.url,
   "dukes-of-hazzard-v1.png": dukesOfHazzard.url,
