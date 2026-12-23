@@ -7200,27 +7200,96 @@ public class MainActivity extends Activity {
             ui.post(() -> {
                 if (items == null) { Toast.makeText(this, "Couldn't load themes. Check your internet and try again.", Toast.LENGTH_LONG).show(); return; }
                 if (PlayerTheme.dropIfRetired(this, prefs, items)) prefs.edit().remove(PlayerTheme.PREF + "_name").apply();
-                String cur = prefs.getString(PlayerTheme.PREF, "");
-                String[] labels = new String[items.length() + 1];
-                labels[0] = "Standard (BM Player)"; int sel = 0;
-                for (int i = 0; i < items.length(); i++) {
-                    org.json.JSONObject t = items.optJSONObject(i);
-                    labels[i + 1] = t.optString("group") + " · " + t.optString("name");
-                    if (t.optString("id").equals(cur)) sel = i + 1;
+                themePicker(items);
+            });
+        });
+    }
+
+    /** Full-screen picker: categories stay above the independently scrolling theme list. */
+    private void themePicker(org.json.JSONArray items) {
+        String cur = prefs.getString(PlayerTheme.PREF, "");
+        java.util.LinkedHashSet<String> groups = new java.util.LinkedHashSet<>();
+        groups.add("");
+        String initial = "";
+        for (int i = 0; i < items.length(); i++) {
+            org.json.JSONObject t = items.optJSONObject(i);
+            if (t == null) continue;
+            String group = t.optString("group", "Other");
+            if (group.isEmpty()) group = "Other";
+            groups.add(group);
+            if (cur.equals(t.optString("id"))) initial = group;
+        }
+        LinearLayout box = column();
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.addView(text("Theme", 24, TEXT, true), new LinearLayout.LayoutParams(0, -2, 1));
+        Button close = button("Close", null);
+        header.addView(close);
+        box.addView(header);
+        android.widget.HorizontalScrollView categories = new android.widget.HorizontalScrollView(this);
+        LinearLayout tabs = new LinearLayout(this);
+        categories.addView(tabs);
+        box.addView(categories, new LinearLayout.LayoutParams(-1, -2));
+        android.widget.ListView list = new android.widget.ListView(this);
+        list.setChoiceMode(android.widget.ListView.CHOICE_MODE_SINGLE);
+        list.setSelector(focusBg(12));
+        box.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        dialog.setContentView(box);
+        java.util.ArrayList<org.json.JSONObject> visible = new java.util.ArrayList<>();
+        java.util.ArrayList<Button> categoryButtons = new java.util.ArrayList<>();
+        java.util.function.Consumer<String> showGroup = group -> {
+            visible.clear();
+            java.util.ArrayList<String> labels = new java.util.ArrayList<>();
+            int selected = -1;
+            if (group.isEmpty()) { visible.add(null); labels.add("Standard (BM Player)"); if (cur.isEmpty()) selected = 0; }
+            else for (int i = 0; i < items.length(); i++) {
+                org.json.JSONObject t = items.optJSONObject(i);
+                if (t == null) continue;
+                String name = t.optString("group", "Other");
+                if (name.isEmpty()) name = "Other";
+                if (!group.equals(name)) continue;
+                if (cur.equals(t.optString("id"))) selected = labels.size();
+                visible.add(t); labels.add(t.optString("name"));
+            }
+            list.clearChoices();
+            list.setAdapter(new android.widget.ArrayAdapter<String>(this, android.R.layout.simple_list_item_single_choice, labels) {
+                @Override public View getView(int position, View recycled, ViewGroup parent) {
+                    TextView row = (TextView) super.getView(position, recycled, parent);
+                    row.setTextColor(0xFFF1F5F9); row.setTextSize(18); row.setMinHeight(dp(56));
+                    if (row instanceof android.widget.CheckedTextView) ((android.widget.CheckedTextView) row).setCheckMarkTintList(android.content.res.ColorStateList.valueOf(ThemePalette.accent()));
+                    return row;
                 }
-                new ThemeDialog.Builder(this).setTitle("Theme").setSingleChoiceItems(labels, sel, (d, w) -> {
-                    d.dismiss();
-                    if (w == 0) { PlayerTheme.clear(this, prefs); prefs.edit().remove(PlayerTheme.PREF + "_name").apply(); showSettings(); return; }
-                    org.json.JSONObject t = items.optJSONObject(w - 1);
+            });
+            if (selected >= 0) { list.setItemChecked(selected, true); list.setSelection(selected); }
+            for (Button tab : categoryButtons) { boolean active = group.equals(tab.getTag()); tab.setSelected(active); tab.setTextColor(active ? ThemePalette.accent() : 0xFFF1F5F9); }
+        };
+        for (String group : groups) {
+            Button tab = button(group.isEmpty() ? "Standard" : group, null);
+            tab.setTag(group); tab.setSingleLine(true);
+            tab.setOnClickListener(v -> showGroup.accept(group));
+            categoryButtons.add(tab); tabs.addView(tab);
+        }
+        close.setOnClickListener(v -> dialog.dismiss());
+        list.setOnItemClickListener((parent, view, position, id) -> {
+                    dialog.dismiss();
+                    org.json.JSONObject t = visible.get(position);
+                    if (t == null) { PlayerTheme.clear(this, prefs); prefs.edit().remove(PlayerTheme.PREF + "_name").apply(); showSettings(); return; }
                     Toast.makeText(this, "Downloading " + t.optString("name") + "…", Toast.LENGTH_SHORT).show();
                     io.execute(() -> {
                         boolean ok = PlayerTheme.choose(this, prefs, t.optString("id"), t.optString("image"), t.optString("accent"));
                         if (ok) prefs.edit().putString(PlayerTheme.PREF + "_name", t.optString("name")).apply();
                         ui.post(() -> { Toast.makeText(this, ok ? t.optString("name") + " theme on — colours apply throughout BM Player" : "Couldn't download that theme. Try again.", Toast.LENGTH_LONG).show(); showSettings(); });
                     });
-                }).setNegativeButton("Cancel", null).show();
-            });
         });
+        showGroup.accept(initial);
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().getDecorView().setPadding(0, 0, 0, 0);
+            dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        }
+        close.requestFocus();
     }
 
     /** Theme pictures fill the screen from the top, so the stadium or scene is never cut off above. */

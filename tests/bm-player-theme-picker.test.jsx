@@ -1,0 +1,53 @@
+import {afterAll,expect,test} from 'bun:test';
+import {Window} from 'happy-dom';
+import React,{act} from 'react';
+import {createRoot} from 'react-dom/client';
+import {ThemeSetting} from '../windows-bm-player/renderer/theme-setting.jsx';
+
+const win=new Window({url:'http://localhost:8080'});
+const names=['window','document','navigator','HTMLElement','Node','IS_REACT_ACT_ENVIRONMENT'];
+const saved=Object.fromEntries(names.map(name=>[name,globalThis[name]]));
+Object.assign(globalThis,{window:win,document:win.document,navigator:win.navigator,HTMLElement:win.HTMLElement,Node:win.Node,IS_REACT_ACT_ENVIRONMENT:true});
+afterAll(()=>Object.assign(globalThis,saved));
+const items=[{id:'boro',name:'Middlesbrough FC',group:'Football'},{id:'pink',name:'Pink Sparkle Wave',group:'Colours'},{id:'blue',name:'Ocean Blue Waves',group:'Colours'}];
+win.bm={themes:async()=>items};
+
+test('theme picker keeps each theme in its category and retains the chosen theme when closed',async()=>{
+ const host=win.document.createElement('div');win.document.body.append(host);
+ const root=createRoot(host);const picks=[];
+ const button=name=>[...host.querySelectorAll('button')].find(b=>b.textContent===name);
+ try{
+  await act(async()=>root.render(<ThemeSetting current={items[1]} onPick={t=>picks.push(t)} onShade={()=>{}}/>));
+  await act(async()=>button('Choose theme · Pink Sparkle Wave').click());
+  expect(host.querySelector('[role="dialog"]')).not.toBeNull();
+  expect(button('Colours').getAttribute('aria-pressed')).toBe('true');
+  expect(button('Pink Sparkle Wave ✓')).toBeDefined();
+  expect(button('Middlesbrough FC')).toBeUndefined();
+  await act(async()=>button('Football').click());
+  expect(button('Middlesbrough FC')).toBeDefined();
+  expect(button('Pink Sparkle Wave ✓')).toBeUndefined();
+  await act(async()=>button('Close').click());
+  expect(host.querySelector('[role="dialog"]')).toBeNull();
+  expect(picks).toEqual([]);
+  expect(win.document.activeElement).toBe(button('Choose theme · Pink Sparkle Wave'));
+  await act(async()=>button('Choose theme · Pink Sparkle Wave').click());
+  await act(async()=>button('Football').click());
+  await act(async()=>button('Middlesbrough FC').click());
+  expect(picks).toEqual([items[0]]);
+  expect(host.querySelector('[role="dialog"]')).toBeNull();
+ }finally{await act(async()=>root.unmount());host.remove();}
+});
+
+test('Standard remains available separately from the theme categories',async()=>{
+ const host=win.document.createElement('div');win.document.body.append(host);
+ const root=createRoot(host);const picks=[];
+ const button=name=>[...host.querySelectorAll('button')].find(b=>b.textContent===name);
+ try{
+  await act(async()=>root.render(<ThemeSetting current={items[0]} onPick={t=>picks.push(t)} onShade={()=>{}}/>));
+  await act(async()=>button('Choose theme · Middlesbrough FC').click());
+  await act(async()=>button('Standard').click());
+  expect(button('Middlesbrough FC')).toBeUndefined();
+  await act(async()=>button('Standard (BM Player)').click());
+  expect(picks).toEqual([null]);
+ }finally{await act(async()=>root.unmount());host.remove();}
+});
