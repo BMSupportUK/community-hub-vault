@@ -26,9 +26,11 @@ import stDavids from "@/assets/st-davids-day-full-v2.webp.asset.json";
 import stGeorges from "@/assets/st-georges-day-full-v2.webp.asset.json";
 import middlesbrough from "@/assets/middlesbrough-anniversary-v7.webp.asset.json";
 import middlesbroughSunset from "@/assets/middlesbrough-riverside-sunset-v8.webp.asset.json";
+import sunderlandSunset from "@/assets/sunderland-stadium-sunset-v4.png.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "sunderland-stadium-sunset-v4.png": sunderlandSunset.url,
   "middlesbrough-riverside-sunset-v8.webp": middlesbroughSunset.url,
   "middlesbrough-anniversary-v7.webp": middlesbrough.url,
   "paddy-the-baddy-soft-v2.webp": paddy.url,

@@ -72,6 +72,7 @@ import { Route as PlayerThemesStGeorgesDayFullV2DotwebpRouteImport } from './rou
 import { Route as PlayerThemesStGeorgesDaySoftV1DotwebpRouteImport } from './routes/player-themes.st-georges-day-soft-v1[.]webp'
 import { Route as PlayerThemesStPatricksDayFullV2DotwebpRouteImport } from './routes/player-themes.st-patricks-day-full-v2[.]webp'
 import { Route as PlayerThemesStPatricksDaySoftV1DotwebpRouteImport } from './routes/player-themes.st-patricks-day-soft-v1[.]webp'
+import { Route as PlayerThemesSunderlandStadiumSunsetV4DotpngRouteImport } from './routes/player-themes.sunderland-stadium-sunset-v4[.]png'
 import { Route as PlayerThemesTheItalianJobSoftV1DotwebpRouteImport } from './routes/player-themes.the-italian-job-soft-v1[.]webp'
 import { Route as PlayerThemesTheItalianJobSoftV2DotwebpRouteImport } from './routes/player-themes.the-italian-job-soft-v2[.]webp'
 import { Route as PortalCodeRouteImport } from './routes/portal.$code'
@@ -567,6 +568,12 @@ const PlayerThemesStPatricksDaySoftV1DotwebpRoute =
   PlayerThemesStPatricksDaySoftV1DotwebpRouteImport.update({
     id: '/player-themes/st-patricks-day-soft-v1.webp',
     path: '/player-themes/st-patricks-day-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesSunderlandStadiumSunsetV4DotpngRoute =
+  PlayerThemesSunderlandStadiumSunsetV4DotpngRouteImport.update({
+    id: '/player-themes/sunderland-stadium-sunset-v4.png',
+    path: '/player-themes/sunderland-stadium-sunset-v4.png',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesTheItalianJobSoftV1DotwebpRoute =
@@ -1528,6 +1535,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/st-georges-day-soft-v1.webp': typeof PlayerThemesStGeorgesDaySoftV1DotwebpRoute
   '/player-themes/st-patricks-day-full-v2.webp': typeof PlayerThemesStPatricksDayFullV2DotwebpRoute
   '/player-themes/st-patricks-day-soft-v1.webp': typeof PlayerThemesStPatricksDaySoftV1DotwebpRoute
+  '/player-themes/sunderland-stadium-sunset-v4.png': typeof PlayerThemesSunderlandStadiumSunsetV4DotpngRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
@@ -1745,6 +1753,7 @@ export interface FileRoutesByTo {
   '/player-themes/st-georges-day-soft-v1.webp': typeof PlayerThemesStGeorgesDaySoftV1DotwebpRoute
   '/player-themes/st-patricks-day-full-v2.webp': typeof PlayerThemesStPatricksDayFullV2DotwebpRoute
   '/player-themes/st-patricks-day-soft-v1.webp': typeof PlayerThemesStPatricksDaySoftV1DotwebpRoute
+  '/player-themes/sunderland-stadium-sunset-v4.png': typeof PlayerThemesSunderlandStadiumSunsetV4DotpngRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
@@ -1964,6 +1973,7 @@ export interface FileRoutesById {
   '/player-themes/st-georges-day-soft-v1.webp': typeof PlayerThemesStGeorgesDaySoftV1DotwebpRoute
   '/player-themes/st-patricks-day-full-v2.webp': typeof PlayerThemesStPatricksDayFullV2DotwebpRoute
   '/player-themes/st-patricks-day-soft-v1.webp': typeof PlayerThemesStPatricksDaySoftV1DotwebpRoute
+  '/player-themes/sunderland-stadium-sunset-v4.png': typeof PlayerThemesSunderlandStadiumSunsetV4DotpngRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
   '/portal/$code': typeof PortalCodeRoute
@@ -2183,6 +2193,7 @@ export interface FileRouteTypes {
     | '/player-themes/st-georges-day-soft-v1.webp'
     | '/player-themes/st-patricks-day-full-v2.webp'
     | '/player-themes/st-patricks-day-soft-v1.webp'
+    | '/player-themes/sunderland-stadium-sunset-v4.png'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
     | '/portal/$code'
@@ -2400,6 +2411,7 @@ export interface FileRouteTypes {
     | '/player-themes/st-georges-day-soft-v1.webp'
     | '/player-themes/st-patricks-day-full-v2.webp'
     | '/player-themes/st-patricks-day-soft-v1.webp'
+    | '/player-themes/sunderland-stadium-sunset-v4.png'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
     | '/portal/$code'
@@ -2618,6 +2630,7 @@ export interface FileRouteTypes {
     | '/player-themes/st-georges-day-soft-v1.webp'
     | '/player-themes/st-patricks-day-full-v2.webp'
     | '/player-themes/st-patricks-day-soft-v1.webp'
+    | '/player-themes/sunderland-stadium-sunset-v4.png'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
     | '/portal/$code'
@@ -2835,6 +2848,7 @@ export interface RootRouteChildren {
   PlayerThemesStGeorgesDaySoftV1DotwebpRoute: typeof PlayerThemesStGeorgesDaySoftV1DotwebpRoute
   PlayerThemesStPatricksDayFullV2DotwebpRoute: typeof PlayerThemesStPatricksDayFullV2DotwebpRoute
   PlayerThemesStPatricksDaySoftV1DotwebpRoute: typeof PlayerThemesStPatricksDaySoftV1DotwebpRoute
+  PlayerThemesSunderlandStadiumSunsetV4DotpngRoute: typeof PlayerThemesSunderlandStadiumSunsetV4DotpngRoute
   PlayerThemesTheItalianJobSoftV1DotwebpRoute: typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   PlayerThemesTheItalianJobSoftV2DotwebpRoute: typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
   PortalCodeRoute: typeof PortalCodeRoute
@@ -3354,6 +3368,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/st-patricks-day-soft-v1.webp'
       fullPath: '/player-themes/st-patricks-day-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesStPatricksDaySoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/sunderland-stadium-sunset-v4.png': {
+      id: '/player-themes/sunderland-stadium-sunset-v4.png'
+      path: '/player-themes/sunderland-stadium-sunset-v4.png'
+      fullPath: '/player-themes/sunderland-stadium-sunset-v4.png'
+      preLoaderRoute: typeof PlayerThemesSunderlandStadiumSunsetV4DotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/the-italian-job-soft-v1.webp': {
@@ -4781,6 +4802,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesStPatricksDayFullV2DotwebpRoute,
   PlayerThemesStPatricksDaySoftV1DotwebpRoute:
     PlayerThemesStPatricksDaySoftV1DotwebpRoute,
+  PlayerThemesSunderlandStadiumSunsetV4DotpngRoute:
+    PlayerThemesSunderlandStadiumSunsetV4DotpngRoute,
   PlayerThemesTheItalianJobSoftV1DotwebpRoute:
     PlayerThemesTheItalianJobSoftV1DotwebpRoute,
   PlayerThemesTheItalianJobSoftV2DotwebpRoute:
