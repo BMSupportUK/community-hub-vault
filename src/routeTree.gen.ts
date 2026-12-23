@@ -69,6 +69,7 @@ import { Route as PlayerThemesRedCreamWavesSoftV1DotwebpRouteImport } from './ro
 import { Route as PlayerThemesRedWavesSoftV1DotwebpRouteImport } from './routes/player-themes.red-waves-soft-v1[.]webp'
 import { Route as PlayerThemesSantaClausSoftV1DotwebpRouteImport } from './routes/player-themes.santa-claus-soft-v1[.]webp'
 import { Route as PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRouteImport } from './routes/player-themes.speedway-grand-prix-soft-v1[.]webp'
+import { Route as PlayerThemesSpursStadiumDuskV4DotpngRouteImport } from './routes/player-themes.spurs-stadium-dusk-v4[.]png'
 import { Route as PlayerThemesStAndrewsDayFullV2DotwebpRouteImport } from './routes/player-themes.st-andrews-day-full-v2[.]webp'
 import { Route as PlayerThemesStAndrewsDaySoftV1DotwebpRouteImport } from './routes/player-themes.st-andrews-day-soft-v1[.]webp'
 import { Route as PlayerThemesStDavidsDayFullV2DotwebpRouteImport } from './routes/player-themes.st-davids-day-full-v2[.]webp'
@@ -555,6 +556,12 @@ const PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute =
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRouteImport.update({
     id: '/player-themes/speedway-grand-prix-soft-v1.webp',
     path: '/player-themes/speedway-grand-prix-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesSpursStadiumDuskV4DotpngRoute =
+  PlayerThemesSpursStadiumDuskV4DotpngRouteImport.update({
+    id: '/player-themes/spurs-stadium-dusk-v4.png',
+    path: '/player-themes/spurs-stadium-dusk-v4.png',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesStAndrewsDayFullV2DotwebpRoute =
@@ -1567,6 +1574,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
   '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
+  '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   '/player-themes/st-andrews-day-soft-v1.webp': typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
   '/player-themes/st-davids-day-full-v2.webp': typeof PlayerThemesStDavidsDayFullV2DotwebpRoute
@@ -1790,6 +1798,7 @@ export interface FileRoutesByTo {
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
   '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
+  '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   '/player-themes/st-andrews-day-soft-v1.webp': typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
   '/player-themes/st-davids-day-full-v2.webp': typeof PlayerThemesStDavidsDayFullV2DotwebpRoute
@@ -2015,6 +2024,7 @@ export interface FileRoutesById {
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
   '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
+  '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   '/player-themes/st-andrews-day-soft-v1.webp': typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
   '/player-themes/st-davids-day-full-v2.webp': typeof PlayerThemesStDavidsDayFullV2DotwebpRoute
@@ -2240,6 +2250,7 @@ export interface FileRouteTypes {
     | '/player-themes/red-waves-soft-v1.webp'
     | '/player-themes/santa-claus-soft-v1.webp'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
+    | '/player-themes/spurs-stadium-dusk-v4.png'
     | '/player-themes/st-andrews-day-full-v2.webp'
     | '/player-themes/st-andrews-day-soft-v1.webp'
     | '/player-themes/st-davids-day-full-v2.webp'
@@ -2463,6 +2474,7 @@ export interface FileRouteTypes {
     | '/player-themes/red-waves-soft-v1.webp'
     | '/player-themes/santa-claus-soft-v1.webp'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
+    | '/player-themes/spurs-stadium-dusk-v4.png'
     | '/player-themes/st-andrews-day-full-v2.webp'
     | '/player-themes/st-andrews-day-soft-v1.webp'
     | '/player-themes/st-davids-day-full-v2.webp'
@@ -2687,6 +2699,7 @@ export interface FileRouteTypes {
     | '/player-themes/red-waves-soft-v1.webp'
     | '/player-themes/santa-claus-soft-v1.webp'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
+    | '/player-themes/spurs-stadium-dusk-v4.png'
     | '/player-themes/st-andrews-day-full-v2.webp'
     | '/player-themes/st-andrews-day-soft-v1.webp'
     | '/player-themes/st-davids-day-full-v2.webp'
@@ -2910,6 +2923,7 @@ export interface RootRouteChildren {
   PlayerThemesRedWavesSoftV1DotwebpRoute: typeof PlayerThemesRedWavesSoftV1DotwebpRoute
   PlayerThemesSantaClausSoftV1DotwebpRoute: typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute: typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
+  PlayerThemesSpursStadiumDuskV4DotpngRoute: typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   PlayerThemesStAndrewsDayFullV2DotwebpRoute: typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
   PlayerThemesStAndrewsDaySoftV1DotwebpRoute: typeof PlayerThemesStAndrewsDaySoftV1DotwebpRoute
   PlayerThemesStDavidsDayFullV2DotwebpRoute: typeof PlayerThemesStDavidsDayFullV2DotwebpRoute
@@ -3417,6 +3431,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/speedway-grand-prix-soft-v1.webp'
       fullPath: '/player-themes/speedway-grand-prix-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/spurs-stadium-dusk-v4.png': {
+      id: '/player-themes/spurs-stadium-dusk-v4.png'
+      path: '/player-themes/spurs-stadium-dusk-v4.png'
+      fullPath: '/player-themes/spurs-stadium-dusk-v4.png'
+      preLoaderRoute: typeof PlayerThemesSpursStadiumDuskV4DotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/st-andrews-day-full-v2.webp': {
@@ -4901,6 +4922,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesSantaClausSoftV1DotwebpRoute,
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute:
     PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute,
+  PlayerThemesSpursStadiumDuskV4DotpngRoute:
+    PlayerThemesSpursStadiumDuskV4DotpngRoute,
   PlayerThemesStAndrewsDayFullV2DotwebpRoute:
     PlayerThemesStAndrewsDayFullV2DotwebpRoute,
   PlayerThemesStAndrewsDaySoftV1DotwebpRoute:

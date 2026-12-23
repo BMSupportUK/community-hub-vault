@@ -32,9 +32,11 @@ import newcastleStJames from "@/assets/newcastle-st-james-park-v5.png.asset.json
 import arsenalEmirates from "@/assets/arsenal-emirates-sunset-v4.png.asset.json";
 import chelseaStamfordBridge from "@/assets/chelsea-stamford-bridge-v4.png.asset.json";
 import manCityEtihad from "@/assets/man-city-etihad-v4.png.asset.json";
+import spursStadium from "@/assets/spurs-stadium-dusk-v4.png.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "spurs-stadium-dusk-v4.png": spursStadium.url,
   "man-city-etihad-v4.png": manCityEtihad.url,
   "chelsea-stamford-bridge-v4.png": chelseaStamfordBridge.url,
   "arsenal-emirates-sunset-v4.png": arsenalEmirates.url,
