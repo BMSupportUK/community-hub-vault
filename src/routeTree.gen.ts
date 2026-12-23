@@ -44,6 +44,8 @@ import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as PlayerApproveTokenRouteImport } from './routes/player-approve.$token'
 import { Route as PlayerSigninTokenRouteImport } from './routes/player-signin.$token'
 import { Route as PlayerThemesAirwolfDesertCanyonV1DotpngRouteImport } from './routes/player-themes.airwolf-desert-canyon-v1[.]png'
+import { Route as PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRouteImport } from './routes/player-themes.anime-heroes-fuji-sunset-v1[.]jpg'
+import { Route as PlayerThemesAnimeHeroesFujiV1DotjpgRouteImport } from './routes/player-themes.anime-heroes-fuji-v1[.]jpg'
 import { Route as PlayerThemesArsenalEmiratesSunsetV4DotpngRouteImport } from './routes/player-themes.arsenal-emirates-sunset-v4[.]png'
 import { Route as PlayerThemesArsenalEmiratesSunsetV5DotjpgRouteImport } from './routes/player-themes.arsenal-emirates-sunset-v5[.]jpg'
 import { Route as PlayerThemesBlueySoftV1DotwebpRouteImport } from './routes/player-themes.bluey-soft-v1[.]webp'
@@ -426,6 +428,18 @@ const PlayerThemesAirwolfDesertCanyonV1DotpngRoute =
   PlayerThemesAirwolfDesertCanyonV1DotpngRouteImport.update({
     id: '/player-themes/airwolf-desert-canyon-v1.png',
     path: '/player-themes/airwolf-desert-canyon-v1.png',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRoute =
+  PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRouteImport.update({
+    id: '/player-themes/anime-heroes-fuji-sunset-v1.jpg',
+    path: '/player-themes/anime-heroes-fuji-sunset-v1.jpg',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesAnimeHeroesFujiV1DotjpgRoute =
+  PlayerThemesAnimeHeroesFujiV1DotjpgRouteImport.update({
+    id: '/player-themes/anime-heroes-fuji-v1.jpg',
+    path: '/player-themes/anime-heroes-fuji-v1.jpg',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesArsenalEmiratesSunsetV4DotpngRoute =
@@ -1689,6 +1703,8 @@ export interface FileRoutesByFullPath {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/airwolf-desert-canyon-v1.png': typeof PlayerThemesAirwolfDesertCanyonV1DotpngRoute
+  '/player-themes/anime-heroes-fuji-sunset-v1.jpg': typeof PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRoute
+  '/player-themes/anime-heroes-fuji-v1.jpg': typeof PlayerThemesAnimeHeroesFujiV1DotjpgRoute
   '/player-themes/arsenal-emirates-sunset-v4.png': typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   '/player-themes/arsenal-emirates-sunset-v5.jpg': typeof PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
@@ -1933,6 +1949,8 @@ export interface FileRoutesByTo {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/airwolf-desert-canyon-v1.png': typeof PlayerThemesAirwolfDesertCanyonV1DotpngRoute
+  '/player-themes/anime-heroes-fuji-sunset-v1.jpg': typeof PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRoute
+  '/player-themes/anime-heroes-fuji-v1.jpg': typeof PlayerThemesAnimeHeroesFujiV1DotjpgRoute
   '/player-themes/arsenal-emirates-sunset-v4.png': typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   '/player-themes/arsenal-emirates-sunset-v5.jpg': typeof PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
@@ -2179,6 +2197,8 @@ export interface FileRoutesById {
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
   '/player-themes/airwolf-desert-canyon-v1.png': typeof PlayerThemesAirwolfDesertCanyonV1DotpngRoute
+  '/player-themes/anime-heroes-fuji-sunset-v1.jpg': typeof PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRoute
+  '/player-themes/anime-heroes-fuji-v1.jpg': typeof PlayerThemesAnimeHeroesFujiV1DotjpgRoute
   '/player-themes/arsenal-emirates-sunset-v4.png': typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   '/player-themes/arsenal-emirates-sunset-v5.jpg': typeof PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
@@ -2425,6 +2445,8 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/airwolf-desert-canyon-v1.png'
+    | '/player-themes/anime-heroes-fuji-sunset-v1.jpg'
+    | '/player-themes/anime-heroes-fuji-v1.jpg'
     | '/player-themes/arsenal-emirates-sunset-v4.png'
     | '/player-themes/arsenal-emirates-sunset-v5.jpg'
     | '/player-themes/bluey-soft-v1.webp'
@@ -2669,6 +2691,8 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/airwolf-desert-canyon-v1.png'
+    | '/player-themes/anime-heroes-fuji-sunset-v1.jpg'
+    | '/player-themes/anime-heroes-fuji-v1.jpg'
     | '/player-themes/arsenal-emirates-sunset-v4.png'
     | '/player-themes/arsenal-emirates-sunset-v5.jpg'
     | '/player-themes/bluey-soft-v1.webp'
@@ -2914,6 +2938,8 @@ export interface FileRouteTypes {
     | '/player-approve/$token'
     | '/player-signin/$token'
     | '/player-themes/airwolf-desert-canyon-v1.png'
+    | '/player-themes/anime-heroes-fuji-sunset-v1.jpg'
+    | '/player-themes/anime-heroes-fuji-v1.jpg'
     | '/player-themes/arsenal-emirates-sunset-v4.png'
     | '/player-themes/arsenal-emirates-sunset-v5.jpg'
     | '/player-themes/bluey-soft-v1.webp'
@@ -3158,6 +3184,8 @@ export interface RootRouteChildren {
   PlayerApproveTokenRoute: typeof PlayerApproveTokenRoute
   PlayerSigninTokenRoute: typeof PlayerSigninTokenRoute
   PlayerThemesAirwolfDesertCanyonV1DotpngRoute: typeof PlayerThemesAirwolfDesertCanyonV1DotpngRoute
+  PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRoute: typeof PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRoute
+  PlayerThemesAnimeHeroesFujiV1DotjpgRoute: typeof PlayerThemesAnimeHeroesFujiV1DotjpgRoute
   PlayerThemesArsenalEmiratesSunsetV4DotpngRoute: typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute: typeof PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute
   PlayerThemesBlueySoftV1DotwebpRoute: typeof PlayerThemesBlueySoftV1DotwebpRoute
@@ -3536,6 +3564,20 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/airwolf-desert-canyon-v1.png'
       fullPath: '/player-themes/airwolf-desert-canyon-v1.png'
       preLoaderRoute: typeof PlayerThemesAirwolfDesertCanyonV1DotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/anime-heroes-fuji-sunset-v1.jpg': {
+      id: '/player-themes/anime-heroes-fuji-sunset-v1.jpg'
+      path: '/player-themes/anime-heroes-fuji-sunset-v1.jpg'
+      fullPath: '/player-themes/anime-heroes-fuji-sunset-v1.jpg'
+      preLoaderRoute: typeof PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/anime-heroes-fuji-v1.jpg': {
+      id: '/player-themes/anime-heroes-fuji-v1.jpg'
+      path: '/player-themes/anime-heroes-fuji-v1.jpg'
+      fullPath: '/player-themes/anime-heroes-fuji-v1.jpg'
+      preLoaderRoute: typeof PlayerThemesAnimeHeroesFujiV1DotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/arsenal-emirates-sunset-v4.png': {
@@ -5294,6 +5336,10 @@ const rootRouteChildren: RootRouteChildren = {
   PlayerSigninTokenRoute: PlayerSigninTokenRoute,
   PlayerThemesAirwolfDesertCanyonV1DotpngRoute:
     PlayerThemesAirwolfDesertCanyonV1DotpngRoute,
+  PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRoute:
+    PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRoute,
+  PlayerThemesAnimeHeroesFujiV1DotjpgRoute:
+    PlayerThemesAnimeHeroesFujiV1DotjpgRoute,
   PlayerThemesArsenalEmiratesSunsetV4DotpngRoute:
     PlayerThemesArsenalEmiratesSunsetV4DotpngRoute,
   PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute:

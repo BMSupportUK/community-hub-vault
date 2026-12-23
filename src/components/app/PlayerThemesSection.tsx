@@ -53,9 +53,13 @@ import callOfDutyTv from "@/assets/call-of-duty-v2.jpg.asset.json";
 import desertStrikeTv from "@/assets/desert-strike-v2.jpg.asset.json";
 import lemmingsTv from "@/assets/lemmings-v2.jpg.asset.json";
 import paperboyTv from "@/assets/paperboy-v2.jpg.asset.json";
+import animeFuji from "@/assets/anime-heroes-fuji-v1.jpg.asset.json";
+import animeFujiSunset from "@/assets/anime-heroes-fuji-sunset-v1.jpg.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "anime-heroes-fuji-v1.jpg": animeFuji.url,
+  "anime-heroes-fuji-sunset-v1.jpg": animeFujiSunset.url,
   "paperboy-v2.jpg": paperboyTv.url,
   "lemmings-v2.jpg": lemmingsTv.url,
   "desert-strike-v2.jpg": desertStrikeTv.url,
