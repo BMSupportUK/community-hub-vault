@@ -38,9 +38,11 @@ import dukesOfHazzard from "@/assets/dukes-of-hazzard-v1.png.asset.json";
 import callOfDuty from "@/assets/call-of-duty-v1.png.asset.json";
 import fawltyTowers from "@/assets/fawlty-towers-v1.png.asset.json";
 import lioness from "@/assets/lioness-desert-shadows-v1.png.asset.json";
+import manifest from "@/assets/manifest-flight-828-v1.png.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "manifest-flight-828-v1.png": manifest.url,
   "lioness-desert-shadows-v1.png": lioness.url,
   "fawlty-towers-v1.png": fawltyTowers.url,
   "call-of-duty-v1.png": callOfDuty.url,
