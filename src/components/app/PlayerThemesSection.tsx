@@ -40,9 +40,11 @@ import fawltyTowers from "@/assets/fawlty-towers-v1.png.asset.json";
 import lioness from "@/assets/lioness-desert-shadows-v1.png.asset.json";
 import manifest from "@/assets/manifest-flight-828-v1.png.asset.json";
 import paperboy from "@/assets/paperboy-v1.png.asset.json";
+import desertStrike from "@/assets/desert-strike-v1.png.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "desert-strike-v1.png": desertStrike.url,
   "paperboy-v1.png": paperboy.url,
   "manifest-flight-828-v1.png": manifest.url,
   "lioness-desert-shadows-v1.png": lioness.url,
