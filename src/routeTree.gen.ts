@@ -43,6 +43,7 @@ import { Route as JobApplicationTokenRouteImport } from './routes/job-applicatio
 import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as PlayerApproveTokenRouteImport } from './routes/player-approve.$token'
 import { Route as PlayerSigninTokenRouteImport } from './routes/player-signin.$token'
+import { Route as PlayerThemesArsenalEmiratesSunsetV4DotpngRouteImport } from './routes/player-themes.arsenal-emirates-sunset-v4[.]png'
 import { Route as PlayerThemesBlueySoftV1DotwebpRouteImport } from './routes/player-themes.bluey-soft-v1[.]webp'
 import { Route as PlayerThemesBlushPinkWavesSoftV1DotwebpRouteImport } from './routes/player-themes.blush-pink-waves-soft-v1[.]webp'
 import { Route as PlayerThemesBlushPinkWavesSoftV2DotwebpRouteImport } from './routes/player-themes.blush-pink-waves-soft-v2[.]webp'
@@ -398,6 +399,12 @@ const PlayerSigninTokenRoute = PlayerSigninTokenRouteImport.update({
   path: '/player-signin/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayerThemesArsenalEmiratesSunsetV4DotpngRoute =
+  PlayerThemesArsenalEmiratesSunsetV4DotpngRouteImport.update({
+    id: '/player-themes/arsenal-emirates-sunset-v4.png',
+    path: '/player-themes/arsenal-emirates-sunset-v4.png',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PlayerThemesBlueySoftV1DotwebpRoute =
   PlayerThemesBlueySoftV1DotwebpRouteImport.update({
     id: '/player-themes/bluey-soft-v1.webp',
@@ -1520,6 +1527,7 @@ export interface FileRoutesByFullPath {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/arsenal-emirates-sunset-v4.png': typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
@@ -1740,6 +1748,7 @@ export interface FileRoutesByTo {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/arsenal-emirates-sunset-v4.png': typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
@@ -1962,6 +1971,7 @@ export interface FileRoutesById {
   '/pay/$token': typeof PayTokenRoute
   '/player-approve/$token': typeof PlayerApproveTokenRoute
   '/player-signin/$token': typeof PlayerSigninTokenRoute
+  '/player-themes/arsenal-emirates-sunset-v4.png': typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
@@ -2184,6 +2194,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/arsenal-emirates-sunset-v4.png'
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
@@ -2404,6 +2415,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/arsenal-emirates-sunset-v4.png'
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
@@ -2625,6 +2637,7 @@ export interface FileRouteTypes {
     | '/pay/$token'
     | '/player-approve/$token'
     | '/player-signin/$token'
+    | '/player-themes/arsenal-emirates-sunset-v4.png'
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
@@ -2845,6 +2858,7 @@ export interface RootRouteChildren {
   PayTokenRoute: typeof PayTokenRoute
   PlayerApproveTokenRoute: typeof PlayerApproveTokenRoute
   PlayerSigninTokenRoute: typeof PlayerSigninTokenRoute
+  PlayerThemesArsenalEmiratesSunsetV4DotpngRoute: typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   PlayerThemesBlueySoftV1DotwebpRoute: typeof PlayerThemesBlueySoftV1DotwebpRoute
   PlayerThemesBlushPinkWavesSoftV1DotwebpRoute: typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   PlayerThemesBlushPinkWavesSoftV2DotwebpRoute: typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
@@ -3193,6 +3207,13 @@ declare module '@tanstack/react-router' {
       path: '/player-signin/$token'
       fullPath: '/player-signin/$token'
       preLoaderRoute: typeof PlayerSigninTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/arsenal-emirates-sunset-v4.png': {
+      id: '/player-themes/arsenal-emirates-sunset-v4.png'
+      path: '/player-themes/arsenal-emirates-sunset-v4.png'
+      fullPath: '/player-themes/arsenal-emirates-sunset-v4.png'
+      preLoaderRoute: typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/bluey-soft-v1.webp': {
@@ -4788,6 +4809,8 @@ const rootRouteChildren: RootRouteChildren = {
   PayTokenRoute: PayTokenRoute,
   PlayerApproveTokenRoute: PlayerApproveTokenRoute,
   PlayerSigninTokenRoute: PlayerSigninTokenRoute,
+  PlayerThemesArsenalEmiratesSunsetV4DotpngRoute:
+    PlayerThemesArsenalEmiratesSunsetV4DotpngRoute,
   PlayerThemesBlueySoftV1DotwebpRoute: PlayerThemesBlueySoftV1DotwebpRoute,
   PlayerThemesBlushPinkWavesSoftV1DotwebpRoute:
     PlayerThemesBlushPinkWavesSoftV1DotwebpRoute,
