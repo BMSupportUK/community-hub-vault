@@ -47,6 +47,7 @@ import { Route as PlayerThemesArsenalEmiratesSunsetV4DotpngRouteImport } from '.
 import { Route as PlayerThemesBlueySoftV1DotwebpRouteImport } from './routes/player-themes.bluey-soft-v1[.]webp'
 import { Route as PlayerThemesBlushPinkWavesSoftV1DotwebpRouteImport } from './routes/player-themes.blush-pink-waves-soft-v1[.]webp'
 import { Route as PlayerThemesBlushPinkWavesSoftV2DotwebpRouteImport } from './routes/player-themes.blush-pink-waves-soft-v2[.]webp'
+import { Route as PlayerThemesChelseaStamfordBridgeV4DotpngRouteImport } from './routes/player-themes.chelsea-stamford-bridge-v4[.]png'
 import { Route as PlayerThemesCosmicWaveSoftV1DotwebpRouteImport } from './routes/player-themes.cosmic-wave-soft-v1[.]webp'
 import { Route as PlayerThemesGoldBronzeWavesSoftV1DotwebpRouteImport } from './routes/player-themes.gold-bronze-waves-soft-v1[.]webp'
 import { Route as PlayerThemesJuninhoPaulistaSoftV1DotwebpRouteImport } from './routes/player-themes.juninho-paulista-soft-v1[.]webp'
@@ -421,6 +422,12 @@ const PlayerThemesBlushPinkWavesSoftV2DotwebpRoute =
   PlayerThemesBlushPinkWavesSoftV2DotwebpRouteImport.update({
     id: '/player-themes/blush-pink-waves-soft-v2.webp',
     path: '/player-themes/blush-pink-waves-soft-v2.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesChelseaStamfordBridgeV4DotpngRoute =
+  PlayerThemesChelseaStamfordBridgeV4DotpngRouteImport.update({
+    id: '/player-themes/chelsea-stamford-bridge-v4.png',
+    path: '/player-themes/chelsea-stamford-bridge-v4.png',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesCosmicWaveSoftV1DotwebpRoute =
@@ -1531,6 +1538,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
+  '/player-themes/chelsea-stamford-bridge-v4.png': typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
   '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
@@ -1752,6 +1760,7 @@ export interface FileRoutesByTo {
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
+  '/player-themes/chelsea-stamford-bridge-v4.png': typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
   '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
@@ -1975,6 +1984,7 @@ export interface FileRoutesById {
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
+  '/player-themes/chelsea-stamford-bridge-v4.png': typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
   '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
@@ -2198,6 +2208,7 @@ export interface FileRouteTypes {
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
+    | '/player-themes/chelsea-stamford-bridge-v4.png'
     | '/player-themes/cosmic-wave-soft-v1.webp'
     | '/player-themes/gold-bronze-waves-soft-v1.webp'
     | '/player-themes/juninho-paulista-soft-v1.webp'
@@ -2419,6 +2430,7 @@ export interface FileRouteTypes {
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
+    | '/player-themes/chelsea-stamford-bridge-v4.png'
     | '/player-themes/cosmic-wave-soft-v1.webp'
     | '/player-themes/gold-bronze-waves-soft-v1.webp'
     | '/player-themes/juninho-paulista-soft-v1.webp'
@@ -2641,6 +2653,7 @@ export interface FileRouteTypes {
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
+    | '/player-themes/chelsea-stamford-bridge-v4.png'
     | '/player-themes/cosmic-wave-soft-v1.webp'
     | '/player-themes/gold-bronze-waves-soft-v1.webp'
     | '/player-themes/juninho-paulista-soft-v1.webp'
@@ -2862,6 +2875,7 @@ export interface RootRouteChildren {
   PlayerThemesBlueySoftV1DotwebpRoute: typeof PlayerThemesBlueySoftV1DotwebpRoute
   PlayerThemesBlushPinkWavesSoftV1DotwebpRoute: typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   PlayerThemesBlushPinkWavesSoftV2DotwebpRoute: typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
+  PlayerThemesChelseaStamfordBridgeV4DotpngRoute: typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   PlayerThemesCosmicWaveSoftV1DotwebpRoute: typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
   PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute: typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute: typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
@@ -3235,6 +3249,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/blush-pink-waves-soft-v2.webp'
       fullPath: '/player-themes/blush-pink-waves-soft-v2.webp'
       preLoaderRoute: typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/chelsea-stamford-bridge-v4.png': {
+      id: '/player-themes/chelsea-stamford-bridge-v4.png'
+      path: '/player-themes/chelsea-stamford-bridge-v4.png'
+      fullPath: '/player-themes/chelsea-stamford-bridge-v4.png'
+      preLoaderRoute: typeof PlayerThemesChelseaStamfordBridgeV4DotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/cosmic-wave-soft-v1.webp': {
@@ -4816,6 +4837,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesBlushPinkWavesSoftV1DotwebpRoute,
   PlayerThemesBlushPinkWavesSoftV2DotwebpRoute:
     PlayerThemesBlushPinkWavesSoftV2DotwebpRoute,
+  PlayerThemesChelseaStamfordBridgeV4DotpngRoute:
+    PlayerThemesChelseaStamfordBridgeV4DotpngRoute,
   PlayerThemesCosmicWaveSoftV1DotwebpRoute:
     PlayerThemesCosmicWaveSoftV1DotwebpRoute,
   PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute:
