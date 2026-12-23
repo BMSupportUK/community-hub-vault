@@ -28,9 +28,11 @@ import middlesbrough from "@/assets/middlesbrough-anniversary-v7.webp.asset.json
 import middlesbroughSunset from "@/assets/middlesbrough-riverside-sunset-v8.webp.asset.json";
 import sunderlandSunset from "@/assets/sunderland-stadium-sunset-v4.png.asset.json";
 import leedsEllandRoad from "@/assets/leeds-elland-road-v4.png.asset.json";
+import newcastleStJames from "@/assets/newcastle-st-james-park-v5.png.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "newcastle-st-james-park-v5.png": newcastleStJames.url,
   "leeds-elland-road-v4.png": leedsEllandRoad.url,
   "sunderland-stadium-sunset-v4.png": sunderlandSunset.url,
   "middlesbrough-riverside-sunset-v8.webp": middlesbroughSunset.url,

@@ -56,6 +56,7 @@ import { Route as PlayerThemesMiddlesbroughAnniversaryV7DotwebpRouteImport } fro
 import { Route as PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRouteImport } from './routes/player-themes.middlesbrough-riverside-sunset-v8[.]webp'
 import { Route as PlayerThemesMoblandSoftV1DotwebpRouteImport } from './routes/player-themes.mobland-soft-v1[.]webp'
 import { Route as PlayerThemesMosesItaumaSoftV1DotwebpRouteImport } from './routes/player-themes.moses-itauma-soft-v1[.]webp'
+import { Route as PlayerThemesNewcastleStJamesParkV5DotpngRouteImport } from './routes/player-themes.newcastle-st-james-park-v5[.]png'
 import { Route as PlayerThemesOceanBlueWavesSoftV1DotwebpRouteImport } from './routes/player-themes.ocean-blue-waves-soft-v1[.]webp'
 import { Route as PlayerThemesPaddyTheBaddySoftV2DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-soft-v2[.]webp'
 import { Route as PlayerThemesPaddyTheBaddyV1DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-v1[.]webp'
@@ -473,6 +474,12 @@ const PlayerThemesMosesItaumaSoftV1DotwebpRoute =
   PlayerThemesMosesItaumaSoftV1DotwebpRouteImport.update({
     id: '/player-themes/moses-itauma-soft-v1.webp',
     path: '/player-themes/moses-itauma-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesNewcastleStJamesParkV5DotpngRoute =
+  PlayerThemesNewcastleStJamesParkV5DotpngRouteImport.update({
+    id: '/player-themes/newcastle-st-james-park-v5.png',
+    path: '/player-themes/newcastle-st-james-park-v5.png',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesOceanBlueWavesSoftV1DotwebpRoute =
@@ -1526,6 +1533,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
+  '/player-themes/newcastle-st-james-park-v5.png': typeof PlayerThemesNewcastleStJamesParkV5DotpngRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
@@ -1745,6 +1753,7 @@ export interface FileRoutesByTo {
   '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
+  '/player-themes/newcastle-st-james-park-v5.png': typeof PlayerThemesNewcastleStJamesParkV5DotpngRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
@@ -1966,6 +1975,7 @@ export interface FileRoutesById {
   '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
+  '/player-themes/newcastle-st-james-park-v5.png': typeof PlayerThemesNewcastleStJamesParkV5DotpngRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
@@ -2187,6 +2197,7 @@ export interface FileRouteTypes {
     | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
+    | '/player-themes/newcastle-st-james-park-v5.png'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
@@ -2406,6 +2417,7 @@ export interface FileRouteTypes {
     | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
+    | '/player-themes/newcastle-st-james-park-v5.png'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
@@ -2626,6 +2638,7 @@ export interface FileRouteTypes {
     | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
+    | '/player-themes/newcastle-st-james-park-v5.png'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
@@ -2845,6 +2858,7 @@ export interface RootRouteChildren {
   PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute: typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   PlayerThemesMoblandSoftV1DotwebpRoute: typeof PlayerThemesMoblandSoftV1DotwebpRoute
   PlayerThemesMosesItaumaSoftV1DotwebpRoute: typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
+  PlayerThemesNewcastleStJamesParkV5DotpngRoute: typeof PlayerThemesNewcastleStJamesParkV5DotpngRoute
   PlayerThemesOceanBlueWavesSoftV1DotwebpRoute: typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute: typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   PlayerThemesPaddyTheBaddyV1DotwebpRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
@@ -3270,6 +3284,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/moses-itauma-soft-v1.webp'
       fullPath: '/player-themes/moses-itauma-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesMosesItaumaSoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/newcastle-st-james-park-v5.png': {
+      id: '/player-themes/newcastle-st-james-park-v5.png'
+      path: '/player-themes/newcastle-st-james-park-v5.png'
+      fullPath: '/player-themes/newcastle-st-james-park-v5.png'
+      preLoaderRoute: typeof PlayerThemesNewcastleStJamesParkV5DotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/ocean-blue-waves-soft-v1.webp': {
@@ -4791,6 +4812,8 @@ const rootRouteChildren: RootRouteChildren = {
   PlayerThemesMoblandSoftV1DotwebpRoute: PlayerThemesMoblandSoftV1DotwebpRoute,
   PlayerThemesMosesItaumaSoftV1DotwebpRoute:
     PlayerThemesMosesItaumaSoftV1DotwebpRoute,
+  PlayerThemesNewcastleStJamesParkV5DotpngRoute:
+    PlayerThemesNewcastleStJamesParkV5DotpngRoute,
   PlayerThemesOceanBlueWavesSoftV1DotwebpRoute:
     PlayerThemesOceanBlueWavesSoftV1DotwebpRoute,
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute:
