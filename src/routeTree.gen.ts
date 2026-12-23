@@ -50,6 +50,7 @@ import { Route as PlayerThemesBlushPinkWavesSoftV1DotwebpRouteImport } from './r
 import { Route as PlayerThemesBlushPinkWavesSoftV2DotwebpRouteImport } from './routes/player-themes.blush-pink-waves-soft-v2[.]webp'
 import { Route as PlayerThemesChelseaStamfordBridgeV4DotpngRouteImport } from './routes/player-themes.chelsea-stamford-bridge-v4[.]png'
 import { Route as PlayerThemesCosmicWaveSoftV1DotwebpRouteImport } from './routes/player-themes.cosmic-wave-soft-v1[.]webp'
+import { Route as PlayerThemesDukesOfHazzardV1DotpngRouteImport } from './routes/player-themes.dukes-of-hazzard-v1[.]png'
 import { Route as PlayerThemesGoldBronzeWavesSoftV1DotwebpRouteImport } from './routes/player-themes.gold-bronze-waves-soft-v1[.]webp'
 import { Route as PlayerThemesJuninhoPaulistaSoftV1DotwebpRouteImport } from './routes/player-themes.juninho-paulista-soft-v1[.]webp'
 import { Route as PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v1[.]webp'
@@ -443,6 +444,12 @@ const PlayerThemesCosmicWaveSoftV1DotwebpRoute =
   PlayerThemesCosmicWaveSoftV1DotwebpRouteImport.update({
     id: '/player-themes/cosmic-wave-soft-v1.webp',
     path: '/player-themes/cosmic-wave-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesDukesOfHazzardV1DotpngRoute =
+  PlayerThemesDukesOfHazzardV1DotpngRouteImport.update({
+    id: '/player-themes/dukes-of-hazzard-v1.png',
+    path: '/player-themes/dukes-of-hazzard-v1.png',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute =
@@ -1562,6 +1569,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
   '/player-themes/chelsea-stamford-bridge-v4.png': typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
+  '/player-themes/dukes-of-hazzard-v1.png': typeof PlayerThemesDukesOfHazzardV1DotpngRoute
   '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
@@ -1787,6 +1795,7 @@ export interface FileRoutesByTo {
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
   '/player-themes/chelsea-stamford-bridge-v4.png': typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
+  '/player-themes/dukes-of-hazzard-v1.png': typeof PlayerThemesDukesOfHazzardV1DotpngRoute
   '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
@@ -2014,6 +2023,7 @@ export interface FileRoutesById {
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
   '/player-themes/chelsea-stamford-bridge-v4.png': typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
+  '/player-themes/dukes-of-hazzard-v1.png': typeof PlayerThemesDukesOfHazzardV1DotpngRoute
   '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
@@ -2241,6 +2251,7 @@ export interface FileRouteTypes {
     | '/player-themes/blush-pink-waves-soft-v2.webp'
     | '/player-themes/chelsea-stamford-bridge-v4.png'
     | '/player-themes/cosmic-wave-soft-v1.webp'
+    | '/player-themes/dukes-of-hazzard-v1.png'
     | '/player-themes/gold-bronze-waves-soft-v1.webp'
     | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
@@ -2466,6 +2477,7 @@ export interface FileRouteTypes {
     | '/player-themes/blush-pink-waves-soft-v2.webp'
     | '/player-themes/chelsea-stamford-bridge-v4.png'
     | '/player-themes/cosmic-wave-soft-v1.webp'
+    | '/player-themes/dukes-of-hazzard-v1.png'
     | '/player-themes/gold-bronze-waves-soft-v1.webp'
     | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
@@ -2692,6 +2704,7 @@ export interface FileRouteTypes {
     | '/player-themes/blush-pink-waves-soft-v2.webp'
     | '/player-themes/chelsea-stamford-bridge-v4.png'
     | '/player-themes/cosmic-wave-soft-v1.webp'
+    | '/player-themes/dukes-of-hazzard-v1.png'
     | '/player-themes/gold-bronze-waves-soft-v1.webp'
     | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
@@ -2917,6 +2930,7 @@ export interface RootRouteChildren {
   PlayerThemesBlushPinkWavesSoftV2DotwebpRoute: typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
   PlayerThemesChelseaStamfordBridgeV4DotpngRoute: typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   PlayerThemesCosmicWaveSoftV1DotwebpRoute: typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
+  PlayerThemesDukesOfHazzardV1DotpngRoute: typeof PlayerThemesDukesOfHazzardV1DotpngRoute
   PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute: typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
   PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute: typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
@@ -3312,6 +3326,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/cosmic-wave-soft-v1.webp'
       fullPath: '/player-themes/cosmic-wave-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesCosmicWaveSoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/dukes-of-hazzard-v1.png': {
+      id: '/player-themes/dukes-of-hazzard-v1.png'
+      path: '/player-themes/dukes-of-hazzard-v1.png'
+      fullPath: '/player-themes/dukes-of-hazzard-v1.png'
+      preLoaderRoute: typeof PlayerThemesDukesOfHazzardV1DotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/gold-bronze-waves-soft-v1.webp': {
@@ -4906,6 +4927,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesChelseaStamfordBridgeV4DotpngRoute,
   PlayerThemesCosmicWaveSoftV1DotwebpRoute:
     PlayerThemesCosmicWaveSoftV1DotwebpRoute,
+  PlayerThemesDukesOfHazzardV1DotpngRoute:
+    PlayerThemesDukesOfHazzardV1DotpngRoute,
   PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute:
     PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute,
   PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute:
