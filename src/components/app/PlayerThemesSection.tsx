@@ -42,9 +42,31 @@ import manifest from "@/assets/manifest-flight-828-v1.png.asset.json";
 import paperboy from "@/assets/paperboy-v1.png.asset.json";
 import desertStrike from "@/assets/desert-strike-v1.png.asset.json";
 import lemmings from "@/assets/lemmings-v1.png.asset.json";
+import arsenalTv from "@/assets/arsenal-emirates-sunset-v5.jpg.asset.json";
+import chelseaTv from "@/assets/chelsea-stamford-bridge-v5.jpg.asset.json";
+import leedsTv from "@/assets/leeds-elland-road-v5.jpg.asset.json";
+import manCityTv from "@/assets/man-city-etihad-v5.jpg.asset.json";
+import newcastleTv from "@/assets/newcastle-st-james-park-v6.jpg.asset.json";
+import sunderlandTv from "@/assets/sunderland-stadium-sunset-v5.jpg.asset.json";
+import spursTv from "@/assets/spurs-stadium-dusk-v5.jpg.asset.json";
+import callOfDutyTv from "@/assets/call-of-duty-v2.jpg.asset.json";
+import desertStrikeTv from "@/assets/desert-strike-v2.jpg.asset.json";
+import lemmingsTv from "@/assets/lemmings-v2.jpg.asset.json";
+import paperboyTv from "@/assets/paperboy-v2.jpg.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "paperboy-v2.jpg": paperboyTv.url,
+  "lemmings-v2.jpg": lemmingsTv.url,
+  "desert-strike-v2.jpg": desertStrikeTv.url,
+  "call-of-duty-v2.jpg": callOfDutyTv.url,
+  "spurs-stadium-dusk-v5.jpg": spursTv.url,
+  "sunderland-stadium-sunset-v5.jpg": sunderlandTv.url,
+  "newcastle-st-james-park-v6.jpg": newcastleTv.url,
+  "man-city-etihad-v5.jpg": manCityTv.url,
+  "leeds-elland-road-v5.jpg": leedsTv.url,
+  "chelsea-stamford-bridge-v5.jpg": chelseaTv.url,
+  "arsenal-emirates-sunset-v5.jpg": arsenalTv.url,
   "lemmings-v1.png": lemmings.url,
   "desert-strike-v1.png": desertStrike.url,
   "paperboy-v1.png": paperboy.url,
