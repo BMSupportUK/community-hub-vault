@@ -55,9 +55,13 @@ import lemmingsTv from "@/assets/lemmings-v2.jpg.asset.json";
 import paperboyTv from "@/assets/paperboy-v2.jpg.asset.json";
 import animeFuji from "@/assets/anime-heroes-fuji-v1.jpg.asset.json";
 import animeFujiSunset from "@/assets/anime-heroes-fuji-sunset-v1.jpg.asset.json";
+import samuraiPanda from "@/assets/samurai-panda-sunset-v1.jpg.asset.json";
+import joyfulCat from "@/assets/joyful-cat-cherry-blossoms-v1.jpg.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "samurai-panda-sunset-v1.jpg": samuraiPanda.url,
+  "joyful-cat-cherry-blossoms-v1.jpg": joyfulCat.url,
   "anime-heroes-fuji-v1.jpg": animeFuji.url,
   "anime-heroes-fuji-sunset-v1.jpg": animeFujiSunset.url,
   "paperboy-v2.jpg": paperboyTv.url,

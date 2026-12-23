@@ -61,6 +61,7 @@ import { Route as PlayerThemesDesertStrikeV2DotjpgRouteImport } from './routes/p
 import { Route as PlayerThemesDukesOfHazzardV1DotpngRouteImport } from './routes/player-themes.dukes-of-hazzard-v1[.]png'
 import { Route as PlayerThemesFawltyTowersV1DotpngRouteImport } from './routes/player-themes.fawlty-towers-v1[.]png'
 import { Route as PlayerThemesGoldBronzeWavesSoftV1DotwebpRouteImport } from './routes/player-themes.gold-bronze-waves-soft-v1[.]webp'
+import { Route as PlayerThemesJoyfulCatCherryBlossomsV1DotjpgRouteImport } from './routes/player-themes.joyful-cat-cherry-blossoms-v1[.]jpg'
 import { Route as PlayerThemesJuninhoPaulistaSoftV1DotwebpRouteImport } from './routes/player-themes.juninho-paulista-soft-v1[.]webp'
 import { Route as PlayerThemesLandoAndLewisSoftV1DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v1[.]webp'
 import { Route as PlayerThemesLandoAndLewisSoftV2DotwebpRouteImport } from './routes/player-themes.lando-and-lewis-soft-v2[.]webp'
@@ -87,6 +88,7 @@ import { Route as PlayerThemesPinkSparkleWaveSoftV1DotwebpRouteImport } from './
 import { Route as PlayerThemesPinkSparkleWaveSoftV2DotwebpRouteImport } from './routes/player-themes.pink-sparkle-wave-soft-v2[.]webp'
 import { Route as PlayerThemesRedCreamWavesSoftV1DotwebpRouteImport } from './routes/player-themes.red-cream-waves-soft-v1[.]webp'
 import { Route as PlayerThemesRedWavesSoftV1DotwebpRouteImport } from './routes/player-themes.red-waves-soft-v1[.]webp'
+import { Route as PlayerThemesSamuraiPandaSunsetV1DotjpgRouteImport } from './routes/player-themes.samurai-panda-sunset-v1[.]jpg'
 import { Route as PlayerThemesSantaClausSoftV1DotwebpRouteImport } from './routes/player-themes.santa-claus-soft-v1[.]webp'
 import { Route as PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRouteImport } from './routes/player-themes.speedway-grand-prix-soft-v1[.]webp'
 import { Route as PlayerThemesSpursStadiumDuskV4DotpngRouteImport } from './routes/player-themes.spurs-stadium-dusk-v4[.]png'
@@ -532,6 +534,12 @@ const PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute =
     path: '/player-themes/gold-bronze-waves-soft-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PlayerThemesJoyfulCatCherryBlossomsV1DotjpgRoute =
+  PlayerThemesJoyfulCatCherryBlossomsV1DotjpgRouteImport.update({
+    id: '/player-themes/joyful-cat-cherry-blossoms-v1.jpg',
+    path: '/player-themes/joyful-cat-cherry-blossoms-v1.jpg',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute =
   PlayerThemesJuninhoPaulistaSoftV1DotwebpRouteImport.update({
     id: '/player-themes/juninho-paulista-soft-v1.webp',
@@ -686,6 +694,12 @@ const PlayerThemesRedWavesSoftV1DotwebpRoute =
   PlayerThemesRedWavesSoftV1DotwebpRouteImport.update({
     id: '/player-themes/red-waves-soft-v1.webp',
     path: '/player-themes/red-waves-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesSamuraiPandaSunsetV1DotjpgRoute =
+  PlayerThemesSamuraiPandaSunsetV1DotjpgRouteImport.update({
+    id: '/player-themes/samurai-panda-sunset-v1.jpg',
+    path: '/player-themes/samurai-panda-sunset-v1.jpg',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesSantaClausSoftV1DotwebpRoute =
@@ -1720,6 +1734,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/dukes-of-hazzard-v1.png': typeof PlayerThemesDukesOfHazzardV1DotpngRoute
   '/player-themes/fawlty-towers-v1.png': typeof PlayerThemesFawltyTowersV1DotpngRoute
   '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
+  '/player-themes/joyful-cat-cherry-blossoms-v1.jpg': typeof PlayerThemesJoyfulCatCherryBlossomsV1DotjpgRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
@@ -1746,6 +1761,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/pink-sparkle-wave-soft-v2.webp': typeof PlayerThemesPinkSparkleWaveSoftV2DotwebpRoute
   '/player-themes/red-cream-waves-soft-v1.webp': typeof PlayerThemesRedCreamWavesSoftV1DotwebpRoute
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
+  '/player-themes/samurai-panda-sunset-v1.jpg': typeof PlayerThemesSamuraiPandaSunsetV1DotjpgRoute
   '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
@@ -1966,6 +1982,7 @@ export interface FileRoutesByTo {
   '/player-themes/dukes-of-hazzard-v1.png': typeof PlayerThemesDukesOfHazzardV1DotpngRoute
   '/player-themes/fawlty-towers-v1.png': typeof PlayerThemesFawltyTowersV1DotpngRoute
   '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
+  '/player-themes/joyful-cat-cherry-blossoms-v1.jpg': typeof PlayerThemesJoyfulCatCherryBlossomsV1DotjpgRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
@@ -1992,6 +2009,7 @@ export interface FileRoutesByTo {
   '/player-themes/pink-sparkle-wave-soft-v2.webp': typeof PlayerThemesPinkSparkleWaveSoftV2DotwebpRoute
   '/player-themes/red-cream-waves-soft-v1.webp': typeof PlayerThemesRedCreamWavesSoftV1DotwebpRoute
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
+  '/player-themes/samurai-panda-sunset-v1.jpg': typeof PlayerThemesSamuraiPandaSunsetV1DotjpgRoute
   '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
@@ -2214,6 +2232,7 @@ export interface FileRoutesById {
   '/player-themes/dukes-of-hazzard-v1.png': typeof PlayerThemesDukesOfHazzardV1DotpngRoute
   '/player-themes/fawlty-towers-v1.png': typeof PlayerThemesFawltyTowersV1DotpngRoute
   '/player-themes/gold-bronze-waves-soft-v1.webp': typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
+  '/player-themes/joyful-cat-cherry-blossoms-v1.jpg': typeof PlayerThemesJoyfulCatCherryBlossomsV1DotjpgRoute
   '/player-themes/juninho-paulista-soft-v1.webp': typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v1.webp': typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   '/player-themes/lando-and-lewis-soft-v2.webp': typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
@@ -2240,6 +2259,7 @@ export interface FileRoutesById {
   '/player-themes/pink-sparkle-wave-soft-v2.webp': typeof PlayerThemesPinkSparkleWaveSoftV2DotwebpRoute
   '/player-themes/red-cream-waves-soft-v1.webp': typeof PlayerThemesRedCreamWavesSoftV1DotwebpRoute
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
+  '/player-themes/samurai-panda-sunset-v1.jpg': typeof PlayerThemesSamuraiPandaSunsetV1DotjpgRoute
   '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
@@ -2462,6 +2482,7 @@ export interface FileRouteTypes {
     | '/player-themes/dukes-of-hazzard-v1.png'
     | '/player-themes/fawlty-towers-v1.png'
     | '/player-themes/gold-bronze-waves-soft-v1.webp'
+    | '/player-themes/joyful-cat-cherry-blossoms-v1.jpg'
     | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
@@ -2488,6 +2509,7 @@ export interface FileRouteTypes {
     | '/player-themes/pink-sparkle-wave-soft-v2.webp'
     | '/player-themes/red-cream-waves-soft-v1.webp'
     | '/player-themes/red-waves-soft-v1.webp'
+    | '/player-themes/samurai-panda-sunset-v1.jpg'
     | '/player-themes/santa-claus-soft-v1.webp'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/spurs-stadium-dusk-v4.png'
@@ -2708,6 +2730,7 @@ export interface FileRouteTypes {
     | '/player-themes/dukes-of-hazzard-v1.png'
     | '/player-themes/fawlty-towers-v1.png'
     | '/player-themes/gold-bronze-waves-soft-v1.webp'
+    | '/player-themes/joyful-cat-cherry-blossoms-v1.jpg'
     | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
@@ -2734,6 +2757,7 @@ export interface FileRouteTypes {
     | '/player-themes/pink-sparkle-wave-soft-v2.webp'
     | '/player-themes/red-cream-waves-soft-v1.webp'
     | '/player-themes/red-waves-soft-v1.webp'
+    | '/player-themes/samurai-panda-sunset-v1.jpg'
     | '/player-themes/santa-claus-soft-v1.webp'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/spurs-stadium-dusk-v4.png'
@@ -2955,6 +2979,7 @@ export interface FileRouteTypes {
     | '/player-themes/dukes-of-hazzard-v1.png'
     | '/player-themes/fawlty-towers-v1.png'
     | '/player-themes/gold-bronze-waves-soft-v1.webp'
+    | '/player-themes/joyful-cat-cherry-blossoms-v1.jpg'
     | '/player-themes/juninho-paulista-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v1.webp'
     | '/player-themes/lando-and-lewis-soft-v2.webp'
@@ -2981,6 +3006,7 @@ export interface FileRouteTypes {
     | '/player-themes/pink-sparkle-wave-soft-v2.webp'
     | '/player-themes/red-cream-waves-soft-v1.webp'
     | '/player-themes/red-waves-soft-v1.webp'
+    | '/player-themes/samurai-panda-sunset-v1.jpg'
     | '/player-themes/santa-claus-soft-v1.webp'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/spurs-stadium-dusk-v4.png'
@@ -3201,6 +3227,7 @@ export interface RootRouteChildren {
   PlayerThemesDukesOfHazzardV1DotpngRoute: typeof PlayerThemesDukesOfHazzardV1DotpngRoute
   PlayerThemesFawltyTowersV1DotpngRoute: typeof PlayerThemesFawltyTowersV1DotpngRoute
   PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute: typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute
+  PlayerThemesJoyfulCatCherryBlossomsV1DotjpgRoute: typeof PlayerThemesJoyfulCatCherryBlossomsV1DotjpgRoute
   PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute: typeof PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV1DotwebpRoute
   PlayerThemesLandoAndLewisSoftV2DotwebpRoute: typeof PlayerThemesLandoAndLewisSoftV2DotwebpRoute
@@ -3227,6 +3254,7 @@ export interface RootRouteChildren {
   PlayerThemesPinkSparkleWaveSoftV2DotwebpRoute: typeof PlayerThemesPinkSparkleWaveSoftV2DotwebpRoute
   PlayerThemesRedCreamWavesSoftV1DotwebpRoute: typeof PlayerThemesRedCreamWavesSoftV1DotwebpRoute
   PlayerThemesRedWavesSoftV1DotwebpRoute: typeof PlayerThemesRedWavesSoftV1DotwebpRoute
+  PlayerThemesSamuraiPandaSunsetV1DotjpgRoute: typeof PlayerThemesSamuraiPandaSunsetV1DotjpgRoute
   PlayerThemesSantaClausSoftV1DotwebpRoute: typeof PlayerThemesSantaClausSoftV1DotwebpRoute
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute: typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   PlayerThemesSpursStadiumDuskV4DotpngRoute: typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
@@ -3685,6 +3713,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayerThemesGoldBronzeWavesSoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/player-themes/joyful-cat-cherry-blossoms-v1.jpg': {
+      id: '/player-themes/joyful-cat-cherry-blossoms-v1.jpg'
+      path: '/player-themes/joyful-cat-cherry-blossoms-v1.jpg'
+      fullPath: '/player-themes/joyful-cat-cherry-blossoms-v1.jpg'
+      preLoaderRoute: typeof PlayerThemesJoyfulCatCherryBlossomsV1DotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/player-themes/juninho-paulista-soft-v1.webp': {
       id: '/player-themes/juninho-paulista-soft-v1.webp'
       path: '/player-themes/juninho-paulista-soft-v1.webp'
@@ -3865,6 +3900,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/red-waves-soft-v1.webp'
       fullPath: '/player-themes/red-waves-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesRedWavesSoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/samurai-panda-sunset-v1.jpg': {
+      id: '/player-themes/samurai-panda-sunset-v1.jpg'
+      path: '/player-themes/samurai-panda-sunset-v1.jpg'
+      fullPath: '/player-themes/samurai-panda-sunset-v1.jpg'
+      preLoaderRoute: typeof PlayerThemesSamuraiPandaSunsetV1DotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/santa-claus-soft-v1.webp': {
@@ -5364,6 +5406,8 @@ const rootRouteChildren: RootRouteChildren = {
   PlayerThemesFawltyTowersV1DotpngRoute: PlayerThemesFawltyTowersV1DotpngRoute,
   PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute:
     PlayerThemesGoldBronzeWavesSoftV1DotwebpRoute,
+  PlayerThemesJoyfulCatCherryBlossomsV1DotjpgRoute:
+    PlayerThemesJoyfulCatCherryBlossomsV1DotjpgRoute,
   PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute:
     PlayerThemesJuninhoPaulistaSoftV1DotwebpRoute,
   PlayerThemesLandoAndLewisSoftV1DotwebpRoute:
@@ -5411,6 +5455,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesRedCreamWavesSoftV1DotwebpRoute,
   PlayerThemesRedWavesSoftV1DotwebpRoute:
     PlayerThemesRedWavesSoftV1DotwebpRoute,
+  PlayerThemesSamuraiPandaSunsetV1DotjpgRoute:
+    PlayerThemesSamuraiPandaSunsetV1DotjpgRoute,
   PlayerThemesSantaClausSoftV1DotwebpRoute:
     PlayerThemesSantaClausSoftV1DotwebpRoute,
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute:
