@@ -67,6 +67,11 @@ public class PhoneThemeFitTest {
         assertEquals(ImageView.ScaleType.CENTER_CROP, ((ImageView) home(true).getChildAt(0)).getScaleType());
     }
 
+    @Test @Config(qualifiers = "sw540dp-w960dp-h540dp-land-television-xhdpi")
+    public void tvBoxAt1080pNeverStretchesThemePicture() throws Exception {
+        assertEquals(ImageView.ScaleType.CENTER_CROP, ((ImageView) home(true).getChildAt(0)).getScaleType());
+    }
+
     @Test @Config(qualifiers = "sw540dp-w960dp-h540dp-land-mdpi")
     public void standardPhoneBackgroundIsUnchanged() throws Exception {
         assertEquals(ImageView.ScaleType.CENTER_CROP, ((ImageView) home(false).getChildAt(0)).getScaleType());

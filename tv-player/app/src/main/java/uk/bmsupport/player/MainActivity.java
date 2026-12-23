@@ -2503,6 +2503,14 @@ public class MainActivity extends Activity {
 
     private boolean isPhone() { return getResources().getConfiguration().smallestScreenWidthDp < 600; }
 
+    /** True on Fire TV / Android TV boxes even when a 1080p TV reports sw540dp. */
+    private boolean isTvDevice() {
+        return stageDevice()
+                || (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_TYPE_MASK)
+                        == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
+                || LiveDrawerOverlay.tvBox(this);
+    }
+
     // Film/series details already read this session; capped so a long browse cannot grow it without limit.
     private static final java.util.Map<String, JSONObject> heroInfo = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<String, JSONObject>(64, 0.75f, true) {
         @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, JSONObject> e) { return size() > PictureMemory.DETAILS_KEPT; }
@@ -7309,7 +7317,7 @@ public class MainActivity extends Activity {
         ImageView bg = new ImageView(this);
         android.graphics.Bitmap themed = PlayerTheme.picture(this, prefs);
         if (themed != null) bg.setImageBitmap(themed); else bg.setImageResource(R.drawable.home_background);
-        bg.setScaleType(themed != null && isPhone()
+        bg.setScaleType(themed != null && isPhone() && !isTvDevice()
                 ? ImageView.ScaleType.FIT_XY : ImageView.ScaleType.CENTER_CROP);
         frame.addView(bg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         View scrim = new View(this);
