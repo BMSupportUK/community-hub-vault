@@ -131,7 +131,9 @@ function NormalScreenLockProvider({ children, lockedExtras }: { children: ReactN
       if (body.style.pointerEvents === "none") body.style.removeProperty("pointer-events");
       if (html.style.pointerEvents === "none") html.style.removeProperty("pointer-events");
       if (body.hasAttribute("data-scroll-locked")) body.removeAttribute("data-scroll-locked");
-      if (body.style.overflow === "hidden") body.style.removeProperty("overflow");
+      // The shared page frame locks both html and body; only a leftover
+      // popup lock (body alone) belongs to this cleanup.
+      if (body.style.overflow === "hidden" && html.style.overflow !== "hidden") body.style.removeProperty("overflow");
       Array.from(body.children).forEach((child) => {
         if (child.hasAttribute("data-screen-lock-content")) return;
         if (child.hasAttribute("inert")) child.removeAttribute("inert");

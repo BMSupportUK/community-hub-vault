@@ -123,7 +123,10 @@ function InboxPage() {
     if (!thread) return;
     void inboxAction("read", thread).then(refresh).catch(() => {});
   }, [thread, data?.messages.at(-1)?.id]);
-  useEffect(() => { bottom.current?.scrollIntoView({ block: "nearest" }); }, [thread, data?.messages.length]);
+  useEffect(() => {
+    const pane = bottom.current?.parentElement;
+    if (pane) pane.scrollTop = pane.scrollHeight;
+  }, [thread, data?.messages.length]);
   if (!enabled) return <div className="p-8"><h1 className="font-display text-2xl">BM Support Inbox</h1><p className="mt-3 text-muted-foreground">Your account does not have inbox access.</p></div>;
   return <section className="relative isolate flex min-h-[calc(100dvh-180px)] w-full min-w-0 flex-col overflow-hidden">
     {!season && <img src={supportImage} alt="" className="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-center" />}

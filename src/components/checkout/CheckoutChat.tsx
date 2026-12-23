@@ -18,10 +18,13 @@ export function secureCheckoutUrl(token: string) {
 }
 
 export function Thread({ messages, mine }: { messages: Msg[]; mine: "customer" | "staff" }) {
-  const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages.length]);
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const pane = scroller.current;
+    if (pane) pane.scrollTop = pane.scrollHeight;
+  }, [messages.length]);
   return (
-    <div className="flex-1 overflow-y-auto p-3 space-y-2">
+    <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto p-3 space-y-2">
       {messages.length === 0 && <p className="text-xs text-center text-muted-foreground py-6">No messages for this sale yet.</p>}
       {messages.map((m) => (
         <div key={m.id} className={`flex ${m.sender === mine ? "justify-end" : "justify-start"}`}>
@@ -31,7 +34,6 @@ export function Thread({ messages, mine }: { messages: Msg[]; mine: "customer" |
           </div>
         </div>
       ))}
-      <div ref={end} />
     </div>
   );
 }

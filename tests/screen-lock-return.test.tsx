@@ -87,6 +87,35 @@ const pending = () => { access = () => new Promise<AccessResult>(() => undefined
 const ELEVEN_MINUTES = 11 * 60_000;
 
 describe("browser return is either open or locked", () => {
+  it("stale-popup cleanup preserves the shared page frame's scroll lock", async () => {
+    const home = await mountHome();
+    try {
+      await act(async () => {
+        win.document.documentElement.style.overflow = "hidden";
+        win.document.body.style.overflow = "hidden";
+        win.document.body.style.pointerEvents = "none";
+      });
+      expect(win.document.body.style.pointerEvents).toBe("");
+      expect(win.document.body.style.overflow).toBe("hidden");
+    } finally {
+      await home.done();
+      win.document.documentElement.style.overflow = "";
+      win.document.body.style.overflow = "";
+    }
+  });
+
+  it("stale-popup cleanup still clears an abandoned popup scroll lock", async () => {
+    const home = await mountHome();
+    try {
+      await act(async () => {
+        win.document.body.style.overflow = "hidden";
+        win.document.body.style.pointerEvents = "none";
+      });
+      expect(win.document.body.style.pointerEvents).toBe("");
+      expect(win.document.body.style.overflow).toBe("");
+    } finally { await home.done(); }
+  });
+
   it("a return inside the idle time keeps the page open with nothing in between", async () => {
     const home = await mountHome();
     try {

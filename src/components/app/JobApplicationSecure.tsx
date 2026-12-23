@@ -38,7 +38,10 @@ function ChatBubble({ messages, viewer, onSend }: { messages: JobChatMessage[]; 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (open) end.current?.scrollIntoView({ block: "end" }); }, [open, messages.length]);
+  useEffect(() => {
+    const pane = open ? end.current?.parentElement : null;
+    if (pane) pane.scrollTop = pane.scrollHeight;
+  }, [open, messages.length]);
   const otherName = viewer === "admin" ? "Applicant" : "Recruitment team";
   return <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
     {open && <div className="flex h-[min(32rem,75dvh)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">

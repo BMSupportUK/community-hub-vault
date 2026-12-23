@@ -36,7 +36,10 @@ function PlayerSigninChat() {
   const me = (text: string) => setMsgs((m) => [...m, { from: "me", text }]);
   const deadText = "This sign-in link has expired or has been used. Open BM Player and scan the new QR code.";
 
-  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
+  useEffect(() => {
+    const pane = end.current?.parentElement;
+    if (pane) pane.scrollTop = pane.scrollHeight;
+  }, [msgs]);
   useEffect(() => {
     void call(token, "start").then((r) => {
       if (r.dead) { setStage("dead"); bot(deadText); return; }
