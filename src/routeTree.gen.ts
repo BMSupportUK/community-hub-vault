@@ -90,6 +90,7 @@ import { Route as PlayerThemesRedCreamWavesSoftV1DotwebpRouteImport } from './ro
 import { Route as PlayerThemesRedWavesSoftV1DotwebpRouteImport } from './routes/player-themes.red-waves-soft-v1[.]webp'
 import { Route as PlayerThemesSamuraiPandaSunsetV1DotjpgRouteImport } from './routes/player-themes.samurai-panda-sunset-v1[.]jpg'
 import { Route as PlayerThemesSantaClausSoftV1DotwebpRouteImport } from './routes/player-themes.santa-claus-soft-v1[.]webp'
+import { Route as PlayerThemesSeasideFriendsV1DotjpgRouteImport } from './routes/player-themes.seaside-friends-v1[.]jpg'
 import { Route as PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRouteImport } from './routes/player-themes.speedway-grand-prix-soft-v1[.]webp'
 import { Route as PlayerThemesSpursStadiumDuskV4DotpngRouteImport } from './routes/player-themes.spurs-stadium-dusk-v4[.]png'
 import { Route as PlayerThemesSpursStadiumDuskV5DotjpgRouteImport } from './routes/player-themes.spurs-stadium-dusk-v5[.]jpg'
@@ -105,6 +106,7 @@ import { Route as PlayerThemesSunderlandStadiumSunsetV4DotpngRouteImport } from 
 import { Route as PlayerThemesSunderlandStadiumSunsetV5DotjpgRouteImport } from './routes/player-themes.sunderland-stadium-sunset-v5[.]jpg'
 import { Route as PlayerThemesTheItalianJobSoftV1DotwebpRouteImport } from './routes/player-themes.the-italian-job-soft-v1[.]webp'
 import { Route as PlayerThemesTheItalianJobSoftV2DotwebpRouteImport } from './routes/player-themes.the-italian-job-soft-v2[.]webp'
+import { Route as PlayerThemesWoodlandFriendsV1DotjpgRouteImport } from './routes/player-themes.woodland-friends-v1[.]jpg'
 import { Route as PortalCodeRouteImport } from './routes/portal.$code'
 import { Route as RenewalCancelTokenRouteImport } from './routes/renewal-cancel.$token'
 import { Route as VideoTokenRouteImport } from './routes/video.$token'
@@ -708,6 +710,12 @@ const PlayerThemesSantaClausSoftV1DotwebpRoute =
     path: '/player-themes/santa-claus-soft-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PlayerThemesSeasideFriendsV1DotjpgRoute =
+  PlayerThemesSeasideFriendsV1DotjpgRouteImport.update({
+    id: '/player-themes/seaside-friends-v1.jpg',
+    path: '/player-themes/seaside-friends-v1.jpg',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute =
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRouteImport.update({
     id: '/player-themes/speedway-grand-prix-soft-v1.webp',
@@ -796,6 +804,12 @@ const PlayerThemesTheItalianJobSoftV2DotwebpRoute =
   PlayerThemesTheItalianJobSoftV2DotwebpRouteImport.update({
     id: '/player-themes/the-italian-job-soft-v2.webp',
     path: '/player-themes/the-italian-job-soft-v2.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesWoodlandFriendsV1DotjpgRoute =
+  PlayerThemesWoodlandFriendsV1DotjpgRouteImport.update({
+    id: '/player-themes/woodland-friends-v1.jpg',
+    path: '/player-themes/woodland-friends-v1.jpg',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PortalCodeRoute = PortalCodeRouteImport.update({
@@ -1763,6 +1777,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
   '/player-themes/samurai-panda-sunset-v1.jpg': typeof PlayerThemesSamuraiPandaSunsetV1DotjpgRoute
   '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
+  '/player-themes/seaside-friends-v1.jpg': typeof PlayerThemesSeasideFriendsV1DotjpgRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   '/player-themes/spurs-stadium-dusk-v5.jpg': typeof PlayerThemesSpursStadiumDuskV5DotjpgRoute
@@ -1778,6 +1793,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/sunderland-stadium-sunset-v5.jpg': typeof PlayerThemesSunderlandStadiumSunsetV5DotjpgRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
+  '/player-themes/woodland-friends-v1.jpg': typeof PlayerThemesWoodlandFriendsV1DotjpgRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
@@ -2011,6 +2027,7 @@ export interface FileRoutesByTo {
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
   '/player-themes/samurai-panda-sunset-v1.jpg': typeof PlayerThemesSamuraiPandaSunsetV1DotjpgRoute
   '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
+  '/player-themes/seaside-friends-v1.jpg': typeof PlayerThemesSeasideFriendsV1DotjpgRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   '/player-themes/spurs-stadium-dusk-v5.jpg': typeof PlayerThemesSpursStadiumDuskV5DotjpgRoute
@@ -2026,6 +2043,7 @@ export interface FileRoutesByTo {
   '/player-themes/sunderland-stadium-sunset-v5.jpg': typeof PlayerThemesSunderlandStadiumSunsetV5DotjpgRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
+  '/player-themes/woodland-friends-v1.jpg': typeof PlayerThemesWoodlandFriendsV1DotjpgRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
@@ -2261,6 +2279,7 @@ export interface FileRoutesById {
   '/player-themes/red-waves-soft-v1.webp': typeof PlayerThemesRedWavesSoftV1DotwebpRoute
   '/player-themes/samurai-panda-sunset-v1.jpg': typeof PlayerThemesSamuraiPandaSunsetV1DotjpgRoute
   '/player-themes/santa-claus-soft-v1.webp': typeof PlayerThemesSantaClausSoftV1DotwebpRoute
+  '/player-themes/seaside-friends-v1.jpg': typeof PlayerThemesSeasideFriendsV1DotjpgRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   '/player-themes/spurs-stadium-dusk-v5.jpg': typeof PlayerThemesSpursStadiumDuskV5DotjpgRoute
@@ -2276,6 +2295,7 @@ export interface FileRoutesById {
   '/player-themes/sunderland-stadium-sunset-v5.jpg': typeof PlayerThemesSunderlandStadiumSunsetV5DotjpgRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
+  '/player-themes/woodland-friends-v1.jpg': typeof PlayerThemesWoodlandFriendsV1DotjpgRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
   '/video/$token': typeof VideoTokenRoute
@@ -2511,6 +2531,7 @@ export interface FileRouteTypes {
     | '/player-themes/red-waves-soft-v1.webp'
     | '/player-themes/samurai-panda-sunset-v1.jpg'
     | '/player-themes/santa-claus-soft-v1.webp'
+    | '/player-themes/seaside-friends-v1.jpg'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/spurs-stadium-dusk-v4.png'
     | '/player-themes/spurs-stadium-dusk-v5.jpg'
@@ -2526,6 +2547,7 @@ export interface FileRouteTypes {
     | '/player-themes/sunderland-stadium-sunset-v5.jpg'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
+    | '/player-themes/woodland-friends-v1.jpg'
     | '/portal/$code'
     | '/renewal-cancel/$token'
     | '/video/$token'
@@ -2759,6 +2781,7 @@ export interface FileRouteTypes {
     | '/player-themes/red-waves-soft-v1.webp'
     | '/player-themes/samurai-panda-sunset-v1.jpg'
     | '/player-themes/santa-claus-soft-v1.webp'
+    | '/player-themes/seaside-friends-v1.jpg'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/spurs-stadium-dusk-v4.png'
     | '/player-themes/spurs-stadium-dusk-v5.jpg'
@@ -2774,6 +2797,7 @@ export interface FileRouteTypes {
     | '/player-themes/sunderland-stadium-sunset-v5.jpg'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
+    | '/player-themes/woodland-friends-v1.jpg'
     | '/portal/$code'
     | '/renewal-cancel/$token'
     | '/video/$token'
@@ -3008,6 +3032,7 @@ export interface FileRouteTypes {
     | '/player-themes/red-waves-soft-v1.webp'
     | '/player-themes/samurai-panda-sunset-v1.jpg'
     | '/player-themes/santa-claus-soft-v1.webp'
+    | '/player-themes/seaside-friends-v1.jpg'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/spurs-stadium-dusk-v4.png'
     | '/player-themes/spurs-stadium-dusk-v5.jpg'
@@ -3023,6 +3048,7 @@ export interface FileRouteTypes {
     | '/player-themes/sunderland-stadium-sunset-v5.jpg'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
+    | '/player-themes/woodland-friends-v1.jpg'
     | '/portal/$code'
     | '/renewal-cancel/$token'
     | '/video/$token'
@@ -3256,6 +3282,7 @@ export interface RootRouteChildren {
   PlayerThemesRedWavesSoftV1DotwebpRoute: typeof PlayerThemesRedWavesSoftV1DotwebpRoute
   PlayerThemesSamuraiPandaSunsetV1DotjpgRoute: typeof PlayerThemesSamuraiPandaSunsetV1DotjpgRoute
   PlayerThemesSantaClausSoftV1DotwebpRoute: typeof PlayerThemesSantaClausSoftV1DotwebpRoute
+  PlayerThemesSeasideFriendsV1DotjpgRoute: typeof PlayerThemesSeasideFriendsV1DotjpgRoute
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute: typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   PlayerThemesSpursStadiumDuskV4DotpngRoute: typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   PlayerThemesSpursStadiumDuskV5DotjpgRoute: typeof PlayerThemesSpursStadiumDuskV5DotjpgRoute
@@ -3271,6 +3298,7 @@ export interface RootRouteChildren {
   PlayerThemesSunderlandStadiumSunsetV5DotjpgRoute: typeof PlayerThemesSunderlandStadiumSunsetV5DotjpgRoute
   PlayerThemesTheItalianJobSoftV1DotwebpRoute: typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   PlayerThemesTheItalianJobSoftV2DotwebpRoute: typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
+  PlayerThemesWoodlandFriendsV1DotjpgRoute: typeof PlayerThemesWoodlandFriendsV1DotjpgRoute
   PortalCodeRoute: typeof PortalCodeRoute
   RenewalCancelTokenRoute: typeof RenewalCancelTokenRoute
   VideoTokenRoute: typeof VideoTokenRoute
@@ -3916,6 +3944,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayerThemesSantaClausSoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/player-themes/seaside-friends-v1.jpg': {
+      id: '/player-themes/seaside-friends-v1.jpg'
+      path: '/player-themes/seaside-friends-v1.jpg'
+      fullPath: '/player-themes/seaside-friends-v1.jpg'
+      preLoaderRoute: typeof PlayerThemesSeasideFriendsV1DotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/player-themes/speedway-grand-prix-soft-v1.webp': {
       id: '/player-themes/speedway-grand-prix-soft-v1.webp'
       path: '/player-themes/speedway-grand-prix-soft-v1.webp'
@@ -4019,6 +4054,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/the-italian-job-soft-v2.webp'
       fullPath: '/player-themes/the-italian-job-soft-v2.webp'
       preLoaderRoute: typeof PlayerThemesTheItalianJobSoftV2DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/woodland-friends-v1.jpg': {
+      id: '/player-themes/woodland-friends-v1.jpg'
+      path: '/player-themes/woodland-friends-v1.jpg'
+      fullPath: '/player-themes/woodland-friends-v1.jpg'
+      preLoaderRoute: typeof PlayerThemesWoodlandFriendsV1DotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal/$code': {
@@ -5459,6 +5501,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesSamuraiPandaSunsetV1DotjpgRoute,
   PlayerThemesSantaClausSoftV1DotwebpRoute:
     PlayerThemesSantaClausSoftV1DotwebpRoute,
+  PlayerThemesSeasideFriendsV1DotjpgRoute:
+    PlayerThemesSeasideFriendsV1DotjpgRoute,
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute:
     PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute,
   PlayerThemesSpursStadiumDuskV4DotpngRoute:
@@ -5489,6 +5533,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesTheItalianJobSoftV1DotwebpRoute,
   PlayerThemesTheItalianJobSoftV2DotwebpRoute:
     PlayerThemesTheItalianJobSoftV2DotwebpRoute,
+  PlayerThemesWoodlandFriendsV1DotjpgRoute:
+    PlayerThemesWoodlandFriendsV1DotjpgRoute,
   PortalCodeRoute: PortalCodeRoute,
   RenewalCancelTokenRoute: RenewalCancelTokenRoute,
   VideoTokenRoute: VideoTokenRoute,
