@@ -35,9 +35,11 @@ import manCityEtihad from "@/assets/man-city-etihad-v4.png.asset.json";
 import spursStadium from "@/assets/spurs-stadium-dusk-v4.png.asset.json";
 import airwolf from "@/assets/airwolf-desert-canyon-v1.png.asset.json";
 import dukesOfHazzard from "@/assets/dukes-of-hazzard-v1.png.asset.json";
+import callOfDuty from "@/assets/call-of-duty-v1.png.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "call-of-duty-v1.png": callOfDuty.url,
   "dukes-of-hazzard-v1.png": dukesOfHazzard.url,
   "airwolf-desert-canyon-v1.png": airwolf.url,
   "spurs-stadium-dusk-v4.png": spursStadium.url,

@@ -48,6 +48,7 @@ import { Route as PlayerThemesArsenalEmiratesSunsetV4DotpngRouteImport } from '.
 import { Route as PlayerThemesBlueySoftV1DotwebpRouteImport } from './routes/player-themes.bluey-soft-v1[.]webp'
 import { Route as PlayerThemesBlushPinkWavesSoftV1DotwebpRouteImport } from './routes/player-themes.blush-pink-waves-soft-v1[.]webp'
 import { Route as PlayerThemesBlushPinkWavesSoftV2DotwebpRouteImport } from './routes/player-themes.blush-pink-waves-soft-v2[.]webp'
+import { Route as PlayerThemesCallOfDutyV1DotpngRouteImport } from './routes/player-themes.call-of-duty-v1[.]png'
 import { Route as PlayerThemesChelseaStamfordBridgeV4DotpngRouteImport } from './routes/player-themes.chelsea-stamford-bridge-v4[.]png'
 import { Route as PlayerThemesCosmicWaveSoftV1DotwebpRouteImport } from './routes/player-themes.cosmic-wave-soft-v1[.]webp'
 import { Route as PlayerThemesDukesOfHazzardV1DotpngRouteImport } from './routes/player-themes.dukes-of-hazzard-v1[.]png'
@@ -432,6 +433,12 @@ const PlayerThemesBlushPinkWavesSoftV2DotwebpRoute =
   PlayerThemesBlushPinkWavesSoftV2DotwebpRouteImport.update({
     id: '/player-themes/blush-pink-waves-soft-v2.webp',
     path: '/player-themes/blush-pink-waves-soft-v2.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesCallOfDutyV1DotpngRoute =
+  PlayerThemesCallOfDutyV1DotpngRouteImport.update({
+    id: '/player-themes/call-of-duty-v1.png',
+    path: '/player-themes/call-of-duty-v1.png',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesChelseaStamfordBridgeV4DotpngRoute =
@@ -1567,6 +1574,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
+  '/player-themes/call-of-duty-v1.png': typeof PlayerThemesCallOfDutyV1DotpngRoute
   '/player-themes/chelsea-stamford-bridge-v4.png': typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
   '/player-themes/dukes-of-hazzard-v1.png': typeof PlayerThemesDukesOfHazzardV1DotpngRoute
@@ -1793,6 +1801,7 @@ export interface FileRoutesByTo {
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
+  '/player-themes/call-of-duty-v1.png': typeof PlayerThemesCallOfDutyV1DotpngRoute
   '/player-themes/chelsea-stamford-bridge-v4.png': typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
   '/player-themes/dukes-of-hazzard-v1.png': typeof PlayerThemesDukesOfHazzardV1DotpngRoute
@@ -2021,6 +2030,7 @@ export interface FileRoutesById {
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
+  '/player-themes/call-of-duty-v1.png': typeof PlayerThemesCallOfDutyV1DotpngRoute
   '/player-themes/chelsea-stamford-bridge-v4.png': typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   '/player-themes/cosmic-wave-soft-v1.webp': typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
   '/player-themes/dukes-of-hazzard-v1.png': typeof PlayerThemesDukesOfHazzardV1DotpngRoute
@@ -2249,6 +2259,7 @@ export interface FileRouteTypes {
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
+    | '/player-themes/call-of-duty-v1.png'
     | '/player-themes/chelsea-stamford-bridge-v4.png'
     | '/player-themes/cosmic-wave-soft-v1.webp'
     | '/player-themes/dukes-of-hazzard-v1.png'
@@ -2475,6 +2486,7 @@ export interface FileRouteTypes {
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
+    | '/player-themes/call-of-duty-v1.png'
     | '/player-themes/chelsea-stamford-bridge-v4.png'
     | '/player-themes/cosmic-wave-soft-v1.webp'
     | '/player-themes/dukes-of-hazzard-v1.png'
@@ -2702,6 +2714,7 @@ export interface FileRouteTypes {
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
+    | '/player-themes/call-of-duty-v1.png'
     | '/player-themes/chelsea-stamford-bridge-v4.png'
     | '/player-themes/cosmic-wave-soft-v1.webp'
     | '/player-themes/dukes-of-hazzard-v1.png'
@@ -2928,6 +2941,7 @@ export interface RootRouteChildren {
   PlayerThemesBlueySoftV1DotwebpRoute: typeof PlayerThemesBlueySoftV1DotwebpRoute
   PlayerThemesBlushPinkWavesSoftV1DotwebpRoute: typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   PlayerThemesBlushPinkWavesSoftV2DotwebpRoute: typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
+  PlayerThemesCallOfDutyV1DotpngRoute: typeof PlayerThemesCallOfDutyV1DotpngRoute
   PlayerThemesChelseaStamfordBridgeV4DotpngRoute: typeof PlayerThemesChelseaStamfordBridgeV4DotpngRoute
   PlayerThemesCosmicWaveSoftV1DotwebpRoute: typeof PlayerThemesCosmicWaveSoftV1DotwebpRoute
   PlayerThemesDukesOfHazzardV1DotpngRoute: typeof PlayerThemesDukesOfHazzardV1DotpngRoute
@@ -3312,6 +3326,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/blush-pink-waves-soft-v2.webp'
       fullPath: '/player-themes/blush-pink-waves-soft-v2.webp'
       preLoaderRoute: typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/call-of-duty-v1.png': {
+      id: '/player-themes/call-of-duty-v1.png'
+      path: '/player-themes/call-of-duty-v1.png'
+      fullPath: '/player-themes/call-of-duty-v1.png'
+      preLoaderRoute: typeof PlayerThemesCallOfDutyV1DotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/chelsea-stamford-bridge-v4.png': {
@@ -4923,6 +4944,7 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesBlushPinkWavesSoftV1DotwebpRoute,
   PlayerThemesBlushPinkWavesSoftV2DotwebpRoute:
     PlayerThemesBlushPinkWavesSoftV2DotwebpRoute,
+  PlayerThemesCallOfDutyV1DotpngRoute: PlayerThemesCallOfDutyV1DotpngRoute,
   PlayerThemesChelseaStamfordBridgeV4DotpngRoute:
     PlayerThemesChelseaStamfordBridgeV4DotpngRoute,
   PlayerThemesCosmicWaveSoftV1DotwebpRoute:
