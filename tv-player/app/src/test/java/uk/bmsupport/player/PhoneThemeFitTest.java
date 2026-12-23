@@ -38,21 +38,22 @@ public class PhoneThemeFitTest {
     }
 
     @Test @Config(qualifiers = "sw540dp-w960dp-h540dp-land-mdpi")
-    public void phoneShowsEveryPictureEdgeWithoutStretching() throws Exception {
+    public void phoneFillsWholeScreenWithoutBordersOrCropping() throws Exception {
         FrameLayout frame = home(true);
         ImageView image = (ImageView) frame.getChildAt(0);
-        assertEquals(ImageView.ScaleType.FIT_CENTER, image.getScaleType());
+        assertEquals(ImageView.ScaleType.FIT_XY, image.getScaleType());
         frame.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
         frame.layout(0, 0, 1080, 540);
-        float[] values = new float[9]; image.getImageMatrix().getValues(values);
-        assertEquals("Equal scaling never stretches the artwork", values[0], values[4], .001f);
-        assertTrue("Whole picture fits horizontally", 192 * values[0] <= image.getWidth() + .01f);
-        assertTrue("Whole picture fits vertically", 64 * values[4] <= image.getHeight() + .01f);
+        android.graphics.Rect bounds = image.getDrawable().getBounds();
+        assertEquals("No left border", 0, bounds.left);
+        assertEquals("No top border", 0, bounds.top);
+        assertEquals("Picture fills full phone width", image.getWidth(), bounds.right);
+        assertEquals("Picture fills full phone height", image.getHeight(), bounds.bottom);
     }
 
     @Test @Config(qualifiers = "sw540dp-w960dp-h540dp-land-mdpi")
-    public void emptySpaceUsesTheSubtleThemeColour() throws Exception {
+    public void frameStillKeepsSubtleThemeColourBehindPicture() throws Exception {
         ThemePalette.Palette previous = ThemePalette.current;
         try {
             ThemePalette.current = ThemePalette.from("#D488A8");

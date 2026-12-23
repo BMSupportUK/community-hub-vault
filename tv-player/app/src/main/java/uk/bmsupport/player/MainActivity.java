@@ -7310,7 +7310,7 @@ public class MainActivity extends Activity {
         android.graphics.Bitmap themed = PlayerTheme.picture(this, prefs);
         if (themed != null) bg.setImageBitmap(themed); else bg.setImageResource(R.drawable.home_background);
         bg.setScaleType(themed != null && isPhone()
-                ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
+                ? ImageView.ScaleType.FIT_XY : ImageView.ScaleType.CENTER_CROP);
         frame.addView(bg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         View scrim = new View(this);
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
