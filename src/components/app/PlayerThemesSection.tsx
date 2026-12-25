@@ -59,9 +59,13 @@ import samuraiPanda from "@/assets/samurai-panda-sunset-v1.jpg.asset.json";
 import joyfulCat from "@/assets/joyful-cat-cherry-blossoms-v1.jpg.asset.json";
 import seasideFriends from "@/assets/seaside-friends-v1.jpg.asset.json";
 import woodlandFriends from "@/assets/woodland-friends-v1.jpg.asset.json";
+import cannonFodder from "@/assets/cannon-fodder-v1.jpg.asset.json";
+import sensibleSoccer from "@/assets/sensible-soccer-v1.jpg.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "cannon-fodder-v1.jpg": cannonFodder.url,
+  "sensible-soccer-v1.jpg": sensibleSoccer.url,
   "seaside-friends-v1.jpg": seasideFriends.url,
   "woodland-friends-v1.jpg": woodlandFriends.url,
   "samurai-panda-sunset-v1.jpg": samuraiPanda.url,
