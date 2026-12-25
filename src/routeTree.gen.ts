@@ -83,6 +83,7 @@ import { Route as PlayerThemesNewcastleStJamesParkV5DotpngRouteImport } from './
 import { Route as PlayerThemesNewcastleStJamesParkV6DotjpgRouteImport } from './routes/player-themes.newcastle-st-james-park-v6[.]jpg'
 import { Route as PlayerThemesOceanBlueWavesSoftV1DotwebpRouteImport } from './routes/player-themes.ocean-blue-waves-soft-v1[.]webp'
 import { Route as PlayerThemesOnlyFoolsAndHorsesV1DotjpgRouteImport } from './routes/player-themes.only-fools-and-horses-v1[.]jpg'
+import { Route as PlayerThemesOnlyFoolsAndHorsesV2DotjpgRouteImport } from './routes/player-themes.only-fools-and-horses-v2[.]jpg'
 import { Route as PlayerThemesPaddyTheBaddySoftV2DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-soft-v2[.]webp'
 import { Route as PlayerThemesPaddyTheBaddyV1DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-v1[.]webp'
 import { Route as PlayerThemesPaperboyV1DotpngRouteImport } from './routes/player-themes.paperboy-v1[.]png'
@@ -673,6 +674,12 @@ const PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute =
   PlayerThemesOnlyFoolsAndHorsesV1DotjpgRouteImport.update({
     id: '/player-themes/only-fools-and-horses-v1.jpg',
     path: '/player-themes/only-fools-and-horses-v1.jpg',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesOnlyFoolsAndHorsesV2DotjpgRoute =
+  PlayerThemesOnlyFoolsAndHorsesV2DotjpgRouteImport.update({
+    id: '/player-themes/only-fools-and-horses-v2.jpg',
+    path: '/player-themes/only-fools-and-horses-v2.jpg',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesPaddyTheBaddySoftV2DotwebpRoute =
@@ -1819,6 +1826,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/newcastle-st-james-park-v6.jpg': typeof PlayerThemesNewcastleStJamesParkV6DotjpgRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   '/player-themes/only-fools-and-horses-v1.jpg': typeof PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute
+  '/player-themes/only-fools-and-horses-v2.jpg': typeof PlayerThemesOnlyFoolsAndHorsesV2DotjpgRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/paperboy-v1.png': typeof PlayerThemesPaperboyV1DotpngRoute
@@ -2076,6 +2084,7 @@ export interface FileRoutesByTo {
   '/player-themes/newcastle-st-james-park-v6.jpg': typeof PlayerThemesNewcastleStJamesParkV6DotjpgRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   '/player-themes/only-fools-and-horses-v1.jpg': typeof PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute
+  '/player-themes/only-fools-and-horses-v2.jpg': typeof PlayerThemesOnlyFoolsAndHorsesV2DotjpgRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/paperboy-v1.png': typeof PlayerThemesPaperboyV1DotpngRoute
@@ -2335,6 +2344,7 @@ export interface FileRoutesById {
   '/player-themes/newcastle-st-james-park-v6.jpg': typeof PlayerThemesNewcastleStJamesParkV6DotjpgRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   '/player-themes/only-fools-and-horses-v1.jpg': typeof PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute
+  '/player-themes/only-fools-and-horses-v2.jpg': typeof PlayerThemesOnlyFoolsAndHorsesV2DotjpgRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/paperboy-v1.png': typeof PlayerThemesPaperboyV1DotpngRoute
@@ -2594,6 +2604,7 @@ export interface FileRouteTypes {
     | '/player-themes/newcastle-st-james-park-v6.jpg'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
     | '/player-themes/only-fools-and-horses-v1.jpg'
+    | '/player-themes/only-fools-and-horses-v2.jpg'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/paperboy-v1.png'
@@ -2851,6 +2862,7 @@ export interface FileRouteTypes {
     | '/player-themes/newcastle-st-james-park-v6.jpg'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
     | '/player-themes/only-fools-and-horses-v1.jpg'
+    | '/player-themes/only-fools-and-horses-v2.jpg'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/paperboy-v1.png'
@@ -3109,6 +3121,7 @@ export interface FileRouteTypes {
     | '/player-themes/newcastle-st-james-park-v6.jpg'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
     | '/player-themes/only-fools-and-horses-v1.jpg'
+    | '/player-themes/only-fools-and-horses-v2.jpg'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/paperboy-v1.png'
@@ -3366,6 +3379,7 @@ export interface RootRouteChildren {
   PlayerThemesNewcastleStJamesParkV6DotjpgRoute: typeof PlayerThemesNewcastleStJamesParkV6DotjpgRoute
   PlayerThemesOceanBlueWavesSoftV1DotwebpRoute: typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
   PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute: typeof PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute
+  PlayerThemesOnlyFoolsAndHorsesV2DotjpgRoute: typeof PlayerThemesOnlyFoolsAndHorsesV2DotjpgRoute
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute: typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   PlayerThemesPaddyTheBaddyV1DotwebpRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   PlayerThemesPaperboyV1DotpngRoute: typeof PlayerThemesPaperboyV1DotpngRoute
@@ -3991,6 +4005,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/only-fools-and-horses-v1.jpg'
       fullPath: '/player-themes/only-fools-and-horses-v1.jpg'
       preLoaderRoute: typeof PlayerThemesOnlyFoolsAndHorsesV1DotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/only-fools-and-horses-v2.jpg': {
+      id: '/player-themes/only-fools-and-horses-v2.jpg'
+      path: '/player-themes/only-fools-and-horses-v2.jpg'
+      fullPath: '/player-themes/only-fools-and-horses-v2.jpg'
+      preLoaderRoute: typeof PlayerThemesOnlyFoolsAndHorsesV2DotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/paddy-the-baddy-soft-v2.webp': {
@@ -5634,6 +5655,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesOceanBlueWavesSoftV1DotwebpRoute,
   PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute:
     PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute,
+  PlayerThemesOnlyFoolsAndHorsesV2DotjpgRoute:
+    PlayerThemesOnlyFoolsAndHorsesV2DotjpgRoute,
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute:
     PlayerThemesPaddyTheBaddySoftV2DotwebpRoute,
   PlayerThemesPaddyTheBaddyV1DotwebpRoute:

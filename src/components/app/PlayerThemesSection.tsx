@@ -66,10 +66,12 @@ import cannonFodderUpdated from "@/assets/cannon-fodder-v2.jpg.asset.json";
 import sensibleSoccerUpdated from "@/assets/sensible-soccer-v2.jpg.asset.json";
 import spittingImage from "@/assets/spitting-image-v1.jpg.asset.json";
 import onlyFoolsAndHorses from "@/assets/only-fools-and-horses-v1.jpg.asset.json";
+import onlyFoolsAndHorsesUpdated from "@/assets/only-fools-and-horses-v2.jpg.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
   "spitting-image-v1.jpg": spittingImage.url,
+  "only-fools-and-horses-v2.jpg": onlyFoolsAndHorsesUpdated.url,
   "only-fools-and-horses-v1.jpg": onlyFoolsAndHorses.url,
   "cannon-fodder-v2.jpg": cannonFodderUpdated.url,
   "sensible-soccer-v2.jpg": sensibleSoccerUpdated.url,
