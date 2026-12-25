@@ -108,6 +108,7 @@ import { Route as PlayerThemesSunderlandStadiumSunsetV4DotpngRouteImport } from 
 import { Route as PlayerThemesSunderlandStadiumSunsetV5DotjpgRouteImport } from './routes/player-themes.sunderland-stadium-sunset-v5[.]jpg'
 import { Route as PlayerThemesTheItalianJobSoftV1DotwebpRouteImport } from './routes/player-themes.the-italian-job-soft-v1[.]webp'
 import { Route as PlayerThemesTheItalianJobSoftV2DotwebpRouteImport } from './routes/player-themes.the-italian-job-soft-v2[.]webp'
+import { Route as PlayerThemesTheTraitorsV1DotjpgRouteImport } from './routes/player-themes.the-traitors-v1[.]jpg'
 import { Route as PlayerThemesWoodlandFriendsV1DotjpgRouteImport } from './routes/player-themes.woodland-friends-v1[.]jpg'
 import { Route as PortalCodeRouteImport } from './routes/portal.$code'
 import { Route as RenewalCancelTokenRouteImport } from './routes/renewal-cancel.$token'
@@ -818,6 +819,12 @@ const PlayerThemesTheItalianJobSoftV2DotwebpRoute =
   PlayerThemesTheItalianJobSoftV2DotwebpRouteImport.update({
     id: '/player-themes/the-italian-job-soft-v2.webp',
     path: '/player-themes/the-italian-job-soft-v2.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesTheTraitorsV1DotjpgRoute =
+  PlayerThemesTheTraitorsV1DotjpgRouteImport.update({
+    id: '/player-themes/the-traitors-v1.jpg',
+    path: '/player-themes/the-traitors-v1.jpg',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesWoodlandFriendsV1DotjpgRoute =
@@ -1809,6 +1816,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/sunderland-stadium-sunset-v5.jpg': typeof PlayerThemesSunderlandStadiumSunsetV5DotjpgRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
+  '/player-themes/the-traitors-v1.jpg': typeof PlayerThemesTheTraitorsV1DotjpgRoute
   '/player-themes/woodland-friends-v1.jpg': typeof PlayerThemesWoodlandFriendsV1DotjpgRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
@@ -2061,6 +2069,7 @@ export interface FileRoutesByTo {
   '/player-themes/sunderland-stadium-sunset-v5.jpg': typeof PlayerThemesSunderlandStadiumSunsetV5DotjpgRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
+  '/player-themes/the-traitors-v1.jpg': typeof PlayerThemesTheTraitorsV1DotjpgRoute
   '/player-themes/woodland-friends-v1.jpg': typeof PlayerThemesWoodlandFriendsV1DotjpgRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
@@ -2315,6 +2324,7 @@ export interface FileRoutesById {
   '/player-themes/sunderland-stadium-sunset-v5.jpg': typeof PlayerThemesSunderlandStadiumSunsetV5DotjpgRoute
   '/player-themes/the-italian-job-soft-v1.webp': typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   '/player-themes/the-italian-job-soft-v2.webp': typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
+  '/player-themes/the-traitors-v1.jpg': typeof PlayerThemesTheTraitorsV1DotjpgRoute
   '/player-themes/woodland-friends-v1.jpg': typeof PlayerThemesWoodlandFriendsV1DotjpgRoute
   '/portal/$code': typeof PortalCodeRoute
   '/renewal-cancel/$token': typeof RenewalCancelTokenRoute
@@ -2569,6 +2579,7 @@ export interface FileRouteTypes {
     | '/player-themes/sunderland-stadium-sunset-v5.jpg'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
+    | '/player-themes/the-traitors-v1.jpg'
     | '/player-themes/woodland-friends-v1.jpg'
     | '/portal/$code'
     | '/renewal-cancel/$token'
@@ -2821,6 +2832,7 @@ export interface FileRouteTypes {
     | '/player-themes/sunderland-stadium-sunset-v5.jpg'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
+    | '/player-themes/the-traitors-v1.jpg'
     | '/player-themes/woodland-friends-v1.jpg'
     | '/portal/$code'
     | '/renewal-cancel/$token'
@@ -3074,6 +3086,7 @@ export interface FileRouteTypes {
     | '/player-themes/sunderland-stadium-sunset-v5.jpg'
     | '/player-themes/the-italian-job-soft-v1.webp'
     | '/player-themes/the-italian-job-soft-v2.webp'
+    | '/player-themes/the-traitors-v1.jpg'
     | '/player-themes/woodland-friends-v1.jpg'
     | '/portal/$code'
     | '/renewal-cancel/$token'
@@ -3326,6 +3339,7 @@ export interface RootRouteChildren {
   PlayerThemesSunderlandStadiumSunsetV5DotjpgRoute: typeof PlayerThemesSunderlandStadiumSunsetV5DotjpgRoute
   PlayerThemesTheItalianJobSoftV1DotwebpRoute: typeof PlayerThemesTheItalianJobSoftV1DotwebpRoute
   PlayerThemesTheItalianJobSoftV2DotwebpRoute: typeof PlayerThemesTheItalianJobSoftV2DotwebpRoute
+  PlayerThemesTheTraitorsV1DotjpgRoute: typeof PlayerThemesTheTraitorsV1DotjpgRoute
   PlayerThemesWoodlandFriendsV1DotjpgRoute: typeof PlayerThemesWoodlandFriendsV1DotjpgRoute
   PortalCodeRoute: typeof PortalCodeRoute
   RenewalCancelTokenRoute: typeof RenewalCancelTokenRoute
@@ -4096,6 +4110,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/the-italian-job-soft-v2.webp'
       fullPath: '/player-themes/the-italian-job-soft-v2.webp'
       preLoaderRoute: typeof PlayerThemesTheItalianJobSoftV2DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/the-traitors-v1.jpg': {
+      id: '/player-themes/the-traitors-v1.jpg'
+      path: '/player-themes/the-traitors-v1.jpg'
+      fullPath: '/player-themes/the-traitors-v1.jpg'
+      preLoaderRoute: typeof PlayerThemesTheTraitorsV1DotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/woodland-friends-v1.jpg': {
@@ -5578,6 +5599,7 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesTheItalianJobSoftV1DotwebpRoute,
   PlayerThemesTheItalianJobSoftV2DotwebpRoute:
     PlayerThemesTheItalianJobSoftV2DotwebpRoute,
+  PlayerThemesTheTraitorsV1DotjpgRoute: PlayerThemesTheTraitorsV1DotjpgRoute,
   PlayerThemesWoodlandFriendsV1DotjpgRoute:
     PlayerThemesWoodlandFriendsV1DotjpgRoute,
   PortalCodeRoute: PortalCodeRoute,
