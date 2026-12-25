@@ -62,9 +62,13 @@ import woodlandFriends from "@/assets/woodland-friends-v1.jpg.asset.json";
 import cannonFodder from "@/assets/cannon-fodder-v1.jpg.asset.json";
 import sensibleSoccer from "@/assets/sensible-soccer-v1.jpg.asset.json";
 import theTraitors from "@/assets/the-traitors-v1.jpg.asset.json";
+import cannonFodderUpdated from "@/assets/cannon-fodder-v2.jpg.asset.json";
+import sensibleSoccerUpdated from "@/assets/sensible-soccer-v2.jpg.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "cannon-fodder-v2.jpg": cannonFodderUpdated.url,
+  "sensible-soccer-v2.jpg": sensibleSoccerUpdated.url,
   "the-traitors-v1.jpg": theTraitors.url,
   "cannon-fodder-v1.jpg": cannonFodder.url,
   "sensible-soccer-v1.jpg": sensibleSoccer.url,
