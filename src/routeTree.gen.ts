@@ -82,6 +82,7 @@ import { Route as PlayerThemesMosesItaumaSoftV1DotwebpRouteImport } from './rout
 import { Route as PlayerThemesNewcastleStJamesParkV5DotpngRouteImport } from './routes/player-themes.newcastle-st-james-park-v5[.]png'
 import { Route as PlayerThemesNewcastleStJamesParkV6DotjpgRouteImport } from './routes/player-themes.newcastle-st-james-park-v6[.]jpg'
 import { Route as PlayerThemesOceanBlueWavesSoftV1DotwebpRouteImport } from './routes/player-themes.ocean-blue-waves-soft-v1[.]webp'
+import { Route as PlayerThemesOnlyFoolsAndHorsesV1DotjpgRouteImport } from './routes/player-themes.only-fools-and-horses-v1[.]jpg'
 import { Route as PlayerThemesPaddyTheBaddySoftV2DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-soft-v2[.]webp'
 import { Route as PlayerThemesPaddyTheBaddyV1DotwebpRouteImport } from './routes/player-themes.paddy-the-baddy-v1[.]webp'
 import { Route as PlayerThemesPaperboyV1DotpngRouteImport } from './routes/player-themes.paperboy-v1[.]png'
@@ -96,6 +97,7 @@ import { Route as PlayerThemesSeasideFriendsV1DotjpgRouteImport } from './routes
 import { Route as PlayerThemesSensibleSoccerV1DotjpgRouteImport } from './routes/player-themes.sensible-soccer-v1[.]jpg'
 import { Route as PlayerThemesSensibleSoccerV2DotjpgRouteImport } from './routes/player-themes.sensible-soccer-v2[.]jpg'
 import { Route as PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRouteImport } from './routes/player-themes.speedway-grand-prix-soft-v1[.]webp'
+import { Route as PlayerThemesSpittingImageV1DotjpgRouteImport } from './routes/player-themes.spitting-image-v1[.]jpg'
 import { Route as PlayerThemesSpursStadiumDuskV4DotpngRouteImport } from './routes/player-themes.spurs-stadium-dusk-v4[.]png'
 import { Route as PlayerThemesSpursStadiumDuskV5DotjpgRouteImport } from './routes/player-themes.spurs-stadium-dusk-v5[.]jpg'
 import { Route as PlayerThemesStAndrewsDayFullV2DotwebpRouteImport } from './routes/player-themes.st-andrews-day-full-v2[.]webp'
@@ -667,6 +669,12 @@ const PlayerThemesOceanBlueWavesSoftV1DotwebpRoute =
     path: '/player-themes/ocean-blue-waves-soft-v1.webp',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute =
+  PlayerThemesOnlyFoolsAndHorsesV1DotjpgRouteImport.update({
+    id: '/player-themes/only-fools-and-horses-v1.jpg',
+    path: '/player-themes/only-fools-and-horses-v1.jpg',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PlayerThemesPaddyTheBaddySoftV2DotwebpRoute =
   PlayerThemesPaddyTheBaddySoftV2DotwebpRouteImport.update({
     id: '/player-themes/paddy-the-baddy-soft-v2.webp',
@@ -749,6 +757,12 @@ const PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute =
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRouteImport.update({
     id: '/player-themes/speedway-grand-prix-soft-v1.webp',
     path: '/player-themes/speedway-grand-prix-soft-v1.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesSpittingImageV1DotjpgRoute =
+  PlayerThemesSpittingImageV1DotjpgRouteImport.update({
+    id: '/player-themes/spitting-image-v1.jpg',
+    path: '/player-themes/spitting-image-v1.jpg',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesSpursStadiumDuskV4DotpngRoute =
@@ -1804,6 +1818,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/newcastle-st-james-park-v5.png': typeof PlayerThemesNewcastleStJamesParkV5DotpngRoute
   '/player-themes/newcastle-st-james-park-v6.jpg': typeof PlayerThemesNewcastleStJamesParkV6DotjpgRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
+  '/player-themes/only-fools-and-horses-v1.jpg': typeof PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/paperboy-v1.png': typeof PlayerThemesPaperboyV1DotpngRoute
@@ -1818,6 +1833,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/sensible-soccer-v1.jpg': typeof PlayerThemesSensibleSoccerV1DotjpgRoute
   '/player-themes/sensible-soccer-v2.jpg': typeof PlayerThemesSensibleSoccerV2DotjpgRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
+  '/player-themes/spitting-image-v1.jpg': typeof PlayerThemesSpittingImageV1DotjpgRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   '/player-themes/spurs-stadium-dusk-v5.jpg': typeof PlayerThemesSpursStadiumDuskV5DotjpgRoute
   '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
@@ -2059,6 +2075,7 @@ export interface FileRoutesByTo {
   '/player-themes/newcastle-st-james-park-v5.png': typeof PlayerThemesNewcastleStJamesParkV5DotpngRoute
   '/player-themes/newcastle-st-james-park-v6.jpg': typeof PlayerThemesNewcastleStJamesParkV6DotjpgRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
+  '/player-themes/only-fools-and-horses-v1.jpg': typeof PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/paperboy-v1.png': typeof PlayerThemesPaperboyV1DotpngRoute
@@ -2073,6 +2090,7 @@ export interface FileRoutesByTo {
   '/player-themes/sensible-soccer-v1.jpg': typeof PlayerThemesSensibleSoccerV1DotjpgRoute
   '/player-themes/sensible-soccer-v2.jpg': typeof PlayerThemesSensibleSoccerV2DotjpgRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
+  '/player-themes/spitting-image-v1.jpg': typeof PlayerThemesSpittingImageV1DotjpgRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   '/player-themes/spurs-stadium-dusk-v5.jpg': typeof PlayerThemesSpursStadiumDuskV5DotjpgRoute
   '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
@@ -2316,6 +2334,7 @@ export interface FileRoutesById {
   '/player-themes/newcastle-st-james-park-v5.png': typeof PlayerThemesNewcastleStJamesParkV5DotpngRoute
   '/player-themes/newcastle-st-james-park-v6.jpg': typeof PlayerThemesNewcastleStJamesParkV6DotjpgRoute
   '/player-themes/ocean-blue-waves-soft-v1.webp': typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
+  '/player-themes/only-fools-and-horses-v1.jpg': typeof PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute
   '/player-themes/paddy-the-baddy-soft-v2.webp': typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   '/player-themes/paddy-the-baddy-v1.webp': typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   '/player-themes/paperboy-v1.png': typeof PlayerThemesPaperboyV1DotpngRoute
@@ -2330,6 +2349,7 @@ export interface FileRoutesById {
   '/player-themes/sensible-soccer-v1.jpg': typeof PlayerThemesSensibleSoccerV1DotjpgRoute
   '/player-themes/sensible-soccer-v2.jpg': typeof PlayerThemesSensibleSoccerV2DotjpgRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
+  '/player-themes/spitting-image-v1.jpg': typeof PlayerThemesSpittingImageV1DotjpgRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   '/player-themes/spurs-stadium-dusk-v5.jpg': typeof PlayerThemesSpursStadiumDuskV5DotjpgRoute
   '/player-themes/st-andrews-day-full-v2.webp': typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
@@ -2573,6 +2593,7 @@ export interface FileRouteTypes {
     | '/player-themes/newcastle-st-james-park-v5.png'
     | '/player-themes/newcastle-st-james-park-v6.jpg'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
+    | '/player-themes/only-fools-and-horses-v1.jpg'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/paperboy-v1.png'
@@ -2587,6 +2608,7 @@ export interface FileRouteTypes {
     | '/player-themes/sensible-soccer-v1.jpg'
     | '/player-themes/sensible-soccer-v2.jpg'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
+    | '/player-themes/spitting-image-v1.jpg'
     | '/player-themes/spurs-stadium-dusk-v4.png'
     | '/player-themes/spurs-stadium-dusk-v5.jpg'
     | '/player-themes/st-andrews-day-full-v2.webp'
@@ -2828,6 +2850,7 @@ export interface FileRouteTypes {
     | '/player-themes/newcastle-st-james-park-v5.png'
     | '/player-themes/newcastle-st-james-park-v6.jpg'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
+    | '/player-themes/only-fools-and-horses-v1.jpg'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/paperboy-v1.png'
@@ -2842,6 +2865,7 @@ export interface FileRouteTypes {
     | '/player-themes/sensible-soccer-v1.jpg'
     | '/player-themes/sensible-soccer-v2.jpg'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
+    | '/player-themes/spitting-image-v1.jpg'
     | '/player-themes/spurs-stadium-dusk-v4.png'
     | '/player-themes/spurs-stadium-dusk-v5.jpg'
     | '/player-themes/st-andrews-day-full-v2.webp'
@@ -3084,6 +3108,7 @@ export interface FileRouteTypes {
     | '/player-themes/newcastle-st-james-park-v5.png'
     | '/player-themes/newcastle-st-james-park-v6.jpg'
     | '/player-themes/ocean-blue-waves-soft-v1.webp'
+    | '/player-themes/only-fools-and-horses-v1.jpg'
     | '/player-themes/paddy-the-baddy-soft-v2.webp'
     | '/player-themes/paddy-the-baddy-v1.webp'
     | '/player-themes/paperboy-v1.png'
@@ -3098,6 +3123,7 @@ export interface FileRouteTypes {
     | '/player-themes/sensible-soccer-v1.jpg'
     | '/player-themes/sensible-soccer-v2.jpg'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
+    | '/player-themes/spitting-image-v1.jpg'
     | '/player-themes/spurs-stadium-dusk-v4.png'
     | '/player-themes/spurs-stadium-dusk-v5.jpg'
     | '/player-themes/st-andrews-day-full-v2.webp'
@@ -3339,6 +3365,7 @@ export interface RootRouteChildren {
   PlayerThemesNewcastleStJamesParkV5DotpngRoute: typeof PlayerThemesNewcastleStJamesParkV5DotpngRoute
   PlayerThemesNewcastleStJamesParkV6DotjpgRoute: typeof PlayerThemesNewcastleStJamesParkV6DotjpgRoute
   PlayerThemesOceanBlueWavesSoftV1DotwebpRoute: typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRoute
+  PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute: typeof PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute: typeof PlayerThemesPaddyTheBaddySoftV2DotwebpRoute
   PlayerThemesPaddyTheBaddyV1DotwebpRoute: typeof PlayerThemesPaddyTheBaddyV1DotwebpRoute
   PlayerThemesPaperboyV1DotpngRoute: typeof PlayerThemesPaperboyV1DotpngRoute
@@ -3353,6 +3380,7 @@ export interface RootRouteChildren {
   PlayerThemesSensibleSoccerV1DotjpgRoute: typeof PlayerThemesSensibleSoccerV1DotjpgRoute
   PlayerThemesSensibleSoccerV2DotjpgRoute: typeof PlayerThemesSensibleSoccerV2DotjpgRoute
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute: typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
+  PlayerThemesSpittingImageV1DotjpgRoute: typeof PlayerThemesSpittingImageV1DotjpgRoute
   PlayerThemesSpursStadiumDuskV4DotpngRoute: typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
   PlayerThemesSpursStadiumDuskV5DotjpgRoute: typeof PlayerThemesSpursStadiumDuskV5DotjpgRoute
   PlayerThemesStAndrewsDayFullV2DotwebpRoute: typeof PlayerThemesStAndrewsDayFullV2DotwebpRoute
@@ -3958,6 +3986,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayerThemesOceanBlueWavesSoftV1DotwebpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/player-themes/only-fools-and-horses-v1.jpg': {
+      id: '/player-themes/only-fools-and-horses-v1.jpg'
+      path: '/player-themes/only-fools-and-horses-v1.jpg'
+      fullPath: '/player-themes/only-fools-and-horses-v1.jpg'
+      preLoaderRoute: typeof PlayerThemesOnlyFoolsAndHorsesV1DotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/player-themes/paddy-the-baddy-soft-v2.webp': {
       id: '/player-themes/paddy-the-baddy-soft-v2.webp'
       path: '/player-themes/paddy-the-baddy-soft-v2.webp'
@@ -4054,6 +4089,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/speedway-grand-prix-soft-v1.webp'
       fullPath: '/player-themes/speedway-grand-prix-soft-v1.webp'
       preLoaderRoute: typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/spitting-image-v1.jpg': {
+      id: '/player-themes/spitting-image-v1.jpg'
+      path: '/player-themes/spitting-image-v1.jpg'
+      fullPath: '/player-themes/spitting-image-v1.jpg'
+      preLoaderRoute: typeof PlayerThemesSpittingImageV1DotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/spurs-stadium-dusk-v4.png': {
@@ -5590,6 +5632,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesNewcastleStJamesParkV6DotjpgRoute,
   PlayerThemesOceanBlueWavesSoftV1DotwebpRoute:
     PlayerThemesOceanBlueWavesSoftV1DotwebpRoute,
+  PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute:
+    PlayerThemesOnlyFoolsAndHorsesV1DotjpgRoute,
   PlayerThemesPaddyTheBaddySoftV2DotwebpRoute:
     PlayerThemesPaddyTheBaddySoftV2DotwebpRoute,
   PlayerThemesPaddyTheBaddyV1DotwebpRoute:
@@ -5616,6 +5660,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesSensibleSoccerV2DotjpgRoute,
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute:
     PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute,
+  PlayerThemesSpittingImageV1DotjpgRoute:
+    PlayerThemesSpittingImageV1DotjpgRoute,
   PlayerThemesSpursStadiumDuskV4DotpngRoute:
     PlayerThemesSpursStadiumDuskV4DotpngRoute,
   PlayerThemesSpursStadiumDuskV5DotjpgRoute:
