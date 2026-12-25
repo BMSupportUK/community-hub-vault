@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { broadbandFields, hasBroadbandTest } from "@/lib/player-network-test";
+import { orderPlayerThemes } from "@/lib/player-theme-order";
 const APPROVAL_REQUESTS_RETIRED = true;
 import { LINK_CODE_TTL_MS, PENDING_CREDENTIAL_TTL_MS } from "@/lib/player-link";
 import { checkinSlowdown } from "@/lib/player-checkin";
@@ -348,7 +349,7 @@ export const Route = createFileRoute("/api/public/player")({
           if (!themeCache || now - themeCache.at > 60_000) {
             const { data } = await supabaseAdmin.from("player_themes").select("id, name, grp, image_path, accent")
               .eq("enabled", true).order("sort", { ascending: true });
-            themeCache = { at: now, items: data ?? [] };
+            themeCache = { at: now, items: orderPlayerThemes(data ?? []) };
           }
           const origin = new URL(request.url).origin;
           return json({ items: themeCache.items.map((t) => ({ id: t.id, name: t.name, group: t.grp, accent: t.accent, image: `${origin}/player-themes/${t.image_path}` })) });

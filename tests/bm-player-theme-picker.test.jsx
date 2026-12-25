@@ -3,6 +3,7 @@ import {Window} from 'happy-dom';
 import React,{act} from 'react';
 import {createRoot} from 'react-dom/client';
 import {ThemeSetting} from '../windows-bm-player/renderer/theme-setting.jsx';
+import {orderPlayerThemes} from '../src/lib/player-theme-order';
 
 const win=new Window({url:'http://localhost:8080'});
 const names=['window','document','navigator','HTMLElement','Node','IS_REACT_ACT_ENVIRONMENT'];
@@ -11,6 +12,20 @@ Object.assign(globalThis,{window:win,document:win.document,navigator:win.navigat
 afterAll(()=>Object.assign(globalThis,saved));
 const items=[{id:'boro',name:'Middlesbrough FC',group:'Football'},{id:'pink',name:'Pink Sparkle Wave',group:'Colours'},{id:'blue',name:'Ocean Blue Waves',group:'Colours'}];
 win.bm={themes:async()=>items};
+
+test('player renders alphabetical feed categories and themes in the picker',async()=>{
+ const ordered=orderPlayerThemes(items.map(t=>({...t,grp:t.group})));
+ win.bm={themes:async()=>ordered};
+ const host=win.document.createElement('div');win.document.body.append(host);
+ const root=createRoot(host);
+ const button=name=>[...host.querySelectorAll('button')].find(b=>b.textContent===name);
+ try{
+  await act(async()=>root.render(<ThemeSetting current={items[1]} onPick={()=>{}} onShade={()=>{}}/>));
+  await act(async()=>button('Choose theme · Pink Sparkle Wave').click());
+  expect([...host.querySelectorAll('.theme-picker-categories button')].map(b=>b.textContent)).toEqual(['Standard','Colours','Football']);
+  expect([...host.querySelectorAll('.theme-picker-grid button')].map(b=>b.textContent)).toEqual(['Ocean Blue Waves','Pink Sparkle Wave ✓']);
+ }finally{await act(async()=>root.unmount());host.remove();win.bm={themes:async()=>items};}
+});
 
 test('theme picker keeps each theme in its category and retains the chosen theme when closed',async()=>{
  const host=win.document.createElement('div');win.document.body.append(host);
