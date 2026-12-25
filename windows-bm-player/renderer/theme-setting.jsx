@@ -4,7 +4,7 @@ export function ThemeSetting({current,shade,onPick,onShade}){
  const [items,setItems]=useState(null),[error,setError]=useState(false),[open,setOpen]=useState(false),[group,setGroup]=useState('');
  const picker=useRef(null),trigger=useRef(null);
  useEffect(()=>{let on=true;window.bm.themes().then(r=>{if(on)setItems(r||[]);}).catch(()=>{if(on)setError(true);});return()=>{on=false;};},[]);
- useEffect(()=>{if(!open)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';picker.current?.querySelector('button')?.focus({preventScroll:true});return()=>{document.body.style.overflow=previous;trigger.current?.focus({preventScroll:true});};},[open]);
+ useEffect(()=>{if(!open)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';const selected=picker.current?.querySelector('.theme-picker-grid button[aria-pressed="true"]')||picker.current?.querySelector('.theme-picker-grid button');selected?.focus({preventScroll:true});selected?.scrollIntoView?.({block:'nearest',inline:'nearest'});return()=>{document.body.style.overflow=previous;trigger.current?.focus({preventScroll:true});};},[open]);
  const groups=[...new Set((items||[]).map(t=>t.group||'Other'))];
  function keys(e){if(e.key==='Escape'){e.stopPropagation();setOpen(false);}if(e.key==='Tab'){const buttons=[...picker.current.querySelectorAll('button')],first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}
  function choose(t){onPick(t);setOpen(false);}

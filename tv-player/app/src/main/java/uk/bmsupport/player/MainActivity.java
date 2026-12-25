@@ -7297,7 +7297,13 @@ public class MainActivity extends Activity {
             dialog.getWindow().getDecorView().setPadding(0, 0, 0, 0);
             dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         }
-        close.requestFocus();
+        list.requestFocus();
+        final int openingTheme = Math.max(0, list.getCheckedItemPosition());
+        list.setSelection(openingTheme);
+        list.post(() -> {
+            list.requestFocus();
+            list.setSelection(openingTheme);
+        });
     }
 
     /** Theme pictures fill the screen from the top, so the stadium or scene is never cut off above. */

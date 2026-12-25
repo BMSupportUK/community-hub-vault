@@ -37,6 +37,7 @@ test('theme picker keeps each theme in its category and retains the chosen theme
   expect(host.querySelector('[role="dialog"]')).not.toBeNull();
   expect(button('Colours').getAttribute('aria-pressed')).toBe('true');
   expect(button('Pink Sparkle Wave ✓')).toBeDefined();
+  expect(win.document.activeElement).toBe(button('Pink Sparkle Wave ✓'));
   expect(button('Middlesbrough FC')).toBeUndefined();
   await act(async()=>button('Football').click());
   expect(button('Middlesbrough FC')).toBeDefined();
@@ -46,10 +47,23 @@ test('theme picker keeps each theme in its category and retains the chosen theme
   expect(picks).toEqual([]);
   expect(win.document.activeElement).toBe(button('Choose theme · Pink Sparkle Wave'));
   await act(async()=>button('Choose theme · Pink Sparkle Wave').click());
+  expect(win.document.activeElement).toBe(button('Pink Sparkle Wave ✓'));
   await act(async()=>button('Football').click());
   await act(async()=>button('Middlesbrough FC').click());
   expect(picks).toEqual([items[0]]);
   expect(host.querySelector('[role="dialog"]')).toBeNull();
+ }finally{await act(async()=>root.unmount());host.remove();}
+});
+
+test('opening with Standard selected focuses the Standard theme rather than Close',async()=>{
+ const host=win.document.createElement('div');win.document.body.append(host);
+ const root=createRoot(host);const picks=[];
+ const button=name=>[...host.querySelectorAll('button')].find(b=>b.textContent===name);
+ try{
+  await act(async()=>root.render(<ThemeSetting current={null} onPick={t=>picks.push(t)} onShade={()=>{}}/>));
+  await act(async()=>button('Choose theme · Standard (BM Player)').click());
+  expect(win.document.activeElement).toBe(button('Standard (BM Player) ✓'));
+  expect(picks).toEqual([]);
  }finally{await act(async()=>root.unmount());host.remove();}
 });
 
