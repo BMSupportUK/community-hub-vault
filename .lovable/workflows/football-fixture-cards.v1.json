@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.2.0",
+  "sdkVersion": "1.4.0",
   "workflowId": "football-fixture-cards",
   "description": "Sends Discord Premier League and iFollow fixture cards directly to their existing league guides. Missing dates and unreadable pictures stay in review; other sports remain unchanged.",
   "workflowVersion": "v1",

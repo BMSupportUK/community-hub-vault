@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.2.0",
+  "sdkVersion": "1.4.0",
   "workflowId": "premier-league-cards",
   "description": "Sends Discord Premier League fixture cards directly to English Premier League TV Channels. Missing dates and unreadable pictures stay in review; other sports remain unchanged.",
   "workflowVersion": "v1",
