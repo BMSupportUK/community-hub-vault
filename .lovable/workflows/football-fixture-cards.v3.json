@@ -2,8 +2,8 @@
   "manifestVersion": 1,
   "sdkVersion": "1.4.0",
   "workflowId": "football-fixture-cards",
-  "description": "Sends Discord Premier League and iFollow fixture cards directly to their existing league guides. Missing dates and unreadable pictures stay in review; other sports remain unchanged.",
-  "workflowVersion": "v1",
+  "description": "Sends Discord Premier League, iFollow, EFL Trophy and National League TV fixture cards directly to their existing league guides. Missing dates and unreadable pictures stay in review; other sports remain unchanged.",
+  "workflowVersion": "v3",
   "triggers": [],
   "graph": {
     "source": "inferred",
@@ -31,7 +31,7 @@
           "groupId": "fixture-pictures",
           "step": {
             "stepIdTemplate": "read-picture-{attachment.index}",
-            "description": "Reads one Premier League or iFollow fixture picture and saves it privately. Requires a date from the post, picture or staff; never guesses a date. Explicit Championship, League One and League Two labels determine the iFollow guide; other sports are not published.",
+            "description": "Reads every match in a Premier League, iFollow, EFL Trophy or National League TV fixture picture and saves it privately. Requires a date from the post, picture or staff; never guesses a date. Explicit Championship, League One and League Two labels determine the iFollow guide; EFL Trophy badges go only to EFL Trophy Streams with their numbered EFL channels; National League badges go only to National League TV with the channels shown on the card; other sports are not published.",
             "executionPolicy": {
               "maxAttempts": 1,
               "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
@@ -47,7 +47,7 @@
         "label": "Send to league guides",
         "step": {
           "stepId": "publish-fixtures",
-          "description": "Adds pictures and their exact fixture details to the matching existing Premier League or iFollow league guide. Preserves other fixtures and publication status. Repeated imports do not duplicate pictures.",
+          "description": "Adds pictures and their exact fixture details to the matching existing Premier League, iFollow, EFL Trophy or National League TV guide. Preserves other fixtures and publication status. Repeated imports do not duplicate pictures.",
           "executionPolicy": {
             "maxAttempts": 3,
             "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
@@ -111,6 +111,6 @@
     ],
     "diagnostics": []
   },
-  "current": false,
+  "current": true,
   "routePath": "/api/workflows"
 }
