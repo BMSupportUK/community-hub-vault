@@ -74,3 +74,17 @@ test("EFL Trophy grid saves all four fixtures with their own numbered channels",
   expect(events.every((e) => e.time === "19:00 GMT")).toBe(true);
   expect(targets).toEqual([title]);
 });
+
+test("National League card publishes only to its guide with numbered channel and no duplicate on retry", async () => {
+  const guideTitle = "National League TV";
+  const card = { title: "Aldershot v Tamworth", date: "Tuesday, 22 December 2026", time: "15:00", path: "11111111-1111-1111-1111-111111111111/0.png" };
+  const raw = formatSportsListingEvents([{ ...card, channels: ["National League 1"] }], { sourceZone: "gmt", guideTitle });
+  const input = [{ guideTitle, cards: [card], raw }] as const;
+  const results = input.map((r) => ({ ...r, cards: [...r.cards] }));
+  expect(await publishFootballFixtures("post", results)).toEqual({ imported: 1 });
+  expect(targets).toEqual([guideTitle]);
+  expect(parseSportsListingBlock(guides.get(guideTitle)!.body)[0]).toMatchObject({ title: card.title, time: "15:00 GMT", channels: ["National League 1"] });
+  expect(status).toBe("imported");
+  expect(await publishFootballFixtures("post", results)).toEqual({ imported: 0 });
+  expect(guides.get(guideTitle)!.fixture_cards).toHaveLength(1);
+});

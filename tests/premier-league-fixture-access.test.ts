@@ -59,3 +59,10 @@ test("EFL Trophy pictures require guide access and remain private", async () => 
   await expect(read(null)).rejects.toThrow("Guide not available");
   expect(signed).toBe(1);
 });
+
+test("National League TV pictures require guide access and use private signed links", async () => {
+  signed = 0;
+  expect(await read({ title: "National League TV", fixture_cards: [picture] })).toEqual({ pictures: [{ ...picture, url: "https://example.test/private-signed-picture" }] });
+  await expect(read(null)).rejects.toThrow("Guide not available");
+  expect(signed).toBe(1);
+});

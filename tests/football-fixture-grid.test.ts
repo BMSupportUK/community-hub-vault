@@ -34,3 +34,18 @@ test("missing date or mixed competition stays pending without a saved grid", asy
   await expect(read()).rejects.toThrow("mixed leagues");
   expect(uploaded).toBe(0);
 });
+
+test("National League fixture picture retains date, time, crop and numbered channels", async () => {
+  fixtures = [{ ...original[0]!, title: "Aldershot v Tamworth", league: "National League TV", date: "26/12/2026", time: "15:00", channels: ["National League 1"], crop: { x: 0, y: 0, width: 1, height: 1 } }];
+  const result = await read();
+  expect(result.guideTitle).toBe("National League TV");
+  expect(result.cards[0]).toMatchObject({ title: "Aldershot v Tamworth", date: "Saturday, 26 December 2026", time: "15:00", crop: { x: 0, y: 0, width: 1, height: 1 } });
+  expect(result.raw).toContain("National League 1");
+  expect(uploaded).toBe(1);
+});
+
+test("National League card without a date remains pending", async () => {
+  fixtures = [{ ...original[0]!, league: "National League", date: "" }];
+  await expect(read()).rejects.toThrow("fixture date");
+  expect(uploaded).toBe(0);
+});
