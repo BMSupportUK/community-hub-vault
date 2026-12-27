@@ -1,3 +1,4 @@
+import { sportsGuideLiveOptions } from "@/lib/sports-guide-live";
 import { createFileRoute, useNavigate, Outlet, useChildMatches } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -232,15 +233,19 @@ function SportsGuidesPage() {
 
   const queryKey = ["sports-guides-data", user?.id ?? "anon", isDemo] as const;
   const prune = useServerFn(pruneStaleSportsGuides);
+  const lastPruneRef = useRef(0);
   const dataQuery = useQuery({
     queryKey,
     queryFn: async () => {
       if (isDemo) return demoSportsGuides();
       // Clear entries more than 10 hours past their start time before reading.
-      try {
-        await prune({});
-      } catch {
-        /* never block the guides list on the tidy-up */
+      if (Date.now() - lastPruneRef.current >= 5 * 60 * 1000) {
+        lastPruneRef.current = Date.now();
+        try {
+          await prune({});
+        } catch {
+          /* never block the guides list on the tidy-up */
+        }
       }
       const [{ data: cats }, { data: bs }, { data: subs }, { data: rs }, { data: prof }] = await Promise.all([
         supabase.from("sports_categories").select("*").order("sort_order"),
@@ -275,7 +280,7 @@ function SportsGuidesPage() {
         baselineAt: baseline,
       };
     },
-    staleTime: 0,
+    ...sportsGuideLiveOptions,
     gcTime: 30 * 60 * 1000,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,

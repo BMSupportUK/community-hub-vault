@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Open member sports guides and their fixture pictures update automatically every 15 seconds after bot imports, including picture-only replacements. Five focused tests pass, including the real polling timer and cached-picture replacement. Signed-in browser check stops at required 2FA; not bypassed. Publish required.
 - [x] Direct National League TV fixture cards from the sports bot to the existing guide, retaining pictures, dates, times and channels. Published v2 preserved; 35 focused sports checks pass and review is clean. Publish required for Discord; no new real National League fixture picture was provided to exercise live OCR. A wider filtered check also hit an unrelated pre-existing manual-renewal test failure; payment code unchanged.
 - [x] Prepare BM Player theme picker opening focus on the current theme (Standard when unset), for Android/Amazon and shared Windows/Mac. Four desktop tests and Chromium focus/scroll/reopen checks pass; app installers remain unchanged.
 - [ ] Run ThemePickerFocusTest on Android before the next player release; this sandbox has no Java or Android SDK, so native compilation and device focus remain unverified.

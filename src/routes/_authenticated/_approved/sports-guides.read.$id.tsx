@@ -16,6 +16,7 @@ import { annotateTimesInEl } from "@/lib/parse-event-times";
 import { useUserTimezone } from "@/hooks/use-user-timezone";
 import { useIsDemoAccount } from "@/hooks/use-demo-account";
 import { demoSportsGuides } from "@/lib/demo-data";
+import { guidePictureRevision, sportsGuideLiveOptions } from "@/lib/sports-guide-live";
 
 export const Route = createFileRoute("/_authenticated/_approved/sports-guides/read/$id")({
   head: () => ({
@@ -56,9 +57,23 @@ function ReadPage() {
   const [blog, setBlog] = useState<Blog | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const guideQueryOptions = {
+    queryKey: ["sports-guide-reader", user?.id, id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("sports_blogs").select("*").eq("id", id).maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Guide not found");
+      return data;
+    },
+    ...sportsGuideLiveOptions,
+  };
+  const guideQuery = useQuery({ ...guideQueryOptions, enabled: Boolean(user && !isDemo) });
+  useEffect(() => {
+    if (!isDemo && guideQuery.data) setBlog(guideQuery.data as Blog);
+  }, [guideQuery.data, isDemo]);
   const getPictures = useServerFn(getGuideFixturePictures);
   const pictureQuery = useQuery({
-    queryKey: ["guide-fixture-pictures", user?.id, id],
+    queryKey: ["guide-fixture-pictures", user?.id, id, guidePictureRevision(guideQuery.data)],
     queryFn: () => getPictures({ data: { id } }),
     enabled: Boolean(user && blog && isFixturePictureGuide(blog.title) && !isDemo),
     staleTime: 30 * 60 * 1000,
@@ -95,7 +110,10 @@ function ReadPage() {
         return;
       }
       const [{ data: b, error }, { data: cats }] = await Promise.all([
-        supabase.from("sports_blogs").select("*").eq("id", id).maybeSingle(),
+        queryClient.fetchQuery(guideQueryOptions).then(
+          (data) => ({ data, error: null }),
+          (error: unknown) => ({ data: null, error: error instanceof Error ? error : new Error("Guide could not be loaded") }),
+        ),
         supabase.from("sports_categories").select("id, name, parent_id").order("sort_order"),
       ]);
       if (error || !b) {
