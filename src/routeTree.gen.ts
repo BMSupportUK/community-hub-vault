@@ -97,6 +97,7 @@ import { Route as PlayerThemesSantaClausSoftV1DotwebpRouteImport } from './route
 import { Route as PlayerThemesSeasideFriendsV1DotjpgRouteImport } from './routes/player-themes.seaside-friends-v1[.]jpg'
 import { Route as PlayerThemesSensibleSoccerV1DotjpgRouteImport } from './routes/player-themes.sensible-soccer-v1[.]jpg'
 import { Route as PlayerThemesSensibleSoccerV2DotjpgRouteImport } from './routes/player-themes.sensible-soccer-v2[.]jpg'
+import { Route as PlayerThemesSmokeyAndTheBanditV1DotjpgRouteImport } from './routes/player-themes.smokey-and-the-bandit-v1[.]jpg'
 import { Route as PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRouteImport } from './routes/player-themes.speedway-grand-prix-soft-v1[.]webp'
 import { Route as PlayerThemesSpittingImageV1DotjpgRouteImport } from './routes/player-themes.spitting-image-v1[.]jpg'
 import { Route as PlayerThemesSpursStadiumDuskV4DotpngRouteImport } from './routes/player-themes.spurs-stadium-dusk-v4[.]png'
@@ -758,6 +759,12 @@ const PlayerThemesSensibleSoccerV2DotjpgRoute =
   PlayerThemesSensibleSoccerV2DotjpgRouteImport.update({
     id: '/player-themes/sensible-soccer-v2.jpg',
     path: '/player-themes/sensible-soccer-v2.jpg',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesSmokeyAndTheBanditV1DotjpgRoute =
+  PlayerThemesSmokeyAndTheBanditV1DotjpgRouteImport.update({
+    id: '/player-themes/smokey-and-the-bandit-v1.jpg',
+    path: '/player-themes/smokey-and-the-bandit-v1.jpg',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute =
@@ -1840,6 +1847,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/seaside-friends-v1.jpg': typeof PlayerThemesSeasideFriendsV1DotjpgRoute
   '/player-themes/sensible-soccer-v1.jpg': typeof PlayerThemesSensibleSoccerV1DotjpgRoute
   '/player-themes/sensible-soccer-v2.jpg': typeof PlayerThemesSensibleSoccerV2DotjpgRoute
+  '/player-themes/smokey-and-the-bandit-v1.jpg': typeof PlayerThemesSmokeyAndTheBanditV1DotjpgRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/spitting-image-v1.jpg': typeof PlayerThemesSpittingImageV1DotjpgRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
@@ -2098,6 +2106,7 @@ export interface FileRoutesByTo {
   '/player-themes/seaside-friends-v1.jpg': typeof PlayerThemesSeasideFriendsV1DotjpgRoute
   '/player-themes/sensible-soccer-v1.jpg': typeof PlayerThemesSensibleSoccerV1DotjpgRoute
   '/player-themes/sensible-soccer-v2.jpg': typeof PlayerThemesSensibleSoccerV2DotjpgRoute
+  '/player-themes/smokey-and-the-bandit-v1.jpg': typeof PlayerThemesSmokeyAndTheBanditV1DotjpgRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/spitting-image-v1.jpg': typeof PlayerThemesSpittingImageV1DotjpgRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
@@ -2358,6 +2367,7 @@ export interface FileRoutesById {
   '/player-themes/seaside-friends-v1.jpg': typeof PlayerThemesSeasideFriendsV1DotjpgRoute
   '/player-themes/sensible-soccer-v1.jpg': typeof PlayerThemesSensibleSoccerV1DotjpgRoute
   '/player-themes/sensible-soccer-v2.jpg': typeof PlayerThemesSensibleSoccerV2DotjpgRoute
+  '/player-themes/smokey-and-the-bandit-v1.jpg': typeof PlayerThemesSmokeyAndTheBanditV1DotjpgRoute
   '/player-themes/speedway-grand-prix-soft-v1.webp': typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   '/player-themes/spitting-image-v1.jpg': typeof PlayerThemesSpittingImageV1DotjpgRoute
   '/player-themes/spurs-stadium-dusk-v4.png': typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
@@ -2618,6 +2628,7 @@ export interface FileRouteTypes {
     | '/player-themes/seaside-friends-v1.jpg'
     | '/player-themes/sensible-soccer-v1.jpg'
     | '/player-themes/sensible-soccer-v2.jpg'
+    | '/player-themes/smokey-and-the-bandit-v1.jpg'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/spitting-image-v1.jpg'
     | '/player-themes/spurs-stadium-dusk-v4.png'
@@ -2876,6 +2887,7 @@ export interface FileRouteTypes {
     | '/player-themes/seaside-friends-v1.jpg'
     | '/player-themes/sensible-soccer-v1.jpg'
     | '/player-themes/sensible-soccer-v2.jpg'
+    | '/player-themes/smokey-and-the-bandit-v1.jpg'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/spitting-image-v1.jpg'
     | '/player-themes/spurs-stadium-dusk-v4.png'
@@ -3135,6 +3147,7 @@ export interface FileRouteTypes {
     | '/player-themes/seaside-friends-v1.jpg'
     | '/player-themes/sensible-soccer-v1.jpg'
     | '/player-themes/sensible-soccer-v2.jpg'
+    | '/player-themes/smokey-and-the-bandit-v1.jpg'
     | '/player-themes/speedway-grand-prix-soft-v1.webp'
     | '/player-themes/spitting-image-v1.jpg'
     | '/player-themes/spurs-stadium-dusk-v4.png'
@@ -3393,6 +3406,7 @@ export interface RootRouteChildren {
   PlayerThemesSeasideFriendsV1DotjpgRoute: typeof PlayerThemesSeasideFriendsV1DotjpgRoute
   PlayerThemesSensibleSoccerV1DotjpgRoute: typeof PlayerThemesSensibleSoccerV1DotjpgRoute
   PlayerThemesSensibleSoccerV2DotjpgRoute: typeof PlayerThemesSensibleSoccerV2DotjpgRoute
+  PlayerThemesSmokeyAndTheBanditV1DotjpgRoute: typeof PlayerThemesSmokeyAndTheBanditV1DotjpgRoute
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute: typeof PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute
   PlayerThemesSpittingImageV1DotjpgRoute: typeof PlayerThemesSpittingImageV1DotjpgRoute
   PlayerThemesSpursStadiumDuskV4DotpngRoute: typeof PlayerThemesSpursStadiumDuskV4DotpngRoute
@@ -4103,6 +4117,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/sensible-soccer-v2.jpg'
       fullPath: '/player-themes/sensible-soccer-v2.jpg'
       preLoaderRoute: typeof PlayerThemesSensibleSoccerV2DotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/smokey-and-the-bandit-v1.jpg': {
+      id: '/player-themes/smokey-and-the-bandit-v1.jpg'
+      path: '/player-themes/smokey-and-the-bandit-v1.jpg'
+      fullPath: '/player-themes/smokey-and-the-bandit-v1.jpg'
+      preLoaderRoute: typeof PlayerThemesSmokeyAndTheBanditV1DotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/speedway-grand-prix-soft-v1.webp': {
@@ -5681,6 +5702,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesSensibleSoccerV1DotjpgRoute,
   PlayerThemesSensibleSoccerV2DotjpgRoute:
     PlayerThemesSensibleSoccerV2DotjpgRoute,
+  PlayerThemesSmokeyAndTheBanditV1DotjpgRoute:
+    PlayerThemesSmokeyAndTheBanditV1DotjpgRoute,
   PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute:
     PlayerThemesSpeedwayGrandPrixSoftV1DotwebpRoute,
   PlayerThemesSpittingImageV1DotjpgRoute:
