@@ -286,7 +286,13 @@ function ReadPage() {
 
   // Rugby Pass pictures are shown complete, once each, however many matches they list.
   const wholePictures = Boolean(blog && isWholePictureGuide(blog.title));
-  const guidePictures = pictureQuery.data?.pictures;
+  // A picture that will not load gives every one of its matches back as text.
+  const [failedPictures, setFailedPictures] = useState<string[]>([]);
+  const loadedPictures = pictureQuery.data?.pictures;
+  const guidePictures = useMemo(
+    () => loadedPictures?.filter((p) => !failedPictures.includes(p.path)),
+    [loadedPictures, failedPictures],
+  );
   const repeatedRows = useMemo(
     () => (wholePictures && guidePictures ? repeatedPictureRows(bodyItems, guidePictures) : new Set<number>()),
     [wholePictures, guidePictures, bodyItems],
@@ -379,7 +385,7 @@ function ReadPage() {
               <div ref={stageRef}>
                 <div className={`prose prose-invert max-w-none text-purple-50/90 leading-relaxed grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 ${isFixturePictureGuide(blog.title) ? "auto-rows-fr" : "2xl:grid-cols-3"} gap-3 pb-3`}>
                   {bodyItems.map((html, i) => repeatedRows.has(i) ? null : (
-                    <PremierLeagueFixtureRow key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} html={html} pictures={pictureQuery.data?.pictures ?? []} whole={wholePictures} />
+                    <PremierLeagueFixtureRow key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} html={html} pictures={guidePictures ?? []} whole={wholePictures} onFailed={(path) => setFailedPictures((old) => (old.includes(path) ? old : [...old, path]))} />
                   ))}
                 </div>
               </div>

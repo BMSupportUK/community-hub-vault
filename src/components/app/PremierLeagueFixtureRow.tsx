@@ -28,7 +28,7 @@ export function repeatedPictureRows(items: string[], pictures: FixturePicture[])
   return repeated;
 }
 /** Existing annotated rows keep their dates, local-day notices and text fallback. */
-export function PremierLeagueFixtureRow({ html, pictures, whole = false }: { html: string; pictures: FixturePicture[]; whole?: boolean }) {
+export function PremierLeagueFixtureRow({ html, pictures, whole = false, onFailed }: { html: string; pictures: FixturePicture[]; whole?: boolean; onFailed?: (path: string) => void }) {
   const [failed, setFailed] = useState(false);
   const view = useMemo(() => fixtureRowPicture(html, pictures), [html, pictures]);
   if (!view || failed) return <div dangerouslySetInnerHTML={{ __html: html }} />;
@@ -39,7 +39,7 @@ export function PremierLeagueFixtureRow({ html, pictures, whole = false }: { htm
         <img src={view.picture.url} alt={view.picture.title} width={1365} height={768}
           loading="lazy" className="absolute inset-0 m-0 h-full w-full object-contain"
           style={!whole && view.picture.crop && (view.picture.crop.width < 1 || view.picture.crop.height < 1) ? { maxWidth: "none", objectFit: "fill", width: `${100 / view.picture.crop.width}%`, height: `${100 / view.picture.crop.height}%`, left: `${-100 * view.picture.crop.x / view.picture.crop.width}%`, top: `${-100 * view.picture.crop.y / view.picture.crop.height}%` } : undefined}
-          onError={() => setFailed(true)} />
+          onError={() => { setFailed(true); onFailed?.(view.picture.path); }} />
       </div>
     </div>
   );
