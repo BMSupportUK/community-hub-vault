@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { PremierLeagueFixtureRow, repeatedPictureRows } from "../src/components/app/PremierLeagueFixtureRow";
+import { PremierLeagueFixtureRow, repeatedPictureRows, sortFixtureRowsByStart } from "../src/components/app/PremierLeagueFixtureRow";
 import { ukListingInstant } from "../src/lib/import-time";
 const win = new Window({ url: "http://localhost:8080" });
 const globals = globalThis as Record<string, unknown>;
@@ -85,4 +85,12 @@ test("Rugby Pass shows each posted picture once and complete, never cut into mat
     expect(image.style.width).toBe("");
     expect(image.className).toContain("object-contain");
   } finally { await act(async () => root.unmount()); }
+});
+
+test("fixture cards use start-time order and keep saved channel order for identical starts", () => {
+  const row = (title: string, time: string, channel: string) => `<div data-tz-row="1" data-tz-utc="${ukListingInstant(picture.date, time)}"><div>${time} UK</div><div data-tz-name="1">${title}</div><div>Available channels · ${channel}</div></div>`;
+  const late = row("Munster v Leinster", "19:45", "Rugby Pass 01");
+  const sameTimeSecond = row("Benetton Treviso v Zebre", "13:00", "Rugby Pass 03");
+  const sameTimeFirst = row("Pau v Clermont", "13:00", "Rugby Pass 02");
+  expect(sortFixtureRowsByStart([late, sameTimeSecond, sameTimeFirst])).toEqual([sameTimeSecond, sameTimeFirst, late]);
 });

@@ -13,6 +13,27 @@ export function fixtureRowPicture(html: string, pictures: FixturePicture[]): { p
     const picture = matchingFixturePicture(title, Number(utc), pictures);
     return picture ? { picture, dates: row?.firstElementChild?.outerHTML ?? "" } : null;
 }
+/** Fixture cards run earliest start first; equal starts retain their saved channel order. */
+export function sortFixtureRowsByStart(items: string[]): string[] {
+  return items
+    .map((html, index) => {
+      if (typeof document === "undefined") return { html, index, start: null as number | null };
+      const holder = document.createElement("div");
+      holder.innerHTML = html;
+      const value = holder.querySelector<HTMLElement>("[data-tz-row][data-tz-utc]")?.getAttribute("data-tz-utc");
+      const parsed = value == null ? NaN : Number(value);
+      return { html, index, start: Number.isFinite(parsed) ? parsed : null };
+    })
+    .sort((a, b) => {
+      if (a.start === null || b.start === null) {
+        if (a.start !== b.start) return a.start === null ? 1 : -1;
+        return a.index - b.index;
+      }
+      return a.start - b.start || a.index - b.index;
+    })
+    .map(({ html }) => html);
+}
+
 /**
  * In a whole-picture guide every posted picture is one card: the first listed match of a
  * picture shows it complete, and the other matches on that same picture are not repeated.

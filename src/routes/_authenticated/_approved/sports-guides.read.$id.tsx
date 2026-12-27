@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getGuideFixturePictures } from "@/lib/premier-league-fixture-cards.functions";
 import { isFixturePictureGuide, isWholePictureGuide } from "@/lib/football-fixture-target";
-import { PremierLeagueFixtureRow, repeatedPictureRows } from "@/components/app/PremierLeagueFixtureRow";
+import { PremierLeagueFixtureRow, repeatedPictureRows, sortFixtureRowsByStart } from "@/components/app/PremierLeagueFixtureRow";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeRichHtml } from "@/lib/sanitize-html";
 import { useAuth } from "@/hooks/use-auth";
@@ -220,7 +220,10 @@ function ReadPage() {
     const eventRows = Array.from(
       wrap.querySelectorAll<HTMLElement>("[data-tz-row][data-tz-utc]"),
     );
-    if (eventRows.length) return eventRows.map((el) => el.outerHTML);
+    if (eventRows.length) {
+      const items = eventRows.map((el) => el.outerHTML);
+      return blog && isFixturePictureGuide(blog.title) ? sortFixtureRowsByStart(items) : items;
+    }
     return Array.from(wrap.children)
       .filter((el) => {
         const e = el as HTMLElement;
