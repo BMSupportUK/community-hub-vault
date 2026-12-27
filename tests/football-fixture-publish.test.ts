@@ -123,3 +123,14 @@ test("NBA pictures publish only to League Pass with UK times and do not duplicat
   expect(guides.get(guideTitle)!.fixture_cards).toEqual([card]);
   expect(await publishFootballFixtures("post", [{ guideTitle, cards: [card], raw }])).toEqual({ imported: 0 });
 });
+
+
+test("Center Ice publication keeps the converted UK time without converting it twice", async () => {
+  const guideTitle = "NHL Center Ice";
+  const card = { title: "Lightning at Golden Knights", date: "Monday, 28 December 2026", time: "03:30 GMT", path: "11111111-1111-1111-1111-111111111111/0.png" };
+  const raw = formatSportsListingEvents([{ ...card, channels: ["NHL 11"] }], { sourceZone: "gmt", guideTitle });
+  expect(await publishFootballFixtures("post", [{ guideTitle, cards: [card], raw }])).toEqual({ imported: 1 });
+  expect(targets).toEqual([guideTitle]);
+  expect(parseSportsListingBlock(guides.get(guideTitle)!.body)[0]).toMatchObject({ title: card.title, time: "03:30 GMT", channels: ["NHL 11"] });
+  expect(guides.get(guideTitle)!.fixture_cards).toEqual([card]);
+});

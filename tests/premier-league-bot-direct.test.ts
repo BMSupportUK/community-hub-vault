@@ -84,3 +84,15 @@ test("NBA League Pass picture starts direct processing and reuses a pending post
   }
   expect(starts).toEqual(["post", "post"]);
 });
+
+
+test("Center Ice picture starts direct processing and reuses a pending post", async () => {
+  for (const retry of [false, true]) {
+    existing = retry;
+    const response = await send("NHL Center Ice\n28/12/2026");
+    const reply = (await response.json()).data.content;
+    expect(reply).toContain("NHL Center Ice");
+    expect(reply).toContain("Sending fixture pictures straight");
+  }
+  expect(starts).toEqual(["post", "post"]);
+});

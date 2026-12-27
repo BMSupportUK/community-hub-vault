@@ -73,3 +73,18 @@ test("NBA League Pass cards route explicitly and show whole pictures", () => {
     expect(isFixturePictureGuide(label)).toBe(false);
   }
 });
+
+
+test("NHL Center Ice cards route explicitly and show whole pictures", () => {
+  for (const label of ["NHL Center Ice", "Center Ice", "US | NHL Center Ice", "USA | Center Ice", "VIP | NHL Center Ice"]) {
+    expect(footballFixtureTarget(label, true, true, true, true)).toBe("NHL Center Ice");
+    expect(footballFixtureTarget(label, true, true, true)).toBeNull();
+  }
+  expect(isFixturePictureGuide("NHL Center Ice")).toBe(true);
+  expect(isWholePictureGuide("NHL Center Ice")).toBe(true);
+  expect(fixtureGuideNames("NHL Center Ice")).toEqual(["NHL Center Ice"]);
+  for (const label of ["NHL", "NHL Channels", "NHL Set 2", "NHL Center Ice 01", "Bruins at Capitals"]) {
+    expect(footballFixtureTarget(label, true, true, true, true)).toBeNull();
+    expect(isFixturePictureGuide(label)).toBe(false);
+  }
+});
