@@ -73,3 +73,16 @@ test("Rugby Pass pictures keep their numbered feeds, date and exact picture refe
   expect(result.raw).toContain("Rugby Pass 06");
   expect(uploaded).toBe(1);
 });
+
+test("NFL Sunday picture retains supplied UK date, time and numbered channels", async () => {
+  fixtures = [{ ...original[0]!, title: "Cowboys at Rams", league: "NFL Sunday Ticket", date: "27/12", time: "21:05", channels: ["NFL 14"], crop: { x: 0, y: 0, width: 1, height: 1 } }];
+  const input = { fixture_attachments: [{ url: "https://cdn.discordapp.com/attachments/1/2/grid.png", filename: "grid.png", size: 2 }] };
+  const result = await readQueuedFootballGridPictures("11111111-1111-1111-1111-111111111111", input, "", 0, "2026-12-27T10:34:00Z", true, true);
+  expect(result.guideTitle).toBe("NFL Games Pass");
+  expect(result.cards[0]).toMatchObject({ title: "Cowboys at Rams", date: "Sunday, 27 December 2026", time: "21:05", path: "11111111-1111-1111-1111-111111111111/0.png" });
+  expect(result.raw).toContain("NFL 14");
+  expect(uploaded).toBe(1);
+  fixtures[0]!.date = "";
+  await expect(readQueuedFootballGridPictures("11111111-1111-1111-1111-111111111111", input, "", 0, "2026-12-27T10:34:00Z", true, true)).rejects.toThrow("fixture date");
+  expect(uploaded).toBe(1);
+});

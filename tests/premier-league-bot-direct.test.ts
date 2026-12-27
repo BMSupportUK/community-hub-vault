@@ -63,3 +63,14 @@ test("Discord is answered at once and the reply is completed afterwards", async 
     expect(edits[0]?.url).toBe("https://discord.com/api/v10/webhooks/app/tok/messages/@original");
   } finally { globalThis.fetch = realFetch; }
 });
+
+test("NFL Sunday game picture goes straight to the fixture workflow, including pending retries", async () => {
+  for (const retry of [false, true]) {
+    existing = retry;
+    const response = await send("NFL Sunday Ticket\n27/12/2026");
+    const reply = (await response.json()).data.content;
+    expect(reply).toContain("NFL Game Pass");
+    expect(reply).toContain("Sending fixture pictures straight");
+  }
+  expect(starts).toEqual(["post", "post"]);
+});

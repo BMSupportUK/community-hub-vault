@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { footballFixtureTarget, isFixturePictureGuide } from "../src/lib/football-fixture-target";
+import { footballFixtureTarget, fixtureGuideNames, isWholePictureGuide, isFixturePictureGuide } from "../src/lib/football-fixture-target";
 for (const [label, destination] of [
   ["iFollow | Championship", "iFollow | Championship"],
   ["EFL | League One", "iFollow | League One"],
@@ -42,3 +42,19 @@ test("Rugby Pass picture routing is explicit and enabled only for the new import
   expect(isFixturePictureGuide("Rugby Pass")).toBe(true);
 });
 
+
+test("NFL Sunday cards target Game Pass only and show complete pictures", () => {
+  for (const label of ["NFL Game Pass", "NFL Games Pass", "NFL Sunday Ticket", "NFL Sunday Games", "VIP | NFL Game Pass"]) {
+    expect(footballFixtureTarget(label, true, true)).toBe("NFL Games Pass");
+    expect(footballFixtureTarget(label, true)).toBeNull();
+  }
+  for (const title of ["NFL Game Pass", "NFL Games Pass"]) {
+    expect(isFixturePictureGuide(title)).toBe(true);
+    expect(isWholePictureGuide(title)).toBe(true);
+  }
+  expect(fixtureGuideNames("NFL Games Pass")).toEqual(["NFL Games Pass", "NFL Game Pass"]);
+  for (const label of ["NFL", "NFL Channels", "NFL Network", "Cowboys at Rams", "College Football"]) {
+    expect(footballFixtureTarget(label, true, true)).toBeNull();
+    expect(isFixturePictureGuide(label)).toBe(false);
+  }
+});

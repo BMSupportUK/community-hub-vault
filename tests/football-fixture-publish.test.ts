@@ -100,3 +100,14 @@ test("renamed English Premier League guide still receives bot cards, and two can
   await expect(publishFootballFixtures("post", [result(old, 1)])).rejects.toThrow("could not be found uniquely");
   expect(guides.get(old)!.fixture_cards).toEqual([]); expect(status).toBe("pending");
 });
+
+test("NFL Sunday picture saves to the existing Games Pass guide with exact numbered feeds", async () => {
+  const guideTitle = "NFL Games Pass";
+  const card = { title: "Cowboys at Rams", date: "Sunday, 27 December 2026", time: "21:05", path: "11111111-1111-1111-1111-111111111111/0.png" };
+  const raw = formatSportsListingEvents([{ ...card, channels: ["NFL 14"] }], { sourceZone: "gmt", guideTitle });
+  expect(await publishFootballFixtures("post", [{ guideTitle, cards: [card], raw }])).toEqual({ imported: 1 });
+  expect(targets).toEqual([guideTitle]);
+  expect(parseSportsListingBlock(guides.get(guideTitle)!.body)[0]).toMatchObject({ title: card.title, time: "21:05 GMT", channels: ["NFL 14"] });
+  expect(guides.get(guideTitle)!.fixture_cards).toEqual([card]);
+  expect(await publishFootballFixtures("post", [{ guideTitle, cards: [card], raw }])).toEqual({ imported: 0 });
+});

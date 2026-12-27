@@ -66,3 +66,12 @@ test("National League TV pictures require guide access and use private signed li
   await expect(read(null)).rejects.toThrow("Guide not available");
   expect(signed).toBe(1);
 });
+
+test("NFL Game Pass pictures retain guide-access checks and private signed links", async () => {
+  signed = 0;
+  for (const title of ["NFL Games Pass", "NFL Game Pass"]) {
+    expect(await read({ title, fixture_cards: [picture] })).toEqual({ pictures: [{ ...picture, url: "https://example.test/private-signed-picture" }] });
+  }
+  await expect(read(null)).rejects.toThrow("Guide not available");
+  expect(signed).toBe(2);
+});
