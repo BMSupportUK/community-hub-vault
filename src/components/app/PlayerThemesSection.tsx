@@ -68,9 +68,11 @@ import spittingImage from "@/assets/spitting-image-v1.jpg.asset.json";
 import onlyFoolsAndHorses from "@/assets/only-fools-and-horses-v1.jpg.asset.json";
 import onlyFoolsAndHorsesUpdated from "@/assets/only-fools-and-horses-v2.jpg.asset.json";
 import smokeyAndTheBandit from "@/assets/smokey-and-the-bandit-v1.jpg.asset.json";
+import massimoMaccarone from "@/assets/massimo-maccarone-v1.jpg.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "massimo-maccarone-v1.jpg": massimoMaccarone.url,
   "smokey-and-the-bandit-v1.jpg": smokeyAndTheBandit.url,
   "spitting-image-v1.jpg": spittingImage.url,
   "only-fools-and-horses-v2.jpg": onlyFoolsAndHorsesUpdated.url,
