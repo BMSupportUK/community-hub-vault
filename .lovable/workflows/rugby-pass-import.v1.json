@@ -1,0 +1,33 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.4.0",
+  "workflowId": "rugby-pass-import",
+  "description": "Sends sports-bot Rugby Pass text listings directly to the existing Rugby Pass guide.",
+  "workflowVersion": "v1",
+  "triggers": [],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Send to Rugby Pass",
+        "step": {
+          "stepId": "publish-rugby-pass",
+          "description": "Sends the selected Discord listing directly to the existing Rugby Pass guide.\n- Keeps each match date, UK time and numbered Rugby Pass channel.\n- Invalid or undated listings stay in review without changing the guide.\n- Preserves other fixtures, pictures, adverts and publication status.\n- Repeated sends never duplicate matches or create another guide.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}
