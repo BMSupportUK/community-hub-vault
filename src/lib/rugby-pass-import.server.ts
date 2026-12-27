@@ -37,7 +37,6 @@ export async function startRugbyPassPost(id: string) {
   if (error || !post) throw new Error("Rugby Pass post not found.");
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(post.raw_text ?? "")));
   const revision = Array.from(new Uint8Array(digest)).slice(0, 8).map((byte) => byte.toString(16).padStart(2, "0")).join("");
-  const { startRun } = await import("@lovable.dev/workflows-sdk");
-  const { rugbyPassImport } = await import("./workflows/rugby-pass-import");
-  return startRun(rugbyPassImport, { id }, { idempotencyKey: `rugby:${id}:${revision}` });
+  const { startImportRun } = await import("./start-import-run.server");
+  return startImportRun("rugby-pass-import", { id }, `rugby:${id}:${revision}`);
 }

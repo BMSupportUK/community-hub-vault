@@ -50,10 +50,6 @@ export async function holdDirectFixturePost(id: string, reason: string) {
   if (error) throw new Error("Could not save the fixture import notice.");
 }
 
-const FIXTURE_WORKFLOW_ID = "football-fixture-cards";
-const START_ATTEMPTS = 3;
-const START_TIMEOUT_MS = 5000;
-
 export function directFixtureRunKey(input: z.infer<typeof directFixtureInput>) {
   return input.attempt ? `epl-retry:${input.attempt}` : `epl:${input.id}:${input.date || "post"}`;
 }
@@ -67,22 +63,6 @@ export async function startDirectFixturePost(id: string, date = "", attempt?: st
     const { error: saveError } = await supabaseAdmin.from("discord_import_queue").update({ parsed_event: { ...((row.parsed_event ?? {}) as Record<string, unknown>), fixture_start_attempt: input.attempt } }).eq("id", id).eq("status", "pending");
     if (saveError) throw new Error("The fixture send attempt could not be saved.");
   }
-  const { startRun } = await import("@lovable.dev/workflows-sdk");
-  // Started by id so the request never loads the picture-reading code, and each
-  // attempt is cut off and repeated with the same key so a stalled call cannot
-  // leave the Discord reply waiting; the key keeps repeats from starting twice.
-  let last: unknown;
-  for (let tryNo = 1; tryNo <= START_ATTEMPTS; tryNo++) {
-    const began = Date.now();
-    try {
-      const run = await startRun(FIXTURE_WORKFLOW_ID, input, { idempotencyKey: directFixtureRunKey(input), signal: AbortSignal.timeout(START_TIMEOUT_MS) });
-      console.log(`[fixture start] ${input.id} started on try ${tryNo} in ${Date.now() - began}ms`);
-      return run;
-    } catch (error) {
-      last = error;
-      console.error(`[fixture start] ${input.id} try ${tryNo} failed after ${Date.now() - began}ms:`, error instanceof Error ? `${error.name}: ${error.message}` : error);
-      if (error && typeof error === "object" && (error as { retryable?: boolean }).retryable === false) break;
-    }
-  }
-  throw last instanceof Error ? last : new Error("The fixture import could not be started.");
+  const { startImportRun } = await import("./start-import-run.server");
+  return startImportRun("football-fixture-cards", input, directFixtureRunKey(input));
 }
