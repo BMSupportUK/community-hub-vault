@@ -70,9 +70,11 @@ import onlyFoolsAndHorsesUpdated from "@/assets/only-fools-and-horses-v2.jpg.ass
 import smokeyAndTheBandit from "@/assets/smokey-and-the-bandit-v1.jpg.asset.json";
 import massimoMaccarone from "@/assets/massimo-maccarone-v1.jpg.asset.json";
 import middlesbroughCarlingCup from "@/assets/middlesbrough-carling-cup-v1.jpg.asset.json";
+import barbiePinkSunset from "@/assets/barbie-pink-sunset-v2.jpg.asset.json";
 
 // Dashboard thumbnails use the asset directly; players keep their trusted website addresses.
 const themePictures: Record<string, string> = {
+  "barbie-pink-sunset-v2.jpg": barbiePinkSunset.url,
   "middlesbrough-carling-cup-v1.jpg": middlesbroughCarlingCup.url,
   "massimo-maccarone-v1.jpg": massimoMaccarone.url,
   "smokey-and-the-bandit-v1.jpg": smokeyAndTheBandit.url,
