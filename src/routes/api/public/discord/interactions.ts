@@ -167,10 +167,17 @@ async function queuePost(interaction: any): Promise<string> {
  * ("The application did not respond"). The reply is therefore acknowledged at
  * once and the queueing finishes afterwards, editing that private reply.
  */
+const REPLY_LIMIT_MS = 20_000;
+const SLOW_REPLY = "Your post is saved, but sending it to the guide is taking longer than usual. Use Send to Sports Guide on it again in a minute — no duplicate will be created.";
 async function finishReply(interaction: any) {
   let content: string;
-  try { content = await queuePost(interaction); }
+  // The host cancels this task about 30 seconds after the acknowledgement, which
+  // would leave Discord on "thinking" forever, so a slow start still gets a reply.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const slow = new Promise<string>((resolve) => { timer = setTimeout(() => resolve(SLOW_REPLY), REPLY_LIMIT_MS); });
+  try { content = await Promise.race([queuePost(interaction), slow]); }
   catch (e) { console.error("discord ingest failed:", e); content = "Couldn't queue that post — try pasting it instead."; }
+  finally { if (timer) clearTimeout(timer); }
   const reply = await fetch(`https://discord.com/api/v10/webhooks/${encodeURIComponent(interaction.application_id)}/${encodeURIComponent(interaction.token)}/messages/@original`, {
     method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ content }),
   });
