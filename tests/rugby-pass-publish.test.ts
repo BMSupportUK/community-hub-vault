@@ -45,11 +45,22 @@ test("direct bot publish updates only existing Rugby Pass and leaves cover, adve
   expect(await publishRugbyPassPost("post")).toEqual({ imported: 0, needsReview: false });
 });
 test("undated post leaves guide unchanged and records the review reason", async () => {
+  const existing = "<div>Saturday, 26 December 2026</div><div>15:00 GMT</div><div>Dragons v Cardiff Rugby</div><div>Rugby Pass 01</div>";
+  guides[0]!.body = existing;
   post.raw_text = raw.replace("Sunday, 27 December 2026\n", "");
   expect(await publishRugbyPassPost("post")).toEqual({ imported: 0, needsReview: true });
-  expect(guides[0]!.body).toBe("");
+  expect(guides[0]!.body).toBe(existing);
   expect(post.status).toBe("pending");
   expect(post.parsed_event["auto_hold_reason"]).toContain("match date");
+});
+test("a valid post replaces all existing matches including other dates and same-day corrections", async () => {
+  guides[0]!.body = "<div>Saturday, 26 December 2026</div><div>15:00 GMT</div><div>Dragons v Cardiff Rugby</div><div>Rugby Pass 01</div><div>Sunday, 27 December 2026</div><div>18:00 GMT</div><div>Munster v Leinster</div><div>Rugby Pass 02</div><div>20:00 GMT</div><div>Old fixture v Other team</div><div>Rugby Pass 03</div>";
+  expect(await publishRugbyPassPost("post")).toEqual({ imported: 1, needsReview: false });
+  const events = parseSportsListingBlock(guides[0]!.body);
+  expect(events).toHaveLength(1);
+  expect(events[0]).toMatchObject({ title: "Munster v Leinster", time: "19:45 GMT", channels: ["Rugby Pass 06"] });
+  expect(guides[0]!.body).not.toContain("Dragons");
+  expect(guides[0]!.body).not.toContain("Old fixture");
 });
 test("missing or duplicate guides and concurrent edits never overwrite a guide", async () => {
   guides = [];

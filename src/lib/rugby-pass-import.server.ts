@@ -1,5 +1,5 @@
 import { prepareRugbyPassImport } from "./rugby-pass-import";
-import { mergeSportsListingBlocks, plainListingToHtml, parseSportsListingBlock } from "./sports-listing-format";
+import { plainListingToHtml, parseSportsListingBlock } from "./sports-listing-format";
 import { assertStableSportsListing } from "./public-guide-safety";
 
 /** Called only from the signed Discord intake through its registered workflow. */
@@ -19,10 +19,9 @@ export async function publishRugbyPassPost(id: string) {
   const { data: guides, error } = await supabaseAdmin.from("sports_blogs").select("id,title,body,updated_at").eq("title", "Rugby Pass").limit(2);
   const guide = guides?.length === 1 ? guides[0] : null;
   if (error || !guide) throw new Error("The Rugby Pass guide could not be found uniquely.");
-  const merged = mergeSportsListingBlocks(String(guide.body ?? ""), prepared.raw, { sourceZone: "gmt", guideTitle: "Rugby Pass" });
-  if (!merged) throw new Error("The Rugby Pass listing could not be merged safely.");
-  const body = plainListingToHtml(merged);
-  assertStableSportsListing(parseSportsListingBlock(merged), body);
+  // Each validated post is the complete replacement schedule, never an addition.
+  const body = plainListingToHtml(prepared.raw);
+  assertStableSportsListing(parseSportsListingBlock(prepared.raw), body);
   let update = supabaseAdmin.from("sports_blogs").update({ body, updated_at: new Date().toISOString() }).eq("id", guide.id);
   update = guide.updated_at === null ? update.is("updated_at", null) : update.eq("updated_at", guide.updated_at);
   const { data: saved, error: saveError } = await update.select("id");
