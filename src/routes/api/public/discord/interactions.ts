@@ -3,6 +3,7 @@ import { createPublicKey, verify as cryptoVerify } from "crypto";
 import { splitListingSections } from "@/lib/sports-listing-format";
 import { collectFixtureAttachments, isFixturePicturePost } from "@/lib/premier-league-fixture-cards";
 import { afterResponse } from "@/lib/after-response.server";
+import { isRugbyPassPost } from "@/lib/rugby-pass-import";
 
 // Receives Discord interaction webhooks. We register a MESSAGE context-menu
 // command ("Send to Sports Guide") on the user's own bot; right-clicking a
@@ -85,10 +86,20 @@ async function queuePost(interaction: any): Promise<string> {
 
       const { data: existing } = await supabaseAdmin
         .from("discord_import_queue")
-        .select("id,status")
+        .select("id,status,parsed_event")
         .eq("source_ref", sourceRef)
         .limit(1);
       if ((existing ?? []).length > 0) {
+        if (isRugbyPassPost(text)) {
+          const post = existing?.[0];
+          if (!post) throw new Error("Rugby Pass post not found.");
+          if (post.status === "imported") return "This Rugby Pass post is already imported — no duplicate created.";
+          const { error: updateError } = await supabaseAdmin.from("discord_import_queue").update({ raw_text: text.slice(0, 50_000), parsed_event: { ...((post.parsed_event ?? {}) as Record<string, unknown>), raw: text.slice(0, 50_000) } }).eq("id", post.id).eq("status", "pending");
+          if (updateError) throw new Error("The corrected Rugby Pass post could not be saved.");
+          const { startRugbyPassPost } = await import("@/lib/rugby-pass-import.server");
+          await startRugbyPassPost(post.id);
+          return "Sending the listing straight to Rugby Pass. Any date or channel issue will appear in the review queue.";
+        }
         if (fixtureAttachments.length && existing?.[0]?.status === "pending") {
           const { startDirectFixturePost } = await import("@/lib/premier-league-direct-import.server");
           await startDirectFixturePost(existing[0].id);
@@ -126,6 +137,14 @@ async function queuePost(interaction: any): Promise<string> {
         .insert(rows as any)
         .select("id");
       if (error) throw new Error(error.message);
+
+      if (isRugbyPassPost(text)) {
+        const id = insertedRows?.[0]?.id;
+        if (!id) throw new Error("No Rugby Pass post was saved.");
+        const { startRugbyPassPost } = await import("@/lib/rugby-pass-import.server");
+        await startRugbyPassPost(id);
+        return "Sending the listing straight to Rugby Pass. Any date or channel issue will appear in the review queue.";
+      }
 
       if (fixtureAttachments.length) {
         const id = insertedRows?.[0]?.id;
