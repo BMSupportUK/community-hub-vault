@@ -33,4 +33,12 @@ test("National League TV pictures do not enable regional leagues or rugby", () =
     expect(isFixturePictureGuide(label)).toBe(false);
   }
 });
+test("Rugby Pass picture routing is explicit and enabled only for the new importer", () => {
+  for (const label of ["Rugby Pass", "VIP | Rugby Pass", "UK | Rugby Pass"]) {
+    expect(footballFixtureTarget(label)).toBeNull();
+    expect(footballFixtureTarget(label, true)).toBe("Rugby Pass");
+  }
+  expect(footballFixtureTarget("United Rugby Championship", true)).toBeNull();
+  expect(isFixturePictureGuide("Rugby Pass")).toBe(true);
+});
 

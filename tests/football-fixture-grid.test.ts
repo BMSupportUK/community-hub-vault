@@ -65,3 +65,11 @@ test("day-and-month dates cross the new year and reject impossible days", async 
   expect(resolveFixtureDate("", new Date("2026-12-27T00:00:00Z"))).toBeNull();
   expect(resolveFixtureDate(null, new Date("2026-12-27T00:00:00Z"))).toBeNull();
 });
+test("Rugby Pass pictures keep their numbered feeds, date and exact picture reference", async () => {
+  fixtures = [{ ...original[0]!, title: "Munster v Leinster", league: "Rugby Pass", date: "27/12", time: "19:45", channels: ["Rugby Pass 06"], crop: { x: 0, y: 0, width: 1, height: 1 } }];
+  const result = await readQueuedFootballGridPictures("11111111-1111-1111-1111-111111111111", { fixture_attachments: [{ url: "https://cdn.discordapp.com/attachments/1/2/grid.png", filename: "grid.png", size: 2 }] }, "", 0, "2026-12-27T10:34:00Z", true);
+  expect(result.guideTitle).toBe("Rugby Pass");
+  expect(result.cards[0]).toMatchObject({ title: "Munster v Leinster", date: "Sunday, 27 December 2026", time: "19:45", path: "11111111-1111-1111-1111-111111111111/0.png" });
+  expect(result.raw).toContain("Rugby Pass 06");
+  expect(uploaded).toBe(1);
+});
