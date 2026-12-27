@@ -48,6 +48,7 @@ import { Route as PlayerThemesAnimeHeroesFujiSunsetV1DotjpgRouteImport } from '.
 import { Route as PlayerThemesAnimeHeroesFujiV1DotjpgRouteImport } from './routes/player-themes.anime-heroes-fuji-v1[.]jpg'
 import { Route as PlayerThemesArsenalEmiratesSunsetV4DotpngRouteImport } from './routes/player-themes.arsenal-emirates-sunset-v4[.]png'
 import { Route as PlayerThemesArsenalEmiratesSunsetV5DotjpgRouteImport } from './routes/player-themes.arsenal-emirates-sunset-v5[.]jpg'
+import { Route as PlayerThemesBarbiePinkSunsetV2DotjpgRouteImport } from './routes/player-themes.barbie-pink-sunset-v2[.]jpg'
 import { Route as PlayerThemesBlueySoftV1DotwebpRouteImport } from './routes/player-themes.bluey-soft-v1[.]webp'
 import { Route as PlayerThemesBlushPinkWavesSoftV1DotwebpRouteImport } from './routes/player-themes.blush-pink-waves-soft-v1[.]webp'
 import { Route as PlayerThemesBlushPinkWavesSoftV2DotwebpRouteImport } from './routes/player-themes.blush-pink-waves-soft-v2[.]webp'
@@ -467,6 +468,12 @@ const PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute =
   PlayerThemesArsenalEmiratesSunsetV5DotjpgRouteImport.update({
     id: '/player-themes/arsenal-emirates-sunset-v5.jpg',
     path: '/player-themes/arsenal-emirates-sunset-v5.jpg',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesBarbiePinkSunsetV2DotjpgRoute =
+  PlayerThemesBarbiePinkSunsetV2DotjpgRouteImport.update({
+    id: '/player-themes/barbie-pink-sunset-v2.jpg',
+    path: '/player-themes/barbie-pink-sunset-v2.jpg',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesBlueySoftV1DotwebpRoute =
@@ -1812,6 +1819,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/anime-heroes-fuji-v1.jpg': typeof PlayerThemesAnimeHeroesFujiV1DotjpgRoute
   '/player-themes/arsenal-emirates-sunset-v4.png': typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   '/player-themes/arsenal-emirates-sunset-v5.jpg': typeof PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute
+  '/player-themes/barbie-pink-sunset-v2.jpg': typeof PlayerThemesBarbiePinkSunsetV2DotjpgRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
@@ -2073,6 +2081,7 @@ export interface FileRoutesByTo {
   '/player-themes/anime-heroes-fuji-v1.jpg': typeof PlayerThemesAnimeHeroesFujiV1DotjpgRoute
   '/player-themes/arsenal-emirates-sunset-v4.png': typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   '/player-themes/arsenal-emirates-sunset-v5.jpg': typeof PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute
+  '/player-themes/barbie-pink-sunset-v2.jpg': typeof PlayerThemesBarbiePinkSunsetV2DotjpgRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
@@ -2336,6 +2345,7 @@ export interface FileRoutesById {
   '/player-themes/anime-heroes-fuji-v1.jpg': typeof PlayerThemesAnimeHeroesFujiV1DotjpgRoute
   '/player-themes/arsenal-emirates-sunset-v4.png': typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   '/player-themes/arsenal-emirates-sunset-v5.jpg': typeof PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute
+  '/player-themes/barbie-pink-sunset-v2.jpg': typeof PlayerThemesBarbiePinkSunsetV2DotjpgRoute
   '/player-themes/bluey-soft-v1.webp': typeof PlayerThemesBlueySoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v1.webp': typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   '/player-themes/blush-pink-waves-soft-v2.webp': typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
@@ -2599,6 +2609,7 @@ export interface FileRouteTypes {
     | '/player-themes/anime-heroes-fuji-v1.jpg'
     | '/player-themes/arsenal-emirates-sunset-v4.png'
     | '/player-themes/arsenal-emirates-sunset-v5.jpg'
+    | '/player-themes/barbie-pink-sunset-v2.jpg'
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
@@ -2860,6 +2871,7 @@ export interface FileRouteTypes {
     | '/player-themes/anime-heroes-fuji-v1.jpg'
     | '/player-themes/arsenal-emirates-sunset-v4.png'
     | '/player-themes/arsenal-emirates-sunset-v5.jpg'
+    | '/player-themes/barbie-pink-sunset-v2.jpg'
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
@@ -3122,6 +3134,7 @@ export interface FileRouteTypes {
     | '/player-themes/anime-heroes-fuji-v1.jpg'
     | '/player-themes/arsenal-emirates-sunset-v4.png'
     | '/player-themes/arsenal-emirates-sunset-v5.jpg'
+    | '/player-themes/barbie-pink-sunset-v2.jpg'
     | '/player-themes/bluey-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v1.webp'
     | '/player-themes/blush-pink-waves-soft-v2.webp'
@@ -3383,6 +3396,7 @@ export interface RootRouteChildren {
   PlayerThemesAnimeHeroesFujiV1DotjpgRoute: typeof PlayerThemesAnimeHeroesFujiV1DotjpgRoute
   PlayerThemesArsenalEmiratesSunsetV4DotpngRoute: typeof PlayerThemesArsenalEmiratesSunsetV4DotpngRoute
   PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute: typeof PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute
+  PlayerThemesBarbiePinkSunsetV2DotjpgRoute: typeof PlayerThemesBarbiePinkSunsetV2DotjpgRoute
   PlayerThemesBlueySoftV1DotwebpRoute: typeof PlayerThemesBlueySoftV1DotwebpRoute
   PlayerThemesBlushPinkWavesSoftV1DotwebpRoute: typeof PlayerThemesBlushPinkWavesSoftV1DotwebpRoute
   PlayerThemesBlushPinkWavesSoftV2DotwebpRoute: typeof PlayerThemesBlushPinkWavesSoftV2DotwebpRoute
@@ -3802,6 +3816,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/arsenal-emirates-sunset-v5.jpg'
       fullPath: '/player-themes/arsenal-emirates-sunset-v5.jpg'
       preLoaderRoute: typeof PlayerThemesArsenalEmiratesSunsetV5DotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/barbie-pink-sunset-v2.jpg': {
+      id: '/player-themes/barbie-pink-sunset-v2.jpg'
+      path: '/player-themes/barbie-pink-sunset-v2.jpg'
+      fullPath: '/player-themes/barbie-pink-sunset-v2.jpg'
+      preLoaderRoute: typeof PlayerThemesBarbiePinkSunsetV2DotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/bluey-soft-v1.webp': {
@@ -5659,6 +5680,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesArsenalEmiratesSunsetV4DotpngRoute,
   PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute:
     PlayerThemesArsenalEmiratesSunsetV5DotjpgRoute,
+  PlayerThemesBarbiePinkSunsetV2DotjpgRoute:
+    PlayerThemesBarbiePinkSunsetV2DotjpgRoute,
   PlayerThemesBlueySoftV1DotwebpRoute: PlayerThemesBlueySoftV1DotwebpRoute,
   PlayerThemesBlushPinkWavesSoftV1DotwebpRoute:
     PlayerThemesBlushPinkWavesSoftV1DotwebpRoute,
