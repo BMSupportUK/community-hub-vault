@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { PremierLeagueFixtureRow } from "../src/components/app/PremierLeagueFixtureRow";
+import { PremierLeagueFixtureRow, repeatedPictureRows } from "../src/components/app/PremierLeagueFixtureRow";
 import { ukListingInstant } from "../src/lib/import-time";
 const win = new Window({ url: "http://localhost:8080" });
 const globals = globalThis as Record<string, unknown>;
@@ -49,5 +49,25 @@ test("Trophy grid crop is uncapped while full-frame pictures stay contained", as
     await act(async () => root.render(<PremierLeagueFixtureRow html={html} pictures={[{ ...picture, crop: { x: 0, y: 0, width: 1, height: 1 } }]} />));
     expect(container.querySelector("img")!.style.objectFit).toBe("");
     expect(container.querySelector("img")!.className).toContain("object-contain");
+  } finally { await act(async () => root.unmount()); }
+});
+test("Rugby Pass shows each posted picture once and complete, never cut into matches", async () => {
+  const row = (title: string, time: string) => `<div data-tz-row="1" data-tz-utc="${ukListingInstant(picture.date, time)}"><div>${time} UK</div><div data-tz-name="1">${title}</div></div>`;
+  const shared = "22222222-2222-2222-2222-222222222222/0.png";
+  const crop = { x: 0.1, y: 0.3, width: 0.7, height: 0.2 };
+  const pictures = [
+    { ...picture, title: "Exeter Chiefs v Saracens", time: "15:05", path: shared, crop },
+    { ...picture, title: "Bath Rugby v Leicester Tigers", time: "17:30", path: shared, crop: { ...crop, y: 0.5 } },
+    { ...picture, title: "Munster v Leinster", time: "19:45" },
+  ];
+  const items = [row("Exeter Chiefs v Saracens", "15:05"), row("Bath Rugby v Leicester Tigers", "17:30"), row("Munster v Leinster", "19:45"), row("Pau v Clermont", "13:00")];
+  expect([...repeatedPictureRows(items, pictures)]).toEqual([1]);
+  const container = win.document.createElement("div") as unknown as HTMLElement;
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<PremierLeagueFixtureRow html={items[0]!} pictures={pictures} whole />));
+    const image = container.querySelector("img")!;
+    expect(image.style.width).toBe("");
+    expect(image.className).toContain("object-contain");
   } finally { await act(async () => root.unmount()); }
 });

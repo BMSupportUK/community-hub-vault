@@ -29,3 +29,7 @@ export function footballFixtureTarget(label: string, allowRugby = false): Fixtur
 export function isFixturePictureGuide(title: string): boolean {
   return isPremierLeagueGuide(title) || fixtureGuideTitles.slice(1).some((name) => name.toLowerCase() === title.trim().toLowerCase());
 }
+/** Guides whose posted pictures are shown complete, one card per picture, never cut into matches. */
+export function isWholePictureGuide(title: string): boolean {
+  return title.trim().toLowerCase() === "rugby pass";
+}

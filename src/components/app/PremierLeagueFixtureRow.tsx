@@ -1,10 +1,8 @@
 import { useMemo, useState } from "react";
 import { matchingFixturePicture, type FixturePicture } from "@/lib/premier-league-fixture-cards";
 
-/** Existing annotated rows keep their dates, local-day notices and text fallback. */
-export function PremierLeagueFixtureRow({ html, pictures }: { html: string; pictures: FixturePicture[] }) {
-  const [failed, setFailed] = useState(false);
-  const view = useMemo(() => {
+/** The picture a listing row shows, with its date line; null when the row stays as text. */
+export function fixtureRowPicture(html: string, pictures: FixturePicture[]): { picture: FixturePicture; dates: string } | null {
     if (typeof document === "undefined") return null;
     const holder = document.createElement("div");
     holder.innerHTML = html;
@@ -14,7 +12,25 @@ export function PremierLeagueFixtureRow({ html, pictures }: { html: string; pict
     if (!title || !utc || row?.classList.contains("hidden")) return null;
     const picture = matchingFixturePicture(title, Number(utc), pictures);
     return picture ? { picture, dates: row?.firstElementChild?.outerHTML ?? "" } : null;
-  }, [html, pictures]);
+}
+/**
+ * In a whole-picture guide every posted picture is one card: the first listed match of a
+ * picture shows it complete, and the other matches on that same picture are not repeated.
+ */
+export function repeatedPictureRows(items: string[], pictures: FixturePicture[]): Set<number> {
+  const seen = new Set<string>();
+  const repeated = new Set<number>();
+  items.forEach((html, index) => {
+    const path = fixtureRowPicture(html, pictures)?.picture.path;
+    if (!path) return;
+    if (seen.has(path)) repeated.add(index); else seen.add(path);
+  });
+  return repeated;
+}
+/** Existing annotated rows keep their dates, local-day notices and text fallback. */
+export function PremierLeagueFixtureRow({ html, pictures, whole = false }: { html: string; pictures: FixturePicture[]; whole?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const view = useMemo(() => fixtureRowPicture(html, pictures), [html, pictures]);
   if (!view || failed) return <div dangerouslySetInnerHTML={{ __html: html }} />;
   return (
     <div className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-2" data-testid="premier-league-fixture-picture">
@@ -22,7 +38,7 @@ export function PremierLeagueFixtureRow({ html, pictures }: { html: string; pict
       <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg" data-testid="fixture-picture-frame">
         <img src={view.picture.url} alt={view.picture.title} width={1365} height={768}
           loading="lazy" className="absolute inset-0 m-0 h-full w-full object-contain"
-          style={view.picture.crop && (view.picture.crop.width < 1 || view.picture.crop.height < 1) ? { maxWidth: "none", objectFit: "fill", width: `${100 / view.picture.crop.width}%`, height: `${100 / view.picture.crop.height}%`, left: `${-100 * view.picture.crop.x / view.picture.crop.width}%`, top: `${-100 * view.picture.crop.y / view.picture.crop.height}%` } : undefined}
+          style={!whole && view.picture.crop && (view.picture.crop.width < 1 || view.picture.crop.height < 1) ? { maxWidth: "none", objectFit: "fill", width: `${100 / view.picture.crop.width}%`, height: `${100 / view.picture.crop.height}%`, left: `${-100 * view.picture.crop.x / view.picture.crop.width}%`, top: `${-100 * view.picture.crop.y / view.picture.crop.height}%` } : undefined}
           onError={() => setFailed(true)} />
       </div>
     </div>

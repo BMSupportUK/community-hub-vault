@@ -4,8 +4,8 @@ import { ArrowLeft, RefreshCw } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getGuideFixturePictures } from "@/lib/premier-league-fixture-cards.functions";
-import { isFixturePictureGuide } from "@/lib/football-fixture-target";
-import { PremierLeagueFixtureRow } from "@/components/app/PremierLeagueFixtureRow";
+import { isFixturePictureGuide, isWholePictureGuide } from "@/lib/football-fixture-target";
+import { PremierLeagueFixtureRow, repeatedPictureRows } from "@/components/app/PremierLeagueFixtureRow";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeRichHtml } from "@/lib/sanitize-html";
 import { useAuth } from "@/hooks/use-auth";
@@ -284,6 +284,14 @@ function ReadPage() {
     };
   }, [bodyItems]);
 
+  // Rugby Pass pictures are shown complete, once each, however many matches they list.
+  const wholePictures = Boolean(blog && isWholePictureGuide(blog.title));
+  const guidePictures = pictureQuery.data?.pictures;
+  const repeatedRows = useMemo(
+    () => (wholePictures && guidePictures ? repeatedPictureRows(bodyItems, guidePictures) : new Set<number>()),
+    [wholePictures, guidePictures, bodyItems],
+  );
+
   return (
     <div className="flex-1 flex flex-col bg-gradient-to-br from-[#1a0b2e] via-[#2d1b4e] to-[#1a0b2e]">
       <header className="flex items-center justify-between gap-4 px-8 py-5 border-b border-purple-500/30 bg-purple-950/60 backdrop-blur shrink-0">
@@ -370,8 +378,8 @@ function ReadPage() {
             {blog.body && (
               <div ref={stageRef}>
                 <div className={`prose prose-invert max-w-none text-purple-50/90 leading-relaxed grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 ${isFixturePictureGuide(blog.title) ? "auto-rows-fr" : "2xl:grid-cols-3"} gap-3 pb-3`}>
-                  {bodyItems.map((html, i) => (
-                    <PremierLeagueFixtureRow key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} html={html} pictures={pictureQuery.data?.pictures ?? []} />
+                  {bodyItems.map((html, i) => repeatedRows.has(i) ? null : (
+                    <PremierLeagueFixtureRow key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} html={html} pictures={pictureQuery.data?.pictures ?? []} whole={wholePictures} />
                   ))}
                 </div>
               </div>
