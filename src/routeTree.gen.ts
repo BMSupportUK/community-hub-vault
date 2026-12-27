@@ -77,6 +77,7 @@ import { Route as PlayerThemesManCityEtihadV5DotjpgRouteImport } from './routes/
 import { Route as PlayerThemesManifestFlight828V1DotpngRouteImport } from './routes/player-themes.manifest-flight-828-v1[.]png'
 import { Route as PlayerThemesMassimoMaccaroneV1DotjpgRouteImport } from './routes/player-themes.massimo-maccarone-v1[.]jpg'
 import { Route as PlayerThemesMiddlesbroughAnniversaryV7DotwebpRouteImport } from './routes/player-themes.middlesbrough-anniversary-v7[.]webp'
+import { Route as PlayerThemesMiddlesbroughCarlingCupV1DotjpgRouteImport } from './routes/player-themes.middlesbrough-carling-cup-v1[.]jpg'
 import { Route as PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRouteImport } from './routes/player-themes.middlesbrough-riverside-sunset-v8[.]webp'
 import { Route as PlayerThemesMoblandSoftV1DotwebpRouteImport } from './routes/player-themes.mobland-soft-v1[.]webp'
 import { Route as PlayerThemesMosesItaumaSoftV1DotwebpRouteImport } from './routes/player-themes.moses-itauma-soft-v1[.]webp'
@@ -640,6 +641,12 @@ const PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute =
   PlayerThemesMiddlesbroughAnniversaryV7DotwebpRouteImport.update({
     id: '/player-themes/middlesbrough-anniversary-v7.webp',
     path: '/player-themes/middlesbrough-anniversary-v7.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PlayerThemesMiddlesbroughCarlingCupV1DotjpgRoute =
+  PlayerThemesMiddlesbroughCarlingCupV1DotjpgRouteImport.update({
+    id: '/player-themes/middlesbrough-carling-cup-v1.jpg',
+    path: '/player-themes/middlesbrough-carling-cup-v1.jpg',
     getParentRoute: () => rootRouteImport,
   } as any)
 const PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute =
@@ -1834,6 +1841,7 @@ export interface FileRoutesByFullPath {
   '/player-themes/manifest-flight-828-v1.png': typeof PlayerThemesManifestFlight828V1DotpngRoute
   '/player-themes/massimo-maccarone-v1.jpg': typeof PlayerThemesMassimoMaccaroneV1DotjpgRoute
   '/player-themes/middlesbrough-anniversary-v7.webp': typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
+  '/player-themes/middlesbrough-carling-cup-v1.jpg': typeof PlayerThemesMiddlesbroughCarlingCupV1DotjpgRoute
   '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -2094,6 +2102,7 @@ export interface FileRoutesByTo {
   '/player-themes/manifest-flight-828-v1.png': typeof PlayerThemesManifestFlight828V1DotpngRoute
   '/player-themes/massimo-maccarone-v1.jpg': typeof PlayerThemesMassimoMaccaroneV1DotjpgRoute
   '/player-themes/middlesbrough-anniversary-v7.webp': typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
+  '/player-themes/middlesbrough-carling-cup-v1.jpg': typeof PlayerThemesMiddlesbroughCarlingCupV1DotjpgRoute
   '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -2356,6 +2365,7 @@ export interface FileRoutesById {
   '/player-themes/manifest-flight-828-v1.png': typeof PlayerThemesManifestFlight828V1DotpngRoute
   '/player-themes/massimo-maccarone-v1.jpg': typeof PlayerThemesMassimoMaccaroneV1DotjpgRoute
   '/player-themes/middlesbrough-anniversary-v7.webp': typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
+  '/player-themes/middlesbrough-carling-cup-v1.jpg': typeof PlayerThemesMiddlesbroughCarlingCupV1DotjpgRoute
   '/player-themes/middlesbrough-riverside-sunset-v8.webp': typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   '/player-themes/mobland-soft-v1.webp': typeof PlayerThemesMoblandSoftV1DotwebpRoute
   '/player-themes/moses-itauma-soft-v1.webp': typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -2618,6 +2628,7 @@ export interface FileRouteTypes {
     | '/player-themes/manifest-flight-828-v1.png'
     | '/player-themes/massimo-maccarone-v1.jpg'
     | '/player-themes/middlesbrough-anniversary-v7.webp'
+    | '/player-themes/middlesbrough-carling-cup-v1.jpg'
     | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
@@ -2878,6 +2889,7 @@ export interface FileRouteTypes {
     | '/player-themes/manifest-flight-828-v1.png'
     | '/player-themes/massimo-maccarone-v1.jpg'
     | '/player-themes/middlesbrough-anniversary-v7.webp'
+    | '/player-themes/middlesbrough-carling-cup-v1.jpg'
     | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
@@ -3139,6 +3151,7 @@ export interface FileRouteTypes {
     | '/player-themes/manifest-flight-828-v1.png'
     | '/player-themes/massimo-maccarone-v1.jpg'
     | '/player-themes/middlesbrough-anniversary-v7.webp'
+    | '/player-themes/middlesbrough-carling-cup-v1.jpg'
     | '/player-themes/middlesbrough-riverside-sunset-v8.webp'
     | '/player-themes/mobland-soft-v1.webp'
     | '/player-themes/moses-itauma-soft-v1.webp'
@@ -3399,6 +3412,7 @@ export interface RootRouteChildren {
   PlayerThemesManifestFlight828V1DotpngRoute: typeof PlayerThemesManifestFlight828V1DotpngRoute
   PlayerThemesMassimoMaccaroneV1DotjpgRoute: typeof PlayerThemesMassimoMaccaroneV1DotjpgRoute
   PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute: typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute
+  PlayerThemesMiddlesbroughCarlingCupV1DotjpgRoute: typeof PlayerThemesMiddlesbroughCarlingCupV1DotjpgRoute
   PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute: typeof PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute
   PlayerThemesMoblandSoftV1DotwebpRoute: typeof PlayerThemesMoblandSoftV1DotwebpRoute
   PlayerThemesMosesItaumaSoftV1DotwebpRoute: typeof PlayerThemesMosesItaumaSoftV1DotwebpRoute
@@ -3991,6 +4005,13 @@ declare module '@tanstack/react-router' {
       path: '/player-themes/middlesbrough-anniversary-v7.webp'
       fullPath: '/player-themes/middlesbrough-anniversary-v7.webp'
       preLoaderRoute: typeof PlayerThemesMiddlesbroughAnniversaryV7DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-themes/middlesbrough-carling-cup-v1.jpg': {
+      id: '/player-themes/middlesbrough-carling-cup-v1.jpg'
+      path: '/player-themes/middlesbrough-carling-cup-v1.jpg'
+      fullPath: '/player-themes/middlesbrough-carling-cup-v1.jpg'
+      preLoaderRoute: typeof PlayerThemesMiddlesbroughCarlingCupV1DotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player-themes/middlesbrough-riverside-sunset-v8.webp': {
@@ -5686,6 +5707,8 @@ const rootRouteChildren: RootRouteChildren = {
     PlayerThemesMassimoMaccaroneV1DotjpgRoute,
   PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute:
     PlayerThemesMiddlesbroughAnniversaryV7DotwebpRoute,
+  PlayerThemesMiddlesbroughCarlingCupV1DotjpgRoute:
+    PlayerThemesMiddlesbroughCarlingCupV1DotjpgRoute,
   PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute:
     PlayerThemesMiddlesbroughRiversideSunsetV8DotwebpRoute,
   PlayerThemesMoblandSoftV1DotwebpRoute: PlayerThemesMoblandSoftV1DotwebpRoute,
