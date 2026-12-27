@@ -385,7 +385,7 @@ function ReadPage() {
               <div ref={stageRef}>
                 <div className={`prose prose-invert max-w-none text-purple-50/90 leading-relaxed grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 ${isFixturePictureGuide(blog.title) ? "auto-rows-fr" : "2xl:grid-cols-3"} gap-3 pb-3`}>
                   {bodyItems.map((html, i) => repeatedRows.has(i) ? null : (
-                    <PremierLeagueFixtureRow key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} html={html} pictures={guidePictures ?? []} whole={wholePictures} onFailed={(path) => setFailedPictures((old) => (old.includes(path) ? old : [...old, path]))} />
+                    <PremierLeagueFixtureRow key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} html={html} pictures={guidePictures ?? []} whole={wholePictures} hideUnpictured={/^nfl games? pass$/i.test(blog.title.trim())} onFailed={(path) => setFailedPictures((old) => (old.includes(path) ? old : [...old, path]))} />
                   ))}
                 </div>
               </div>

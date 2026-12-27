@@ -37,6 +37,21 @@ test("existing text listings remain unchanged when no picture matches", async ()
     expect(container.textContent).toContain("Available channels");
   } finally { await act(async () => root.unmount()); }
 });
+test("NFL picture-only guide hides the two unpictured matches and keeps pictured fixtures", async () => {
+  const container = win.document.createElement("div") as unknown as HTMLElement;
+  const root = createRoot(container);
+  const unpictured = ["Jets at Oilers", "Jaguars at Cowboys"].map((title) => html.replace("Arsenal v Manchester United", title));
+  try {
+    await act(async () => root.render(<>
+      <PremierLeagueFixtureRow html={html} pictures={[picture]} whole hideUnpictured />
+      {unpictured.map((row) => <PremierLeagueFixtureRow key={row} html={row} pictures={[picture]} whole hideUnpictured />)}
+    </>));
+    expect(container.querySelectorAll("img")).toHaveLength(1);
+    expect(container.textContent).not.toContain("Jets at Oilers");
+    expect(container.textContent).not.toContain("Jaguars at Cowboys");
+    expect(container.children).toHaveLength(1);
+  } finally { await act(async () => root.unmount()); }
+});
 test("Trophy grid crop is uncapped while full-frame pictures stay contained", async () => {
   const container = win.document.createElement("div") as unknown as HTMLElement;
   const root = createRoot(container);

@@ -28,10 +28,10 @@ export function repeatedPictureRows(items: string[], pictures: FixturePicture[])
   return repeated;
 }
 /** Existing annotated rows keep their dates, local-day notices and text fallback. */
-export function PremierLeagueFixtureRow({ html, pictures, whole = false, onFailed }: { html: string; pictures: FixturePicture[]; whole?: boolean; onFailed?: (path: string) => void }) {
+export function PremierLeagueFixtureRow({ html, pictures, whole = false, hideUnpictured = false, onFailed }: { html: string; pictures: FixturePicture[]; whole?: boolean; hideUnpictured?: boolean; onFailed?: (path: string) => void }) {
   const [failed, setFailed] = useState(false);
   const view = useMemo(() => fixtureRowPicture(html, pictures), [html, pictures]);
-  if (!view || failed) return <div dangerouslySetInnerHTML={{ __html: html }} />;
+  if (!view || failed) return hideUnpictured ? null : <div dangerouslySetInnerHTML={{ __html: html }} />;
   return (
     <div className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-2" data-testid="premier-league-fixture-picture">
       <div className="h-16 shrink-0 overflow-y-auto" dangerouslySetInnerHTML={{ __html: view.dates }} />
