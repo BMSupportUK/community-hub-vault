@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getGuideFixturePictures } from "@/lib/premier-league-fixture-cards.functions";
 import { isFixturePictureGuide, isWholePictureGuide } from "@/lib/football-fixture-target";
-import { PremierLeagueFixtureRow, repeatedPictureRows, sortFixtureRowsByStart } from "@/components/app/PremierLeagueFixtureRow";
+import { PremierLeagueFixtureRow, repeatedPictureRows, sortFixtureRowsByStart, searchedFixtureRow, fixtureRowPicture } from "@/components/app/PremierLeagueFixtureRow";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeRichHtml } from "@/lib/sanitize-html";
 import { useAuth } from "@/hooks/use-auth";
@@ -19,6 +19,9 @@ import { demoSportsGuides } from "@/lib/demo-data";
 import { guidePictureRevision, sportsGuideLiveOptions } from "@/lib/sports-guide-live";
 
 export const Route = createFileRoute("/_authenticated/_approved/sports-guides/read/$id")({
+  validateSearch: (search: Record<string, unknown>): { eventSearch?: string } => ({
+    eventSearch: typeof search["eventSearch"] === "string" ? search["eventSearch"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Sports Guide Reader — BM Support" },
@@ -48,6 +51,7 @@ type Category = { id: string; name: string; parent_id?: string | null };
 
 function ReadPage() {
   const { id } = Route.useParams();
+  const { eventSearch } = Route.useSearch();
   const navigate = useNavigate();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -300,6 +304,27 @@ function ReadPage() {
     () => (wholePictures && guidePictures ? repeatedPictureRows(bodyItems, guidePictures) : new Set<number>()),
     [wholePictures, guidePictures, bodyItems],
   );
+  const searchCard = useMemo(
+    () => searchedFixtureRow(bodyItems, eventSearch ?? "", guidePictures ?? [], wholePictures),
+    [bodyItems, eventSearch, guidePictures, wholePictures],
+  );
+  const scrolledSearch = useRef("");
+  useEffect(() => {
+    const key = `${id}:${eventSearch ?? ""}`;
+    if (!eventSearch || searchCard < 0 || loading || scrolledSearch.current === key) return;
+    if (blog && isFixturePictureGuide(blog.title) && pictureQuery.isPending && !isDemo) return;
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => {
+        const card = stageRef.current?.querySelector<HTMLElement>(`[data-event-card="${searchCard}"]`);
+        if (!card) return;
+        card.scrollIntoView({ behavior: "auto", block: "center" });
+        card.focus({ preventScroll: true });
+        scrolledSearch.current = key;
+      });
+    });
+    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
+  }, [id, eventSearch, searchCard, loading, blog, pictureQuery.isPending, isDemo]);
 
   return (
     <div className="flex-1 flex flex-col bg-gradient-to-br from-[#1a0b2e] via-[#2d1b4e] to-[#1a0b2e]">
@@ -387,8 +412,10 @@ function ReadPage() {
             {blog.body && (
               <div ref={stageRef}>
                 <div className={`prose prose-invert max-w-none text-purple-50/90 leading-relaxed grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 ${isFixturePictureGuide(blog.title) ? "auto-rows-fr" : "2xl:grid-cols-3"} gap-3 pb-3`}>
-                  {bodyItems.map((html, i) => repeatedRows.has(i) ? null : (
-                    <PremierLeagueFixtureRow key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} html={html} pictures={guidePictures ?? []} whole={wholePictures} hideUnpictured={/^nfl games? pass$/i.test(blog.title.trim())} onFailed={(path) => setFailedPictures((old) => (old.includes(path) ? old : [...old, path]))} />
+                  {bodyItems.map((html, i) => repeatedRows.has(i) || (/^nfl games? pass$/i.test(blog.title.trim()) && !fixtureRowPicture(html, guidePictures ?? [])) ? null : (
+                    <div key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} data-event-card={i} tabIndex={-1} className="min-w-0 scroll-mt-24">
+                      <PremierLeagueFixtureRow html={html} pictures={guidePictures ?? []} whole={wholePictures} hideUnpictured={/^nfl games? pass$/i.test(blog.title.trim())} onFailed={(path) => setFailedPictures((old) => (old.includes(path) ? old : [...old, path]))} />
+                    </div>
                   ))}
                 </div>
               </div>

@@ -1564,7 +1564,7 @@ function SportsGuidesPage() {
                             return (
                               <button
                                 key={blog.id}
-                                onClick={() => { rememberGuide(blog.id); navigate({ to: "/sports-guides/read/$id", params: { id: blog.id }, search: { cat: blog.category_id } }); }}
+                                onClick={() => { rememberGuide(blog.id); navigate({ to: "/sports-guides/read/$id", params: { id: blog.id }, search: { cat: blog.category_id, eventSearch: activeSearch } }); }}
                                 className="w-full text-left px-4 py-3 hover:bg-purple-900/50 transition-colors block"
                               >
                                 <div className="text-[10px] uppercase tracking-wider text-fuchsia-300/80 mb-1">{cat?.name ?? "Guide"}</div>
@@ -1758,7 +1758,7 @@ function SportsGuidesPage() {
                           return (
                             <button
                               key={blog.id}
-                              onClick={() => { rememberGuide(blog.id); navigate({ to: "/sports-guides/read/$id", params: { id: blog.id }, search: { cat: blog.category_id } }); }}
+                              onClick={() => { rememberGuide(blog.id); navigate({ to: "/sports-guides/read/$id", params: { id: blog.id }, search: { cat: blog.category_id, eventSearch: activeSearch } }); }}
                               className="w-full text-left px-4 py-3 hover:bg-purple-900/50 transition-colors block"
                             >
                               <div className="text-[10px] uppercase tracking-wider text-fuchsia-300/80 mb-1">

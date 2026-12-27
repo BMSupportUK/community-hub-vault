@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { PremierLeagueFixtureRow, repeatedPictureRows, sortFixtureRowsByStart } from "../src/components/app/PremierLeagueFixtureRow";
+import { PremierLeagueFixtureRow, repeatedPictureRows, sortFixtureRowsByStart, searchedFixtureRow } from "../src/components/app/PremierLeagueFixtureRow";
 import { ukListingInstant } from "../src/lib/import-time";
 const win = new Window({ url: "http://localhost:8080" });
 const globals = globalThis as Record<string, unknown>;
@@ -93,4 +93,21 @@ test("fixture cards use start-time order and keep saved channel order for identi
   const sameTimeSecond = row("Benetton Treviso v Zebre", "13:00", "Rugby Pass 03");
   const sameTimeFirst = row("Pau v Clermont", "13:00", "Rugby Pass 02");
   expect(sortFixtureRowsByStart([late, sameTimeSecond, sameTimeFirst])).toEqual([sameTimeSecond, sameTimeFirst, late]);
+});
+
+test("search opens the matching later event rather than the first entry", () => {
+  const other = html.replace("Arsenal v Manchester United", "Chelsea v Liverpool");
+  expect(searchedFixtureRow([other, html], "Manchester Arsenal", [], false)).toBe(1);
+  expect(searchedFixtureRow([other, html], "No such event", [], false)).toBe(-1);
+  expect(searchedFixtureRow([other, html], "", [], false)).toBe(-1);
+});
+test("search for a second match opens the visible shared whole picture", () => {
+  const first = html.replace("Arsenal v Manchester United", "Exeter v Saracens");
+  const second = html.replace("Arsenal v Manchester United", "Bath v Leicester");
+  const pictures = [
+    { ...picture, title: "Exeter v Saracens" },
+    { ...picture, title: "Bath v Leicester" },
+  ];
+  expect(searchedFixtureRow([first, second], "Bath Leicester", pictures, true)).toBe(0);
+  expect(searchedFixtureRow([first, second], "Bath Leicester", pictures, false)).toBe(1);
 });

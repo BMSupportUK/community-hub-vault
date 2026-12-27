@@ -48,6 +48,22 @@ export function repeatedPictureRows(items: string[], pictures: FixturePicture[])
   });
   return repeated;
 }
+/** Resolve a search hit to its visible card, including a shared whole-picture card. */
+export function searchedFixtureRow(items: string[], query: string, pictures: FixturePicture[], whole: boolean): number {
+  if (typeof document === "undefined") return -1;
+  const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (!terms.length) return -1;
+  const index = items.findIndex((html) => {
+    const holder = document.createElement("div");
+    holder.innerHTML = html;
+    if (holder.querySelector(".hidden,[hidden]")) return false;
+    const text = (holder.textContent ?? "").toLocaleLowerCase().replace(/\u00a0/g, " ").replace(/[–—]/g, "-");
+    return terms.every((term) => text.includes(term));
+  });
+  if (index < 0 || !whole) return index;
+  const path = fixtureRowPicture(items[index]!, pictures)?.picture.path;
+  return path ? items.findIndex((html) => fixtureRowPicture(html, pictures)?.picture.path === path) : index;
+}
 /** Existing annotated rows keep their dates, local-day notices and text fallback. */
 export function PremierLeagueFixtureRow({ html, pictures, whole = false, hideUnpictured = false, onFailed }: { html: string; pictures: FixturePicture[]; whole?: boolean; hideUnpictured?: boolean; onFailed?: (path: string) => void }) {
   const [failed, setFailed] = useState(false);
