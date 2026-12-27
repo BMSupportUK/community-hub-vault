@@ -111,6 +111,6 @@
     ],
     "diagnostics": []
   },
-  "current": true,
+  "current": false,
   "routePath": "/api/workflows"
 }
