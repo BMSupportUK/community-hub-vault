@@ -74,3 +74,13 @@ test("NFL Sunday game picture goes straight to the fixture workflow, including p
   }
   expect(starts).toEqual(["post", "post"]);
 });
+
+
+test("NBA League Pass picture starts direct processing and reuses a pending post", async () => {
+  for (const retry of [false, true]) {
+    existing = retry;
+    const response = await send("NBA League Pass\n28/12/2026");
+    expect((await response.json()).data.content).toContain("NBA League Pass");
+  }
+  expect(starts).toEqual(["post", "post"]);
+});

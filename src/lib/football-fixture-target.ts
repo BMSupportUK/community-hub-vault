@@ -1,6 +1,6 @@
 import { isPremierLeagueGuide } from "./premier-league-fixture-cards";
 
-export const fixtureGuideTitles = ["English Premier League TV Channels", "iFollow | Championship", "iFollow | League One", "iFollow | League Two", "EFL Trophy Streams", "National League TV", "Rugby Pass", "NFL Games Pass"] as const;
+export const fixtureGuideTitles = ["English Premier League TV Channels", "iFollow | Championship", "iFollow | League One", "iFollow | League Two", "EFL Trophy Streams", "National League TV", "Rugby Pass", "NFL Games Pass", "NBA League Pass"] as const;
 export type FixtureGuideTitle = typeof fixtureGuideTitles[number];
 /** Names the same guide may carry on the website, so renaming it there never stops the bot. */
 export function fixtureGuideNames(title: FixtureGuideTitle): string[] {
@@ -9,7 +9,8 @@ export function fixtureGuideNames(title: FixtureGuideTitle): string[] {
 }
 
 /** Only explicit competition labels decide routing; never infer a league from teams. */
-export function footballFixtureTarget(label: string, allowRugby = false, allowNfl = false): FixtureGuideTitle | null {
+export function footballFixtureTarget(label: string, allowRugby = false, allowNfl = false, allowNba = false): FixtureGuideTitle | null {
+  if (allowNba && /^(?:(?:VIP|UK|USA)\s*\|\s*)?NBA\s*League\s*Pass$/i.test(label.trim())) return "NBA League Pass";
   if (allowNfl && /^(?:(?:VIP|UK|USA)\s*\|\s*)?NFL(?:\s*Games?\s*Pass|\s*Sunday(?:\s*Ticket|\s*Games?)?)$/i.test(label.trim())) return "NFL Games Pass";
   if (allowRugby && /^(?:(?:VIP|UK)\s*\|\s*)?Rugby\s*Pass$/i.test(label.trim())) return "Rugby Pass";
   if (isPremierLeagueGuide(label)) return fixtureGuideTitles[0];
@@ -33,5 +34,5 @@ export function isFixturePictureGuide(title: string): boolean {
 }
 /** Guides whose posted pictures are shown complete, one card per picture, never cut into matches. */
 export function isWholePictureGuide(title: string): boolean {
-  return /^(?:rugby pass|nfl games? pass)$/i.test(title.trim());
+  return /^(?:rugby pass|nfl games? pass|nba league pass)$/i.test(title.trim());
 }

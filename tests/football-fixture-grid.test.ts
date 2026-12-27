@@ -86,3 +86,22 @@ test("NFL Sunday picture retains supplied UK date, time and numbered channels", 
   await expect(readQueuedFootballGridPictures("11111111-1111-1111-1111-111111111111", input, "", 0, "2026-12-27T10:34:00Z", true, true)).rejects.toThrow("fixture date");
   expect(uploaded).toBe(1);
 });
+
+
+test("NBA picture keeps UK next-day start, numbered feed and private picture; missing dates are rejected", async () => {
+  fixtures = [{ ...original[0]!, title: "Timberwolves @ Pacers", league: "NBA League Pass", date: "28/12/2026", time: "00:30", channels: ["NBA 03"], crop: { x: 0, y: 0, width: 1, height: 1 } }];
+  const input = { fixture_attachments: [{ url: "https://cdn.discordapp.com/attachments/1/2/grid.png", filename: "grid.png", size: 2 }] };
+  const readNba = () => readQueuedFootballGridPictures("11111111-1111-1111-1111-111111111111", input, "", 0, "2026-12-27T14:07:00Z", true, true, true);
+  const result = await readNba();
+  expect(result.guideTitle).toBe("NBA League Pass");
+  expect(result.cards[0]).toMatchObject({ title: "Timberwolves @ Pacers", date: "Monday, 28 December 2026", time: "00:30", path: "11111111-1111-1111-1111-111111111111/0.png" });
+  expect(result.raw).toContain("NBA 03");
+  expect(uploaded).toBe(1);
+  fixtures[0]!.date = "";
+  await expect(readNba()).rejects.toThrow("fixture date");
+  expect(uploaded).toBe(1);
+  fixtures[0]!.date = "28/12/2026";
+  fixtures[0]!.league = "WNBA League Pass";
+  await expect(readNba()).rejects.toThrow("explicitly identify");
+  expect(uploaded).toBe(1);
+});

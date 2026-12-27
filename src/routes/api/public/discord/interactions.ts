@@ -107,7 +107,7 @@ async function queuePost(interaction: any): Promise<string> {
         return fixtureAttachments.length
             ? existing?.[0]?.status === "imported"
               ? "This fixture picture is already in its league guide — no duplicate created."
-              : "Sending fixture pictures straight to their matching Premier League, iFollow, EFL Trophy, National League TV, Rugby Pass or NFL Game Pass guides — no duplicate created."
+              : "Sending fixture pictures straight to their matching Premier League, iFollow, EFL Trophy, National League TV, Rugby Pass, NFL Game Pass or NBA League Pass guides — no duplicate created."
             : "Already in the review queue — no duplicate created.";
       }
 
@@ -151,7 +151,7 @@ async function queuePost(interaction: any): Promise<string> {
         if (!id) throw new Error("No fixture post was saved.");
         const { startDirectFixturePost } = await import("@/lib/premier-league-direct-import.server");
         await startDirectFixturePost(id);
-        return "Sending fixture pictures straight to their matching Premier League, iFollow, EFL Trophy, National League TV, Rugby Pass or NFL Game Pass guides. Include the match date in your picture or Discord caption; no manual import is needed.";
+        return "Sending fixture pictures straight to their matching Premier League, iFollow, EFL Trophy, National League TV, Rugby Pass, NFL Game Pass or NBA League Pass guides. Include the match date in your picture or Discord caption; no manual import is needed.";
       }
 
       // Discord posts stay pending for manual review — nothing auto-publishes.

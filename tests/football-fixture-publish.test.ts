@@ -111,3 +111,15 @@ test("NFL Sunday picture saves to the existing Games Pass guide with exact numbe
   expect(guides.get(guideTitle)!.fixture_cards).toEqual([card]);
   expect(await publishFootballFixtures("post", [{ guideTitle, cards: [card], raw }])).toEqual({ imported: 0 });
 });
+
+
+test("NBA pictures publish only to League Pass with UK times and do not duplicate", async () => {
+  const guideTitle = "NBA League Pass";
+  const card = { title: "Timberwolves @ Pacers", date: "Monday, 28 December 2026", time: "00:30", path: "11111111-1111-1111-1111-111111111111/0.png" };
+  const raw = formatSportsListingEvents([{ ...card, channels: ["NBA 03"] }], { sourceZone: "gmt", guideTitle });
+  expect(await publishFootballFixtures("post", [{ guideTitle, cards: [card], raw }])).toEqual({ imported: 1 });
+  expect(targets).toEqual([guideTitle]);
+  expect(parseSportsListingBlock(guides.get(guideTitle)!.body)[0]).toMatchObject({ title: card.title, time: "00:30 GMT", channels: ["NBA 03"] });
+  expect(guides.get(guideTitle)!.fixture_cards).toEqual([card]);
+  expect(await publishFootballFixtures("post", [{ guideTitle, cards: [card], raw }])).toEqual({ imported: 0 });
+});

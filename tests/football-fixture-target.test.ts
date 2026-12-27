@@ -58,3 +58,18 @@ test("NFL Sunday cards target Game Pass only and show complete pictures", () => 
     expect(isFixturePictureGuide(label)).toBe(false);
   }
 });
+
+
+test("NBA League Pass cards route explicitly and show whole pictures", () => {
+  for (const label of ["NBA League Pass", "VIP | NBA League Pass", "USA | NBA League Pass", "UK | NBA League Pass"]) {
+    expect(footballFixtureTarget(label, true, true, true)).toBe("NBA League Pass");
+    expect(footballFixtureTarget(label, true, true)).toBeNull();
+  }
+  expect(isFixturePictureGuide("NBA League Pass")).toBe(true);
+  expect(isWholePictureGuide("NBA League Pass")).toBe(true);
+  expect(fixtureGuideNames("NBA League Pass")).toEqual(["NBA League Pass"]);
+  for (const label of ["NBA Channels", "NBA", "WNBA League Pass", "Lakers at Celtics"]) {
+    expect(footballFixtureTarget(label, true, true, true)).toBeNull();
+    expect(isFixturePictureGuide(label)).toBe(false);
+  }
+});
