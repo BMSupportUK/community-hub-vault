@@ -49,3 +49,19 @@ test("National League card without a date remains pending", async () => {
   await expect(read()).rejects.toThrow("fixture date");
   expect(uploaded).toBe(0);
 });
+
+test("card printing only day and month takes the year nearest to when it was sent", async () => {
+  fixtures = [{ ...original[0]!, title: "Crystal Palace v Arsenal", league: "Premier League", date: "27/12", time: "19:00", channels: ["Sky Sports Main Event"], crop: { x: 0, y: 0, width: 1, height: 1 } }];
+  const result = await readQueuedFootballGridPictures("11111111-1111-1111-1111-111111111111", { fixture_attachments: [{ url: "https://cdn.discordapp.com/attachments/1/2/grid.png", filename: "grid.png", size: 2 }] }, "", 0, "2026-12-27T07:50:38Z");
+  expect(result.cards[0]).toMatchObject({ date: "Sunday, 27 December 2026", time: "19:00" });
+});
+
+test("day-and-month dates cross the new year and reject impossible days", async () => {
+  const { resolveFixtureDate } = await import("../src/lib/football-fixture-date");
+  expect(resolveFixtureDate("01/01", new Date("2026-12-30T10:00:00Z"))).toBe("01/01/2027");
+  expect(resolveFixtureDate("30/12", new Date("2027-01-01T10:00:00Z"))).toBe("30/12/2026");
+  expect(resolveFixtureDate("22/12/2026", new Date("2027-06-01T00:00:00Z"))).toBe("22/12/2026");
+  expect(resolveFixtureDate("31/02", new Date("2026-12-27T00:00:00Z"))).toBeNull();
+  expect(resolveFixtureDate("", new Date("2026-12-27T00:00:00Z"))).toBeNull();
+  expect(resolveFixtureDate(null, new Date("2026-12-27T00:00:00Z"))).toBeNull();
+});

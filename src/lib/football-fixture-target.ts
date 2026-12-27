@@ -2,6 +2,10 @@ import { isPremierLeagueGuide } from "./premier-league-fixture-cards";
 
 export const fixtureGuideTitles = ["English Premier League TV Channels", "iFollow | Championship", "iFollow | League One", "iFollow | League Two", "EFL Trophy Streams", "National League TV"] as const;
 export type FixtureGuideTitle = typeof fixtureGuideTitles[number];
+/** Names the same guide may carry on the website, so renaming it there never stops the bot. */
+export function fixtureGuideNames(title: FixtureGuideTitle): string[] {
+  return title === fixtureGuideTitles[0] ? [title, "English Premier League"] : [title];
+}
 
 /** Only explicit competition labels decide routing; never infer a league from teams. */
 export function footballFixtureTarget(label: string): FixtureGuideTitle | null {

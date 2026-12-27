@@ -7,11 +7,13 @@ let queueFails = false;
 const targets: string[] = [];
 const guides = new Map<string, { id: string; title: string; body: string; fixture_cards: unknown; updated_at: null }>();
 mock.module("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: (table: string) => {
-  let target = ""; let values: Record<string, unknown> | undefined;
+  let target = ""; let wanted: string[] = []; let values: Record<string, unknown> | undefined;
   const q = {
     select: () => q,
     eq: (column: string, value: string) => { if (column === "title") { target = value; targets.push(value); } if (column === "id" && table === "sports_blogs") target = value; return q; },
     is: () => q,
+    in: (_column: string, names: string[]) => { wanted = names; targets.push(names[0]!); return q; },
+    limit: async () => ({ data: wanted.filter((n) => n !== missing && guides.has(n)).map((n) => guides.get(n)!), error: null }),
     maybeSingle: async () => ({ data: table === "sports_blogs" ? target === missing ? null : guides.get(target) : { status }, error: null }),
     update: (v: Record<string, unknown>) => { values = v; return q; },
     then: (resolve: (v: unknown) => void) => {
@@ -87,4 +89,14 @@ test("National League card publishes only to its guide with numbered channel and
   expect(status).toBe("imported");
   expect(await publishFootballFixtures("post", results)).toEqual({ imported: 0 });
   expect(guides.get(guideTitle)!.fixture_cards).toHaveLength(1);
+});
+
+test("renamed English Premier League guide still receives bot cards, and two candidates stop the import", async () => {
+  const old = fixtureGuideTitles[0]; const renamed = "English Premier League";
+  guides.delete(old); guides.set(renamed, { id: renamed, title: renamed, body: "", fixture_cards: [], updated_at: null });
+  expect(await publishFootballFixtures("post", [result(old)])).toEqual({ imported: 1 });
+  expect(guides.get(renamed)!.fixture_cards).toHaveLength(1); expect(status).toBe("imported");
+  status = "pending"; guides.set(old, { id: old, title: old, body: "", fixture_cards: [], updated_at: null });
+  await expect(publishFootballFixtures("post", [result(old, 1)])).rejects.toThrow("could not be found uniquely");
+  expect(guides.get(old)!.fixture_cards).toEqual([]); expect(status).toBe("pending");
 });

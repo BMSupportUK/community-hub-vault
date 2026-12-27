@@ -9,10 +9,10 @@ export const directFixtureInput = z.object({ id: z.string().uuid(), date: z.stri
 export async function loadDirectFixturePost(input: unknown) {
   const data = directFixtureInput.parse(input);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: item, error } = await supabaseAdmin.from("discord_import_queue").select("parsed_event,status").eq("id", data.id).maybeSingle();
+  const { data: item, error } = await supabaseAdmin.from("discord_import_queue").select("parsed_event,status,created_at").eq("id", data.id).maybeSingle();
   if (error || !item) throw new Error("Fixture post not found.");
   const parsed = (item.parsed_event ?? {}) as Record<string, unknown>;
-  return { ...data, parsed, attachments: item.status === "pending" ? z.array(FixtureAttachment).min(1).max(10).parse(parsed.fixture_attachments).map((a, index) => ({ ...a, index })) : [] };
+  return { ...data, parsed, received: String(item.created_at ?? ""), attachments: item.status === "pending" ? z.array(FixtureAttachment).min(1).max(10).parse(parsed.fixture_attachments).map((a, index) => ({ ...a, index })) : [] };
 }
 
 /** Trusted callers only: the signed Discord handler or a staff-checked action. */

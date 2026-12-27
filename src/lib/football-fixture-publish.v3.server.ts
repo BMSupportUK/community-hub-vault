@@ -1,5 +1,5 @@
 import { fixtureCards, mergeFixtureCards, type FixtureCardData } from "./premier-league-fixture-cards";
-import { fixtureGuideTitles, type FixtureGuideTitle } from "./football-fixture-target.v2";
+import { fixtureGuideTitles, type FixtureGuideTitle } from "./football-fixture-target";
 import { mergeSportsListingBlocks, plainListingToHtml, parseSportsListingBlock } from "./sports-listing-format";
 import { assertStableSportsListing } from "./public-guide-safety";
 

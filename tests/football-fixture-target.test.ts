@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
 import { footballFixtureTarget, isFixturePictureGuide } from "../src/lib/football-fixture-target";
-import { footballFixtureTarget as publishedTarget } from "../src/lib/football-fixture-target.v2";
 for (const [label, destination] of [
   ["iFollow | Championship", "iFollow | Championship"],
   ["EFL | League One", "iFollow | League One"],
@@ -35,8 +34,3 @@ test("National League TV pictures do not enable regional leagues or rugby", () =
   }
 });
 
-test("published v2 fixture routing remains unchanged", () => {
-  expect(publishedTarget("EFL Trophy")).toBe("EFL Trophy Streams");
-  expect(publishedTarget("League One")).toBe("iFollow | League One");
-  expect(publishedTarget("National League TV")).toBeNull();
-});

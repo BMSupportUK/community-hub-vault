@@ -1,5 +1,5 @@
 import { fixtureCards, mergeFixtureCards, type FixtureCardData } from "./premier-league-fixture-cards";
-import { fixtureGuideTitles, type FixtureGuideTitle } from "./football-fixture-target";
+import { fixtureGuideNames, fixtureGuideTitles, type FixtureGuideTitle } from "./football-fixture-target";
 import { mergeSportsListingBlocks, plainListingToHtml, parseSportsListingBlock } from "./sports-listing-format";
 import { assertStableSportsListing } from "./public-guide-safety";
 
@@ -11,7 +11,8 @@ export async function publishTargetFixturePost(id: string, raw: string, cards: u
     const { data: item, error: itemError } = await supabaseAdmin.from("discord_import_queue").select("status").eq("id", id).maybeSingle();
     if (itemError || !item) throw new Error("Fixture post not found.");
     if (item.status !== "pending") return { imported: 0 };
-    const { data: guide, error } = await supabaseAdmin.from("sports_blogs").select("id,title,body,fixture_cards,updated_at").eq("title", guideTitle).maybeSingle();
+    const { data: guides, error } = await supabaseAdmin.from("sports_blogs").select("id,title,body,fixture_cards,updated_at").in("title", fixtureGuideNames(guideTitle)).limit(2);
+    const guide = guides?.length === 1 ? guides[0] : null;
     if (error || !guide) throw new Error(`The ${guideTitle} guide could not be found uniquely.`);
     const merged = mergeSportsListingBlocks(String(guide.body ?? ""), plainListingToHtml(raw), { sourceZone: "gmt", guideTitle: guide.title });
     if (!merged) throw new Error("Fixture details could not be merged safely.");
