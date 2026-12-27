@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { IconPicker, getIcon } from "@/components/app/IconPicker";
 import { HomeChannelReadyProvider } from "@/components/app/HomeChannelReadyContext";
+import { isTalkUser } from "@/lib/portal-home";
 
 export const Route = createFileRoute("/_authenticated/_approved/home")({
   component: HomeLayout,
@@ -55,7 +56,7 @@ const channelSkeletonGroups: ChannelGroup[] = [
 ];
 
 function HomeLayout() {
-  const { hasAny, user } = useAuth();
+  const { hasAny, user, roles, loading } = useAuth();
   const isAdmin = hasAny(["admin", "management"]);
   const hideOutageBox =
     hasAny(["member", "nonsubscriber"]) &&
@@ -63,11 +64,11 @@ function HomeLayout() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isHomeIndex = pathname === "/home" || pathname === "/home/";
-  // Talk channels are staff only; customers are sent back to their portal.
-  const isTalkStaff = hasAny(["admin", "management", "staff", "moderator"]);
+  // Approved customers and staff can open Talk; channel permissions still control each room.
+  const canUseTalk = isTalkUser(roles);
   useEffect(() => {
-    if (user && !isTalkStaff && !isHomeIndex) navigate({ to: "/portal", replace: true });
-  }, [user, isTalkStaff, isHomeIndex, navigate]);
+    if (!loading && user && !canUseTalk && !isHomeIndex) navigate({ to: "/portal", replace: true });
+  }, [loading, user, canUseTalk, isHomeIndex, navigate]);
   const channelFooter = (
     <div className="space-y-4">
       {!hideOutageBox && <ServiceStatusBox compact />}

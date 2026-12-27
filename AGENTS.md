@@ -10,7 +10,7 @@
 - Back-to-top ignores dialogs/inner panes. Bound Ticket/Talk viewports; mobile ticket headers cap+scroll to keep messages/composers.
 - Shared portal headers must wrap the route outlet in a remaining-height flex row; nested page layouts can return sibling columns and must not inherit the header's column direction. A page that renders its own bar must pick the bar of the portal its viewer belongs to, so staff never land on the customer bar.
 - Gmail forwarding confirmations: captured by the email receiver, shown only to admins on Bank Transfer.
-- Fan Zone/forum/MFC games removed (data deleted); fan-zone-nav helpers are no-ops. Talk is staff-only (non-staff redirected).
+- Fan Zone/forum/MFC data removed; fan-zone-nav no-ops. Talk uses channel permissions, not a staff-only gate.
 - Talk lists all staff; cards use atomic snapshots and stable status slots. Unread counts use a single-flight room-targeted refresh queue to avoid burst delays.
 - Ticket staff scope shares one DB predicate across reads, updates and replies: include Orders support, exclude owner-management and order-linked sales to keep list/thread access aligned.
 - Talk presence: channel exit broadcasts leave/untracks next task; sign-out removes the shared channel without respawn (no stale online users).

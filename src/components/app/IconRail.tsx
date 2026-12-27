@@ -35,6 +35,7 @@ import { ModerationPendingBadge } from "@/components/app/ModerationPendingBadge"
 import { PendingOrdersBadge } from "@/components/app/PendingOrdersBadge";
 import { RAIL_ORDER_CHANGED, railOrderRows, sortRailItems, staffRailGroup, memberRailGroup } from "./rail-order";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { isTalkUser } from "@/lib/portal-home";
 
 /** Middlesbrough FC badge, used as the Boro Fan Zone rail icon. */
 function BoroBadgeIcon({ className }: { className?: string }) {
@@ -284,8 +285,8 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
     // Customers unlock their portal from beside the Home button.
     { to: "/portal-unlock", label: "Unlock portal", icon: Lock, show: false, unlock: true },
     // BM Support Inbox lives in the top header (before the mentions icon), not the rail.
-    // Talk channels now open from each portal's tab bar.
-    { to: "/home/$channel", label: "Customer Chatroom", icon: MessageSquare, show: false, params: { channel: "welcome" }, badge: chatroomCount, badgeVariant: "online" },
+    // Customer Talk is independent of the private Service Credentials portal unlock.
+    { to: "/home/$channel", key: "portal:/home/$channel", label: "Talk", icon: MessagesSquare, show: !!user && !isStaff && isTalkUser(roles), params: { channel: "welcome" }, badge: chatroomCount, badgeVariant: "online" },
     // Customers reach Tickets through the Customer Portal tabs; staff keep it here.
     { to: "/tickets", label: "Tickets", icon: Ticket, show: false },
     // Shop, My Orders and Install Guides sit in the customer rail under Home.
@@ -336,7 +337,6 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
     { to: "/shop", label: "Shop", icon: ShoppingCart, show: true },
     { to: "/install-guides", label: "Download App & Install guides", icon: Wrench, show: true },
     { to: "/tickets", label: "Tickets", icon: Ticket, show: true },
-    // Talk is staff only; customers no longer have it.
     { to: "/portal/logins", label: "Service Credentials", icon: KeyIcon, show: true },
     { to: "/send-to-app", label: "Link Device", icon: Tv, show: true },
     { to: "/knowledge-base", label: "Knowledge Base", icon: BookOpen, show: true },
