@@ -175,7 +175,9 @@ async function finishReply(interaction: any) {
   // would leave Discord on "thinking" forever, so a slow start still gets a reply.
   let timer: ReturnType<typeof setTimeout> | undefined;
   const slow = new Promise<string>((resolve) => { timer = setTimeout(() => resolve(SLOW_REPLY), REPLY_LIMIT_MS); });
-  try { content = await Promise.race([queuePost(interaction), slow]); }
+  const began = Date.now();
+  console.log("[discord] reply started");
+  try { content = await Promise.race([queuePost(interaction), slow]); console.log(`[discord] reply ready in ${Date.now() - began}ms${content === SLOW_REPLY ? " (slow)" : ""}`); }
   catch (e) { console.error("discord ingest failed:", e); content = "Couldn't queue that post — try pasting it instead."; }
   finally { if (timer) clearTimeout(timer); }
   const reply = await fetch(`https://discord.com/api/v10/webhooks/${encodeURIComponent(interaction.application_id)}/${encodeURIComponent(interaction.token)}/messages/@original`, {
