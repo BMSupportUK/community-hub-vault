@@ -355,7 +355,16 @@ public final class PlayerApplication extends Application implements Application.
         @Override protected int sizeOf(String k, android.graphics.Bitmap b) { return b.getByteCount(); }
     });
     /** Android's low-memory warnings: give pictures back before the system closes the app mid-programme. */
-    @Override public void onTrimMemory(int level) { super.onTrimMemory(level); PictureMemory.trim(level); if (PictureMemory.dropLists(level)) MainActivity.releaseLists(); }
+    /** Remembers Android's last warning while BM Player was running, so a later closure report can say how short the box was. */
+    private void noteMemoryWarning(int level) {
+        try {
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(mi);
+            getSharedPreferences("bmplayer", MODE_PRIVATE).edit().putInt("mem_warn_level", level).putLong("mem_warn_free", mi.availMem)
+                    .putLong("mem_warn_at", System.currentTimeMillis()).apply();
+        } catch (Throwable ignored) {}
+    }
+    @Override public void onTrimMemory(int level) { super.onTrimMemory(level); if (level > 0 && level < PictureMemory.UI_HIDDEN) noteMemoryWarning(level); PictureMemory.trim(level); if (PictureMemory.dropLists(level)) MainActivity.releaseLists(); }
     @Override public void onLowMemory() { super.onLowMemory(); PictureMemory.release(0); MainActivity.releaseLists(); }
     private void loadMajorPicture(String url, android.widget.ImageView into) {
         String key = url.contains("?") ? url.substring(0, url.indexOf('?')) : url;

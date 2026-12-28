@@ -198,6 +198,9 @@ public class MainActivity extends Activity {
         PlayerActivity.loadHeavy(this);
         prefs = getSharedPreferences("bmplayer", MODE_PRIVATE);
         PlayerTheme.refresh(prefs);
+        // Read before this session touches it: what the last session was playing if Android closed it.
+        exitPlaying = ExitReport.playing(prefs.getLong("np_since", 0), prefs.getString("np_kind", ""), prefs.getString("np_title", ""),
+                prefs.getString("np_player", ""), prefs.getBoolean("np_preview", false));
         prefs.edit().remove("external_players").apply(); // Outside players were removed: they exposed the stream address.
         PrivateDns.enabled = prefs.getBoolean(PrivateDns.PREF, true);
         PrivateDns.choose(prefs.getInt(PrivateDns.SERVER_PREF, 0));
@@ -4929,6 +4932,7 @@ public class MainActivity extends Activity {
 
     // ---------- maintenance ----------
 
+    private String exitPlaying = "Nothing playing";
     /** Crashes Java can't catch (native decoder crash, out of memory, frozen app): Android keeps the reason; report each once. */
     private String lastSystemExit() {
         if (Build.VERSION.SDK_INT < 30) return "";
@@ -4947,6 +4951,12 @@ public class MainActivity extends Activity {
                     && Math.abs(e.getTimestamp() - prefs.getLong("self_close_at", 0)) < 10000) {
                 prefs.edit().putLong("exit_reported", e.getTimestamp()).apply(); return ""; }
             prefs.edit().putLong("exit_reported", e.getTimestamp()).apply();
+            // Android freeing a BM Player that was left in the background is normal, not a crash.
+            if (ExitReport.skip(r, e.getStatus(), e.getImportance())) return "";
+            long totalMem = 0;
+            try { android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi); totalMem = mi.totalMem; } catch (Throwable ignored) {}
+            String details = ExitReport.details(e.getImportance(), totalMem, exitPlaying, ExitReport.warning(prefs.getInt("mem_warn_level", 0),
+                    prefs.getLong("mem_warn_free", 0), e.getTimestamp() - prefs.getLong("mem_warn_at", 0)));
             String trace = "";
             try (java.io.InputStream in = e.getTraceInputStream()) {
                 if (in != null) { java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0 && bo.size() < 400000) bo.write(b, 0, n); trace = bo.toString().replaceAll("[^\\x20-\\x7E\\n]", ""); int m = trace.indexOf("\"main\""); if (m >= 0) { trace = trace.substring(m); int end = trace.indexOf("\n\n"); if (end > 0) trace = trace.substring(0, end);
@@ -4958,7 +4968,7 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
             String[] names = {"unknown","exit self","signaled","low memory","crash","native crash","ANR","init failure","permission change","excessive resources","user requested","user stopped","dependency died","other","freezer","package state","package updated"};
             String name = r < names.length ? names[r] : String.valueOf(r);
-            return "App closed by Android (" + name + ", status " + e.getStatus() + ", memory " + (e.getPss() / 1024) + " MB) on " + Build.MANUFACTURER + " " + Build.MODEL + " Android " + Build.VERSION.RELEASE + ".\n" + (trace.startsWith("\"main\"") ? trace : e.getDescription() + "\n" + trace);
+            return "App closed by Android (" + name + ", status " + e.getStatus() + ", memory " + (e.getPss() / 1024) + " MB) on " + Build.MANUFACTURER + " " + Build.MODEL + " Android " + Build.VERSION.RELEASE + ".\n" + details + "\n" + (trace.startsWith("\"main\"") ? trace : (e.getDescription() == null ? "" : e.getDescription() + "\n") + trace);
         } catch (Exception ex) { return ""; }
     }
 
