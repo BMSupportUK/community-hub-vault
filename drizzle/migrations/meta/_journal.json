@@ -3095,6 +3095,13 @@
       "when": 1798387183084,
       "tag": "0441_separate_general_talk_audiences",
       "breakpoints": true
+    },
+    {
+      "idx": 442,
+      "version": "7",
+      "when": 1798488368743,
+      "tag": "0442_player_series_first_seen",
+      "breakpoints": true
     }
   ]
 }

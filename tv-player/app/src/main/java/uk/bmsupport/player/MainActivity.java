@@ -2379,7 +2379,11 @@ public class MainActivity extends Activity {
                 }
 
             };
-            if (got != null && !got.isEmpty()) { render.accept(got); return; }
+            if (got != null && (!got.isEmpty() || c[0].equals(RecentlyAdded.ID))) {
+                render.accept(got);
+                if (got.isEmpty()) epg.setText(kind.equals("series") ? "New series will appear here when they are added." : "New films will appear here when they are added.");
+                return;
+            }
             // List had no category tags for this one – ask the server for just this category.
             epg.setText("Loading " + c[1] + "…");
             safeRun(plIo, () -> {
@@ -2408,7 +2412,7 @@ public class MainActivity extends Activity {
                     all.clear(); all.addAll(everything);
                     cats.setAdapter(adapter(names));
                     // Back into the section reopens the category you were in, not the top of the list.
-                    final int startAt = kind.equals("live") ? 0 : categoryMemory.startIndex(kind, catRows, kind.equals("film") ? "cinema" : "recommend");
+                    final int startAt = kind.equals("live") ? 0 : categoryMemory.startIndex(kind, catRows, kind.equals("film") ? "cinema" : "recent");
                     cats.setSelection(startAt);
                     showCat.accept(startAt, false);
                     // Films/Series no longer open on the category sidebar: the grid has focus and the
@@ -2521,7 +2525,7 @@ public class MainActivity extends Activity {
     /** Critical memory: drop the parsed playlists and details kept for speed; they are re-read from the saved files on the box, never downloaded again. */
     static void releaseLists() {
         synchronized (parsedLists) { parsedLists.clear(); }
-        synchronized (sections) { sections.clear(); }
+        synchronized (sections) { sections.clear(); recentSeries = new java.util.HashMap<>(); recentSeriesAt = 0; }
         heroInfo.clear();
     }
 
@@ -2687,11 +2691,30 @@ public class MainActivity extends Activity {
      *  kept for the whole app process, so opening Films, Series or Live TV after the startup update is instant. */
     private static final java.util.concurrent.ExecutorService openIo = java.util.concurrent.Executors.newSingleThreadExecutor();
     private static final java.util.Map<String, Object[]> sections = new java.util.HashMap<>();
+    private static java.util.Map<String, Long> recentSeries = new java.util.HashMap<>();
+    private static long recentSeriesAt;
+    private java.util.Map<String, Long> recentSeriesIds() {
+        synchronized (sections) {
+            if (recentSeriesAt > 0 && System.currentTimeMillis() - recentSeriesAt < 15 * 60_000) return recentSeries;
+        }
+        try {
+            String token = prefs.getString("token", "");
+            if (token.isEmpty()) return java.util.Collections.emptyMap();
+            JSONObject request = new JSONObject().put("action", "recent_series").put("device_token", token);
+            java.util.Map<String, Long> loaded = RecentlyAdded.parseSeries(Net.postJson(Net.SITE + "/api/public/player", request.toString()));
+            synchronized (sections) { recentSeries = loaded; recentSeriesAt = System.currentTimeMillis(); }
+            return loaded;
+        } catch (Exception ignored) {
+            synchronized (sections) { return recentSeries; }
+        }
+    }
     private Object[] sectionData(String kind, String catAction, String listAction) throws Exception {
         JSONArray a = orderedCategories(kind, new JSONArray(cachedGet(kind, catAction, "")));
         java.util.Map<String, String> catName = new java.util.HashMap<>();
         List<String[]> rows = new ArrayList<>();
         if (kind.equals("live")) rows.add(new String[]{"*", "All"});
+        java.util.Map<String, Long> recent = kind.equals("series") ? recentSeriesIds() : java.util.Collections.emptyMap();
+        if (kind.equals("film") || kind.equals("series")) rows.add(0, new String[]{RecentlyAdded.ID, RecentlyAdded.LABEL});
         StringBuilder sig = new StringBuilder();
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.getJSONObject(i);
@@ -2704,7 +2727,7 @@ public class MainActivity extends Activity {
         }
         boolean whole = listAction.equals(listActionFor(kind));
         List<Item> full = whole ? parsedList(kind, false) : null;
-        String key = kind + "|" + (whole ? System.identityHashCode(full) : -1) + "|" + sig.toString().hashCode() + "|" + sig.length();
+        String key = kind + "|" + (whole ? System.identityHashCode(full) : -1) + "|" + sig.toString().hashCode() + "|" + sig.length() + "|" + new java.util.TreeMap<>(recent).toString();
         if (whole) synchronized (sections) { Object[] hit = sections.get(kind); if (hit != null && key.equals(hit[0])) return new Object[]{rows, hit[1], hit[2]}; }
         if (full == null) full = parseItems(kind, new JSONArray(cachedGet(kind, listAction, "")), null);
         java.util.Map<String, List<Item>> groups = new java.util.HashMap<>();
@@ -2718,6 +2741,8 @@ public class MainActivity extends Activity {
             everything.add(it);
             if (!cid.isEmpty()) { List<Item> g = groups.get(cid); if (g == null) groups.put(cid, g = new ArrayList<>()); g.add(it); }
         }
+        if (kind.equals("film")) groups.put(RecentlyAdded.ID, RecentlyAdded.films(everything));
+        if (kind.equals("series")) groups.put(RecentlyAdded.ID, RecentlyAdded.series(everything, recent));
         if (whole) synchronized (sections) { sections.put(kind, new Object[]{key, groups, everything}); }
         return new Object[]{rows, groups, everything};
     }
@@ -7489,7 +7514,7 @@ public class MainActivity extends Activity {
     static void sortItems(List<Item> l, String key) {
         java.util.Comparator<Item> c;
         switch (key) {
-            case "added": c = (a, b) -> { int r = ChannelListOrder.compare(a.name, b.name); return r != 0 ? r : Long.compare(b.added, a.added); }; break;
+            case "added": c = (a, b) -> { int r = Long.compare(b.added, a.added); return r != 0 ? r : ChannelListOrder.compare(a.name, b.name); }; break;
             case "az": c = (a, b) -> a.name.compareToIgnoreCase(b.name); break;
             case "za": c = (a, b) -> b.name.compareToIgnoreCase(a.name); break;
             case "rating": c = (a, b) -> Double.compare(b.rating, a.rating); break;

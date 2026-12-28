@@ -7333,6 +7333,50 @@ export type Database = {
         }
         Relationships: []
       }
+      player_series_catalog_state: {
+        Row: {
+          baseline_at: string | null
+          id: number
+          refresh_error: string | null
+          refresh_started_at: string
+          refreshed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          baseline_at?: string | null
+          id?: number
+          refresh_error?: string | null
+          refresh_started_at?: string
+          refreshed_at?: string | null
+        }
+        Update: {
+          baseline_at?: string | null
+          id?: number
+          refresh_error?: string | null
+          refresh_started_at?: string
+          refreshed_at?: string | null
+        }
+        Relationships: []
+      }
+      player_series_first_seen: {
+        Row: {
+          created_at: string
+          first_seen_at: string | null
+          series_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          first_seen_at?: string | null
+          series_id: string
+        }
+        Update: {
+          created_at?: string
+          first_seen_at?: string | null
+          series_id?: string
+        }
+        Relationships: []
+      }
       player_settings: {
         Row: {
           channel_aliases: NonNullable<Json>

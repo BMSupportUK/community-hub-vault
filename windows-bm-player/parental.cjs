@@ -5,12 +5,12 @@ const validPin=pin=>/^\d{4}$/.test(String(pin||''));
 function filterCatalog(data,locked){
  if(!locked||!data)return data;
  const hidden=new Set((data.categories||[]).filter(c=>isAdult(c.name)).map(c=>String(c.id)));
- return {...data,categories:(data.categories||[]).filter(c=>!hidden.has(String(c.id))),items:(data.items||[]).filter(i=>!hidden.has(String(i.category))&&!isAdult(i.categoryName))};
+ return {...data,categories:(data.categories||[]).filter(c=>!hidden.has(String(c.id))),items:(data.items||[]).filter(i=>!hidden.has(String(i.category))&&!isAdult(i.categoryName)),recent:(data.recent||[]).filter(i=>!hidden.has(String(i.category))&&!isAdult(i.categoryName))};
 }
 // Categories the parent hid (Parental control › Hide categories), per list kind.
 function hideChosen(data,ids){
  if(!data||!Array.isArray(ids)||!ids.length)return data;
  const hidden=new Set(ids.map(String));
- return {...data,categories:(data.categories||[]).filter(c=>!hidden.has(String(c.id))),items:(data.items||[]).filter(i=>!hidden.has(String(i.category)))};
+ return {...data,categories:(data.categories||[]).filter(c=>!hidden.has(String(c.id))),items:(data.items||[]).filter(i=>!hidden.has(String(i.category))),recent:(data.recent||[]).filter(i=>!hidden.has(String(i.category)))};
 }
 module.exports={isAdult,validPin,filterCatalog,hideChosen};

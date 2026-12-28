@@ -81,6 +81,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("pin_create"), device_token: Token, pin: z.string().trim().regex(/^\d{4}$/) }),
   z.object({ action: z.literal("pin_check"), device_token: Token, pin: z.string().trim().regex(/^(\d{4}|\d{6}|\d{4}[- ]?\d{4})$/) }),
   z.object({ action: z.literal("sports"), device_token: Token }),
+  z.object({ action: z.literal("recent_series"), device_token: Token }),
   z.object({ action: z.literal("guide"), device_token: Token, channel: z.string().trim().min(1).max(200) }),
   z.object({ action: z.literal('guide_category_open'), device_token: Token, category: z.string().trim().min(1).max(200) }),
   z.object({ action: z.literal("announcement"), device_token: Token }),
@@ -957,6 +958,11 @@ export const Route = createFileRoute("/api/public/player")({
           const { sportsFixtureEpg } = await import('@/lib/sports-fixture-epg');
           const feed = await buildSportsFixtures();
           return json(sportsFixtureEpg(body.channel, feed.events));
+        }
+
+        if (body.action === "recent_series") {
+          const { recentSeries } = await import("@/lib/player-recently-added.server");
+          return json({ items: await recentSeries() });
         }
 
         if (body.action === "sports") {
