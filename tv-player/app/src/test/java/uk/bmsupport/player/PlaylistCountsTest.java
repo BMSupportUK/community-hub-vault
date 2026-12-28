@@ -32,7 +32,22 @@ public class PlaylistCountsTest {
         assertEquals(View.VISIBLE, counts.getVisibility());
     }
 
-    @Test public void theNumbersLineHidesUntilASectionHasFinished() {
+    @Test public void receivedNumbersChangeBeforeASectionFinishes() {
+        MainActivity a = open();
+        ReflectionHelpers.setField(a, "plTotal", 6);
+        ReflectionHelpers.setField(a, "plDone", 0);
+        ReflectionHelpers.setField(a, "plReceiving", PlaylistDownload.detail(12, 1024, "films"));
+        ReflectionHelpers.callInstanceMethod(a, "showPlaylistDialog");
+        TextView counts = ReflectionHelpers.getField(a, "plCountsText");
+        assertTrue(counts.getText().toString().startsWith("12 films received"));
+        ReflectionHelpers.setField(a, "plReceiving", PlaylistDownload.detail(25, 4096, "films"));
+        ReflectionHelpers.callInstanceMethod(a, "renderPlaylistProgress");
+        assertTrue(counts.getText().toString().startsWith("25 films received"));
+        assertEquals(View.VISIBLE, counts.getVisibility());
+        assertEquals(0, (int) ReflectionHelpers.getField(a, "plDone"));
+    }
+
+    @Test public void theNumbersLineHidesUntilDataArrives() {
         MainActivity a = open();
         ReflectionHelpers.setField(a, "plTotal", 6);
         ReflectionHelpers.setField(a, "plDone", 0);

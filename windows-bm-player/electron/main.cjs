@@ -111,7 +111,7 @@ async function poll(){
   send({type:'state',state:publicState()});refreshAtStartup();
  }catch(error){send({type:'notice',message:error.message});}finally{pollBusy=false;}
 }
-async function provider(action='',extra={}){
+async function provider(action='',extra={},progress){
  gate.require();
  if(!linkVerified||!pinPassed||maintenance)throw new Error('Wait for BM Player to finish signing in.');
  if(!store.user||!store.dns)throw new Error('Link the app to your account first.');
@@ -120,30 +120,30 @@ async function provider(action='',extra={}){
  for(const [k,v]of Object.entries(extra))url.searchParams.set(k,String(v));
  const response=await nativeVpn.fetch(url,{headers:{'User-Agent':store.settings?.userAgent||'VLC/3.0.21 LibVLC/3.0.21',...(store.settings?.privateDns===false?{}:{'X-BM-DNS':store.settings?.dnsServer==='google'?'private:google':'private'})},signal:AbortSignal.timeout(45000)});
  if(!response.ok)throw new Error('The service provider could not load this section. Try Refresh.');
- const result=await response.json();deviceLock.requireActive(store);return result;
+ const result=progress?JSON.parse(await require('../playlist-download.cjs').readText(response,progress)):await response.json();deviceLock.requireActive(store);return result;
 }
 // Whole guide in one provider download (xmltv.php); per-channel get_short_epg stays the fallback.
 let guideFile=null,noteFault=()=>{};
-async function loadGuideFile(){
+async function loadGuideFile(progress){
  const t0=Date.now();guideFile=null;
  try{gate.require();if(!store.user||!store.dns)return null;
   const url=new URL('/xmltv.php',store.dns);url.searchParams.set('username',store.user);url.searchParams.set('password',store.pass);
   const response=await nativeVpn.fetch(url,{headers:{'User-Agent':store.settings?.userAgent||'VLC/3.0.21 LibVLC/3.0.21',...(store.settings?.privateDns===false?{}:{'X-BM-DNS':store.settings?.dnsServer==='google'?'private:google':'private'})},signal:AbortSignal.timeout(180000)});
   if(!response.ok)throw new Error('status '+response.status);
-  const text=await response.text();const map=require('../xmltv.cjs').parse(text);
+  const text=await require('../playlist-download.cjs').readText(response,progress);const map=require('../xmltv.cjs').parse(text);
   if(map.size)guideFile={map,at:Date.now(),user:store.user};
   noteFault('timing guide file '+(Date.now()-t0)+'ms '+Math.round(text.length/1048576)+'MB '+map.size+' channels');
  }catch(e){noteFault('timing guide file failed after '+(Date.now()-t0)+'ms: '+String(e?.message||e).slice(0,120));}
  return guideFile;
 }
-async function catalogue(kind){
+async function catalogue(kind,progress){
  if(!['live','film','series'].includes(kind))throw new Error('Unknown section.');
  if(cache.has(kind))return cache.get(kind);
  if(pending.has(kind))return pending.get(kind);
  const task=(async()=>{const t0=Date.now();
  const prefix={live:'live',film:'vod',series:'series'}[kind];
  const categories=await provider('get_'+prefix+'_categories');
- const rows=await provider(kind==='series'?'get_series':'get_'+prefix+'_streams');
+ const rows=await provider(kind==='series'?'get_series':'get_'+prefix+'_streams',{},progress);
  const cats=(Array.isArray(categories)?categories:[]).map(c=>({id:String(c.category_id),name:c.category_name}));
  const names=new Map(cats.map(c=>[c.id,c.name]));const items=(Array.isArray(rows)?rows:[]).map(r=>core.itemFromProvider(kind,r)).map(i=>({...i,categoryName:names.get(i.category)||''}));
  const recent=kind==='series'?await site({action:'recent_series'}).catch(()=>({items:[]})):{items:[]};
@@ -163,12 +163,12 @@ async function refreshInner(startup){
  for(const kind of kinds){
   send({type:'progress',locked:true,message:'Updating '+names[kind],percent:Math.round(step/3*span),detail:countLine(finished)});
   cache.delete(kind);
-  const result=await catalogue(kind);
+  const result=await catalogue(kind,state=>send({type:'progress',locked:true,message:'Updating '+names[kind],percent:Math.round(step/3*span),detail:[countLine(finished),require('../playlist-download.cjs').detail(state,words[kind])].filter(Boolean).join(' · ')}));
   finished.push({n:(result.items||[]).length,word:words[kind]});
   send({type:'progress',locked:true,message:'Updating '+names[kind],percent:Math.round((step+1)/3*span),detail:countLine(finished)});
   step++;
  }
- send({type:'progress',locked:false,message:'Updating TV guide…',percent:span,detail:countLine(finished)});await loadGuideFile();
+ send({type:'progress',locked:false,message:'Updating TV guide…',percent:span,detail:countLine(finished)});await loadGuideFile(state=>send({type:'progress',locked:false,message:'Updating TV guide…',percent:span,detail:countLine(finished)+' · '+(state.bytes/1048576).toFixed(2)+' MB guide downloaded'}));
  send({type:'catalogues',guide:true});return true;
 }
 async function catchup(channel){if(!channel||!(Number(channel.archive)>0)||String(channel.id).length>80)throw new Error('Catch up isn\'t available on this channel.');const r=await provider('get_simple_data_table',{stream_id:String(channel.id)});return core.catchupProgrammes(r.epg_listings,Math.min(30,Number(channel.archive)));}

@@ -12,6 +12,8 @@ final class Net {
     static final String SITE = "https://bmsupport.uk";
 
     interface Progress { void bytes(long n); }
+    interface PlaylistProgress { void received(int count, long bytes); }
+    static String playlist(String url, PlaylistProgress p) throws Exception { return send("GET", url, null, null, p); }
 
     static String get(String url) throws Exception { return send("GET", url, null, null); }
 
@@ -21,6 +23,9 @@ final class Net {
     static String postJson(String url, String body) throws Exception { return send("POST", url, body, null); }
 
     private static String send(String method, String url, String body, Progress p) throws Exception {
+        return send(method, url, body, p, null);
+    }
+    private static String send(String method, String url, String body, Progress p, PlaylistProgress items) throws Exception {
         if (DeviceLock.locked()) throw new Exception("This device has been unlinked");
         URL u = new URL(url);
         String hostHeader = null;
@@ -48,9 +53,15 @@ final class Net {
         if (site) { if (code == 429 || code >= 500) Checkin.fail(Checkin.retryAfterMs(c.getHeaderField("Retry-After"))); else Checkin.ok(); }
         InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
         ByteArrayOutputStream b = new ByteArrayOutputStream();
+        PlaylistDownload meter = items == null ? null : new PlaylistDownload();
+        long lastProgress = 0;
+        if (items != null) items.received(0, 0);
         if (in != null) { byte[] buf = new byte[16384]; int n; long total = 0, next = 262144;
-            while ((n = in.read(buf)) > 0) { b.write(buf, 0, n); total += n; if (p != null && total >= next) { p.bytes(total); next = total + 262144; } }
+            while ((n = in.read(buf)) > 0) { b.write(buf, 0, n); total += n; if (p != null && total >= next) { p.bytes(total); next = total + 262144; }
+                if (meter != null) { meter.push(buf, n); long now = android.os.SystemClock.elapsedRealtime(); if (now - lastProgress >= 250) { items.received(meter.count(), meter.bytes()); lastProgress = now; } }
+            }
             in.close(); }
+        if (meter != null) items.received(meter.count(), meter.bytes());
         String s = b.toString("UTF-8");
         if (code == 401 && (SITE + "/api/public/player").equals(url)) {
             if ("Unknown device".equals(new org.json.JSONObject(s).optString("error"))) PlayerApplication.unlinked();

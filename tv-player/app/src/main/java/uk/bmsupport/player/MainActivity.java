@@ -4755,6 +4755,7 @@ public class MainActivity extends Activity {
     private String plMsg = "";
     /** "1,204 channels · 8,432 films" — sections the current update has already finished. */
     private String plCounts = "";
+    private volatile String plReceiving = "";
     private AlertDialog plDialog;
     private TextView plText, plPct, plCountsText;
     private android.widget.ProgressBar plBar;
@@ -4767,7 +4768,7 @@ public class MainActivity extends Activity {
         List<String> todo = new ArrayList<>();
         for (String k : kinds) if (plQueued.add(k)) todo.add(k);
         if (todo.isEmpty()) { if (popup && playlistsUpdating()) showPlaylistDialog(); return; }
-        if (!playlistsUpdating()) { plDone = 0; plTotal = 0; plCounts = ""; }
+        if (!playlistsUpdating()) { plDone = 0; plTotal = 0; plCounts = ""; plReceiving = ""; }
         plTotal += todo.size() * 2;
         plMsg = "Getting ready…";
         if (popup) showPlaylistDialog();
@@ -4784,8 +4785,12 @@ public class MainActivity extends Activity {
                     steps++; plStepDone();
                     final String what = kind.equals("live") ? "channels" : kind.equals("film") ? "films" : "series";
                     plSet("Downloading " + name + " " + what + "…");
-                    String list = Net.get(api(listActionFor(kind)), bytes -> plSet("Downloading " + name + " " + what + "…  " + String.format(java.util.Locale.UK, "%.1f MB", bytes / 1048576.0)));
+                    String list = Net.playlist(api(listActionFor(kind)), (count, bytes) -> {
+                        plReceiving = PlaylistDownload.detail(count, bytes, what);
+                        ui.post(this::renderPlaylistProgress);
+                    });
                     int n = new JSONArray(list).length();
+                    plReceiving = "";
                     plCounts = (plCounts.isEmpty() ? "" : plCounts + " · ") + String.format(java.util.Locale.UK, "%,d", n) + " " + what;
                     clearCache(kind);
                     writeCache(kind, catActionFor(kind), cats);
@@ -4801,6 +4806,7 @@ public class MainActivity extends Activity {
                     // Update failed: still get the list already saved on the device ready for an instant first open.
                     prepareSection(kind);
                 } finally {
+                    plReceiving = "";
                     while (steps++ < 2) plStepDone();
                     ui.post(() -> plQueued.remove(kind));
                 }
@@ -4918,8 +4924,9 @@ public class MainActivity extends Activity {
         plText.setText(plMsg);
         plPct.setText("  " + pct + "%");
         if (plCountsText != null) {
-            plCountsText.setText(plCounts);
-            plCountsText.setVisibility(plCounts.isEmpty() ? View.GONE : View.VISIBLE);
+            String detail = plCounts + (plCounts.isEmpty() || plReceiving.isEmpty() ? "" : " · ") + plReceiving;
+            plCountsText.setText(detail);
+            plCountsText.setVisibility(detail.isEmpty() ? View.GONE : View.VISIBLE);
         }
     }
 
