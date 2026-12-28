@@ -9,17 +9,38 @@ const BATCH_SIZE = 500;
 
 type Db = { from: (table: string) => any };
 
-/** Build the insert payload for a catalogue read. The provider's last_modified is deliberately ignored. */
+const INITIAL_SERIES_LIMIT = 50;
+const INITIAL_SERIES_STEP_MS = 1000;
+
+function compareSeriesIds(a: string, b: string): number {
+  const left = BigInt(a);
+  const right = BigInt(b);
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+/**
+ * Build the insert payload for a catalogue read. The provider's last_modified is deliberately ignored.
+ * A first baseline seeds the 50 highest catalogue IDs so Recently Added is useful immediately;
+ * their staggered first-seen times only preserve that catalogue order in the players.
+ */
 export function seriesFirstSeenRows(rows: Array<Record<string, unknown>>, baseline: boolean, now: string): SeriesFirstSeenRow[] {
   const seen = new Set<string>();
-  const out: SeriesFirstSeenRow[] = [];
+  const ids: string[] = [];
   for (const row of rows) {
     const id = String(row["series_id"] ?? "").trim();
     if (!/^\d{1,20}$/.test(id) || seen.has(id)) continue;
     seen.add(id);
-    out.push({ series_id: id, first_seen_at: baseline ? null : now });
+    ids.push(id);
   }
-  return out;
+  const seeded = new Map<string, string>();
+  if (baseline) {
+    const newest = [...ids].sort(compareSeriesIds).slice(-INITIAL_SERIES_LIMIT);
+    const nowMs = Date.parse(now);
+    newest.forEach((id, index) => {
+      seeded.set(id, new Date(nowMs - (newest.length - 1 - index) * INITIAL_SERIES_STEP_MS).toISOString());
+    });
+  }
+  return ids.map((id) => ({ series_id: id, first_seen_at: baseline ? seeded.get(id) ?? null : now }));
 }
 
 async function refreshSeriesCatalog(db: Db, baselineAt: string | null) {
