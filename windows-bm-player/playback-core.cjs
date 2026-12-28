@@ -34,4 +34,9 @@ function surfaceRows(value){
 // video output fails if its window is squashed to ~0px mid-play (preview → full screen
 // relayout), which ended the stream and forced a reconnect, so tiny boxes hide instead.
 function paneBox(row,width,height){const x=Math.round(row.x*width),y=Math.round(row.y*height),w=Math.round(row.width*width),h=Math.round(row.height*height);return row.visible&&w>=16&&h>=16?{x,y,w,h}:null;}
-module.exports={orderBrowse,surfaceRows,defaultCategory,paneBox,recentItems,withRecentlyAdded,pinRecentlyAdded,RECENT_CATEGORY_ID,RECENT_CATEGORY_NAME};
+/** 1204 -> "1,204" without relying on the runtime's locale data. */
+function thousands(n){const s=String(Math.max(0,Math.floor(Number(n)||0)));return s.replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+/** "1,204 channels · 8,432 films" — what a playlist update has finished so far. */
+function countLine(counts){return (counts||[]).filter(c=>c&&Number.isFinite(c.n)&&c.n>=0&&c.word).map(c=>thousands(c.n)+' '+c.word).join(' · ');}
+
+module.exports={orderBrowse,surfaceRows,defaultCategory,paneBox,recentItems,withRecentlyAdded,pinRecentlyAdded,thousands,countLine,RECENT_CATEGORY_ID,RECENT_CATEGORY_NAME};

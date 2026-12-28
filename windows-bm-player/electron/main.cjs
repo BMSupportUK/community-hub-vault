@@ -13,7 +13,7 @@ const {movieDescription}=require('../movie-description.cjs');
 const deviceLock=require('../device-lock.cjs');
 const gate=require('../account-gate.cjs').createAccountGate();
 const startupRefresh=require('../startup-refresh.cjs').createStartupRefresh();
-const {surfaceRows}=require('../playback-core.cjs');
+const {surfaceRows,countLine}=require('../playback-core.cjs');
 const boost=require('../sound-boost.cjs');
 const recovery=require('../stream-recovery.cjs');
 const feedst=require('../feed-status.cjs');
@@ -158,8 +158,17 @@ async function refresh(startup=false){
 async function refreshInner(startup){
  await prepareVpn();
  const kinds=['live','film','series'];let step=0;const span=60;
- for(const kind of kinds){send({type:'progress',locked:true,message:'Updating '+{live:'Live TV',film:'Films',series:'Series'}[kind],percent:Math.round(step/3*span)});cache.delete(kind);await catalogue(kind);step++;}
- send({type:'progress',locked:false,message:'Updating TV guide…',percent:span});await loadGuideFile();
+ const names={live:'Live TV',film:'Films',series:'Series'},words={live:'channels',film:'films',series:'series'};
+ const finished=[];
+ for(const kind of kinds){
+  send({type:'progress',locked:true,message:'Updating '+names[kind],percent:Math.round(step/3*span),detail:countLine(finished)});
+  cache.delete(kind);
+  const result=await catalogue(kind);
+  finished.push({n:(result.items||[]).length,word:words[kind]});
+  send({type:'progress',locked:true,message:'Updating '+names[kind],percent:Math.round((step+1)/3*span),detail:countLine(finished)});
+  step++;
+ }
+ send({type:'progress',locked:false,message:'Updating TV guide…',percent:span,detail:countLine(finished)});await loadGuideFile();
  send({type:'catalogues',guide:true});return true;
 }
 async function catchup(channel){if(!channel||!(Number(channel.archive)>0)||String(channel.id).length>80)throw new Error('Catch up isn\'t available on this channel.');const r=await provider('get_simple_data_table',{stream_id:String(channel.id)});return core.catchupProgrammes(r.epg_listings,Math.min(30,Number(channel.archive)));}

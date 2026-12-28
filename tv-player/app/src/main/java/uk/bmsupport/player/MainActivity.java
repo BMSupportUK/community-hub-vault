@@ -4753,8 +4753,10 @@ public class MainActivity extends Activity {
     private final java.util.Set<String> plQueued = new java.util.HashSet<>();
     private int plDone, plTotal;
     private String plMsg = "";
+    /** "1,204 channels · 8,432 films" — sections the current update has already finished. */
+    private String plCounts = "";
     private AlertDialog plDialog;
-    private TextView plText, plPct;
+    private TextView plText, plPct, plCountsText;
     private android.widget.ProgressBar plBar;
 
     private boolean playlistsUpdating() { return plTotal > 0 && plDone < plTotal; }
@@ -4765,7 +4767,7 @@ public class MainActivity extends Activity {
         List<String> todo = new ArrayList<>();
         for (String k : kinds) if (plQueued.add(k)) todo.add(k);
         if (todo.isEmpty()) { if (popup && playlistsUpdating()) showPlaylistDialog(); return; }
-        if (!playlistsUpdating()) { plDone = 0; plTotal = 0; }
+        if (!playlistsUpdating()) { plDone = 0; plTotal = 0; plCounts = ""; }
         plTotal += todo.size() * 2;
         plMsg = "Getting ready…";
         if (popup) showPlaylistDialog();
@@ -4784,6 +4786,7 @@ public class MainActivity extends Activity {
                     plSet("Downloading " + name + " " + what + "…");
                     String list = Net.get(api(listActionFor(kind)), bytes -> plSet("Downloading " + name + " " + what + "…  " + String.format(java.util.Locale.UK, "%.1f MB", bytes / 1048576.0)));
                     int n = new JSONArray(list).length();
+                    plCounts = (plCounts.isEmpty() ? "" : plCounts + " · ") + String.format(java.util.Locale.UK, "%,d", n) + " " + what;
                     clearCache(kind);
                     writeCache(kind, catActionFor(kind), cats);
                     writeCache(kind, listActionFor(kind), list);
@@ -4894,6 +4897,11 @@ public class MainActivity extends Activity {
         r.addView(plText, weight(1, ViewGroup.LayoutParams.WRAP_CONTENT));
         r.addView(plPct);
         box.addView(r);
+        plCountsText = text("", 15, ThemePalette.muted(), false);
+        plCountsText.setVisibility(View.GONE);
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cl.topMargin = dp(8);
+        box.addView(plCountsText, cl);
         Button hide = button("Hide – keep updating in the background", v -> { if (plDialog != null) plDialog.dismiss(); });
         box.addView(hide);
         plDialog = new ThemeDialog.Builder(this).setView(box).create();
@@ -4909,6 +4917,10 @@ public class MainActivity extends Activity {
         plBar.setProgress(plTotal == 0 ? 1000 : Math.min(1000, plDone * 1000 / plTotal));
         plText.setText(plMsg);
         plPct.setText("  " + pct + "%");
+        if (plCountsText != null) {
+            plCountsText.setText(plCounts);
+            plCountsText.setVisibility(plCounts.isEmpty() ? View.GONE : View.VISIBLE);
+        }
     }
 
     /** Manual refresh from a tile: one section, with the progress pop-up. */
