@@ -1,6 +1,7 @@
 package uk.bmsupport.player;
 
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
 import android.widget.TextView;
@@ -35,6 +36,17 @@ public class PosterFavouriteTest {
         assertEquals(View.VISIBLE, filmHeart.getVisibility());
         assertEquals("♥", filmHeart.getText().toString());
         assertEquals("Favourite", filmHeart.getContentDescription().toString());
+        // The heart reads after the rating, and nothing overlays the poster picture any more.
+        ViewGroup ratingRow = (ViewGroup) filmHeart.getParent();
+        int heartIndex = -1;
+        int ratingIndex = -1;
+        for (int i = 0; i < ratingRow.getChildCount(); i++) {
+            View child = ratingRow.getChildAt(i);
+            if (child == filmHeart) heartIndex = i;
+            else if (child instanceof TextView && ((TextView) child).getText().toString().startsWith("BM")) ratingIndex = i;
+        }
+        assertTrue("the rating sits before the heart", ratingIndex >= 0 && heartIndex > ratingIndex);
+        assertEquals(1, ((ViewGroup) ((ViewGroup) film).getChildAt(0)).getChildCount());
         View series = adapter.getView(1, null, new FrameLayout(activity));
         assertEquals(View.VISIBLE, ((TextView) ((Object[]) series.getTag())[3]).getVisibility());
         View other = adapter.getView(2, film, new FrameLayout(activity));

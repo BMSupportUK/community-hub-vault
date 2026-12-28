@@ -7545,7 +7545,7 @@ public class MainActivity extends Activity {
     private android.widget.GridView posterGrid() {
         android.widget.GridView g = new android.widget.GridView(this);
         g.setBackgroundColor(ThemePalette.surface());
-        // Only a favourite heart sits over a film/series poster; the selected card paints its own ring.
+        // The favourite heart sits after the rating, so nothing overlays the poster; the selected card paints its own ring.
         g.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         g.setColumnWidth(dp(130));
         g.setNumColumns(android.widget.GridView.AUTO_FIT);
@@ -7568,7 +7568,7 @@ public class MainActivity extends Activity {
             @Override public Object getItem(int i) { return l.get(i); }
             @Override public long getItemId(int i) { return i; }
             @Override public View getView(int i, View cv, ViewGroup parent) {
-                LinearLayout card; android.widget.ImageView img; TextView t, heart;
+                LinearLayout card; android.widget.ImageView img; TextView t, heart, rt;
                 if (cv == null) {
                     card = column(); card.setPadding(dp(5), dp(5), dp(5), dp(5));
                     card.setBackground(posterCardBg());
@@ -7578,24 +7578,31 @@ public class MainActivity extends Activity {
                     img.setBackgroundColor(Color.rgb(20, 28, 48));
                     FrameLayout art = new FrameLayout(MainActivity.this);
                     art.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-                    heart = text("♥", 18, Color.rgb(255, 105, 135), true);
+                    heart = text("♥", 16, Color.rgb(255, 105, 135), true);
                     heart.setGravity(Gravity.CENTER);
                     heart.setContentDescription("Favourite");
                     heart.setVisibility(View.GONE);
+                    heart.setPadding(dp(9), 0, dp(9), 0);
                     GradientDrawable heartBg = new GradientDrawable();
                     heartBg.setColor(0xCC0B1220); heartBg.setCornerRadius(dp(16));
                     heart.setBackground(heartBg);
-                    FrameLayout.LayoutParams heartParams = new FrameLayout.LayoutParams(dp(30), dp(30), Gravity.TOP | Gravity.END);
-                    heartParams.setMargins(dp(6), dp(6), dp(6), dp(6));
-                    art.addView(heart, heartParams);
                     card.addView(art, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(150)));
                     t = text("", 13, TEXT, false); t.setLines(2); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setGravity(Gravity.CENTER);
                     card.addView(t);
                     LinearLayout progress = new LinearLayout(MainActivity.this);
                     progress.setOrientation(LinearLayout.VERTICAL);
                     card.addView(progress);
-                    card.setTag(new Object[]{img, t, progress, heart});
-                } else { card = (LinearLayout) cv; Object[] h = (Object[]) card.getTag(); img = (android.widget.ImageView) h[0]; t = (TextView) h[1]; heart = (TextView) h[3]; }
+                    // The rating and its favourite heart share one row beneath the watched bar, the heart reading after the score.
+                    LinearLayout ratingRow = new LinearLayout(MainActivity.this);
+                    ratingRow.setOrientation(LinearLayout.HORIZONTAL);
+                    ratingRow.setGravity(Gravity.CENTER_VERTICAL);
+                    rt = text("", 12, ThemePalette.muted(), false);
+                    rt.setSingleLine(true); rt.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                    ratingRow.addView(rt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                    ratingRow.addView(heart, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    card.addView(ratingRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    card.setTag(new Object[]{img, t, progress, heart, rt});
+                } else { card = (LinearLayout) cv; Object[] h = (Object[]) card.getTag(); img = (android.widget.ImageView) h[0]; t = (TextView) h[1]; heart = (TextView) h[3]; rt = (TextView) h[4]; }
                 Item it = l.get(i);
                 heart.setVisibility(("film".equals(it.kind) || "series".equals(it.kind)) && isSaved("fav", it) ? View.VISIBLE : View.GONE);
                 LinearLayout progress = (LinearLayout) ((Object[]) card.getTag())[2];
@@ -7612,9 +7619,8 @@ public class MainActivity extends Activity {
                 }
                 progress.addView(wb);
                 t.setLines(2); t.setText(it.name);
-                // Rating always sits on its own single line under any watched bar, so the score and vote count are never cut off.
-                TextView rt = text(ratingText(it), 12, ThemePalette.muted(), false); rt.setSingleLine(true); rt.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                progress.addView(rt); requestRating(it);
+                // The rating keeps its own single line under any watched bar, so the score and vote count are never cut off.
+                rt.setText(ratingText(it)); requestRating(it);
                 loadPoster(img, it.poster);
                 return card;
             }
