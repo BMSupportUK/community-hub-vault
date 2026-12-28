@@ -91,6 +91,8 @@ button.primary{background:var(--accent);color:var(--accent-foreground)}
 .sort-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.sort-row button{opacity:.55}.sort-row button.on{opacity:1}
 .categories button.selected{border-color:var(--accent);background:var(--raised)}
 .poster{background:var(--surface);border-radius:12px}
+.poster-art{position:relative;width:100%}
+.poster-art .favourite-heart{position:absolute;top:8px;right:8px;z-index:1;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#0b1220cc;border:1px solid #ffffff33;color:#fb7185;font-size:20px;line-height:1;pointer-events:none;text-shadow:0 1px 3px #000}
 .modal{background:var(--surface);border-radius:14px}
 .home .tile .refresh{background:var(--surface);border-radius:12px}
 .bar .pill{margin-left:8px}
