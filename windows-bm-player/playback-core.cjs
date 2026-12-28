@@ -22,7 +22,7 @@ function pinRecentlyAdded(categories){
 }
 function defaultCategory(categories,kind){
  const rows=categories||[];
- if(kind==='series'&&rows.some(c=>c.id===RECENT_CATEGORY_ID))return RECENT_CATEGORY_ID;
+ if((kind==='film'||kind==='series')&&rows.some(c=>c.id===RECENT_CATEGORY_ID))return RECENT_CATEGORY_ID;
  const pattern=kind==='live'?/^uk\s*\|\s*free\s*to\s*air/i:kind==='film'?/\bcinema\b/i:kind==='series'?/\brecommend(?:ed)?\b/i:null;
  return (pattern&&rows.find(c=>pattern.test(c.name))||rows[0])?.id||'all';
 }

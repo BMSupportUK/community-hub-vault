@@ -1,6 +1,6 @@
 const {test,expect}=require('bun:test');
-const {orderBrowse,surfaceRows,defaultCategory}=require('../playback-core.cjs');
-test('Movies opens Cinema instead of the whole playlist',()=>expect(defaultCategory([{id:'all',name:'All movies'},{id:'cinema',name:'UK | Cinema'}],'film')).toBe('cinema'));
+const {orderBrowse,surfaceRows,defaultCategory,RECENT_CATEGORY_ID}=require('../playback-core.cjs');
+test('Movies opens Recently Added instead of the whole playlist',()=>expect(defaultCategory([{id:RECENT_CATEGORY_ID,name:'Recently Added'},{id:'all',name:'All movies'},{id:'cinema',name:'UK | Cinema'}],'film')).toBe(RECENT_CATEGORY_ID));
 test('Series opens Recommended instead of the whole playlist',()=>expect(defaultCategory([{id:'all',name:'All series'},{id:'recommended',name:'UK | Recommended'}],'series')).toBe('recommended'));
 test('missing preferred category falls back to a provider category',()=>expect(defaultCategory([{id:'other',name:'Drama'}],'series')).toBe('other'));
 test('live channels keep Android provider order even when added dates differ',()=>{

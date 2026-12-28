@@ -2412,7 +2412,7 @@ public class MainActivity extends Activity {
                     all.clear(); all.addAll(everything);
                     cats.setAdapter(adapter(names));
                     // Back into the section reopens the category you were in, not the top of the list.
-                    final int startAt = kind.equals("live") ? 0 : categoryMemory.startIndex(kind, catRows, kind.equals("film") ? "cinema" : "recent");
+                    final int startAt = kind.equals("live") ? 0 : categoryMemory.startIndex(kind, catRows, "recent");
                     cats.setSelection(startAt);
                     showCat.accept(startAt, false);
                     // Films/Series no longer open on the category sidebar: the grid has focus and the

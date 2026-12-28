@@ -20,10 +20,11 @@ test('series uses website first-seen IDs and ignores episode modification dates'
  expect(out[0].added).toBe(500);
 });
 
-test('recent categories are pinned and Series defaults to Recently Added',()=>{
+test('recent categories are pinned and Movies and Series default to Recently Added',()=>{
  const data=core.withRecentlyAdded({categories:[{id:'1',name:'Drama'}],items:[]},'series',[]);
  expect(data.categories[0]).toEqual({id:core.RECENT_CATEGORY_ID,name:'Recently Added'});
  expect(core.defaultCategory(data.categories,'series')).toBe(core.RECENT_CATEGORY_ID);
+ expect(core.defaultCategory(core.withRecentlyAdded({categories:[{id:'1',name:'Drama'}],items:[]},'film',[]).categories,'film')).toBe(core.RECENT_CATEGORY_ID);
  expect(core.pinRecentlyAdded([{id:'1',name:'Drama'},data.categories[0]]).map(c=>c.id)).toEqual([core.RECENT_CATEGORY_ID,'1']);
 });
 
