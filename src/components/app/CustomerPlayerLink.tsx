@@ -50,9 +50,9 @@ export function ManualCustomerPlayerLinkButton({ customerId, name, accounts }: {
       </section>
       <h3 className="font-semibold">2. Enter the code from the customer’s screen</h3>
       <p className="text-sm text-muted-foreground">After the installation PIN is accepted, ask the customer for the six-digit Device code shown in BM Player. Enter that code below to send their saved app login to the Device.</p>
-      {!accounts.length ? <p role="alert" className="text-sm text-destructive">Save this customer’s app login and password first, then return here.</p> : <>
+      <label className="space-y-1 text-sm">BM Player device code<Input aria-label="BM Player device code" inputMode="numeric" autoComplete="off" placeholder="123 456" maxLength={7} value={code} onChange={e => setCode(e.target.value)} /></label>
+      {!accounts.length ? <p role="alert" className="text-sm text-destructive">You can enter the Device code above. Save this customer’s app login and password before linking and sending it.</p> : <>
         <label className="space-y-1 text-sm">Saved app login<select aria-label="Saved app login" className="h-10 w-full rounded-md border border-input bg-background px-3" value={accountId} onChange={e => setAccountId(e.target.value)}><option value="">Choose login</option>{accounts.map(a => <option key={a.id} value={a.id}>{a.login || 'No login details'}</option>)}</select></label>
-        <label className="space-y-1 text-sm">BM Player device code<Input aria-label="BM Player device code" inputMode="numeric" autoComplete="off" placeholder="123 456" maxLength={7} value={code} onChange={e => setCode(e.target.value)} /></label>
       </>}
       {mutation.error && <p role="alert" className="text-sm text-destructive">{mutation.error.message}</p>}
       <Button disabled={mutation.isPending || !accounts.some(a => a.id === accountId && a.login.trim()) || !/^\d{6}$/.test(code.replace(/\s/g, ''))} onClick={() => mutation.mutate({ data: { customerId, accountId, code } })}>{mutation.isPending && <Loader2 className="size-4 animate-spin" />}Link device and send login</Button>

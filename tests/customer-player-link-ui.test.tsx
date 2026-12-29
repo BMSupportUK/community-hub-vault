@@ -38,3 +38,19 @@ test('staff card requires a device code and selected saved login before linking'
  expect(calls).toEqual([{data:{customerId:'customer',accountId:'two',code:'123 456'}}]);
  await act(async()=>root.unmount());query.clear();container.remove();
 });
+test('Device code can be entered even before the manual customer has a saved login',async()=>{
+ const {ManualCustomerPlayerLinkButton}=await import('../src/components/app/CustomerPlayerLink');
+ const container=win.document.createElement('div') as unknown as HTMLElement;win.document.body.appendChild(container as never);
+ const root=createRoot(container);const query=new QueryClient({defaultOptions:{queries:{retry:false}}});
+ const before=calls.length;
+ await act(async()=>root.render(<QueryClientProvider client={query}><ManualCustomerPlayerLinkButton customerId="customer" name="No Login Customer" accounts={[]} /></QueryClientProvider>));
+ await act(async()=>container.querySelector('button')!.click());
+ const input=container.querySelector('input[aria-label="BM Player device code"]')!;
+ expect(input).not.toBeNull();
+ await act(async()=>{Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype,'value')!.set!.call(input,'123 456');input.dispatchEvent(new win.Event('input',{bubbles:true}) as never);});
+ expect(input.value).toBe('123 456');
+ const submit=Array.from(container.querySelectorAll('button')).find(b=>b.textContent==='Link device and send login')!;
+ expect(submit.disabled).toBe(true);
+ expect(calls.length).toBe(before);
+ await act(async()=>root.unmount());query.clear();container.remove();
+});
