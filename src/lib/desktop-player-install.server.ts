@@ -3,8 +3,8 @@ import { DESKTOP_PIN_TTL_MS, desktopPinHash, makeDesktopPin, type InstallPinPlat
 const TABLE = "player_desktop_install_pins";
 
 /** A fresh 24-hour website PIN for this customer's Windows or Mac install; their previous one for that platform is replaced. */
-export async function issueDesktopInstallPin(db: any, userId: string, platform: InstallPinPlatform, now = Date.now()) {
-  await db.from(TABLE).delete().eq("user_id", userId).eq("platform", platform);
+export async function issueDesktopInstallPin(db: any, userId: string, platform: InstallPinPlatform, now = Date.now(), replaceExisting = true) {
+  if (replaceExisting) await db.from(TABLE).delete().eq("user_id", userId).eq("platform", platform);
   const expiresAt = new Date(now + DESKTOP_PIN_TTL_MS).toISOString();
   for (let attempt = 0; attempt < 6; attempt++) {
     const pin = makeDesktopPin();

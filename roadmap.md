@@ -445,3 +445,5 @@
 - [x] BM Player subtle theme colours: selected themes replace navy with a softly theme-coloured background across Android/Amazon and shared Windows/Mac screens; readable menu colours and Standard reset checked with palette tests and desktop browser checks.
 - [x] Released Android/Amazon BM Player 7.11 (522) first for the owner's check: 533 native tests passed, signature verified, live version and download bytes match. Physical-device appearance awaits the owner's check.
 - [ ] Release Windows/Mac theme-colour updates — held until the owner approves after checking Android/Amazon.
+
+- [x] Manual customer BM Player link: staff issue a 24-hour installation PIN by Device type, then enter the customer’s on-screen Device code to send the saved login. PIN/link checks pass; signed-in browser check stops at owner 2FA. Website publication remains required.

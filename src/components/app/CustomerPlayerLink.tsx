@@ -5,7 +5,7 @@ import { Check, Loader2, Monitor } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
-import { adminLinkManualPlayer } from '@/lib/customer-player-link.functions';
+import { adminLinkManualPlayer, createManualPlayerInstallPin } from '@/lib/customer-player-link.functions';
 import { customerHasLinkedPlayer } from '@/lib/customer-player-link';
 import { CUSTOMER_LIST_CHANGED } from '@/lib/customer-list-refresh';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,9 @@ export function ManualCustomerPlayerLinkButton({ customerId, name, accounts }: {
   const { hasAny } = useAuth();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
+  const [platform, setPlatform] = useState<'android' | 'windows' | 'mac'>('android');
+  const pinFn = useServerFn(createManualPlayerInstallPin);
+  const pinMutation = useMutation({ mutationFn: pinFn });
   const [accountId, setAccountId] = useState(accounts.length === 1 ? accounts[0]?.id ?? '' : '');
   const link = useServerFn(adminLinkManualPlayer);
   const queryClient = useQueryClient();
@@ -36,9 +39,17 @@ export function ManualCustomerPlayerLinkButton({ customerId, name, accounts }: {
     setOpen(false); setCode('');
   } });
   if (!hasAny(['admin', 'management', 'staff'])) return null;
-  return <><Button variant="ghost" size="icon" title="Link BM Player" aria-label={`Link BM Player for ${name}`} onClick={() => { mutation.reset(); setCode(''); setAccountId(accounts.length === 1 ? accounts[0]?.id ?? '' : ''); setOpen(true); }}><Monitor className="size-4" /></Button>
-    <Dialog open={open} onOpenChange={value => { if (!mutation.isPending) setOpen(value); }}><DialogContent><DialogHeader><DialogTitle>Link BM Player · {name}</DialogTitle></DialogHeader>
-      <p className="text-sm text-muted-foreground">Ask the customer to open BM Player and give you the six-digit device code. Their saved app login will be sent to that device.</p>
+  return <><Button variant="ghost" size="icon" title="Link BM Player" aria-label={`Link BM Player for ${name}`} onClick={() => { mutation.reset(); pinMutation.reset(); setPlatform('android'); setCode(''); setAccountId(accounts.length === 1 ? accounts[0]?.id ?? '' : ''); setOpen(true); }}><Monitor className="size-4" /></Button>
+    <Dialog open={open} onOpenChange={value => { if (!mutation.isPending && !pinMutation.isPending) setOpen(value); }}><DialogContent><DialogHeader><DialogTitle>Link BM Player · {name}</DialogTitle></DialogHeader>
+      <section className="space-y-3 rounded-lg border border-border p-3" aria-label="Installation PIN">
+        <h3 className="font-semibold">1. Give the customer an installation PIN</h3>
+        <label className="space-y-1 text-sm">Device type<select aria-label="Device type" disabled={pinMutation.isPending} className="h-10 w-full rounded-md border border-input bg-background px-3" value={platform} onChange={e => { setPlatform(e.target.value as typeof platform); pinMutation.reset(); }}><option value="android">Android / Amazon Fire TV</option><option value="windows">Windows</option><option value="mac">Mac</option></select></label>
+        <Button variant="outline" disabled={pinMutation.isPending} onClick={() => pinMutation.mutate({ data: { customerId, platform } })}>{pinMutation.isPending && <Loader2 className="size-4 animate-spin" />}{pinMutation.data ? 'Make a new installation PIN' : 'Make installation PIN'}</Button>
+        {pinMutation.data && <><p aria-label="Installation PIN number" className="text-2xl font-bold tracking-widest">{pinMutation.data.pin.slice(0, 3)} {pinMutation.data.pin.slice(3)}</p><p className="text-sm text-muted-foreground">Valid for 24 hours. Give this PIN to the customer to enter {platform === 'windows' ? 'in the BM Player installer' : 'when BM Player first opens'}. It does not link the Device or send a login.</p></>}
+        {pinMutation.error && <p role="alert" className="text-sm text-destructive">{pinMutation.error.message}</p>}
+      </section>
+      <h3 className="font-semibold">2. Enter the code from the customer’s screen</h3>
+      <p className="text-sm text-muted-foreground">After the installation PIN is accepted, ask the customer for the six-digit Device code shown in BM Player. Enter that code below to send their saved app login to the Device.</p>
       {!accounts.length ? <p role="alert" className="text-sm text-destructive">Save this customer’s app login and password first, then return here.</p> : <>
         <label className="space-y-1 text-sm">Saved app login<select aria-label="Saved app login" className="h-10 w-full rounded-md border border-input bg-background px-3" value={accountId} onChange={e => setAccountId(e.target.value)}><option value="">Choose login</option>{accounts.map(a => <option key={a.id} value={a.id}>{a.login || 'No login details'}</option>)}</select></label>
         <label className="space-y-1 text-sm">BM Player device code<Input aria-label="BM Player device code" inputMode="numeric" autoComplete="off" placeholder="123 456" maxLength={7} value={code} onChange={e => setCode(e.target.value)} /></label>

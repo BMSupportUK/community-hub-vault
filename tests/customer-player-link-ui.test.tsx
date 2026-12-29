@@ -9,9 +9,10 @@ const globals=globalThis as Record<string,unknown>;const saved=Object.fromEntrie
 Object.assign(globals,{window:win,document:win.document,navigator:win.navigator,HTMLElement:win.HTMLElement,Node:win.Node,Event:win.Event,MouseEvent:win.MouseEvent,MutationObserver:win.MutationObserver,IS_REACT_ACT_ENVIRONMENT:true});
 afterAll(()=>Object.assign(globals,saved));
 const calls:unknown[]=[];
+const pinCalls:unknown[]=[];
 mock.module('@/hooks/use-auth',()=>({useAuth:()=>({user:{id:'staff'},hasAny:()=>true})}));
 mock.module('@tanstack/react-start',()=>({useServerFn:(f:unknown)=>f}));
-mock.module('@/lib/customer-player-link.functions',()=>({adminLinkManualPlayer:async (data:unknown)=>{calls.push(data);return {number:123456};}}));
+mock.module('@/lib/customer-player-link.functions',()=>({createManualPlayerInstallPin:async(data:unknown)=>{pinCalls.push(data);return {id:'pin-id',pin:'654321',expiresAt:'2026-12-30T08:00:00Z'};},adminLinkManualPlayer:async (data:unknown)=>{calls.push(data);return {number:123456};}}));
 mock.module('@/integrations/supabase/client',()=>({supabase:{rpc:async()=>({data:[],error:null})}}));
 mock.module('@/components/ui/input',()=>({Input:({onChange,...props}:any)=><input {...props} onInput={onChange} />}));
 mock.module('@/components/ui/dialog',()=>({Dialog:({open,children}:any)=>open?children:null,DialogContent:({children}:any)=><div>{children}</div>,DialogHeader:({children}:any)=><div>{children}</div>,DialogTitle:({children}:any)=><h2>{children}</h2>}));
@@ -21,9 +22,13 @@ test('staff card requires a device code and selected saved login before linking'
  const root=createRoot(container);const query=new QueryClient({defaultOptions:{queries:{retry:false}}});
  await act(async()=>root.render(<QueryClientProvider client={query}><ManualCustomerPlayerLinkButton customerId="customer" name="Manual Customer" accounts={[{id:'one',login:'first'},{id:'two',login:'second'}]} /></QueryClientProvider>));
  await act(async()=>container.querySelector('button')!.click());
+ const pinButton=Array.from(container.querySelectorAll('button')).find(b=>b.textContent==='Make installation PIN')!;
+ await act(async()=>{pinButton.click();await new Promise(r=>setTimeout(r,30));});
+ expect(pinCalls).toEqual([{data:{customerId:'customer',platform:'android'}}]);
+ expect(container.querySelector('[aria-label="Installation PIN number"]')?.textContent).toBe('654 321');
  const submit=()=>Array.from(container.querySelectorAll('button')).find(b=>b.textContent==='Link device and send login')!;
  expect(submit().disabled).toBe(true);
- const select=container.querySelector('select')!;
+ const select=container.querySelector('select[aria-label="Saved app login"]')!;
  await act(async()=>{select.value='two';select.dispatchEvent(new win.Event('change',{bubbles:true}) as never);});
  expect(submit().disabled).toBe(true);
  const input=container.querySelector('input')!;

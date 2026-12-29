@@ -80,4 +80,13 @@ describe("website PIN for Windows and Mac BM Player", () => {
     expect(await verifyDesktopInstallPin(db, "windows", second.pin, now)).toBe(true);
     expect(await verifyDesktopInstallPin(db, "mac", mac.pin, now)).toBe(true);
   });
+  test("staff can issue installation PINs for multiple manual customers without cancelling earlier PINs", async () => {
+    const db = fakeDb();
+    const first = await issueDesktopInstallPin(db, "staff", "android", now, false);
+    const second = await issueDesktopInstallPin(db, "staff", "android", now, false);
+    expect(db.rows).toHaveLength(2);
+    expect(await verifyDesktopInstallPin(db, "android", first.pin, now)).toBe(true);
+    expect(await verifyDesktopInstallPin(db, "android", second.pin, now)).toBe(true);
+    expect(await verifyDesktopInstallPin(db, "windows", first.pin, now)).toBe(false);
+  });
 });
