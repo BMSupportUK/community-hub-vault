@@ -11229,6 +11229,10 @@ export type Database = {
         Args: { p_customer_id: string }
         Returns: Json
       }
+      admin_manual_customer_email: {
+        Args: { p_customer_id: string }
+        Returns: string
+      }
       admin_manual_customer_emails: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -11298,6 +11302,10 @@ export type Database = {
       }
       admin_set_customer_list_username: {
         Args: { p_customer_id: string; p_username: string }
+        Returns: undefined
+      }
+      admin_set_manual_customer_email: {
+        Args: { p_customer_id: string; p_email: string }
         Returns: undefined
       }
       admin_set_manual_customer_expiry: {

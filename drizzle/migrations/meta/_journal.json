@@ -3109,6 +3109,13 @@
       "when": 1798533983710,
       "tag": "0443_manual_player_customer_blank_email",
       "breakpoints": true
+    },
+    {
+      "idx": 444,
+      "version": "7",
+      "when": 1798534248625,
+      "tag": "0444_manual_customer_email_editor",
+      "breakpoints": true
     }
   ]
 }

@@ -25,6 +25,7 @@ import { customerAccountCards } from "@/lib/customer-account-cards";
 import { ManualCheckoutEmailButton } from "@/components/app/ManualCheckoutEmailButton";
 import { CustomerPlayerLinkedBadge, ManualCustomerPlayerLinkButton } from "@/components/app/CustomerPlayerLink";
 import { CustomerLiveViewing } from "@/components/app/CustomerLiveViewing";
+import { ManualCustomerEmailEditor } from "@/components/app/ManualCustomerEmailEditor";
 
 type Account = { id: string; login: string; expiresAt: string | null; renewedAt?: string | null; renewedDateAdjusted?: boolean; package?: string | null; packageProductId?: string | null };
 type Reward = { orderId: string; ref: string | null; referrerName: string; referrerAccounts: Account[]; rewardedAt: string | null };
@@ -391,6 +392,7 @@ export function CustomerSubscriptionsAdminCard({ canReward, viewCredentials = fa
               <p className="text-xs text-muted-foreground">The name shown on the customer card. App login details are changed separately with the key icon.</p>
               <Button size="sm" disabled={busy || !customerName.trim() || customerName.trim() === (customerEditing.username || customerEditing.displayName || "")} onClick={() => void saveCustomerName()}>Save username</Button>
             </section>}
+            {canSeeEmails && customerEditing && !customerEditing.hasSiteAccount && <ManualCustomerEmailEditor key={customerEditing.userId} customerId={customerEditing.userId} />}
             <section className="space-y-2 border-b border-border pb-4">
               <label className="block space-y-1 text-sm">Year joined<Input aria-label="Year joined" type="number" inputMode="numeric" min={1000} max={ukCurrentYear()} step={1} value={joinedYear} onChange={(e) => setJoinedYear(e.target.value)} /></label>
               <div className="flex flex-wrap gap-2"><Button size="sm" disabled={busy || !joinedYearToDate(joinedYear)} onClick={() => void saveJoinedYear()}>Save year</Button>{customerEditing?.firstSubscriptionAdjusted && <Button size="sm" variant="outline" disabled={busy} onClick={() => void saveJoinedYear(true)}>Use recorded year</Button>}</div>
