@@ -25,6 +25,7 @@ export const pruneStaleSportsGuides = createServerFn({ method: "POST" }).middlew
 
   let cleared = 0;
   for (const row of data as { id: string; body: string | null; updated_at: string | null; created_at: string | null }[]) {
+    if (!row.body) continue;
     const stamp = row.updated_at ?? row.created_at;
     const fallback = stamp ? Date.parse(stamp) : null;
     let next = pruneStaleSportsListingHtml(row.body, now, Number.isFinite(fallback) ? fallback : null);
@@ -38,8 +39,12 @@ export const pruneStaleSportsGuides = createServerFn({ method: "POST" }).middlew
     if (next === null) continue;
     // Auto-clear is housekeeping, not an edit — keep updated_at so the guide
     // doesn't suddenly reappear as unread.
-    const { error: upErr } = await supabaseAdmin.rpc("prune_sports_blog_body", { _id: row.id, _body: next });
-    if (!upErr) cleared += 1;
+    const { data: pruned, error: upErr } = await supabaseAdmin.rpc("prune_sports_blog_body", {
+      _id: row.id,
+      _body: next,
+      _expected_body: row.body,
+    });
+    if (!upErr && pruned) cleared += 1;
   }
   return { cleared, skipped: false };
 });

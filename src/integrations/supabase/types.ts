@@ -12406,8 +12406,8 @@ export type Database = {
         Returns: string
       }
       prune_sports_blog_body: {
-        Args: { _body: string; _id: string }
-        Returns: undefined
+        Args: { _body: string; _expected_body?: string; _id: string }
+        Returns: boolean
       }
       purge_player_connection_log: {
         Args: Record<PropertyKey, never>
