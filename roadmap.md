@@ -453,7 +453,7 @@
 - [ ] Publish the website so Check my connection's "Send to BM Support" works — waits on the owner.
 - [x] Released Android/Amazon BM Player 7.22 (533): Search/Sort beside poster category headings, Refresh boxes include updated date/time, long home-button names share one two-line height, and Strong outlines are not clipped. 609 tests pass; live APK byte-identical to the signed build. Not tried on physical devices.
 
-- [ ] Detailed BM Player 7.22 Android / Amazon customer PDF (paused at owner credit check-in): 45 page topics / 216 steps drafted; native screen captures saved with draft/layout under /mnt/documents/.lovable/bm-player-guide-work. Remaining: missing playback, connection, radio and multi-screen pictures; verify captures; assemble and inspect every PDF page; deliver file. Website/player unchanged.
+- [x] Delivered detailed BM Player 7.23 Android / Amazon customer PDF: 54 pages, 236 numbered steps, native sample-data TV/Fire TV screens, every customer setting, favourites/search/playback and quick reference. All pages rendered and inspected, text margins and 51 clickable contents/bookmarks checked. Corrected small pictures, phone-mode captures, unfilled guide and stale version label. No website or player changes; no physical-device playback test.
 
 - [x] Android/Amazon BM Player layout correction: home buttons align by box edges, Movies/Series header and posters use a single compact top inset. 610 native tests passed; release remains separate from this layout request.
 
