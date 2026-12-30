@@ -60,6 +60,13 @@ test("the bot's picture replaces an earlier picture of the same match that day, 
   expect(matchingFixturePicture("Chelsea v Aston Villa", listed, [{ ...sent, url: "u" }])?.path).toBe(sent.path);
   expect(matchingFixturePicture("Chelsea v Aston Villa", listed + 86400000, [{ ...sent, url: "u" }])).toBeUndefined();
 });
+test("a newer US-style @ or vs fixture card replaces and overrides the older card for the same match", () => {
+  const first = { title: "Washington Capitals @ New York Islanders", date: "Wednesday, 30 December 2026", time: "21:00 GMT", path: "9095f2c4-a2fb-434d-ae30-dbd2c5299a9d/4.png" };
+  const newer = { title: "Washington Capitals vs New York Islanders", date: "Wednesday, 30 December 2026", time: "21:00 GMT", path: "96830a8a-b9dc-42e6-a6b1-d122e96fb512/4.png" };
+  expect(mergeFixtureCards([first], [newer])).toEqual([newer]);
+  const utc = ukListingInstant(first.date, first.time)!;
+  expect(matchingFixturePicture(first.title, utc, [{ ...first, url: "old" }, { ...newer, url: "new" }])?.path).toBe(newer.path);
+});
 test("a text listing with a logo attached is not a fixture picture post", () => {
   expect(isFixturePicturePost("")).toBe(true);
   expect(isFixturePicturePost("20/12/2026")).toBe(true);

@@ -28,12 +28,12 @@ export function fixtureCards(value: unknown): FixtureCardData[] {
   const parsed = z.array(FixtureCard).max(200).safeParse(value);
   return parsed.success ? parsed.data : [];
 }
+const fixtureName = (title: string) =>
+  title.toLowerCase().replace(/(?:\s*@\s*|\b(?:vs?\.?|versus|at)\b)/g, "v").replace(/[^a-z0-9]/g, "");
 export function fixtureKey(card: Pick<FixtureCardData, "title" | "date" | "time">): string {
   const instant = ukListingInstant(card.date, card.time);
-  const name = card.title.toLowerCase().replace(/\bvs?\.?\b/g, "v").replace(/[^a-z0-9]/g, "");
-  return `${name}:${instant ?? "unknown"}`;
+  return `${fixtureName(card.title)}:${instant ?? "unknown"}`;
 }
-const fixtureName = (title: string) => title.toLowerCase().replace(/\bvs?\.?\b/g, "v").replace(/[^a-z0-9]/g, "");
 const ukDay = (utc: number) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/London" }).format(utc);
 function fixtureDay(card: Pick<FixtureCardData, "title" | "date" | "time">): string | null {
   const instant = ukListingInstant(card.date, card.time);
@@ -67,7 +67,7 @@ export function matchingFixturePicture(title: string, utc: number, pictures: Fix
   if (!Number.isFinite(utc)) return undefined;
   const name = fixtureName(title);
   const same = pictures.filter((p) => fixtureName(p.title) === name);
-  return same.find((p) => ukListingInstant(p.date, p.time) === utc)
+  return same.filter((p) => ukListingInstant(p.date, p.time) === utc).at(-1)
     ?? same.filter((p) => fixtureDay(p) === `${name}:${ukDay(utc)}`).at(-1);
 }
 /** Collect only real, bounded Discord attachments, including forwarded posts. */
