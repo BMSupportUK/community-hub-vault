@@ -13,4 +13,6 @@ function hideChosen(data,ids){
  const hidden=new Set(ids.map(String));
  return {...data,categories:(data.categories||[]).filter(c=>!hidden.has(String(c.id))),items:(data.items||[]).filter(i=>!hidden.has(String(i.category))),recent:(data.recent||[]).filter(i=>!hidden.has(String(i.category)))};
 }
-module.exports={isAdult,validPin,filterCatalog,hideChosen};
+// Home search lists adult categories only after the parental PIN was entered; with no PIN set they are never listed.
+const searchHidesAdult=(locked,unlocked)=>locked===true||unlocked!==true;
+module.exports={isAdult,validPin,filterCatalog,hideChosen,searchHidesAdult};

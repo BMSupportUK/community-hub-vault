@@ -3796,7 +3796,9 @@ public class MainActivity extends Activity {
             JSONObject cat = cats.optJSONObject(i);
             if (cat != null) out.categories.put(cat.optString("category_id"), cat.optString("category_name"));
         }
-        out.hits.removeIf(it -> hideAdult(searchCategoryLabel(it, out.categories)) || hideAdult(it.category));
+        // Search lists adult categories only after the parental PIN was entered; with no PIN set they are never listed.
+        final boolean adultShown = AdultSearch.shown(!prefs.getString("pin", "").isEmpty(), adultUnlocked);
+        if (!adultShown) out.hits.removeIf(it -> isAdultCategory(searchCategoryLabel(it, out.categories)) || isAdultCategory(it.category));
         // Categories a parent hid (Parental control › Hide categories) stay hidden in search too.
         final java.util.Set<String> parentHidden = CategoryOrder.hidden(prefs, kind);
         if (!parentHidden.isEmpty()) out.hits.removeIf(it -> it.category != null && parentHidden.contains(it.category));

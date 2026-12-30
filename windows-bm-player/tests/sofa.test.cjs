@@ -57,3 +57,10 @@ test('self-check: the report carries only fixed check names and capped notes',()
  expect(r.action).toBe('self_check');expect(r.checks.map(c=>c.id)).toEqual(sc.ORDER);
  expect(JSON.stringify(r).includes('http')).toBe(false);
 });
+test('search: adult categories are hidden with no PIN set, and shown only once the PIN is entered',()=>{
+ const p=require('../parental.cjs'),data={categories:[{id:'1',name:'UK | Films'},{id:'2',name:'Adults 18+'}],items:[{name:'Heat',category:'1'},{name:'Heat XXX',category:'2'}]};
+ const names=(locked,unlocked)=>p.filterCatalog(data,p.searchHidesAdult(locked,unlocked)).items.map(i=>i.name);
+ expect(names(false,false)).toEqual(['Heat']);
+ expect(names(true,false)).toEqual(['Heat']);
+ expect(names(false,true)).toEqual(['Heat','Heat XXX']);
+});

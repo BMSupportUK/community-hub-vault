@@ -482,7 +482,7 @@ else{
    const groups=[];
    for(const [kind,label] of [['live','Live TV'],['film','Movies'],['series','Series']]){
     let data;try{data=await catalogue(kind);}catch{continue;}
-    data=parental.hideChosen(parental.filterCatalog(data,value?.adultLocked===true),store.settings?.['category_hidden_'+kind]);
+    data=parental.hideChosen(parental.filterCatalog(data,parental.searchHidesAdult(value?.adultLocked===true,value?.adultUnlocked===true)),store.settings?.['category_hidden_'+kind]);
     const hits=searchMatch.search(data.items,query,kind==='live'?i=>live.matches(i.name,query):null);
     if(hits.length)groups.push({kind,label,count:hits.length,items:hits.slice(0,150)});
    }
