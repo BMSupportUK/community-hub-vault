@@ -7810,18 +7810,31 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Home-row button: the label always stays on one line. Tighter side padding plus text that
-     * shrinks (16sp down to 10sp) means a long name like "Recently watched" never wraps onto a
-     * second line while its neighbours sit on one.
+     * Home-row button: the label may fold onto a second line when its box is narrow, and every
+     * box in the row is given the same height (see smallBoxHeight) so a two-line name never
+     * stands taller than its one-line neighbours. Text still shrinks (16sp down to 10sp) so
+     * nothing is ever clipped.
      */
     private Button smallButton(String label, View.OnClickListener l) {
         Button b = button(label, l);
-        b.setPadding(dp(8), dp(12), dp(8), dp(12));
-        b.setSingleLine(true);
+        b.setPadding(dp(8), dp(6), dp(8), dp(6));
+        b.setMaxLines(2);
         b.setEllipsize(null);
+        b.setGravity(Gravity.CENTER);
         androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(b,
                 dp(10), dp(16), dp(1), android.util.TypedValue.COMPLEX_UNIT_PX);
         return b;
+    }
+
+    /**
+     * Height every home-row box gets: two lines of the largest allowed text plus its padding, so
+     * a name that folds onto a second line never makes its box taller than the boxes beside it.
+     */
+    private int smallBoxHeight() {
+        android.graphics.Paint p = new android.graphics.Paint();
+        p.setTextSize(dp(16)); // the largest size the home-row text is allowed to reach
+        android.graphics.Paint.FontMetrics fm = p.getFontMetrics();
+        return Math.max(dp(40), Math.round((fm.bottom - fm.top) * 2) + dp(20));
     }
 
     /**
@@ -7834,10 +7847,15 @@ public class MainActivity extends Activity {
         return lp;
     }
 
+    /**
+     * Width share for a home-row button, at the shared box height: each one gets room in
+     * proportion to how wide its label actually is, so the long ones are not squeezed into the
+     * same box as "Settings", while every box in the row stays the same height.
+     */
     private LinearLayout.LayoutParams smallWeight(String label) {
         android.graphics.Paint p = new android.graphics.Paint();
         p.setTextSize(16 * getResources().getDisplayMetrics().scaledDensity);
-        LinearLayout.LayoutParams lp = weight(Math.max(1f, p.measureText(label)), ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams lp = weight(Math.max(1f, p.measureText(label)), smallBoxHeight());
         lp.setMargins(dp(4), dp(6), dp(4), dp(6));
         return lp;
     }

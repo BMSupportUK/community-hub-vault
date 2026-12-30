@@ -20,11 +20,13 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 /**
- * The home row must never fold a name onto a second line: "Recently watched" sits on one line
- * like the rest, and it gets a wider box than "Settings" instead of the same share.
+ * The home row must never clip a name: a long label may fold onto a second line, but every box
+ * in the row keeps the same height so a two-line name never stands taller than its neighbours,
+ * and "Recently watched" still gets a wider box than "Settings" instead of the same share.
  *
  * Robolectric ships no real font data, so measured glyph widths here are meaningless; this test
- * only asserts what the layout code itself decides - line count and how the row is shared out.
+ * only asserts what the layout code itself decides - line allowance, shared height, and how the
+ * row is shared out.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w960dp-h540dp-xhdpi")
@@ -70,14 +72,30 @@ public class HomeRowTest {
         throw new AssertionError("no button for " + label);
     }
 
+    /** A name that will not fit across is allowed to fold onto a second line instead of being cut off. */
     @Test
-    public void everyHomeLabelStaysOnOneLine() throws Exception {
+    public void everyHomeLabelMayFoldOntoTwoLines() throws Exception {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
         LinearLayout row = buildRow(activity, PLAIN, 960, true);
         for (int i = 0; i < row.getChildCount(); i++) {
             Button b = (Button) row.getChildAt(i);
-            assertEquals("One line for " + b.getText(), 1, b.getLineCount());
-            assertTrue("Single line requested for " + b.getText(), b.getLayout() == null || b.getLayout().getLineCount() <= 1);
+            assertFalse("Not forced onto a single line: " + b.getText(), b.getSingleLine());
+            assertEquals("Two lines allowed for " + b.getText(), 2, b.getMaxLines());
+        }
+    }
+
+    /** Every box in the row is the same height, whether its name takes one line or two. */
+    @Test
+    public void everyHomeBoxSharesOneHeight() throws Exception {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
+        LinearLayout row = buildRow(activity, PLAIN, 960, true);
+        int shared = -1;
+        for (int i = 0; i < row.getChildCount(); i++) {
+            Button b = (Button) row.getChildAt(i);
+            int h = ((LinearLayout.LayoutParams) b.getLayoutParams()).height;
+            assertTrue("Box has a real height: " + b.getText(), h > 0);
+            if (shared < 0) shared = h;
+            assertEquals("Same height for " + b.getText(), shared, h);
         }
     }
 
@@ -86,9 +104,13 @@ public class HomeRowTest {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
         LinearLayout row = buildRow(activity, WITH_MULTI, 960, true);
         assertEquals(WITH_MULTI.length, row.getChildCount());
+        int shared = -1;
         for (int i = 0; i < row.getChildCount(); i++) {
-            assertEquals("One line for " + ((Button) row.getChildAt(i)).getText(), 1,
-                    ((Button) row.getChildAt(i)).getLineCount());
+            Button b = (Button) row.getChildAt(i);
+            assertEquals("Two lines allowed for " + b.getText(), 2, b.getMaxLines());
+            int h = ((LinearLayout.LayoutParams) b.getLayoutParams()).height;
+            if (shared < 0) shared = h;
+            assertEquals("Same height for " + b.getText(), shared, h);
         }
     }
 
