@@ -1,6 +1,7 @@
 package uk.bmsupport.player;
 
 import android.os.Looper;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -20,119 +21,70 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 /**
- * The home row must never clip a name: a long label may fold onto a second line, but every box
- * in the row keeps the same height so a two-line name never stands taller than its neighbours,
- * and "Recently watched" still gets a wider box than "Settings" instead of the same share.
- *
- * Robolectric ships no real font data, so measured glyph widths here are meaningless; this test
- * only asserts what the layout code itself decides - line allowance, shared height, and how the
- * row is shared out.
+ * The home screen's bottom boxes: icon on top, the name underneath with each word on its own
+ * line, and every box exactly the same width and height with level edges.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w960dp-h540dp-xhdpi")
 public class HomeRowTest {
 
-    private static final String[] PLAIN = {
-            "\uD83C\uDFC6 Sports guide", "⏰ Catch up", "\uD83D\uDCFB Radio", "\u2605 Favourites",
-            "\u27F2 Recently watched", "\u2699 Settings"};
-    private static final String[] WITH_MULTI = {
-            "\uD83D\uDDA5 Multi-screen (3)", "\uD83C\uDFC6 Sports guide", "⏰ Catch up", "\uD83D\uDCFB Radio",
-            "\u2605 Favourites", "\u27F2 Recently watched", "\u2699 Settings"};
+    private static final String[][] BOXES = {
+            {"\uD83D\uDDA5", "Multi-screen (3)"}, {"\uD83C\uDFC6", "Sports guide"}, {"⏰", "Catch up"},
+            {"\uD83D\uDCFB", "Radio"}, {"▶", "Continue watching"}, {"\u2605", "Favourites"},
+            {"\u27F2", "Recently watched"}, {"\u2699", "Settings"}};
 
-    private LinearLayout buildRow(MainActivity activity, String[] labels, int widthDp, boolean newWay)
-            throws Exception {
-        Method button = MainActivity.class.getDeclaredMethod("button", String.class, View.OnClickListener.class);
-        Method weight = MainActivity.class.getDeclaredMethod("weight", float.class, int.class);
-        Method smallButton = MainActivity.class.getDeclaredMethod("smallButton", String.class, View.OnClickListener.class);
-        Method smallWeight = MainActivity.class.getDeclaredMethod("smallWeight", String.class);
-        for (Method m : new Method[]{button, weight, smallButton, smallWeight}) m.setAccessible(true);
-
+    private LinearLayout buildRow(MainActivity activity, int count) throws Exception {
+        Method box = MainActivity.class.getDeclaredMethod("homeBox", String.class, String.class, View.OnClickListener.class);
+        Method params = MainActivity.class.getDeclaredMethod("homeBoxParams");
+        box.setAccessible(true); params.setAccessible(true);
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        for (String label : labels) {
-            if (newWay) {
-                Button b = (Button) smallButton.invoke(activity, label, (View.OnClickListener) v -> {});
-                row.addView(b, (LinearLayout.LayoutParams) smallWeight.invoke(activity, label));
-            } else {
-                Button b = (Button) button.invoke(activity, label, (View.OnClickListener) v -> {});
-                row.addView(b, (LinearLayout.LayoutParams) weight.invoke(activity, 1f, ViewGroup.LayoutParams.WRAP_CONTENT));
-            }
-        }
-        int width = (int) (widthDp * activity.getResources().getDisplayMetrics().density);
+        for (int i = 0; i < count; i++)
+            row.addView((View) box.invoke(activity, BOXES[i][0], BOXES[i][1], (View.OnClickListener) v -> {}),
+                    (LinearLayout.LayoutParams) params.invoke(activity));
+        int width = (int) (896 * activity.getResources().getDisplayMetrics().density);
         row.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         row.layout(0, 0, width, row.getMeasuredHeight());
         return row;
     }
 
-    private int boxOf(LinearLayout row, String label) {
-        for (int i = 0; i < row.getChildCount(); i++) {
-            if (label.equals(((Button) row.getChildAt(i)).getText().toString())) return row.getChildAt(i).getWidth();
-        }
-        throw new AssertionError("no button for " + label);
-    }
-
-    /** A name that will not fit across is allowed to fold onto a second line instead of being cut off. */
+    /** Long and short names get exactly the same box: same width and same height. */
     @Test
-    public void everyHomeLabelMayFoldOntoTwoLines() throws Exception {
+    public void everyHomeBoxHasTheSameWidthAndHeight() throws Exception {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
-        LinearLayout row = buildRow(activity, PLAIN, 960, true);
-        for (int i = 0; i < row.getChildCount(); i++) {
-            Button b = (Button) row.getChildAt(i);
-            assertFalse("Not forced onto a single line: " + b.getText(), b.isSingleLine());
-            assertEquals("Two lines allowed for " + b.getText(), 2, b.getMaxLines());
+        for (int count : new int[]{BOXES.length, BOXES.length - 1}) {
+            LinearLayout row = buildRow(activity, count);
+            View first = row.getChildAt(0);
+            assertTrue(first.getWidth() > 0 && first.getHeight() > 0);
+            for (int i = 0; i < row.getChildCount(); i++) {
+                View b = row.getChildAt(i);
+                assertTrue("Same width for " + b.getContentDescription(), Math.abs(first.getWidth() - b.getWidth()) <= 1);
+                assertEquals("Same height for " + b.getContentDescription(), first.getHeight(), b.getHeight());
+            }
         }
     }
 
-    /** Every box in the row is the same height, whether its name takes one line or two. */
+    /** Icon on the top line, then each word of the name on its own line, at the same place in every box. */
     @Test
-    public void everyHomeBoxSharesOneHeight() throws Exception {
+    public void iconSitsOnTopWithEachWordOnItsOwnLine() throws Exception {
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
-        LinearLayout row = buildRow(activity, PLAIN, 960, true);
-        int shared = -1;
+        LinearLayout row = buildRow(activity, BOXES.length);
+        View firstIcon = ((ViewGroup) row.getChildAt(0)).getChildAt(0), firstName = ((ViewGroup) row.getChildAt(0)).getChildAt(1);
         for (int i = 0; i < row.getChildCount(); i++) {
-            Button b = (Button) row.getChildAt(i);
-            int h = ((LinearLayout.LayoutParams) b.getLayoutParams()).height;
-            assertTrue("Box has a real height: " + b.getText(), h > 0);
-            if (shared < 0) shared = h;
-            assertEquals("Same height for " + b.getText(), shared, h);
+            ViewGroup box = (ViewGroup) row.getChildAt(i);
+            assertEquals(2, box.getChildCount());
+            android.widget.TextView icon = (android.widget.TextView) box.getChildAt(0), name = (android.widget.TextView) box.getChildAt(1);
+            assertEquals(BOXES[i][0], icon.getText().toString());
+            assertEquals(BOXES[i][1].replace(' ', '\n'), name.getText().toString());
+            assertEquals(BOXES[i][1], box.getContentDescription().toString());
+            assertTrue("Icon above the name", icon.getBottom() <= name.getTop());
+            assertEquals("Icons level", firstIcon.getTop(), icon.getTop());
+            assertEquals("Names start level", firstName.getTop(), name.getTop());
+            assertEquals("Name text starts at the top of its area", Gravity.TOP, name.getGravity() & Gravity.VERTICAL_GRAVITY_MASK);
+            assertTrue("Box can be selected with the remote", box.isFocusable() && box.hasOnClickListeners());
         }
     }
-
-    @Test
-    public void homeRowStillFitsWithTheMultiScreenButton() throws Exception {
-        MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
-        LinearLayout row = buildRow(activity, WITH_MULTI, 960, true);
-        assertEquals(WITH_MULTI.length, row.getChildCount());
-        int shared = -1;
-        for (int i = 0; i < row.getChildCount(); i++) {
-            Button b = (Button) row.getChildAt(i);
-            assertEquals("Two lines allowed for " + b.getText(), 2, b.getMaxLines());
-            int h = ((LinearLayout.LayoutParams) b.getLayoutParams()).height;
-            if (shared < 0) shared = h;
-            assertEquals("Same height for " + b.getText(), shared, h);
-        }
-    }
-
-    /** The long name must get more room than a short one, and more than equal weights gave it. */
-    @Test
-    public void longestLabelGetsTheWidestBox() throws Exception {
-        MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
-        LinearLayout row = buildRow(activity, PLAIN, 960, true);
-        int widest = 0;
-        for (int i = 0; i < row.getChildCount(); i++) {
-            if (row.getChildAt(i).getWidth() > row.getChildAt(widest).getWidth()) widest = i;
-        }
-        assertEquals("\u27F2 Recently watched", PLAIN[widest]);
-
-        LinearLayout equal = buildRow(activity, PLAIN, 960, false);
-        String longLabel = "\u27F2 Recently watched";
-        assertTrue("Long name gets more room than equal weights gave it",
-                boxOf(row, longLabel) > boxOf(equal, longLabel));
-        assertTrue("Short name keeps a smaller box",
-                boxOf(row, longLabel) > boxOf(row, "\u2699 Settings"));
-    }
-
 
     /** Check real button coordinates, not just their requested heights. */
     @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
@@ -160,6 +112,7 @@ public class HomeRowTest {
             View b = actual.getChildAt(i);
             assertEquals("Aligned top for button " + i, top, b.getTop());
             assertEquals("Aligned bottom for button " + i, bottom, b.getBottom());
+            assertTrue("Same width for button " + i, Math.abs(actual.getChildAt(0).getWidth() - b.getWidth()) <= 1);
         }
         PlayerApplication.pinPassed = false;
         String out = System.getenv("BM_LAYOUT_SHOTS");
@@ -176,7 +129,7 @@ public class HomeRowTest {
             LinearLayout row = (LinearLayout) view;
             for (int i = 0; i < row.getChildCount(); i++) {
                 View child = row.getChildAt(i);
-                if (child instanceof Button && "▶ Continue watching".contentEquals(((Button) child).getText())) return row;
+                if ("Continue watching".contentEquals(String.valueOf(child.getContentDescription()))) return row;
             }
         }
         if (view instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {

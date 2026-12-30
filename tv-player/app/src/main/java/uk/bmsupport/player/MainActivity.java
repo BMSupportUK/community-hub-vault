@@ -1633,13 +1633,13 @@ public class MainActivity extends Activity {
         LinearLayout small = row();
         small.setBaselineAligned(false);
         small.setGravity(Gravity.TOP);
-        small.addView(smallButton("🏆 Sports guide", v -> askSportsMode()), smallWeight("🏆 Sports guide"));
-        small.addView(smallButton("⏰ Catch up", v -> pickCatchupChannel()), smallWeight("⏰ Catch up"));
-        small.addView(smallButton("📻 Radio", v -> showRadio()), smallWeight("📻 Radio"));
-        small.addView(smallButton("▶ Continue watching", v -> showContinue()), smallWeight("▶ Continue watching"));
-        small.addView(smallButton("★ Favourites", v -> showSaved("fav", "Favourites")), smallWeight("★ Favourites"));
-        small.addView(smallButton("⟲ Recently watched", v -> showSaved("recent", "Recently watched")), smallWeight("⟲ Recently watched"));
-        small.addView(smallButton("⚙ Settings", v -> showSettings()), smallWeight("⚙ Settings"));
+        small.addView(homeBox("🏆", "Sports guide", v -> askSportsMode()), homeBoxParams());
+        small.addView(homeBox("⏰", "Catch up", v -> pickCatchupChannel()), homeBoxParams());
+        small.addView(homeBox("📻", "Radio", v -> showRadio()), homeBoxParams());
+        small.addView(homeBox("▶", "Continue watching", v -> showContinue()), homeBoxParams());
+        small.addView(homeBox("★", "Favourites", v -> showSaved("fav", "Favourites")), homeBoxParams());
+        small.addView(homeBox("⟲", "Recently watched", v -> showSaved("recent", "Recently watched")), homeBoxParams());
+        small.addView(homeBox("⚙", "Settings", v -> showSettings()), homeBoxParams());
         // Multi Room / Triple Room: show Multi-screen at once from the last account-info number so it never vanishes while (or if) the check is slow.
         int knownCons = consPref(0);
         if (knownCons >= 2) addMultiButton(small, knownCons);
@@ -1696,10 +1696,9 @@ public class MainActivity extends Activity {
     private void addMultiButton(LinearLayout small, int cons) {
         if (small.findViewWithTag("multi") != null) return;
         int n = Math.min(cons, 3);
-        String ml = "🖥 Multi-screen (" + n + ")";
-        Button mb = smallButton(ml, v -> chooseMultiScreens(Math.min(3, Math.max(2, consPref(n)))));
+        View mb = homeBox("🖥", "Multi-screen (" + n + ")", v -> chooseMultiScreens(Math.min(3, Math.max(2, consPref(n)))));
         mb.setTag("multi");
-        small.addView(mb, Math.min(1, small.getChildCount()), smallWeight(ml));
+        small.addView(mb, Math.min(1, small.getChildCount()), homeBoxParams());
     }
 
     /** Multi Room / Triple Room: other boxes on this login that are watching now (blank if none or offline). */
@@ -7856,12 +7855,7 @@ public class MainActivity extends Activity {
         return b;
     }
 
-    /**
-     * Home-row button: the label may fold onto a second line when its box is narrow, and every
-     * box in the row is given the same height (see smallBoxHeight) so a two-line name never
-     * stands taller than its one-line neighbours. Text still shrinks (16sp down to 10sp) so
-     * nothing is ever clipped.
-     */
+    /** Compact button: the label may fold onto a second line and its text shrinks (16sp to 10sp), so nothing is clipped. */
     private Button smallButton(String label, View.OnClickListener l) {
         Button b = button(label, l);
         b.setPadding(dp(8), dp(6), dp(8), dp(6));
@@ -7871,17 +7865,6 @@ public class MainActivity extends Activity {
         androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(b,
                 dp(10), dp(16), dp(1), android.util.TypedValue.COMPLEX_UNIT_PX);
         return b;
-    }
-
-    /**
-     * Height every home-row box gets: two lines of the largest allowed text plus its padding, so
-     * a name that folds onto a second line never makes its box taller than the boxes beside it.
-     */
-    private int smallBoxHeight() {
-        android.graphics.Paint p = new android.graphics.Paint();
-        p.setTextSize(dp(16)); // the largest size the home-row text is allowed to reach
-        android.graphics.Paint.FontMetrics fm = p.getFontMetrics();
-        return Math.max(dp(40), Math.round((fm.bottom - fm.top) * 2) + dp(20));
     }
 
     /**
@@ -7895,14 +7878,49 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Width share for a home-row button, at the shared box height: each one gets room in
-     * proportion to how wide its label actually is, so the long ones are not squeezed into the
-     * same box as "Settings", while every box in the row stays the same height.
+     * Home-screen bottom box: the icon sits on top and the name underneath with each word on its
+     * own line. Icon and name areas have fixed heights, so icons and first words line up across
+     * the row whether a name has one word or two. Name text shrinks (14sp to 10sp), never clips.
      */
-    private LinearLayout.LayoutParams smallWeight(String label) {
+    private View homeBox(String icon, String name, View.OnClickListener l) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        box.setBackground(focusBg(12));
+        box.setPadding(dp(6), dp(8), dp(6), dp(8));
+        box.setFocusable(true); box.setClickable(true);
+        box.setOnClickListener(l);
+        box.setContentDescription(name);
+        FocusStyle.lift(box);
+        TextView ic = new TextView(this);
+        ic.setText(icon); ic.setTextSize(22); ic.setTextColor(TEXT);
+        ic.setGravity(Gravity.CENTER); ic.setSingleLine(true); ic.setIncludeFontPadding(false);
+        ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        box.addView(ic, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, homeIconHeight()));
+        TextView lb = new TextView(this);
+        lb.setText(name.replace(' ', '\n')); lb.setTextColor(TEXT); lb.setTypeface(Typeface.DEFAULT_BOLD);
+        lb.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        lb.setMaxLines(2); lb.setIncludeFontPadding(false);
+        lb.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(lb,
+                dp(10), dp(14), dp(1), android.util.TypedValue.COMPLEX_UNIT_PX);
+        box.addView(lb, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, homeNameHeight()));
+        return box;
+    }
+
+    private int lineHeight(int px) {
         android.graphics.Paint p = new android.graphics.Paint();
-        p.setTextSize(16 * getResources().getDisplayMetrics().scaledDensity);
-        LinearLayout.LayoutParams lp = weight(Math.max(1f, p.measureText(label)), smallBoxHeight());
+        p.setTextSize(px);
+        android.graphics.Paint.FontMetrics fm = p.getFontMetrics();
+        return (int) Math.ceil(fm.descent - fm.ascent);
+    }
+    private int homeIconHeight() { return lineHeight(Math.round(22 * getResources().getDisplayMetrics().scaledDensity)) + dp(6); }
+    /** Room for two lines of the largest name text. */
+    private int homeNameHeight() { return lineHeight(dp(14)) * 2 + dp(4); }
+
+    /** Every home-screen bottom box gets exactly the same width (equal shares of the row) and the same height. */
+    private LinearLayout.LayoutParams homeBoxParams() {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, homeIconHeight() + homeNameHeight() + dp(16), 1f);
         lp.setMargins(dp(4), dp(6), dp(4), dp(6));
         return lp;
     }
