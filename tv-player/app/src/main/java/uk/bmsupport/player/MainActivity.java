@@ -1631,6 +1631,8 @@ public class MainActivity extends Activity {
         root.addView(tiles);
 
         LinearLayout small = row();
+        small.setBaselineAligned(false);
+        small.setGravity(Gravity.TOP);
         small.addView(smallButton("🏆 Sports guide", v -> askSportsMode()), smallWeight("🏆 Sports guide"));
         small.addView(smallButton("⏰ Catch up", v -> pickCatchupChannel()), smallWeight("⏰ Catch up"));
         small.addView(smallButton("📻 Radio", v -> showRadio()), smallWeight("📻 Radio"));
@@ -2166,6 +2168,7 @@ public class MainActivity extends Activity {
         focusCategories[0] = null;
         final boolean posters = !kind.equals("live");
         LinearLayout root = column();
+        if (posters) root.setPadding(dp(12), dp(8), dp(12), dp(8));
 
         // Films/Series: one row above the posters carries the category name, Search and Sort.
         // Removing the separate section-title row lets the poster grid start higher.
@@ -2173,7 +2176,11 @@ public class MainActivity extends Activity {
         gridTitle.setSingleLine(true);
         gridTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout head = row(); head.setGravity(Gravity.CENTER_VERTICAL);
-        if (posters) head.addView(gridTitle, weight(1, ViewGroup.LayoutParams.WRAP_CONTENT));
+        head.setBaselineAligned(false);
+        if (posters) {
+            LinearLayout.LayoutParams titleSize = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+            head.addView(gridTitle, titleSize);
+        }
         else {
             head.addView(text(title, 26, TEXT, true));
             head.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
@@ -2197,6 +2204,16 @@ public class MainActivity extends Activity {
         final Runnable[] openSort = new Runnable[1];
         if (!kind.equals("live")) { Button sp = headerPill("⇅", v -> { if (openSort[0] != null) openSort[0].run(); }); sp.setContentDescription("Sort"); head.addView(sp); }
         head.setPadding(0, 0, dp(PlayerApplication.MAJOR_ICON_SLOT_DP), 0);
+        if (posters) {
+            for (int i = 0; i < head.getChildCount(); i++) {
+                View child = head.getChildAt(i);
+                if (child instanceof Button) {
+                    Button pill = (Button) child;
+                    pill.setMinHeight(0); pill.setMinimumHeight(0);
+                    pill.setPadding(dp(12), dp(6), dp(12), dp(6));
+                }
+            }
+        }
 
         if (!posters) root.addView(head);
         TextView epg = text(kind.equals("live") ? "Pick a category" : "", 15, ThemePalette.muted(), false);
@@ -2233,10 +2250,13 @@ public class MainActivity extends Activity {
             catcol.addView(cats, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
             panes.addView(catcol, new LinearLayout.LayoutParams(dp(240), ViewGroup.LayoutParams.MATCH_PARENT));
             LinearLayout gcol = column();
+            gcol.setPadding(dp(12), 0, 0, 0);
+            items.setPadding(dp(6), dp(6), dp(6), dp(6));
             gcol.addView(head);
             gcol.addView(epg);
             gcol.addView(items, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-            panes.addView(gcol, weight(1, ViewGroup.LayoutParams.MATCH_PARENT));
+            LinearLayout.LayoutParams gridSize = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+            panes.addView(gcol, gridSize);
         } else {
             panes.addView(cats, weight(1, ViewGroup.LayoutParams.MATCH_PARENT));
             panes.addView(items, weight(1.3f, ViewGroup.LayoutParams.MATCH_PARENT));

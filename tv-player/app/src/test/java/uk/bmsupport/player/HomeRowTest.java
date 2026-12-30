@@ -134,6 +134,58 @@ public class HomeRowTest {
     }
 
 
+    /** Check real button coordinates, not just their requested heights. */
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    @Test public void actualHomeButtonsHaveIdenticalTopAndBottomEdges() throws Exception {
+        org.robolectric.android.controller.ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class);
+        MainActivity activity = controller.get();
+        java.lang.reflect.Field prefs = MainActivity.class.getDeclaredField("prefs");
+        prefs.setAccessible(true);
+        prefs.set(activity, activity.getSharedPreferences("bmplayer", 0));
+        activity.getSharedPreferences("bmplayer", 0).edit().putString("token", "layout-test")
+                .putString("unlocked_for", "layout-test").apply();
+        PlayerApplication.pinPassed = true;
+        Method home = MainActivity.class.getDeclaredMethod("showHome"); home.setAccessible(true);
+        home.invoke(activity);
+        controller.visible();
+        View decor = activity.getWindow().getDecorView();
+        decor.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY));
+        decor.layout(0, 0, 1920, 1080);
+        LinearLayout actual = findHomeRow(decor);
+        assertTrue("Find actual bottom-button row", actual != null);
+        assertFalse("Multiline labels must not shift neighbouring boxes by baseline", actual.isBaselineAligned());
+        int top = actual.getChildAt(0).getTop(), bottom = actual.getChildAt(0).getBottom();
+        for (int i = 0; i < actual.getChildCount(); i++) {
+            View b = actual.getChildAt(i);
+            assertEquals("Aligned top for button " + i, top, b.getTop());
+            assertEquals("Aligned bottom for button " + i, bottom, b.getBottom());
+        }
+        PlayerApplication.pinPassed = false;
+        String out = System.getenv("BM_LAYOUT_SHOTS");
+        if (out != null) {
+            android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(1920, 1080, android.graphics.Bitmap.Config.ARGB_8888);
+            decor.draw(new android.graphics.Canvas(bitmap));
+            try (java.io.FileOutputStream f = new java.io.FileOutputStream(out + "/home.png")) {
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, f);
+            }
+        }
+    }
+    private LinearLayout findHomeRow(View view) {
+        if (view instanceof LinearLayout) {
+            LinearLayout row = (LinearLayout) view;
+            for (int i = 0; i < row.getChildCount(); i++) {
+                View child = row.getChildAt(i);
+                if (child instanceof Button && "▶ Continue watching".contentEquals(((Button) child).getText())) return row;
+            }
+        }
+        if (view instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+            LinearLayout row = findHomeRow(((ViewGroup) view).getChildAt(i));
+            if (row != null) return row;
+        }
+        return null;
+    }
+
     /** The refresh box carries its own updated date/time, and Strong's grown outline is not clipped. */
     @Test
     public void refreshTileCombinesUpdatedTimeAndDoesNotClipStrongOutline() throws Exception {

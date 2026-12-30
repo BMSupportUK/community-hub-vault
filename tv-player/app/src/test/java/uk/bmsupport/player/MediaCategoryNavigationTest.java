@@ -121,6 +121,20 @@ public class MediaCategoryNavigationTest {
             assertTrue("Search sits in that row", hasText(header, "🔍 Search"));
             assertTrue("Sort sits in that row", hasDescription(header, "Sort"));
             assertSame("posters stay in the column below that header", posterColumn, posters.getParent());
+            assertEquals("No second top inset in poster column", 0, posterColumn.getPaddingTop());
+            int[] headerPos = new int[2], gridPos = new int[2];
+            header.getLocationInWindow(headerPos); posters.getLocationInWindow(gridPos);
+            assertTrue("Header right at top: " + headerPos[1], headerPos[1] <= 12);
+            assertEquals("Grid follows the controls immediately", headerPos[1] + header.getHeight(), gridPos[1]);
+            assertTrue("Only small border inside poster grid", posters.getPaddingTop() <= 6);
+            String out = System.getenv("BM_LAYOUT_SHOTS");
+            if (out != null) {
+                android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(960, 540, android.graphics.Bitmap.Config.ARGB_8888);
+                decor.draw(new android.graphics.Canvas(bitmap));
+                try (java.io.FileOutputStream f = new java.io.FileOutputStream(out + "/" + kind + ".png")) {
+                    bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, f);
+                }
+            }
             queue.shutdownNow();
         }
     }
