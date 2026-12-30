@@ -2471,6 +2471,7 @@ public class MainActivity extends Activity {
         final View.OnFocusChangeListener oldFocus = items.getOnFocusChangeListener();
         items.setOnFocusChangeListener((v, has) -> {
             if (oldFocus != null) oldFocus.onFocusChange(v, has);
+            if (posters) updatePosterMarquee(items);
             if (has && !freshTop[0] && kind.equals("live") && livePos[0] >= 0) {
                 final int keep = livePos[0];
                 restoring[0] = true;
@@ -2510,6 +2511,7 @@ public class MainActivity extends Activity {
         });
         if (posters) items.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
+                updatePosterMarquee(items);
                 if (items.isInTouchMode() || v == null) return;
                 if (kind.equals("series") && pos >= 0 && pos < shown.size()) warmSeries(shown.get(pos));
                 // Keep the whole highlighted card (ring included) on screen: scroll by exactly what is hidden.
@@ -2519,7 +2521,7 @@ public class MainActivity extends Activity {
                     else if (top < 0) items.smoothScrollBy(top, 160);
                 });
             }
-            @Override public void onNothingSelected(AdapterView<?> p) {}
+            @Override public void onNothingSelected(AdapterView<?> p) { updatePosterMarquee(items); }
         });
         if (kind.equals("live")) items.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
@@ -7942,13 +7944,14 @@ public class MainActivity extends Activity {
     private android.widget.GridView posterGrid() {
         android.widget.GridView g = new android.widget.GridView(this);
         g.setBackgroundColor(ThemePalette.surface());
-        // Compact picture cards: score top-right, title/year at the bottom; the selected card paints its own ring.
+        // Compact picture cards: clean artwork with score/heart top-right, watched bar at the poster edge,
+        // single-line title underneath (marquee when selected) and year/watched status below.
         g.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        g.setColumnWidth(dp(120));
+        g.setColumnWidth(dp(100));
         g.setNumColumns(android.widget.GridView.AUTO_FIT);
         g.setStretchMode(android.widget.GridView.STRETCH_COLUMN_WIDTH);
         // Same gap across and down so every row sits an even distance below the one above.
-        g.setHorizontalSpacing(dp(12)); g.setVerticalSpacing(dp(12));
+        g.setHorizontalSpacing(dp(10)); g.setVerticalSpacing(dp(10));
         g.setPadding(dp(10), dp(10), dp(10), dp(10));
         g.setDrawSelectorOnTop(false);
         return g;
@@ -7965,39 +7968,48 @@ public class MainActivity extends Activity {
             @Override public Object getItem(int i) { return l.get(i); }
             @Override public long getItemId(int i) { return i; }
             @Override public View getView(int i, View cv, ViewGroup parent) {
-                LinearLayout card; android.widget.ImageView img; TextView t, heart, rt;
+                LinearLayout card; android.widget.ImageView img; TextView t, sub, heart, rt; android.widget.ProgressBar bar;
                 if (cv == null) {
                     card = column(); card.setPadding(dp(5), dp(5), dp(5), dp(5));
                     card.setBackground(posterCardBg());
                     card.setDuplicateParentStateEnabled(false);
                     img = new android.widget.ImageView(MainActivity.this);
                     img.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); // whole poster shown, never cropped
-                    img.setBackgroundColor(Color.rgb(20, 28, 48));
                     FrameLayout art = new FrameLayout(MainActivity.this);
+                    GradientDrawable artBg = new GradientDrawable(); artBg.setColor(Color.rgb(20, 28, 48)); artBg.setCornerRadius(dp(6));
+                    art.setBackground(artBg);
+                    art.setClipToOutline(true);
                     art.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-                    heart = text("♥", 16, Color.rgb(255, 105, 135), true);
+                    bar = new android.widget.ProgressBar(MainActivity.this, null, android.R.attr.progressBarStyleHorizontal);
+                    bar.setMax(100);
+                    bar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(83, 212, 163)));
+                    bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x99334155));
+                    bar.setVisibility(View.GONE);
+                    art.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4), Gravity.BOTTOM));
+                    heart = text("♥", 13, Color.rgb(255, 105, 135), true);
                     heart.setGravity(Gravity.CENTER);
                     heart.setContentDescription("Favourite");
                     heart.setVisibility(View.GONE);
-                    heart.setPadding(dp(9), 0, dp(9), 0);
-                    GradientDrawable heartBg = new GradientDrawable();
-                    heartBg.setColor(0xCC0B1220); heartBg.setCornerRadius(dp(16));
-                    heart.setBackground(heartBg);
-                    card.addView(art, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(180)));
-                    t = text("", 12, TEXT, true); t.setMaxLines(3); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setGravity(Gravity.CENTER);
-                    t.setPadding(dp(4), dp(6), dp(4), dp(4));
-                    GradientDrawable titleShade = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x88000000, 0xEE000000});
-                    t.setBackground(titleShade);
-                    art.addView(t, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
-                    LinearLayout progress = new LinearLayout(MainActivity.this);
-                    progress.setOrientation(LinearLayout.VERTICAL);
-                    // Equal-height progress space preserves film watched bars without a separate rating row.
-                    card.addView(progress, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(28)));
+                    card.addView(art, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(156)));
+                    t = text("", 13, TEXT, true);
+                    t.setMaxLines(1);
+                    t.setHorizontallyScrolling(false);
+                    t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                    t.setGravity(Gravity.CENTER_HORIZONTAL);
+                    t.setPadding(dp(2), dp(6), dp(2), 0);
+                    card.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    sub = text("", 11, ThemePalette.muted(), false);
+                    sub.setMaxLines(1);
+                    sub.setHorizontallyScrolling(false);
+                    sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                    sub.setGravity(Gravity.CENTER_HORIZONTAL);
+                    sub.setPadding(dp(2), dp(1), dp(2), dp(2));
+                    card.addView(sub, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                     LinearLayout ratingRow = new LinearLayout(MainActivity.this);
                     ratingRow.setOrientation(LinearLayout.HORIZONTAL);
                     ratingRow.setBaselineAligned(false);
                     ratingRow.setGravity(Gravity.CENTER_VERTICAL);
-                    ratingRow.setPadding(dp(4), dp(2), dp(4), dp(2));
+                    ratingRow.setPadding(dp(5), dp(2), dp(5), dp(2));
                     GradientDrawable scoreBg = new GradientDrawable(); scoreBg.setColor(0xDD0B1220); scoreBg.setCornerRadius(dp(6));
                     ratingRow.setBackground(scoreBg);
                     rt = text("", 12, TEXT, true); rt.setSingleLine(true);
@@ -8007,24 +8019,23 @@ public class MainActivity extends Activity {
                     FrameLayout.LayoutParams scorePlace = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.RIGHT);
                     scorePlace.setMargins(dp(3), dp(3), dp(3), 0);
                     art.addView(ratingRow, scorePlace);
-                    card.setTag(new Object[]{img, t, progress, heart, rt});
-                } else { card = (LinearLayout) cv; Object[] h = (Object[]) card.getTag(); img = (android.widget.ImageView) h[0]; t = (TextView) h[1]; heart = (TextView) h[3]; rt = (TextView) h[4]; }
+                    card.setTag(new Object[]{img, t, bar, heart, rt, sub});
+                } else { card = (LinearLayout) cv; Object[] h = (Object[]) card.getTag(); img = (android.widget.ImageView) h[0]; t = (TextView) h[1]; bar = (android.widget.ProgressBar) h[2]; heart = (TextView) h[3]; rt = (TextView) h[4]; sub = (TextView) h[5]; }
                 Item it = l.get(i);
                 heart.setVisibility(("film".equals(it.kind) || "series".equals(it.kind)) && isSaved("fav", it) ? View.VISIBLE : View.GONE);
-                LinearLayout progress = (LinearLayout) ((Object[]) card.getTag())[2];
-                progress.removeAllViews();
                 // Series progress belongs on each episode, not the show's poster.
-                // Every card reserves the watched bar's space (invisible when unwatched) so all cards share one
-                // natural height on any screen or text size — nothing is cut off and rows stay evenly spaced.
-                LinearLayout wb = "series".equals(it.kind) ? null : watchedBar(it);
-                if (wb == null || wb.getVisibility() == View.GONE) {
-                    wb = new LinearLayout(MainActivity.this); wb.setOrientation(LinearLayout.VERTICAL);
-                    wb.addView(new View(MainActivity.this), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6)));
-                    wb.addView(text("0% watched", 12, ThemePalette.muted(), false));
-                    wb.setVisibility(View.INVISIBLE);
+                int pct = posterWatchPercent(it);
+                if (pct >= 0) {
+                    bar.setProgress(pct);
+                    bar.setVisibility(View.VISIBLE);
+                } else {
+                    bar.setVisibility(View.GONE);
                 }
-                progress.addView(wb);
-                t.setText(posterTitle(it));
+                t.setText(posterName(it));
+                boolean selected = parent instanceof AbsListView && parent.hasFocus() && !parent.isInTouchMode()
+                        && ((AbsListView) parent).getSelectedItemPosition() == i;
+                setTitleMarquee(t, selected);
+                sub.setText(posterSubtitle(it));
                 rt.setText(posterScore(it)); requestRating(it);
                 loadPoster(img, it.poster);
                 return card;
@@ -8033,20 +8044,75 @@ public class MainActivity extends Activity {
         return ratingAdapter;
     }
 
+    private void updatePosterMarquee(AbsListView grid) {
+        boolean active = grid.hasFocus() && !grid.isInTouchMode();
+        int sel = active ? grid.getSelectedItemPosition() : AdapterView.INVALID_POSITION;
+        int first = grid.getFirstVisiblePosition();
+        for (int c = 0; c < grid.getChildCount(); c++) {
+            View child = grid.getChildAt(c);
+            if (child.getTag() instanceof Object[]) {
+                Object[] h = (Object[]) child.getTag();
+                if (h.length > 1 && h[1] instanceof TextView) {
+                    setTitleMarquee((TextView) h[1], active && (first + c) == sel);
+                }
+            }
+        }
+    }
+
+    private static void setTitleMarquee(TextView t, boolean on) {
+        android.text.TextUtils.TruncateAt want = on
+                ? android.text.TextUtils.TruncateAt.MARQUEE
+                : android.text.TextUtils.TruncateAt.END;
+        t.setSingleLine(on);
+        t.setMaxLines(1);
+        t.setHorizontallyScrolling(on);
+        t.setGravity(on ? Gravity.START : Gravity.CENTER_HORIZONTAL);
+        if (t.getEllipsize() != want) t.setEllipsize(want);
+        if (on) t.setMarqueeRepeatLimit(-1);
+        if (t.isSelected() != on) t.setSelected(on);
+    }
+
     private String posterScore(Item it) {
         JSONObject rating = bmRatings.get(ratingKey(it));
         return rating == null || rating.optInt("count") == 0 ? "☆ —" : String.format(java.util.Locale.UK, "★ %.1f", rating.optDouble("average"));
     }
 
-    private String posterTitle(Item it) {
+    private String posterName(Item it) {
         String name = it.name == null ? "" : it.name.trim();
         java.util.regex.Matcher ending = java.util.regex.Pattern.compile("\\s*[\\(\\[]((?:19|20)\\d{2})[\\)\\]]\\s*$").matcher(name);
-        String year = it.year;
-        if (ending.find()) {
-            if (year.isEmpty()) year = ending.group(1);
-            name = name.substring(0, ending.start()).trim();
+        return ending.find() ? name.substring(0, ending.start()).trim() : name;
+    }
+
+    private String posterYear(Item it) {
+        if (it.year != null && !it.year.isEmpty()) return it.year;
+        String name = it.name == null ? "" : it.name.trim();
+        java.util.regex.Matcher ending = java.util.regex.Pattern.compile("\\s*[\\(\\[]((?:19|20)\\d{2})[\\)\\]]\\s*$").matcher(name);
+        return ending.find() ? ending.group(1) : "";
+    }
+
+    /** Film watched progress percentage (0–100), or -1 when unwatched or a series. */
+    private int posterWatchPercent(Item it) {
+        if (!"film".equals(it.kind) || prefs == null) return -1;
+        String key = watchKey(it.kind, it.id);
+        boolean done = WatchProgress.remembered(prefs, key);
+        if (done) return 100;
+        long duration = prefs.getLong(key + ":duration", 0);
+        if (duration <= 0) return -1;
+        return WatchProgress.percent(prefs.getLong(key + ":position", 0), duration);
+    }
+
+    private String posterSubtitle(Item it) {
+        String year = posterYear(it);
+        String status = "";
+        if ("film".equals(it.kind) && prefs != null) {
+            String key = watchKey(it.kind, it.id);
+            boolean done = WatchProgress.remembered(prefs, key);
+            long duration = prefs.getLong(key + ":duration", 0);
+            if (done) status = "\u2713 Watched";
+            else if (duration > 0) status = WatchProgress.percent(prefs.getLong(key + ":position", 0), duration) + "%";
         }
-        return name + (year.isEmpty() ? "" : "\n" + year);
+        if (year.isEmpty()) return status;
+        return status.isEmpty() ? year : year + " · " + status;
     }
 
     private StateListDrawable posterCardBg() {
