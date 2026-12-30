@@ -47,4 +47,11 @@ public class ExitReportTest {
                 ExitReport.details(100, 1536L * 1024 * 1024, "Nothing playing", "No memory warning from Android beforehand"));
         assertEquals("Screen state unknown. Nothing playing. Device memory unknown. x.", ExitReport.details(0, 0, "Nothing playing", "x"));
     }
+
+    @Test public void memorySplitNamesWhereTheMemoryWent() {
+        assertEquals(" Memory split 30s before (while playing): app data 90 MB, video and sound 60 MB, pictures 40 MB.",
+                ExitReport.split(90 * 1024, 60 * 1024, 40 * 1024, 30000, "while playing"));
+        assertEquals("", ExitReport.split(0, 0, 0, 30000, "while playing"));
+        assertEquals("", ExitReport.split(90 * 1024, 60 * 1024, 40 * 1024, ExitReport.WARNING_WINDOW_MS + 1, "memory warning"));
+    }
 }

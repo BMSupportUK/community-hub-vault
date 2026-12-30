@@ -35,6 +35,13 @@ final class ExitReport {
         return "Last memory warning: " + name + ", " + (freeBytes / (1024 * 1024)) + " MB free, " + (agoMs / 1000) + "s before";
     }
 
+    /** How BM Player's memory was split when last measured (kB each); empty when never measured or too old to matter. */
+    static String split(long appKb, long videoKb, long picturesKb, long agoMs, String when) {
+        if (appKb + videoKb + picturesKb <= 0 || agoMs < 0 || agoMs > WARNING_WINDOW_MS) return "";
+        return " Memory split " + (agoMs / 1000) + "s before (" + clean(when, "measured") + "): app data " + (appKb / 1024) + " MB, video and sound "
+                + (videoKb / 1024) + " MB, pictures " + (picturesKb / 1024) + " MB.";
+    }
+
     static String details(int importance, long totalBytes, String playing, String warning) {
         String where = importance <= 0 ? "Screen state unknown" : onScreen(importance) ? "BM Player was on screen" : "BM Player was in the background";
         String device = totalBytes > 0 ? String.format(Locale.UK, "Device memory %.1f GB", totalBytes / (1024.0 * 1024 * 1024)) : "Device memory unknown";

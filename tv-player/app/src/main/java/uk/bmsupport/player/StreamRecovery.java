@@ -107,7 +107,10 @@ final class StreamRecovery {
     }
 
     /** Buffer memory cap: a quarter of the app's memory, between 32 MB and 128 MB. */
-    static int bufferBytes(long maxHeap) {
+    static int bufferBytes(long maxHeap) { return bufferBytes(maxHeap, false); }
+    /** Small sticks (2 GB or less) hold less video ahead: a fifth of the app's memory, between 32 MB and 64 MB. */
+    static int bufferBytes(long maxHeap, boolean smallBox) {
+        if (smallBox) return (int) Math.max(32L << 20, Math.min(64L << 20, maxHeap / 5));
         long q = maxHeap / 4;
         return (int) Math.max(32L << 20, Math.min(128L << 20, q));
     }

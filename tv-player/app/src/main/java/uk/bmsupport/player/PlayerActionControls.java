@@ -150,6 +150,16 @@ final class PlayerActionControls {
         return false;
     }
 
+    /** True when Swap channel has at least one other version that is not marked Not working. */
+    static boolean hasSwap(Activity a) {
+        try {
+            String raw = a.getIntent().getStringExtra("swap_options");
+            JSONArray options = new JSONArray(raw == null ? "[]" : raw);
+            for (int i = 0; i < options.length(); i++) { JSONObject o = options.optJSONObject(i); if (o != null && !o.optBoolean("down")) return true; }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
     static final long RETURN_MS = 600_000;
     /** On a backup channel: reopen the original channel (ready to fall back again if it still fails). */
     static void returnToOriginal(Activity a, Runnable release) {

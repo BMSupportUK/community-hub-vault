@@ -180,6 +180,7 @@ public class BackupPlayerActivity extends Activity implements FilmPicture.Target
         lp.topMargin = 16;
         root.addView(linkNote, lp);
         installControls(root);
+        rootFrame = root;
         setContentView(root);
         liveDrawer = new LiveDrawerOverlay(this, root, getIntent().getStringExtra("content_id"));
         ui.postDelayed(() -> note.setVisibility(TextView.GONE), 4000);
@@ -249,6 +250,7 @@ public class BackupPlayerActivity extends Activity implements FilmPicture.Target
                     if (ev.getVoutCount() > 0) { vout = true; if (!hushing) ui.postDelayed(dropStill, 150); }
                     break;
                 case MediaPlayer.Event.TimeChanged:
+                    if (!isLive() && !catchup() && ev.getTimeChanged() > 0) lastPos = ev.getTimeChanged();
                     if (feedStatus.progress(ev.getTimeChanged(), android.os.SystemClock.elapsedRealtime())) playbackRecovered();
                     updateFeedNote();
                     break;
@@ -600,7 +602,7 @@ public class BackupPlayerActivity extends Activity implements FilmPicture.Target
     /** Adverts and picture/sound changes: reopen a frozen picture quietly, refresh the retry budget, keep the audio track. */
     private void rideThrough() {
         // Keep sampling while a retry is queued: a stream can recover before that timer fires.
-        if (mp == null || (!isLive() && !catchup()) || paused) return;
+        if (mp == null || (!isLive() && !catchup()) || paused || (failed != null && failed.shown())) return;
         long now = android.os.SystemClock.elapsedRealtime();
         if (ride.stable(now)) { errors = 0; ride.freezeReopens = 0; }
         if (now - lastSample < 1000) return;
@@ -664,8 +666,62 @@ public class BackupPlayerActivity extends Activity implements FilmPicture.Target
         if (mp == null || isFinishing()) return;
         open();
     };
+    private FrameLayout rootFrame;
+    private long lastPos;
+    private PlaybackFailedPanel failed;
+    private final OfflineHold netHold = new OfflineHold();
+    private Runnable netWatch;
+    /** Every reconnect and both engines failed: stay open with the reason and what to do, instead of closing. */
+    private void showFailed() {
+        if (failed != null && failed.shown()) return;
+        ui.removeCallbacks(retryLive); retryQueued = false; started = false;
+        ui.removeCallbacks(probe); ui.removeCallbacks(offlineCheck);
+        try { if (mp != null) mp.stop(); } catch (Exception ignored) {}
+        feedNote.setVisibility(TextView.GONE);
+        if (controller != null) controller.hide();
+        final String kind = catchup() ? "catchup" : kind();
+        boolean live = isLive() && !catchup();
+        failed = PlaybackFailedPanel.show(this, rootFrame, ui, getIntent().getStringExtra("content_name"), PlaybackProblem.message(PlaybackProblem.GENERAL, kind),
+                PlaybackFailedPanel.actions(live ? "live" : kind, PlayerActionControls.hasSwap(this), PlayerControls.canReport(kind)), id -> {
+                    if (PlaybackFailedPanel.RETRY.equals(id)) retryFailed();
+                    else if (PlaybackFailedPanel.SWAP.equals(id)) PlayerActionControls.swap(this, false, () -> { if (mp != null) mp.stop(); });
+                    else if (PlaybackFailedPanel.REPORT.equals(id)) PlayerActionControls.report(this);
+                    else finish();
+                });
+        final PlaybackFailedPanel panel = failed;
+        final String url = urls[Math.min(at, urls.length - 1)];
+        new Thread(() -> {
+            int cause = PlaybackProblem.probe(getApplicationContext(), url);
+            ui.post(() -> {
+                if (isFinishing() || !panel.shown()) return;
+                panel.message(PlaybackProblem.message(cause, kind));
+                if (cause == PlaybackProblem.OFFLINE) panel.retryWhenOnline(this::retryFailed);
+            });
+        }).start();
+    }
+    private void retryFailed() {
+        if (failed == null || !failed.shown() || mp == null || isFinishing()) return;
+        failed.hide();
+        errors = 0; at = 0; reconnect.reset();
+        if (!isLive() && !catchup() && lastPos > 0) resume = lastPos;
+        open();
+    }
     private void next() {
         if (mp == null || isFinishing() || retryQueued) return;
+        if (failed != null && failed.shown()) return;
+        // No network at all: wait for it and spend no reconnect try, then reopen the moment it is back.
+        if (netHold.hold(NetworkWait.connected(this))) {
+            if (netHold.began()) {
+                feedNote.setText(NetworkWait.NOTE); feedNote.setVisibility(TextView.VISIBLE);
+                if (netWatch != null) ui.removeCallbacks(netWatch);
+                netWatch = NetworkWait.whenBack(this, ui, () -> {
+                    if (!netHold.resume() || mp == null || isFinishing() || (failed != null && failed.shown())) return;
+                    if (!isLive() && !catchup() && lastPos > 0) resume = lastPos;
+                    open();
+                });
+            }
+            return;
+        }
         if (isLive()) {
             // A channel that drops keeps reconnecting by itself for up to two minutes instead of closing.
             long nowMs = android.os.SystemClock.elapsedRealtime();
@@ -691,10 +747,11 @@ public class BackupPlayerActivity extends Activity implements FilmPicture.Target
                 startActivity(i); finish(); return;
             }
             if (isLive()) ChannelHealth.report(this, getIntent().getStringExtra("content_name"), "failed");
-            Toast.makeText(this, "This stream couldn't be played by either player. Try again later or report a problem.", Toast.LENGTH_LONG).show();
-            finish(); return;
+            showFailed(); return;
         }
         if (!started && at + 1 < urls.length) at++;
+        // A film or episode that dropped reopens where it stopped, not back at its opening position.
+        if (!isLive() && !catchup() && lastPos > 0) resume = lastPos;
         ui.postDelayed(this::open, started ? 2000 : 300);
     }
 
@@ -703,6 +760,8 @@ public class BackupPlayerActivity extends Activity implements FilmPicture.Target
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (PlayerApplication.closeAnnouncementOnBack(this, e)) return true;
         PlayerApplication.interaction(this);
+        // The couldn't-play panel owns the remote until it is answered; Back closes the player.
+        if (failed != null && failed.shown()) return super.dispatchKeyEvent(e);
         // Live TV on a box: Left with the controls hidden slides the guide's categories over the picture;
         // Back or Left slides them away again.
         if (e.getAction() == KeyEvent.ACTION_DOWN && liveDrawer != null) {

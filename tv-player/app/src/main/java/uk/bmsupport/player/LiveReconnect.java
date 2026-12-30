@@ -80,4 +80,6 @@ final class LiveReconnect {
 
     boolean active() { return since >= 0; }
     void recovered() { since = -1; tries = 0; }
+    /** Try again after giving up: a fresh two-minute window. */
+    void reset() { since = -1; tries = 0; fails.clear(); }
 }

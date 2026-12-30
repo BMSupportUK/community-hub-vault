@@ -363,7 +363,28 @@ public final class PlayerApplication extends Application implements Application.
             getSharedPreferences("bmplayer", MODE_PRIVATE).edit().putInt("mem_warn_level", level).putLong("mem_warn_free", mi.availMem)
                     .putLong("mem_warn_at", System.currentTimeMillis()).apply();
         } catch (Throwable ignored) {}
+        noteMemorySplit("memory warning");
     }
+    /** Saves how BM Player's own memory is split (app data, video and sound, pictures) for a later closure report. */
+    private void noteMemorySplit(String when) {
+        new Thread(() -> {
+            try {
+                android.os.Debug.MemoryInfo mi = new android.os.Debug.MemoryInfo();
+                android.os.Debug.getMemoryInfo(mi);
+                getSharedPreferences("bmplayer", MODE_PRIVATE).edit()
+                        .putLong("mem_split_app", Long.parseLong(mi.getMemoryStat("summary.java-heap")))
+                        .putLong("mem_split_video", Long.parseLong(mi.getMemoryStat("summary.native-heap")))
+                        .putLong("mem_split_pictures", Long.parseLong(mi.getMemoryStat("summary.graphics")))
+                        .putLong("mem_split_at", System.currentTimeMillis()).putString("mem_split_when", when).apply();
+            } catch (Throwable ignored) {}
+        }).start();
+    }
+    private final Runnable playingSplit = new Runnable() {
+        @Override public void run() {
+            if (!(foreground instanceof PlayerActivity || foreground instanceof BackupPlayerActivity)) return;
+            noteMemorySplit("while playing"); ui.postDelayed(this, 120000);
+        }
+    };
     @Override public void onTrimMemory(int level) { super.onTrimMemory(level); if (level > 0 && level < PictureMemory.UI_HIDDEN) noteMemoryWarning(level); PictureMemory.trim(level); if (PictureMemory.dropLists(level)) MainActivity.releaseLists(); }
     @Override public void onLowMemory() { super.onLowMemory(); PictureMemory.release(0); MainActivity.releaseLists(); }
     private void loadMajorPicture(String url, android.widget.ImageView into) {
@@ -538,7 +559,11 @@ public final class PlayerApplication extends Application implements Application.
         if (DeviceLock.locked() && !(a instanceof UnlinkedActivity)) { a.finish(); return; }
         if (!(a instanceof IntroActivity)) FrameRateMatch.prefer50(a);
         // Full-screen playback needs the memory more than the pictures of the lists behind it.
-        if (a instanceof PlayerActivity || a instanceof BackupPlayerActivity || a instanceof PlayerStageActivity || a instanceof BackupStageActivity) PictureMemory.release(50);
+        if (a instanceof PlayerActivity || a instanceof BackupPlayerActivity || a instanceof PlayerStageActivity || a instanceof BackupStageActivity) {
+            PictureMemory.release(PictureMemory.PLAYER_OPEN_KEEP);
+            // Measured two minutes into playback and every two minutes after, so a closure report can say where the memory went.
+            ui.removeCallbacks(playingSplit); ui.postDelayed(playingSplit, 120000);
+        }
     }
     @Override public void onActivityResumed(Activity a) {
         foreground = a;

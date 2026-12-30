@@ -224,7 +224,7 @@ public class PlayerActivity extends Activity implements FilmPicture.Target {
         DefaultLoadControl load = new DefaultLoadControl.Builder()
                 .setBufferDurationsMs(buf[0], buf[1], buf[2], buf[3])
                 // Memory cap: a 60s buffer of UHD (30–40 Mbps) would take hundreds of MB and get the app killed.
-                .setTargetBufferBytes(StreamRecovery.bufferBytes(Runtime.getRuntime().maxMemory()))
+                .setTargetBufferBytes(StreamRecovery.bufferBytes(Runtime.getRuntime().maxMemory(), PictureMemory.smallBox()))
                 .setPrioritizeTimeOverSizeThresholds(false).build();
         ExoPlayer x = new ExoPlayer.Builder(c, renderers)
                 // Retry slow/missing provider segments in place instead of dropping the stream.
@@ -405,11 +405,35 @@ public class PlayerActivity extends Activity implements FilmPicture.Target {
     }
     private CatchupSeek cuSeek;
 
+    private PlaybackFailedPanel failed;
+    /** Catch up could not reconnect: stay open with the reason and Try again, instead of a black screen. */
+    private void showCatchupFailed() {
+        if (rootView == null || (failed != null && failed.shown())) return;
+        final String url = timeshiftUrl(getIntent().getStringExtra("catchup_prefix"), getIntent().getStringExtra("catchup_id"), cuSegStart, cuEnd, getIntent().getStringExtra("catchup_tz"));
+        failed = PlaybackFailedPanel.show(this, rootView, ui, getIntent().getStringExtra("content_name"), PlaybackProblem.message(PlaybackProblem.GENERAL, "catchup"),
+                PlaybackFailedPanel.actions("catchup", false, PlayerControls.canReport("catchup")), id -> {
+                    if (PlaybackFailedPanel.RETRY.equals(id)) retryCatchup(); else finish();
+                });
+        final PlaybackFailedPanel panel = failed;
+        new Thread(() -> {
+            int cause = PlaybackProblem.probe(getApplicationContext(), url);
+            ui.post(() -> {
+                if (isFinishing() || !panel.shown()) return;
+                panel.message(PlaybackProblem.message(cause, "catchup"));
+                if (cause == PlaybackProblem.OFFLINE) panel.retryWhenOnline(this::retryCatchup);
+            });
+        }).start();
+    }
+    private void retryCatchup() {
+        if (failed == null || !failed.shown() || player == null || isFinishing()) return;
+        failed.hide(); cuRetries = 0; catchupResume();
+    }
     private void catchupResume() {
         if (player == null || isFinishing()) return;
+        if (failed != null && failed.shown()) return;
         long reached = cuSegStart + Math.max(0, player.getCurrentPosition()) / 1000;
         if (reached >= cuEnd - 30 || ++cuRetries > 8) {
-            if (cuRetries > 8) Toast.makeText(this, "The catch up recording stopped and couldn't reconnect. Try again or report a problem.", Toast.LENGTH_LONG).show();
+            if (cuRetries > 8) showCatchupFailed();
             return;
         }
         // Timeshift addresses are minute-precise; restart at the minute reached (a few seconds may repeat).
@@ -469,7 +493,7 @@ public class PlayerActivity extends Activity implements FilmPicture.Target {
         view = stage ? (PlayerView) getLayoutInflater().inflate(R.layout.bm_player_stage, root, false)
                 : PlayerControls.canSkip(kind()) ? (PlayerView) getLayoutInflater().inflate(R.layout.bm_player_texture, root, false) : new PlayerView(this);
         view.setControllerShowTimeoutMs((int) InactivityPolicy.CONTROLS_MS);
-        view.setErrorMessageProvider(e -> android.util.Pair.create(0, SafeError.PLAYBACK));
+        view.setErrorMessageProvider(e -> android.util.Pair.create(0, PlaybackProblem.forError(this, e, kind())));
         // Fast forward/rewind only where they work: films and series episodes, never live TV or catch up.
         boolean jumps = PlayerControls.canSkip(kind()) || getIntent().hasExtra("catchup_prefix");
         view.setShowFastForwardButton(jumps);
@@ -789,6 +813,8 @@ public class PlayerActivity extends Activity implements FilmPicture.Target {
             }
             @Override public void onPlayerError(PlaybackException e) {
                 if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) { player.seekToDefaultPosition(); player.prepare(); return; }
+                // No network at all: wait for it rather than failing every address and handing over.
+                if (waitForInternet()) return;
                 if (!everReady && urlAt + 1 < liveUrls.length) { urlAt++; open(0); return; }
                 // Every address failed before any picture (format the main player cannot open): backup engine takes over.
                 lastError = e.getErrorCodeName() + ": " + e.getMessage() + (e.getCause() != null ? " / " + e.getCause() : "");
@@ -1040,8 +1066,27 @@ public class PlayerActivity extends Activity implements FilmPicture.Target {
     private void reconnect() {
         reconnect(false);
     }
+    private final OfflineHold netHold = new OfflineHold();
+    private Runnable netWatch;
+    /** True while the box has no network: nothing is retried and no try is spent; playback reopens the moment it is back. */
+    private boolean waitForInternet() {
+        if (!netHold.hold(NetworkWait.connected(this))) return false;
+        if (netHold.began()) {
+            if (player != null && player.getDuration() > 0) lastPosition = Math.max(lastPosition, player.getCurrentPosition());
+            ui.removeCallbacks(showReconnectNote);
+            if (reconnectNote != null) { reconnectNote.setText(NetworkWait.NOTE); reconnectNote.setVisibility(TextView.VISIBLE); }
+            if (netWatch != null) ui.removeCallbacks(netWatch);
+            netWatch = NetworkWait.whenBack(this, ui, () -> {
+                if (!netHold.resume() || player == null || isFinishing() || handedOver) return;
+                if (reconnectNote != null) { reconnectNote.setText("Reconnecting…"); reconnectNote.setVisibility(TextView.GONE); }
+                if (everReady) reconnect(true); else open(0);
+            });
+        }
+        return true;
+    }
     private void reconnect(boolean immediate) {
         if (player == null || isFinishing() || reconnectPending) return;
+        if (waitForInternet()) return;
         if (player.getDuration() > 0) lastPosition = Math.max(lastPosition, player.getCurrentPosition());
         reconnects++;
         if (StreamRecovery.giveUp(reconnects)) {
@@ -1210,6 +1255,8 @@ public class PlayerActivity extends Activity implements FilmPicture.Target {
     }
 
     @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        // The couldn't-play panel owns the remote until it is answered; Back closes the player.
+        if (failed != null && failed.shown()) return super.onKeyDown(keyCode, event);
         // While the category drawer is over the picture, Back or Left slides it away again.
         if (drawerShown && (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_DPAD_LEFT)) {
             hideLiveDrawer();
@@ -1370,5 +1417,7 @@ public class PlayerActivity extends Activity implements FilmPicture.Target {
         if ("live".equals(kind()) && !everReady && !handedOver && !blackSent && isFinishing()
                 && android.os.SystemClock.elapsedRealtime() - openedAt >= ChannelHealth.GIVE_UP_MS)
             ChannelHealth.report(this, getIntent().getStringExtra("content_name"), "failed");
+        if (netWatch != null) ui.removeCallbacks(netWatch);
+        if (failed != null) failed.hide();
         ui.removeCallbacks(returnOriginal); ui.removeCallbacks(uncover); ui.removeCallbacks(reopenStream); ui.removeCallbacks(freezeWatch); ui.removeCallbacks(stallWatch); ui.removeCallbacks(qualityRaise); ui.removeCallbacks(antiFreeze); BufferReporter.flush(this); saveProgress(false); ProgressSync.push(this, true); ui.removeCallbacks(saveTick); ui.removeCallbacks(hideControls); super.onDestroy(); if (player != null) { player.release(); player = null; } }
 }

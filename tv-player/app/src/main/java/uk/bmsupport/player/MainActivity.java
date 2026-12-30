@@ -201,6 +201,8 @@ public class MainActivity extends Activity {
         // Read before this session touches it: what the last session was playing if Android closed it.
         exitPlaying = ExitReport.playing(prefs.getLong("np_since", 0), prefs.getString("np_kind", ""), prefs.getString("np_title", ""),
                 prefs.getString("np_player", ""), prefs.getBoolean("np_preview", false));
+        carrySince = prefs.getLong("np_since", 0); carryPreview = prefs.getBoolean("np_preview", false);
+        carryKind = prefs.getString("np_kind", ""); carryTitle = prefs.getString("np_title", "");
         prefs.edit().remove("external_players").apply(); // Outside players were removed: they exposed the stream address.
         PrivateDns.enabled = prefs.getBoolean(PrivateDns.PREF, true);
         PrivateDns.choose(prefs.getInt(PrivateDns.SERVER_PREF, 0));
@@ -291,7 +293,7 @@ public class MainActivity extends Activity {
             f.setBackground(focusBg(4));
             f.setPadding(dp(3), dp(3), dp(3), dp(3));
             androidx.media3.ui.PlayerView pv = new androidx.media3.ui.PlayerView(this);
-            pv.setErrorMessageProvider(e -> android.util.Pair.create(0, SafeError.PLAYBACK));
+            pv.setErrorMessageProvider(e -> android.util.Pair.create(0, PlaybackProblem.forError(this, e, "live")));
             pv.setUseController(false); pv.setFocusable(false);
             pv.setShutterBackgroundColor(Color.BLACK);
             androidx.media3.exoplayer.ExoPlayer pl = PlayerActivity.build(this);
@@ -1521,6 +1523,7 @@ public class MainActivity extends Activity {
         if (!unlocked && !rememberedUnlock()) { showUnlock(); return; }
         if (!PlayerApplication.pinPassed) { checkPin(); return; }
         screen = "home"; back = null; drawnVersion = appVersion();
+        if (carryOn) ui.post(this::offerCarryOn);
         scheduleEpisodeAlerts();
         // A fresh install gets its account favourites back as soon as it is linked, not only after opening Favourites.
         syncFavourites(null);
@@ -2239,7 +2242,7 @@ public class MainActivity extends Activity {
             side.setPadding(16, 0, 0, 0);
             side.addView(text("Preview", 18, TEXT, true));
             pv = new androidx.media3.ui.PlayerView(this);
-            pv.setErrorMessageProvider(e -> android.util.Pair.create(0, SafeError.PLAYBACK));
+            pv.setErrorMessageProvider(e -> android.util.Pair.create(0, PlaybackProblem.forError(this, e, "live")));
             pv.setUseController(false);
             pv.setBackgroundColor(Color.BLACK);
             pv.setFocusable(true);
@@ -4790,7 +4793,7 @@ public class MainActivity extends Activity {
                     steps++; plStepDone();
                     ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText(n + " " + what + " · updated now"); });
                 } catch (Exception e) {
-                    ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText("Couldn't update. Try again."); });
+                    ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText(PlaybackProblem.updateFailed(NetworkWait.connected(this))); });
                     // Update failed: still get the list already saved on the device ready for an instant first open.
                     prepareSection(kind);
                 } finally {
@@ -4988,7 +4991,9 @@ public class MainActivity extends Activity {
             long totalMem = 0;
             try { android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi); totalMem = mi.totalMem; } catch (Throwable ignored) {}
             String details = ExitReport.details(e.getImportance(), totalMem, exitPlaying, ExitReport.warning(prefs.getInt("mem_warn_level", 0),
-                    prefs.getLong("mem_warn_free", 0), e.getTimestamp() - prefs.getLong("mem_warn_at", 0)));
+                    prefs.getLong("mem_warn_free", 0), e.getTimestamp() - prefs.getLong("mem_warn_at", 0)))
+                    + ExitReport.split(prefs.getLong("mem_split_app", 0), prefs.getLong("mem_split_video", 0), prefs.getLong("mem_split_pictures", 0),
+                            e.getTimestamp() - prefs.getLong("mem_split_at", 0), prefs.getString("mem_split_when", ""));
             String trace = "";
             try (java.io.InputStream in = e.getTraceInputStream()) {
                 if (in != null) { java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0 && bo.size() < 400000) bo.write(b, 0, n); trace = bo.toString().replaceAll("[^\\x20-\\x7E\\n]", ""); int m = trace.indexOf("\"main\""); if (m >= 0) { trace = trace.substring(m); int end = trace.indexOf("\n\n"); if (end > 0) trace = trace.substring(0, end);
@@ -5004,10 +5009,32 @@ public class MainActivity extends Activity {
         } catch (Exception ex) { return ""; }
     }
 
+    private long carrySince; private boolean carryPreview, carryOn; private String carryKind = "", carryTitle = "";
+    /** Once, on the first home screen after an unexpected closure: offer what was playing (never adult items or catch up, which Recently watched never holds). */
+    private void offerCarryOn() {
+        if (!carryOn || isFinishing() || !"home".equals(screen)) return;
+        carryOn = false;
+        JSONArray recent = saved("recent");
+        int at = CarryOn.pick(recent, carrySince, carryPreview, carryKind, carryTitle);
+        if (at < 0) return;
+        final Item it = Item.fromJson(recent.optJSONObject(at));
+        if (!recentAllowed(it, recentCategoryNames())) return;
+        new ThemeDialog.Builder(this).setTitle("Carry on watching?")
+                .setMessage("BM Player closed while you were watching " + it.name + ".")
+                .setPositiveButton("Carry on watching", (d, w) -> {
+                    String key = watchKey(it.kind, it.id);
+                    long pos = prefs.getLong(key + ":position", 0), dur = prefs.getLong(key + ":duration", 0);
+                    startPlayback(it, false, WatchProgress.eligible(it.kind) && WatchProgress.resumable(pos, dur) ? pos : 0);
+                })
+                .setNegativeButton("No thanks", null).show();
+    }
+
     /** Sends the previous session's crash details to BM Support once, as a ticket. */
     private void sendLastCrash() {
         String crash = prefs.getString("last_crash", "");
         if (crash.isEmpty()) crash = lastSystemExit();
+        // The last session ended by itself (closed by Android or crashed): offer to carry on with what was playing.
+        carryOn = !crash.isEmpty();
         if (crash.isEmpty() || prefs.getString("token", "").isEmpty()) return;
         prefs.edit().remove("last_crash").apply();
         String issue = crash.length() > 990 ? crash.substring(0, 990) : crash;
@@ -5805,7 +5832,7 @@ public class MainActivity extends Activity {
             boxInfo.addView(br, new LinearLayout.LayoutParams(fill, wrap));
         } else top.addView(info, weight(1.6f, ViewGroup.LayoutParams.WRAP_CONTENT));
         androidx.media3.ui.PlayerView pv = new androidx.media3.ui.PlayerView(this);
-        pv.setErrorMessageProvider(e -> android.util.Pair.create(0, SafeError.PLAYBACK));
+        pv.setErrorMessageProvider(e -> android.util.Pair.create(0, PlaybackProblem.forError(this, e, "live")));
         pv.setUseController(false); pv.setBackgroundColor(Color.BLACK); pv.setFocusable(false);
         pv.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL);
         pv.setShutterBackgroundColor(Color.BLACK);
@@ -6342,7 +6369,7 @@ public class MainActivity extends Activity {
         // Preview box: OK on a channel previews it here; OK again grows that same picture to full
         // screen (TV boxes) and Back shrinks it back, so there is no black gap either way.
         androidx.media3.ui.PlayerView spv = new androidx.media3.ui.PlayerView(this);
-        spv.setErrorMessageProvider(er -> android.util.Pair.create(0, SafeError.PLAYBACK));
+        spv.setErrorMessageProvider(er -> android.util.Pair.create(0, PlaybackProblem.forError(this, er, "live")));
         spv.setUseController(false);
         spv.setBackgroundColor(Color.BLACK);
         spv.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL);

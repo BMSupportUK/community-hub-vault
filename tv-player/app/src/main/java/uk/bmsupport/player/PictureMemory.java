@@ -14,8 +14,10 @@ import java.util.List;
 final class PictureMemory {
     // android.content.ComponentCallbacks2 levels, repeated so the rules can be tested off-device.
     static final int RUNNING_LOW = 10, RUNNING_CRITICAL = 15, UI_HIDDEN = 20, BACKGROUND = 40;
-    /** Boxes with this much memory or less (1 GB / 1.5 GB sticks) get half-size picture caches. */
-    static final long SMALL_BOX_BYTES = 1700L * 1024 * 1024;
+    /** Boxes with this much memory or less (1 GB, 1.5 GB and 2 GB sticks) get half-size picture caches and a smaller video buffer. */
+    static final long SMALL_BOX_BYTES = 2200L * 1024 * 1024;
+    /** Share of each picture cache kept when a full-screen player opens: none, the lists are not on the picture. */
+    static final int PLAYER_OPEN_KEEP = 0;
 
     /** Film/series detail replies kept in memory at once. */
     static final int DETAILS_KEPT = 150;
@@ -32,7 +34,9 @@ final class PictureMemory {
     private PictureMemory() {}
 
     /** Called once at app start with the box's total memory. */
-    static void deviceMemory(long totalBytes) { smallBox = totalBytes > 0 && totalBytes <= SMALL_BOX_BYTES; }
+    static void deviceMemory(long totalBytes) { smallBox = small(totalBytes); }
+    static boolean small(long totalBytes) { return totalBytes > 0 && totalBytes <= SMALL_BOX_BYTES; }
+    static boolean smallBox() { return smallBox; }
 
     /** The size a cache may use on this box. */
     static int budget(int fullBytes) { return budget(fullBytes, smallBox); }
