@@ -452,3 +452,5 @@
 - [x] BM Player easier from the sofa (text size, selection highlight, Continue Watching row, one home search, Check my connection): released, then Continue watching moved to its own home button/section and adult categories hidden from search without an entered PIN: Android/Amazon 7.21 (532), Windows 0.4.175, Mac 0.1.162. Not tried on physical devices.
 - [ ] Publish the website so Check my connection's "Send to BM Support" works — waits on the owner.
 - [x] Released Android/Amazon BM Player 7.22 (533): Search/Sort beside poster category headings, Refresh boxes include updated date/time, long home-button names share one two-line height, and Strong outlines are not clipped. 609 tests pass; live APK byte-identical to the signed build. Not tried on physical devices.
+
+- [ ] Detailed BM Player 7.22 Android / Amazon customer PDF: real app-rendered sample screens, every feature and setting, step-by-step. File only; no website or player changes.
