@@ -3797,6 +3797,9 @@ public class MainActivity extends Activity {
             if (cat != null) out.categories.put(cat.optString("category_id"), cat.optString("category_name"));
         }
         out.hits.removeIf(it -> hideAdult(searchCategoryLabel(it, out.categories)) || hideAdult(it.category));
+        // Categories a parent hid (Parental control › Hide categories) stay hidden in search too.
+        final java.util.Set<String> parentHidden = CategoryOrder.hidden(prefs, kind);
+        if (!parentHidden.isEmpty()) out.hits.removeIf(it -> it.category != null && parentHidden.contains(it.category));
         // Best matches first, then by category (A–Z) and name.
         java.util.Collections.sort(out.hits, (a, b) -> {
             int r = Integer.compare(ranks.get(a), ranks.get(b));
