@@ -22,7 +22,7 @@ export function SportsGuidePdfReader() {
     }).catch(() => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
   }, [open, attempt]);
-  return <section aria-label="Private readable sports guide" className="flex h-[75dvh] min-h-80 w-full min-w-0 flex-col" onContextMenu={(event) => event.preventDefault()}>
+  return <section aria-label="Private Sports Finder" className="flex h-[75dvh] min-h-80 w-full min-w-0 flex-col" onContextMenu={(event) => event.preventDefault()}>
     {error ? <div className="flex h-full flex-col items-center justify-center gap-4 text-muted-foreground"><p>This guide could not be opened.</p><Button variant="outline" onClick={() => setAttempt((n) => n + 1)}><RotateCw /> Try again</Button></div>
       : data ? <MobilePdfViewer data={data} title="BM Support Sports Finder" paginated />
       : <div className="grid h-full place-items-center text-muted-foreground"><Loader2 className="size-6 animate-spin" aria-label="Opening sports guide" /></div>}
