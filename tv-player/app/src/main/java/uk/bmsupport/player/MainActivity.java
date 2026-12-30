@@ -189,6 +189,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         if (DeviceLock.locked()) { startActivity(new Intent(this, UnlinkedActivity.class)); finish(); return; }
         AppForeground.watch(getApplication());
+        FocusStyle.load(PlayerActivity.prefs(this));
         StreamClaim.host = this;
         StreamClaim.onMainTaken = () -> {
             stopPreview(); stopMulti();
@@ -259,15 +260,7 @@ public class MainActivity extends Activity {
 
     /** Asks how many screens to open, so one channel can fill the whole screen. */
     /** Home screen keeps one Search pill; the pop-up offers typed and voice search for each section. */
-    private void chooseHomeSearch() {
-        String[] names = VoiceEntry.available(Build.MANUFACTURER)
-                ? new String[]{"🔍 Search TV", "🔍 Search Movies", "🔍 Search Series", "🎤 Voice search TV", "🎤 Voice search Movies", "🎤 Voice search Series"}
-                : new String[]{"🔍 Search TV", "🔍 Search Movies", "🔍 Search Series"};
-        String[] kinds = {"live", "film", "series"};
-        new ThemeDialog.Builder(this).setTitle("Search")
-                .setItems(names, (d, w) -> { if (w < 3) showSearch(kinds[w], ""); else startVoice(kinds[w - 3]); })
-                .setNegativeButton("Cancel", null).show();
-    }
+    private void chooseHomeSearch() { showSearch("all", ""); }
 
     private void chooseMultiScreens(int max) {
         // One screen is just the normal TV guide, so Multi-screen only offers 2 or 3.
@@ -1645,6 +1638,8 @@ public class MainActivity extends Activity {
         int knownCons = consPref(0);
         if (knownCons >= 2) addMultiButton(small, knownCons);
         root.addView(small);
+        View continuing = continueRow();
+        if (continuing != null) root.addView(continuing);
         setContentView(withHomeBackground(root));
         tiles.getChildAt(0).requestFocus();
         showNextEpisodeAlert();
@@ -2252,7 +2247,7 @@ public class MainActivity extends Activity {
                     GradientDrawable ring = new GradientDrawable();
                     ring.setColor(Color.TRANSPARENT);
                     ring.setCornerRadius(dp(10));
-                    ring.setStroke(dp(3), ThemePalette.accent());
+                    ring.setStroke(dp(FocusStyle.ring(3)), FocusStyle.colour(ThemePalette.accent()));
                     v.setForeground(ring);
                 } else v.setForeground(null);
             });
@@ -3340,7 +3335,7 @@ public class MainActivity extends Activity {
         List<Button> buttons = new ArrayList<>();
         Button[] active = new Button[1];
         GradientDrawable ring = new GradientDrawable();
-        ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(8)); ring.setStroke(dp(3), ThemePalette.accent());
+        ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(8)); ring.setStroke(dp(FocusStyle.ring(3)), FocusStyle.colour(ThemePalette.accent()));
         eps.setSelector(ring);
         eps.setDrawSelectorOnTop(true);
         eps.setItemsCanFocus(false);
@@ -3370,7 +3365,7 @@ public class MainActivity extends Activity {
         for (java.util.Map.Entry<Integer, List<Item>> entry : bySeason.entrySet()) {
             Button b = button(entry.getKey() == 999 ? "Extras" : "Season " + entry.getKey(), null);
             GradientDrawable chosen = new GradientDrawable();
-            chosen.setColor(ThemePalette.surface()); chosen.setCornerRadius(dp(12)); chosen.setStroke(dp(3), ThemePalette.accent());
+            chosen.setColor(ThemePalette.surface()); chosen.setCornerRadius(dp(12)); chosen.setStroke(dp(FocusStyle.ring(3)), FocusStyle.colour(ThemePalette.accent()));
             StateListDrawable background = new StateListDrawable();
             background.addState(new int[]{android.R.attr.state_selected}, chosen);
             background.addState(new int[]{}, focusBg(12));
@@ -3747,7 +3742,7 @@ public class MainActivity extends Activity {
     }
 
     private void showSearch(String kind, String start) {
-        String label = kind.equals("live") ? "TV channels" : kind.equals("film") ? "Movies" : "Series";
+        String label = kind.equals("all") ? "Live TV, Movies and Series" : kind.equals("live") ? "TV channels" : kind.equals("film") ? "Movies" : "Series";
         LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(16), dp(8), dp(16), 0);
         android.widget.EditText q = new android.widget.EditText(this);
         q.setSingleLine(true); q.setHint("Type at least 3 letters"); q.setText(start);
@@ -3762,7 +3757,18 @@ public class MainActivity extends Activity {
             runSearch(kind, want);
         };
         q.setOnEditorActionListener((tv, a, ev) -> { go.run(); return true; });
-        dlg[0] = new ThemeDialog.Builder(this).setTitle("Search " + label).setView(box)
+        // Recent searches on this device: one press runs the search again.
+        List<String> recents = RecentSearches.list(prefs.getString(RecentSearches.PREF, ""));
+        if (!recents.isEmpty() && start.trim().isEmpty()) {
+            box.addView(text("Recent searches", 14, ThemePalette.muted(), false));
+            android.widget.HorizontalScrollView rs = new android.widget.HorizontalScrollView(this);
+            LinearLayout rl = row();
+            for (String term : recents) rl.addView(button(term, v -> { if (dlg[0] != null) dlg[0].dismiss(); runSearch(kind, term); }));
+            rl.addView(button("✕ Clear", v -> { prefs.edit().remove(RecentSearches.PREF).apply(); if (dlg[0] != null) dlg[0].dismiss(); showSearch(kind, ""); }));
+            rs.addView(rl);
+            box.addView(rs);
+        }
+        dlg[0] = new ThemeDialog.Builder(this).setTitle(kind.equals("all") ? "Search" : "Search " + label).setView(box)
                 .setPositiveButton("Search", null).setNegativeButton("Cancel", null).create();
         dlg[0].setOnShowListener(d -> dlg[0].getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> go.run()));
         keepEntryVisible(dlg[0], q);
@@ -3771,47 +3777,98 @@ public class MainActivity extends Activity {
         if (start.trim().length() >= 3) { go.run(); }
     }
 
+    /** One section's matches: words in any order, best match first, adult categories never listed. */
+    private static final class SearchHits { final List<Item> hits = new ArrayList<>(); final java.util.Map<String, String> categories = new java.util.HashMap<>(); }
+    private SearchHits searchHits(String kind, String want) throws Exception {
+        SearchHits out = new SearchHits();
+        List<Item> all = copies(parsedList(kind, false));
+        final java.util.Map<Item, Integer> ranks = new java.util.IdentityHashMap<>();
+        for (Item it : all) {
+            if (it.name == null) continue;
+            int rank = SearchMatch.rank(it.name, want);
+            // Live TV keeps its extra name matches (Sky Sports also finds New Zealand Sky Sport).
+            if (rank == SearchMatch.NONE && kind.equals("live") && LiveSearch.matches(it.name, want)) rank = SearchMatch.CONTAINS;
+            if (rank == SearchMatch.NONE) continue;
+            ranks.put(it, rank); out.hits.add(it);
+        }
+        JSONArray cats = new JSONArray(cachedGet(kind, catActionFor(kind), ""));
+        for (int i = 0; i < cats.length(); i++) {
+            JSONObject cat = cats.optJSONObject(i);
+            if (cat != null) out.categories.put(cat.optString("category_id"), cat.optString("category_name"));
+        }
+        out.hits.removeIf(it -> hideAdult(searchCategoryLabel(it, out.categories)) || hideAdult(it.category));
+        // Best matches first, then by category (A–Z) and name.
+        java.util.Collections.sort(out.hits, (a, b) -> {
+            int r = Integer.compare(ranks.get(a), ranks.get(b));
+            if (r != 0) return r;
+            int c = SearchOrder.compare(searchCategoryLabel(a, out.categories), searchCategoryLabel(b, out.categories));
+            return c != 0 ? c : SearchOrder.compare(a.name, b.name);
+        });
+        return out;
+    }
+
+    private View searchRow(Item hit, java.util.Map<String, String> categories) {
+        LinearLayout row = column();
+        if ("live".equals(hit.kind)) {
+            ChannelNameView name = new ChannelNameView(this);
+            name.setText(hit.name); name.setTextSize(16); name.setTextColor(TEXT);
+            row.addView(name);
+        } else row.addView(text(hit.name, 16, TEXT, false));
+        row.addView(text(searchCategoryLabel(hit, categories), 13, ThemePalette.muted(), false));
+        // Films show how much has been watched; series show it per episode on their own page.
+        if ("film".equals(hit.kind)) row.addView(watchedBar(hit));
+        return row;
+    }
+
     private void runSearch(String kind, String want) {
+        prefs.edit().putString(RecentSearches.PREF, RecentSearches.add(prefs.getString(RecentSearches.PREF, ""), want, adultUnlocked)).apply();
+        if (kind.equals("all")) { runSearchAll(want); return; }
         Toast.makeText(this, "Searching…", Toast.LENGTH_SHORT).show();
         io.execute(() -> {
             try {
-                List<Item> all = copies(parsedList(kind, false));
-                String w = want.toLowerCase(java.util.Locale.UK);
-                List<Item> hits = new ArrayList<>();
-                for (Item it : all) if (it.name != null && (kind.equals("live") ? LiveSearch.matches(it.name, want) : it.name.toLowerCase(java.util.Locale.UK).contains(w))) hits.add(it);
-                java.util.Map<String, String> searchCategories = new java.util.HashMap<>();
-                {
-                    JSONArray cats = new JSONArray(cachedGet(kind, catActionFor(kind), ""));
-                    for (int i = 0; i < cats.length(); i++) {
-                        JSONObject cat = cats.optJSONObject(i);
-                        if (cat != null) searchCategories.put(cat.optString("category_id"), cat.optString("category_name"));
-                    }
-                }
-                hits.removeIf(it -> hideAdult(searchCategoryLabel(it, searchCategories)) || hideAdult(it.category));
-                // Group results by category (categories A–Z), then alphabetically by name inside each category.
-                java.util.Collections.sort(hits, (a, b) -> {
-                    int c = SearchOrder.compare(searchCategoryLabel(a, searchCategories), searchCategoryLabel(b, searchCategories));
-                    return c != 0 ? c : SearchOrder.compare(a.name, b.name);
-                });
+                SearchHits found = searchHits(kind, want);
+                List<Item> hits = found.hits;
                 ui.post(() -> {
                     if (hits.isEmpty()) { Toast.makeText(this, "Nothing found for \"" + want + "\"", Toast.LENGTH_LONG).show(); showSearch(kind, ""); return; }
-                    String[] names = new String[hits.size()];
-                    for (int i = 0; i < names.length; i++) names[i] = hits.get(i).name;
-                    resultList(hits.size() + " results for \"" + want + "\"", hits.size(), i -> {
-                                LinearLayout row = column();
-                                if (kind.equals("live")) {
-                                    ChannelNameView name = new ChannelNameView(this);
-                                    name.setText(names[i]); name.setTextSize(16); name.setTextColor(TEXT);
-                                    row.addView(name);
-                                } else row.addView(text(names[i], 16, TEXT, false));
-                                row.addView(text(searchCategoryLabel(hits.get(i), searchCategories), 13, ThemePalette.muted(), false));
-                                // Films show how much has been watched; series show it per episode on their own page.
-                                if (kind.equals("film")) row.addView(watchedBar(hits.get(i)));
-                                return row;
-                            }, i -> { Item it = hits.get(i); if (kind.equals("series")) showSeries(it); else open(it); },
+                    resultList(hits.size() + " results for \"" + want + "\"", hits.size(), i -> searchRow(hits.get(i), found.categories),
+                            i -> { Item it = hits.get(i); if (kind.equals("series")) showSeries(it); else open(it); },
                             null, null, "New search", () -> showSearch(kind, ""));
                 });
             } catch (Exception ex) { ui.post(() -> Toast.makeText(this, "Couldn't search – try refreshing your playlist", Toast.LENGTH_LONG).show()); }
+        });
+    }
+
+    static final int SEARCH_ALL_CAP = 150;
+    /** Home search: Live TV, Movies and Series together, grouped under a heading with a count each. */
+    private void runSearchAll(String want) {
+        Toast.makeText(this, "Searching…", Toast.LENGTH_SHORT).show();
+        io.execute(() -> {
+            String[][] sections = {{"live", "📺 Live TV"}, {"film", "🎬 Movies"}, {"series", "🎞 Series"}};
+            final List<Object> rows = new ArrayList<>();
+            final java.util.Map<String, java.util.Map<String, String>> categories = new java.util.HashMap<>();
+            int total = 0, failed = 0;
+            for (String[] section : sections) {
+                try {
+                    SearchHits found = searchHits(section[0], want);
+                    categories.put(section[0], found.categories);
+                    if (found.hits.isEmpty()) continue;
+                    total += found.hits.size();
+                    rows.add(section[1] + " (" + found.hits.size() + ")");
+                    rows.addAll(found.hits.subList(0, Math.min(SEARCH_ALL_CAP, found.hits.size())));
+                    if (found.hits.size() > SEARCH_ALL_CAP) rows.add("Showing the first " + SEARCH_ALL_CAP + " — add another word to narrow it down");
+                } catch (Exception ex) { failed++; }
+            }
+            final int count = total; final boolean broken = failed == sections.length;
+            ui.post(() -> {
+                if (broken) { Toast.makeText(this, "Couldn't search – try refreshing your playlist", Toast.LENGTH_LONG).show(); return; }
+                if (rows.isEmpty()) { Toast.makeText(this, "Nothing found for \"" + want + "\"", Toast.LENGTH_LONG).show(); showSearch("all", ""); return; }
+                resultList(count + " results for \"" + want + "\"", rows.size(), i -> {
+                            Object r = rows.get(i);
+                            if (r instanceof Item) return searchRow((Item) r, categories.get(((Item) r).kind));
+                            return text((String) r, 15, ThemePalette.muted(), true);
+                        }, i -> { Object r = rows.get(i); if (!(r instanceof Item)) return; Item it = (Item) r; if ("series".equals(it.kind)) showSeries(it); else open(it); },
+                        null, null, "New search", () -> showSearch("all", ""), i -> rows.get(i) instanceof Item);
+            });
         });
     }
     /** Search-result category name: the provider category's name, or "Uncategorised" when the playlist only gives a number. */
@@ -4174,6 +4231,7 @@ public class MainActivity extends Activity {
                 .setMessage(fav ? "Remove all favourites from all your BM Players?" : "Clear everything in Recently watched?")
                 .setPositiveButton("Clear", (d, w) -> {
                     prefs.edit().remove(key).apply();
+                    if (!fav) prefs.edit().remove(RecentSearches.PREF).apply();
                     if (fav) pushFavourites();
                     Toast.makeText(this, fav ? "Favourites cleared" : "Recently watched cleared", Toast.LENGTH_SHORT).show();
                     showSaved(key, title);
@@ -4259,7 +4317,7 @@ public class MainActivity extends Activity {
         LinearLayout t = column();
         t.setGravity(Gravity.CENTER);
         StateListDrawable bg = focusBg(16);
-        GradientDrawable ring = new GradientDrawable(); ring.setColor(ThemePalette.surface()); ring.setCornerRadius(dp(16)); ring.setStroke(dp(3), ThemePalette.accent());
+        GradientDrawable ring = new GradientDrawable(); ring.setColor(ThemePalette.surface()); ring.setCornerRadius(dp(16)); ring.setStroke(dp(FocusStyle.ring(3)), FocusStyle.colour(ThemePalette.accent()));
         StateListDrawable sel = new StateListDrawable();
         sel.addState(new int[]{android.R.attr.state_selected}, ring);
         sel.addState(new int[]{}, bg);
@@ -4526,6 +4584,26 @@ public class MainActivity extends Activity {
                 .setTitle("New episode alerts")
                 .setMessage("BM Player checks your favourite series while the app is open. New episodes are grouped into one alert with a View series button. Existing episodes are not announced, and alerts wait until you leave full-screen playback.")
                 .setPositiveButton("OK", null).show()));
+        boxes.add(settingBox("📶", "Check my connection", "Internet, service, speed and device", v -> showSelfCheck()));
+        boxes.add(settingBox("🔠", "Text size", TextScale.label(prefs.getString(TextScale.PREF, "standard")), v -> {
+            int now = TextScale.index(prefs.getString(TextScale.PREF, "standard"));
+            new ThemeDialog.Builder(this).setTitle("Text size")
+                    .setSingleChoiceItems(TextScale.LABELS, now, (d, w) -> {
+                        d.dismiss();
+                        if (w == now) return;
+                        prefs.edit().putString(TextScale.PREF, TextScale.IDS[w]).commit();
+                        Toast.makeText(this, "Text size: " + TextScale.LABELS[w], Toast.LENGTH_SHORT).show();
+                        stopPreview(); stopMulti();
+                        recreate();
+                    }).setNegativeButton("Cancel", null).show();
+        }));
+        boxes.add(settingBox("🔲", "Selection highlight", FocusStyle.label(), v -> new ThemeDialog.Builder(this).setTitle("Selection highlight")
+                .setSingleChoiceItems(new String[]{"Standard", "Strong – thicker bright outline"}, FocusStyle.strong ? 1 : 0, (d, w) -> {
+                    d.dismiss();
+                    prefs.edit().putString(FocusStyle.PREF, w == 1 ? "strong" : "standard").apply();
+                    FocusStyle.load(prefs);
+                    showSettings();
+                }).setNegativeButton("Cancel", null).show()));
         boxes.add(settingBox("🔒", "Parental control", prefs.getString("pin", "").isEmpty() ? "Set PIN" : adultUnlocked ? "Unlocked" : "On", v -> parentalControl()));
         for (String kind : new String[]{"live", "film", "series"}) {
             boxes.add(settingBox("⇅", sectionName(kind) + " categories", "Rearrange categories", v -> editCategoryOrder(kind)));
@@ -5064,6 +5142,170 @@ public class MainActivity extends Activity {
     }
 
     private long carrySince; private boolean carryPreview, carryOn; private String carryKind = "", carryTitle = "";
+    private ContinueWatching.State watchState(String kind, String id) {
+        String key = watchKey(kind, id);
+        return new ContinueWatching.State(prefs.getLong(key + ":position", 0), prefs.getLong(key + ":duration", 0),
+                prefs.getBoolean(key + ":watched", false), prefs.getLong(key + ":cwhide", -1));
+    }
+
+    /** Home-screen Continue Watching: unfinished films and episodes, newest first; null when there is nothing to carry on with. */
+    private View continueRow() {
+        JSONArray recent = saved("recent");
+        // Cheap look first: category names are only read when something is actually part-watched.
+        if (ContinueWatching.pick(recent, this::watchState, o -> true).isEmpty()) return null;
+        java.util.Map<String, String> categories = recentCategoryNames();
+        List<Integer> at = ContinueWatching.pick(recent, this::watchState, o -> recentAllowed(Item.fromJson(o), categories));
+        if (at.isEmpty()) return null;
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setPadding(dp(4), dp(8), dp(4), 0);
+        TextView heading = text("▶ Continue watching", 16, 0xFFFFFFFF, true);
+        heading.setShadowLayer(4f, 0f, 1f, 0xFF000000);
+        wrap.addView(heading);
+        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setClipChildren(false); scroll.setClipToPadding(false);
+        LinearLayout cards = row();
+        cards.setClipChildren(false);
+        for (int index : at) cards.addView(continueCard(Item.fromJson(recent.optJSONObject(index))));
+        scroll.addView(cards);
+        wrap.addView(scroll);
+        return wrap;
+    }
+
+    private View continueCard(Item it) {
+        ContinueWatching.State st = watchState(it.kind, it.id);
+        LinearLayout card = row();
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackground(focusBg(14));
+        card.setPadding(dp(8), dp(8), dp(12), dp(8));
+        card.setFocusable(true); card.setClickable(true);
+        FocusStyle.lift(card);
+        if (it.poster != null && it.poster.startsWith("http")) {
+            android.widget.ImageView img = new android.widget.ImageView(this);
+            img.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            img.setFocusable(false);
+            loadPoster(img, it.poster);
+            LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(44), dp(64)); ip.rightMargin = dp(10);
+            card.addView(img, ip);
+        }
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        TextView name = text(it.name, 14, TEXT, true);
+        name.setPadding(0, 0, 0, dp(4)); name.setMaxLines(2); name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        info.addView(name);
+        android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100); bar.setProgress(WatchProgress.percent(st.position, st.duration));
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ThemePalette.accent()));
+        info.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(5)));
+        TextView left = text(ContinueWatching.left(st.position, st.duration), 12, ThemePalette.muted(), false);
+        left.setPadding(0, dp(4), 0, 0);
+        info.addView(left);
+        card.addView(info, new LinearLayout.LayoutParams(dp(170), ViewGroup.LayoutParams.WRAP_CONTENT));
+        card.setContentDescription("Continue watching " + it.name + ", " + ContinueWatching.left(st.position, st.duration));
+        final Runnable resume = () -> ProgressSync.beforeOpen(this, () -> {
+            if (!"home".equals(screen)) return;
+            ContinueWatching.State now = watchState(it.kind, it.id);
+            startPlayback(it, false, WatchProgress.resumable(now.position, now.duration) ? now.position : 0);
+        });
+        final Runnable more = () -> new ThemeDialog.Builder(this).setTitle(it.name)
+                .setItems(new String[]{"▶ Resume", "Play from beginning", "Remove from this row"}, (d, w) -> {
+                    if (w == 0) resume.run();
+                    else if (w == 1) startPlayback(it, false, 0);
+                    else { prefs.edit().putLong(watchKey(it.kind, it.id) + ":cwhide", watchState(it.kind, it.id).position).apply(); showHome(); }
+                }).setNegativeButton("Cancel", null).show();
+        card.setOnClickListener(v -> resume.run());
+        card.setOnLongClickListener(v -> { more.run(); return true; });
+        card.setOnKeyListener((v, code, ev) -> {
+            if (code == KeyEvent.KEYCODE_MENU && ev.getAction() == KeyEvent.ACTION_UP) { more.run(); return true; }
+            return code == KeyEvent.KEYCODE_MENU;
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(6), dp(4), dp(6), dp(6));
+        card.setLayoutParams(lp);
+        return card;
+    }
+
+    // ---------- check my connection ----------
+    private boolean selfCheckBusy;
+    /** Settings › Check my connection: six plain checks, one verdict, and a button that sends the result to BM Support as a ticket. */
+    private void showSelfCheck() {
+        if (selfCheckBusy || isFinishing()) return;
+        selfCheckBusy = true;
+        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(20), dp(8), dp(20), dp(4));
+        final java.util.Map<String, TextView> lines = new java.util.HashMap<>();
+        for (String id : SelfCheck.ORDER) { TextView t = text("…  " + SelfCheck.label(id), 16, ThemePalette.muted(), false); lines.put(id, t); box.addView(t); }
+        final TextView verdict = text("Checking… this takes about 15 seconds.", 17, TEXT, true);
+        verdict.setPadding(0, dp(12), 0, dp(4));
+        box.addView(verdict);
+        android.widget.ScrollView sc = new android.widget.ScrollView(this); sc.addView(box);
+        final AlertDialog dlg = new ThemeDialog.Builder(this).setTitle("Check my connection").setView(sc)
+                .setPositiveButton("Send to BM Support", null).setNegativeButton("Close", null).create();
+        dlg.setOnDismissListener(d -> selfCheckBusy = false);
+        final List<SelfCheck.Row> rows = new ArrayList<>();
+        dlg.setOnShowListener(d -> {
+            final Button send = dlg.getButton(AlertDialog.BUTTON_POSITIVE);
+            send.setEnabled(false);
+            send.setOnClickListener(v -> {
+                send.setEnabled(false); send.setText("Sending…");
+                new Thread(() -> {
+                    String result;
+                    boolean sent = false;
+                    try {
+                        JSONObject body = SelfCheck.report(rows, deviceLabel(), appVersion()).put("device_token", prefs.getString("token", ""));
+                        JSONObject res = new JSONObject(Net.postJson(Net.SITE + "/api/public/player", body.toString()));
+                        sent = res.optBoolean("ok");
+                        result = sent ? "Sent — BM Support has your results in a ticket." : res.optString("error", "Couldn't send. Try again.");
+                    } catch (Exception e) { result = "Couldn't send — BM Support can't be reached from this device right now."; }
+                    final String message = result; final boolean done = sent;
+                    ui.post(() -> { if (!dlg.isShowing()) return; Toast.makeText(this, message, Toast.LENGTH_LONG).show(); send.setText(done ? "Sent ✓" : "Send to BM Support"); send.setEnabled(!done); });
+                }).start();
+            });
+        });
+        dlg.show();
+        final java.util.function.Consumer<SelfCheck.Row> add = row -> { rows.add(row); ui.post(() -> {
+            TextView t = lines.get(row.id);
+            if (t == null || !dlg.isShowing()) return;
+            t.setText(row.mark() + "  " + SelfCheck.label(row.id) + ": " + row.note);
+            t.setTextColor(SelfCheck.OK.equals(row.status) ? TEXT : SelfCheck.WARN.equals(row.status) ? 0xFFF9C55B : 0xFFFF6B6B);
+        }); };
+        new Thread(() -> {
+            try {
+                boolean connected = NetworkWait.connected(getApplicationContext());
+                add.accept(SelfCheck.internet(connected));
+                boolean site = connected && PlaybackProblem.siteReachable();
+                add.accept(SelfCheck.website(site));
+                boolean answered = false, accepted = false; long expiry = 0;
+                if (connected) try {
+                    JSONObject info = new JSONObject(Net.get(api(""))).optJSONObject("user_info");
+                    if (info != null) {
+                        answered = true;
+                        String status = info.optString("status", "Active");
+                        accepted = info.optInt("auth", 1) == 1 && !"Banned".equalsIgnoreCase(status) && !"Disabled".equalsIgnoreCase(status);
+                        String exp = info.optString("exp_date", "");
+                        if (!exp.isEmpty() && !"null".equals(exp)) expiry = Long.parseLong(exp) * 1000;
+                    }
+                } catch (Exception ignored) {}
+                add.accept(SelfCheck.service(answered, accepted, expiry, System.currentTimeMillis()));
+                BroadbandTest.Result speed = connected ? BroadbandTest.quick() : new BroadbandTest.Result(-1, -1, -1, "");
+                add.accept(SelfCheck.speed(speed.ping, speed.down));
+                add.accept(SelfCheck.vpn(BoxVpn.present, BoxVpn.on()));
+                long freeMemory = 0, freeStorage = 0; String latest = "";
+                try { android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(mi); freeMemory = mi.availMem / (1024 * 1024); } catch (Throwable ignored) {}
+                try { freeStorage = new android.os.StatFs(getFilesDir().getPath()).getAvailableBytes() / (1024 * 1024); } catch (Throwable ignored) {}
+                if (site) try { latest = new JSONObject(Net.get(Net.SITE + "/api/public/player-apk?info=1")).optString("version"); } catch (Exception ignored) {}
+                add.accept(SelfCheck.device(freeMemory, freeStorage, appVersion(), latest, !latest.isEmpty() && newer(latest, appVersion())));
+                ui.post(() -> {
+                    if (!dlg.isShowing()) return;
+                    verdict.setText(SelfCheck.verdict(rows));
+                    Button send = dlg.getButton(AlertDialog.BUTTON_POSITIVE);
+                    if (send != null) { send.setEnabled(true); send.requestFocus(); }
+                });
+            } catch (InterruptedException ignored) {
+            } catch (Throwable t) { ui.post(() -> { if (dlg.isShowing()) verdict.setText("The check couldn't finish. Close this and try again."); }); }
+        }).start();
+    }
+
     /** Once, on the first home screen after an unexpected closure: offer what was playing (never adult items or catch up, which Recently watched never holds). */
     private void offerCarryOn() {
         if (!carryOn || isFinishing() || !"home".equals(screen)) return;
@@ -5568,7 +5810,7 @@ public class MainActivity extends Activity {
                     @Override public View getView(int i, View cv, ViewGroup parent) {
                         View v = styleRow(super.getView(i, cv, parent));
                         if (i == chosen[0]) {
-                            GradientDrawable box = new GradientDrawable(); box.setColor(ThemePalette.surface()); box.setCornerRadius(dp(6)); box.setStroke(dp(3), ThemePalette.accent());
+                            GradientDrawable box = new GradientDrawable(); box.setColor(ThemePalette.surface()); box.setCornerRadius(dp(6)); box.setStroke(dp(FocusStyle.ring(3)), FocusStyle.colour(ThemePalette.accent()));
                             v.setBackground(box);
                         } else v.setBackground(null);
                         return v;
@@ -7081,6 +7323,8 @@ public class MainActivity extends Activity {
         resetShiftAfterClockChange();
         super.onResume();
         mainResumed = true;
+        // "Check my connection" pressed on the Couldn't play panel: open it once the player has closed.
+        if (SelfCheck.pending) { SelfCheck.pending = false; if (unlocked && PlayerApplication.pinPassed && hasLogin()) ui.post(this::showSelfCheck); }
         scheduleEpisodeAlerts();
         syncFavourites(null);
         showNextEpisodeAlert();
@@ -7496,7 +7740,7 @@ public class MainActivity extends Activity {
     }
 
     private StateListDrawable focusBg(int radius) {
-        GradientDrawable on = new GradientDrawable(); on.setColor(ThemePalette.surface()); on.setCornerRadius(dp(radius)); on.setStroke(dp(3), ThemePalette.accent());
+        GradientDrawable on = new GradientDrawable(); on.setColor(ThemePalette.surface()); on.setCornerRadius(dp(radius)); on.setStroke(dp(FocusStyle.ring(3)), FocusStyle.colour(ThemePalette.accent()));
         GradientDrawable off = new GradientDrawable(); off.setColor(ThemePalette.surface()); off.setCornerRadius(dp(radius));
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[]{android.R.attr.state_focused}, on);
@@ -7512,6 +7756,7 @@ public class MainActivity extends Activity {
         b.setPadding(dp(16), dp(12), dp(16), dp(12));
         b.setFocusable(true);
         b.setOnClickListener(l);
+        FocusStyle.lift(b);
         // Every button keeps a gap around it, so pills in a row never sit flush together.
         LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -7584,6 +7829,7 @@ public class MainActivity extends Activity {
         t.setBackground(focusBg(20));
         t.setFocusable(true); t.setClickable(true);
         t.setOnClickListener(l);
+        FocusStyle.lift(t);
         TextView ic = text(icon, 48, TEXT, false); ic.setGravity(Gravity.CENTER);
         TextView lb = text(label, 24, TEXT, true); lb.setGravity(Gravity.CENTER);
         t.addView(ic); t.addView(lb);
@@ -7798,7 +8044,7 @@ public class MainActivity extends Activity {
     private AlertDialog resultList(String title, int count, java.util.function.IntFunction<View> row, java.util.function.IntConsumer pick,
                                    String posLabel, Runnable pos, String negLabel, Runnable neg, java.util.function.IntPredicate enabled) {
         ListView lv = list();
-        GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(8)); ring.setStroke(dp(3), ThemePalette.accent());
+        GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(8)); ring.setStroke(dp(FocusStyle.ring(3)), FocusStyle.colour(ThemePalette.accent()));
         StateListDrawable sel = new StateListDrawable();
         sel.addState(new int[]{android.R.attr.state_focused}, ring);
         sel.addState(new int[]{android.R.attr.state_pressed}, ring);

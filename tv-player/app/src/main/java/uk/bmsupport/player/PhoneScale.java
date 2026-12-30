@@ -21,12 +21,19 @@ final class PhoneScale {
         int shortPx = Math.min(m.widthPixels, m.heightPixels);
         Configuration c = new Configuration(base.getResources().getConfiguration());
         int dpi = scaledDpi(c.densityDpi, shortPx);
-        if (dpi == c.densityDpi) return base;
-        c.densityDpi = dpi;
-        int s = Math.round(shortPx * 160f / dpi);
-        c.smallestScreenWidthDp = s;
-        c.screenHeightDp = s;
-        c.screenWidthDp = Math.round(Math.max(m.widthPixels, m.heightPixels) * 160f / dpi);
+        boolean phone = dpi != c.densityDpi;
+        // Settings › Text size: Standard leaves everything exactly as it was.
+        float text = 1f;
+        try { text = TextScale.factor(base.getSharedPreferences("bmplayer", Context.MODE_PRIVATE).getString(TextScale.PREF, "standard"), phone); } catch (Exception ignored) {}
+        if (!phone && text == 1f) return base;
+        if (phone) {
+            c.densityDpi = dpi;
+            int s = Math.round(shortPx * 160f / dpi);
+            c.smallestScreenWidthDp = s;
+            c.screenHeightDp = s;
+            c.screenWidthDp = Math.round(Math.max(m.widthPixels, m.heightPixels) * 160f / dpi);
+        }
+        if (text != 1f) c.fontScale = (c.fontScale <= 0 ? 1f : c.fontScale) * text;
         return base.createConfigurationContext(c);
     }
 

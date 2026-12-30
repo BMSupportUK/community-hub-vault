@@ -17,16 +17,17 @@ import java.util.List;
  * reason and what to do next, instead of dropping the customer back to the menu.
  */
 final class PlaybackFailedPanel {
-    static final String RETRY = "retry", SWAP = "swap", REPORT = "report", CLOSE = "close";
+    static final String RETRY = "retry", SWAP = "swap", REPORT = "report", CHECK = "check", CLOSE = "close";
     static final long ONLINE_CHECK_MS = 10000;
     interface Handle { void act(String id); }
 
-    /** Buttons per kind: Swap channel only on live with another version; no Report on catch up. */
+    /** Buttons per kind: Swap channel only on live with another version; no Report on catch up; Check my connection closes the player and opens the check. */
     static List<String> actions(String kind, boolean canSwap, boolean canReport) {
         List<String> l = new ArrayList<>();
         l.add(RETRY);
         if ("live".equals(kind) && canSwap) l.add(SWAP);
         if (canReport) l.add(REPORT);
+        l.add(CHECK);
         l.add(CLOSE);
         return l;
     }
@@ -34,6 +35,7 @@ final class PlaybackFailedPanel {
         if (RETRY.equals(id)) return "↻ Try again";
         if (SWAP.equals(id)) return "⇄ Swap channel";
         if (REPORT.equals(id)) return "⚠ Report a problem";
+        if (CHECK.equals(id)) return "📶 Check my connection";
         return "✕ Close";
     }
 

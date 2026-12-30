@@ -80,7 +80,7 @@ final class PlayerActionControls {
         android.graphics.drawable.GradientDrawable normal = new android.graphics.drawable.GradientDrawable();
         normal.setColor((ThemePalette.surface() & 0xFFFFFF) | 0xB3000000); normal.setCornerRadius(12*d);
         android.graphics.drawable.GradientDrawable focused = new android.graphics.drawable.GradientDrawable();
-        focused.setColor((ThemePalette.surface() & 0xFFFFFF) | 0xB3000000); focused.setCornerRadius(12*d); focused.setStroke((int)(3*d), ThemePalette.accent());
+        focused.setColor((ThemePalette.surface() & 0xFFFFFF) | 0xB3000000); focused.setCornerRadius(12*d); focused.setStroke((int)(FocusStyle.ring(3)*d), FocusStyle.colour(ThemePalette.accent()));
         b.setBackground(normal); b.setTextColor(0xFFFFFFFF); b.setOnFocusChangeListener((v, has) -> v.setBackground(has ? focused : normal)); return b;
     }
     static void report(Activity a) {

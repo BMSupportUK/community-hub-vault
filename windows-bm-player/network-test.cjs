@@ -9,4 +9,9 @@ async function run({fetchFn=fetch,now=()=>performance.now(),signal}={}){
  const down=await measure('download',request),up=await measure('upload',request);
  return{down,up,ping:Math.round(median(latency)),measured_at:Date.now(),method:'cloudflare-adaptive-v1'};
 }
-module.exports={run,measure,kbps,median};
+/** Connection check: response time and one short download. down is -1 when nothing could be measured. */
+async function quick({fetchFn=fetch,now=()=>performance.now(),bytes=5000000,timeoutMs=20000}={}){
+ const get=async size=>{const t=now();const r=await fetchFn('https://speed.cloudflare.com/__down?bytes='+size+'&r='+Date.now()+Math.random(),{cache:'no-store',signal:AbortSignal.timeout(timeoutMs)});if(!r.ok)throw new Error('Speed test failed');const got=(await r.arrayBuffer()).byteLength;return{ms:now()-t,bytes:got};};
+ try{await get(0);const latency=[];for(let i=0;i<3;i++)latency.push((await get(0)).ms);const d=await get(bytes);return{ping:Math.max(1,Math.round(median(latency))),down:d.bytes>0?kbps(d.bytes,d.ms):-1};}catch{return{ping:-1,down:-1};}
+}
+module.exports={run,quick,measure,kbps,median};

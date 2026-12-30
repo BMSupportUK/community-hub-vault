@@ -20,6 +20,9 @@ const feedst=require('../feed-status.cjs');
 const {isRadio}=require('../radio-channel.cjs');
 const checkin=require('../checkin.cjs');
 const broadband=require('../network-test.cjs');
+const textScale=require('../text-scale.cjs'),selfCheck=require('../self-check.cjs'),searchMatch=require('../search-match.cjs'),recentSearches=require('../recent-searches.cjs');
+// Settings › Text size: the whole window is scaled, so every screen follows it; Standard is exactly 1.
+function applyTextSize(){try{if(win&&!win.isDestroyed())win.webContents.setZoomFactor(textScale.factor(store.settings?.textSize));}catch{}}
 const categoryOrder=require('../category-order.cjs');
 const catchupStart=require('../catchup-start.cjs');
 const channelLink=require('../channel-link.cjs');
@@ -396,6 +399,7 @@ else{
   store.recent=(store.recent||[]).filter(i=>!core.adult(i.categoryName));
   win=new BrowserWindow({title:'BM Player · '+PLATFORM.name,show:false,width:1280,height:820,minWidth:920,minHeight:650,autoHideMenuBar:true,...(MAC?{}:{icon:path.join(__dirname,'../build.ico')}),webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true}});
   win.once('ready-to-show',()=>{win.maximize();win.show();});
+  win.webContents.on('did-finish-load',applyTextSize);
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
   win.webContents.on('before-input-event',()=>{if(!promptedAt)lastInput=Date.now();});
   register('swap',async index=>{const session=sessions.find(x=>x.index===Number(index));if(!session||session.item.kind!=='live'||session.catchup)return {items:[]};return swapOptions(session);});register('swapped',({index,to,reason}={})=>{const session=sessions.find(x=>x.index===Number(index));if(!session)return false;const item=session.item;bufferQueue.push({kind:'live',content_id:String(item.id||'').slice(0,200),name:String(item.name||'').slice(0,200),stall_ms:0,reconnected:false,freeze:false,swapped_to:String(to||'').slice(0,200),swap_reason:reason==='auto'?'auto':'manual',...(session.event?.title?{event_name:String(session.event.title).slice(0,200)}:{}),at:Date.now()});flushBuffer();return true;});register('state',async request=>{if(request?.refreshProgress||request?.refreshFavourites){gate.require();if(!pinPassed)throw new Error('Enter your PIN first.');if(request.refreshFavourites)await syncFavourites().catch(()=>{});if(request.refreshProgress)return psync.beforeOpen(()=>syncProgress(true),publicState);}return publicState();});register('link',getCode);register('relink',async()=>{if(!store.unlinked)return publicState();deviceLock.relink(store);save();return getCode();});register('refresh',refresh);register('catalog',kind=>{if(kind==='film'||kind==='series')syncProgress(false).catch(()=>{});return catalogue(kind);});register('epg',epg);register('catchup',catchup);register('sports',async()=>{sportsSnapshot=await site({action:'sports'});return sportsSnapshot;});
@@ -448,9 +452,10 @@ else{
   });
   register('settings',async value=>{
    if(value?.logout){try{await site({action:'unlink'});}finally{await unlinked();}}
-   else if(value?.clear){store.recent=[];store.progress={};save();}
+   else if(value?.clear){store.recent=[];store.progress={};store.settings={...store.settings,recentSearches:[],cwHidden:{}};save();}
    else if(value?.categoryOrder){const {kind,ids}=value.categoryOrder;if(!['live','film','series'].includes(kind)||!Array.isArray(ids))throw new Error('Choose a category list.');store.settings={...store.settings,['category_order_'+kind]:categoryOrder.cleanIds(ids)};save();}
    else if(value){store.settings={...store.settings,...value};save();if('boost' in value)applyAudio();}
+   applyTextSize();
    return publicState();
   });
   register('rooms',async()=>{if(!store.token||!store.user||!linkVerified)return {rooms:[],connections:null};try{const r=await site({action:'rooms',login:store.user});const c=Number(r.connections);pkgConnections=c>=1&&c<=3?c:pkgConnections;return {connections:c>=1&&c<=3?c:null,rooms:Array.isArray(r.rooms)?r.rooms.slice(0,5).map(d=>({name:String(d.name||'BM Player').slice(0,60),title:d.title?String(d.title).slice(0,120):''})):[]};}catch{return {rooms:[],connections:null};}});
@@ -469,6 +474,41 @@ else{
   register('vpnBuy',async()=>{const url=await vpn.buy();await shell.openExternal(url);return true;});
   register('vpnRefresh',()=>vpn.sync());
   register('openLink',()=>shell.openExternal(SITE+'/send-to-app'));
+  // Home search: Live TV, Movies and Series together, best matches first, adult and parent-hidden categories never listed.
+  register('searchAll',async value=>{
+   const query=String(value?.query||'').trim().slice(0,60);if(query.length<3)throw new Error('Type at least 3 letters.');
+   const parental=require('../parental.cjs'),live=require('../live-search.cjs');
+   store.settings={...store.settings,recentSearches:recentSearches.add(store.settings?.recentSearches,query,value?.adultUnlocked===true)};save();
+   const groups=[];
+   for(const [kind,label] of [['live','Live TV'],['film','Movies'],['series','Series']]){
+    let data;try{data=await catalogue(kind);}catch{continue;}
+    data=parental.hideChosen(parental.filterCatalog(data,value?.adultLocked===true),store.settings?.['category_hidden_'+kind]);
+    const hits=searchMatch.search(data.items,query,kind==='live'?i=>live.matches(i.name,query):null);
+    if(hits.length)groups.push({kind,label,count:hits.length,items:hits.slice(0,150)});
+   }
+   return {query,groups,state:publicState()};
+  });
+  // Settings › Check my connection: six plain checks sent to the screen as they finish.
+  let selfCheckBusy=false,lastSelfCheck=null;
+  register('selfCheck',async()=>{
+   if(selfCheckBusy)throw new Error('A check is already running.');
+   selfCheckBusy=true;lastSelfCheck=null;const rows=[];const add=row=>{rows.push(row);send({type:'selfcheck',row});};
+   try{
+    const connected=require('electron').net.isOnline();add(selfCheck.internet(connected));
+    let reachable=false;if(connected)try{await fetch(SITE+'/favicon.ico',{method:'HEAD',cache:'no-store',signal:AbortSignal.timeout(8000)});reachable=true;}catch{}
+    add(selfCheck.website(reachable));
+    let answered=false,accepted=false,expiry=0;
+    if(connected)try{const info=(await provider())?.user_info;if(info){answered=true;const status=String(info.status||'Active').toLowerCase();accepted=Number(info.auth??1)===1&&status!=='banned'&&status!=='disabled';const exp=Number(info.exp_date);if(exp>0)expiry=exp*1000;}}catch{}
+    add(selfCheck.service(answered,accepted,expiry));
+    const sp=connected?await broadband.quick():{ping:-1,down:-1};add(selfCheck.speed(sp.ping,sp.down));
+    const v=vpn.snapshot();add(selfCheck.vpn(!!v.present,v.status==='on'));
+    const os=require('node:os');let storage=0;try{const st=fs.statfsSync(app.getPath('userData'));storage=Math.floor(st.bavail*st.bsize/1048576);}catch{}
+    add(selfCheck.device(Math.floor(os.freemem()/1048576),storage,app.getVersion(),'',false));
+    lastSelfCheck=rows;return {rows,verdict:selfCheck.verdict(rows)};
+   }finally{selfCheckBusy=false;}
+  });
+  // Only the results this app just measured are sent: the screen cannot supply its own text.
+  register('selfCheckSend',async()=>{if(!lastSelfCheck)throw new Error('Run the check first.');const r=await site(selfCheck.report(lastSelfCheck,PLATFORM.device,app.getVersion()));return {ok:r?.ok===true};});
   register('speed',async()=>{
     if(broadbandBusy)throw new Error('A speed test is already running.');
     const choice=await dialog.showMessageBox(win,{type:'question',buttons:['Cancel','Test'],defaultId:0,cancelId:0,title:'Broadband speed test',message:'Test against Cloudflare?',detail:'This can use up to 456 MB of data and may affect playback while testing.'});

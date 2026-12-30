@@ -449,3 +449,4 @@
 
 - [x] Manual customer BM Player link: staff issue a 24-hour installation PIN by Device type, then enter the customer’s on-screen Device code to send the saved login. PIN/link checks pass; signed-in browser check stops at owner 2FA. Website publication remains required.
 - [x] Playlist update pop-up: a moving bar for each section (Live TV, Movies, Series) on every BM Player; released Android/Amazon 7.19 (530), Windows 0.4.173 and Mac 0.1.160. Not tried on physical devices.
+- [ ] BM Player easier from the sofa (text size, selection highlight, Continue Watching row, one home search, Check my connection): built and tested; release Android/Amazon 7.20 (531), Windows 0.4.174, Mac 0.1.161, then publish the website for the report.

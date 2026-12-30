@@ -36,3 +36,4 @@
 
 - Saved lists and title choices await the gated state refreshProgress request before showing Resume; progress-sync.beforeOpen retains local progress offline, shared with Mac.
 - VPN switch-on matches Android/Amazon: pressing the off VPN pill connects to the best server at once (`on` re-picks by ping); the location list opens only once connected. Changing server while connected drops the old tunnel first, then connects to the new one.
+- Sofa features mirror Android: text size is the window zoom factor set in main (never CSS), Strong highlight is the `strong-focus` body class, home search and the connection check run in the main process (`searchAll`, `selfCheck`), and `selfCheckSend` sends only the rows main measured, never text from the renderer. New shared .cjs files must be added to both build.cjs lists.

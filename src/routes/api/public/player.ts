@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { SelfCheckFields, selfCheckTicketText, SELF_CHECK_LIMIT, SELF_CHECK_WINDOW_MS, SELF_CHECK_SUBJECT } from "@/lib/player-self-check";
 import { z } from "zod";
 import { broadbandFields, hasBroadbandTest } from "@/lib/player-network-test";
 import { orderPlayerThemes } from "@/lib/player-theme-order";
@@ -142,6 +143,7 @@ const Body = z.discriminatedUnion("action", [
     device: z.string().trim().max(80).optional(),
     version: z.string().trim().max(20).optional(),
   }),
+  z.object({ action: z.literal("self_check"), device_token: Token, ...SelfCheckFields }),
 ]);
 
 async function sha256Hex(s: string) {
@@ -816,6 +818,21 @@ export const Route = createFileRoute("/api/public/player")({
             "", `Problem: ${body.issue}`,
           ].filter((l) => l !== null).join("\n");
           await supabaseAdmin.from("ticket_messages").insert({ ticket_id: t.id, sender_id: device.user_id, is_internal: false, content: lines });
+          return json({ ok: true, ticket_id: t.id });
+        }
+
+        if (body.action === "self_check") {
+          if (!device.user_id) return json({ error: "Link this app to your BM Support account first." }, 403);
+          const { count } = await supabaseAdmin.from("tickets").select("id", { count: "exact", head: true })
+            .eq("user_id", device.user_id).like("subject", "BM Player:%").gte("created_at", new Date(Date.now() - SELF_CHECK_WINDOW_MS).toISOString());
+          if ((count ?? 0) >= SELF_CHECK_LIMIT) return json({ error: "You've just sent a few reports. Our staff will be with you shortly." }, 429);
+          const { data: cat } = await supabaseAdmin.from("ticket_categories").select("id").eq("slug", "general").maybeSingle();
+          if (!cat) return json({ error: "Couldn't open a ticket. Try again." }, 503);
+          const { data: t, error: tErr } = await supabaseAdmin.from("tickets")
+            .insert({ user_id: device.user_id, subject: SELF_CHECK_SUBJECT, category_id: cat.id, priority: "normal" })
+            .select("id").single();
+          if (tErr || !t) return json({ error: "Couldn't open a ticket. Try again." }, 503);
+          await supabaseAdmin.from("ticket_messages").insert({ ticket_id: t.id, sender_id: device.user_id, is_internal: false, content: selfCheckTicketText(body) });
           return json({ ok: true, ticket_id: t.id });
         }
 

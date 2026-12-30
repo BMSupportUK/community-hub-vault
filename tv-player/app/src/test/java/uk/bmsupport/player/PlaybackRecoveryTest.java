@@ -46,12 +46,13 @@ public class PlaybackRecoveryTest {
     }
 
     @Test public void failedPanelButtonsPerKind() {
-        assertEquals(Arrays.asList("retry", "swap", "report", "close"), PlaybackFailedPanel.actions("live", true, true));
-        assertEquals(Arrays.asList("retry", "report", "close"), PlaybackFailedPanel.actions("live", false, true));
-        assertEquals(Arrays.asList("retry", "report", "close"), PlaybackFailedPanel.actions("film", true, true));
-        assertEquals(Arrays.asList("retry", "report", "close"), PlaybackFailedPanel.actions("episode", false, true));
-        assertEquals(Arrays.asList("retry", "close"), PlaybackFailedPanel.actions("catchup", true, PlayerControls.canReport("catchup")));
+        assertEquals(Arrays.asList("retry", "swap", "report", "check", "close"), PlaybackFailedPanel.actions("live", true, true));
+        assertEquals(Arrays.asList("retry", "report", "check", "close"), PlaybackFailedPanel.actions("live", false, true));
+        assertEquals(Arrays.asList("retry", "report", "check", "close"), PlaybackFailedPanel.actions("film", true, true));
+        assertEquals(Arrays.asList("retry", "report", "check", "close"), PlaybackFailedPanel.actions("episode", false, true));
+        assertEquals(Arrays.asList("retry", "check", "close"), PlaybackFailedPanel.actions("catchup", true, PlayerControls.canReport("catchup")));
         assertEquals("↻ Try again", PlaybackFailedPanel.label("retry"));
+        assertEquals("📶 Check my connection", PlaybackFailedPanel.label("check"));
     }
 
     private static JSONArray recent() throws Exception {

@@ -116,6 +116,19 @@ final class BroadbandTest {
     }
 
     /** Median of five small requests after one warm-up (DNS/TLS); -1 if the server never answers. */
+    /** Connection check: response time and a short download-only measurement. down is -1 when nothing could be measured. */
+    static final long QUICK_DOWN_NANOS = 5_000_000_000L, QUICK_WARMUP_NANOS = 1_000_000_000L;
+    static Result quick() throws InterruptedException {
+        for (Server s : SERVERS) {
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+            int ping = ping(s.ping);
+            if (ping < 0) continue;
+            int down = timed((c, stop) -> download(s.down, c, stop), STREAMS, QUICK_DOWN_NANOS, QUICK_WARMUP_NANOS, System::nanoTime);
+            if (down > 0) return new Result(down, -1, ping, s.name);
+        }
+        return new Result(-1, -1, -1, "");
+    }
+
     static int ping(String url) {
         long[] t = new long[5]; int n = 0;
         for (int i = 0; i < 6; i++) {

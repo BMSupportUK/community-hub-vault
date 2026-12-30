@@ -412,7 +412,7 @@ public class PlayerActivity extends Activity implements FilmPicture.Target {
         final String url = timeshiftUrl(getIntent().getStringExtra("catchup_prefix"), getIntent().getStringExtra("catchup_id"), cuSegStart, cuEnd, getIntent().getStringExtra("catchup_tz"));
         failed = PlaybackFailedPanel.show(this, rootView, ui, getIntent().getStringExtra("content_name"), PlaybackProblem.message(PlaybackProblem.GENERAL, "catchup"),
                 PlaybackFailedPanel.actions("catchup", false, PlayerControls.canReport("catchup")), id -> {
-                    if (PlaybackFailedPanel.RETRY.equals(id)) retryCatchup(); else finish();
+                    if (PlaybackFailedPanel.RETRY.equals(id)) retryCatchup(); else { if (PlaybackFailedPanel.CHECK.equals(id)) SelfCheck.pending = true; finish(); }
                 });
         final PlaybackFailedPanel panel = failed;
         new Thread(() -> {
@@ -1248,7 +1248,7 @@ public class PlayerActivity extends Activity implements FilmPicture.Target {
         normal.setColor((ThemePalette.surface() & 0xFFFFFF) | 0xB3000000); normal.setCornerRadius(12 * d);
         final android.graphics.drawable.GradientDrawable focused = new android.graphics.drawable.GradientDrawable();
         focused.setColor((ThemePalette.surface() & 0xFFFFFF) | 0xB3000000); focused.setCornerRadius(12 * d);
-        focused.setStroke((int) (3 * d), ThemePalette.accent());
+        focused.setStroke((int) (FocusStyle.ring(3) * d), FocusStyle.colour(ThemePalette.accent()));
         b.setBackground(normal);
         b.setTextColor(0xFFFFFFFF);
         b.setOnFocusChangeListener((v, has) -> v.setBackground(has ? focused : normal));

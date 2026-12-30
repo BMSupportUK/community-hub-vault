@@ -686,7 +686,7 @@ public class BackupPlayerActivity extends Activity implements FilmPicture.Target
                     if (PlaybackFailedPanel.RETRY.equals(id)) retryFailed();
                     else if (PlaybackFailedPanel.SWAP.equals(id)) PlayerActionControls.swap(this, false, () -> { if (mp != null) mp.stop(); });
                     else if (PlaybackFailedPanel.REPORT.equals(id)) PlayerActionControls.report(this);
-                    else finish();
+                    else { if (PlaybackFailedPanel.CHECK.equals(id)) SelfCheck.pending = true; finish(); }
                 });
         final PlaybackFailedPanel panel = failed;
         final String url = urls[Math.min(at, urls.length - 1)];
