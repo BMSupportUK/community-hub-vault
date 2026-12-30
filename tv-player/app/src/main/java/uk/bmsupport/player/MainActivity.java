@@ -700,8 +700,8 @@ public class MainActivity extends Activity {
             }
             return true;
         }
-        // Films/Series: Left opens the categories whenever nothing sits further left (grid edge, header, details).
-        if ("browse".equals(screen) && openCategories[0] != null && !panelOpen() && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT) {
+        // Films/Series: Left moves to the always-visible category sidebar whenever nothing sits further left.
+        if ("browse".equals(screen) && focusCategories[0] != null && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT) {
             View f = getCurrentFocus();
             boolean edge = f == null;
             if (f instanceof android.widget.GridView) {
@@ -710,7 +710,7 @@ public class MainActivity extends Activity {
                 edge = p < 0 || p % c == 0;
             } else if (f != null) edge = f.focusSearch(View.FOCUS_LEFT) == null;
             if (edge) {
-                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) openCategories[0].run();
+                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) focusCategories[0].run();
                 return true;
             }
         }
@@ -2148,7 +2148,7 @@ public class MainActivity extends Activity {
 
     private String liveCatId = null;
     private final CategoryMemory categoryMemory = new CategoryMemory();
-    private final Runnable[] openCategories = { null };
+    private final Runnable[] focusCategories = { null };
 
     private void browse(String kind) {
         // Phones: Live TV is the guide screen (preview, View EPG pop-up). TV boxes keep the original
@@ -2163,7 +2163,7 @@ public class MainActivity extends Activity {
         final String[] catLabel = { "" };
         final List<Item> currentList = new ArrayList<>();
         final Runnable[] applyFilter = new Runnable[1];
-        openCategories[0] = null;
+        focusCategories[0] = null;
         LinearLayout root = column();
 
         LinearLayout head = row(); head.setGravity(Gravity.CENTER_VERTICAL);
@@ -2172,8 +2172,6 @@ public class MainActivity extends Activity {
         if (kind.equals("live")) head.addView(headerPill("📅 EPG", v -> showTvGuide(liveCatId)));
         int maxCons = Math.min(3, consPref(1));
         if (kind.equals("live") && maxCons >= 2) head.addView(headerPill("🖥 Multi-screen (" + maxCons + ")", v -> chooseMultiScreens(maxCons)));
-        // Films/Series: a top Category pill opens the sliding drawer (also from row-edge Left); it no longer opens on entry.
-        if (!kind.equals("live")) head.addView(headerPill("▦ Category", v -> { if (openCategories[0] != null) openCategories[0].run(); }));
         if (kind.equals("live")) {
             head.addView(headerPill("🔍 Search TV", v -> showSearch(kind, "")));
             if (VoiceEntry.available(Build.MANUFACTURER)) head.addView(headerPill("🎤 Voice search", v -> startVoice(kind)));
@@ -2192,7 +2190,7 @@ public class MainActivity extends Activity {
         head.setPadding(0, 0, dp(PlayerApplication.MAJOR_ICON_SLOT_DP), 0);
 
         root.addView(head);
-        TextView epg = text(kind.equals("live") ? "Pick a category" : "◀ Press Left on your remote for the categories", 15, ThemePalette.muted(), false);
+        TextView epg = text(kind.equals("live") ? "Pick a category" : "", 15, ThemePalette.muted(), false);
         root.addView(epg);
         // Films/Series details panel: the highlighted title's backdrop, rating · year · length · genre, cast, director and plot.
         // Films/Series: posters fill the screen; pressing one opens its details (review, cast, plot) with the play options.
@@ -2219,7 +2217,13 @@ public class MainActivity extends Activity {
         }
         final TextView gridTitle = text("", 17, TEXT, true);
         if (posters) {
-            // Poster grid runs the full width under its category name; categories come from the sliding drawer.
+            // Films/Series: the category list is always on display beside the posters, never in a hidden drawer.
+            LinearLayout catcol = column();
+            catcol.setBackgroundColor(ThemePalette.surface());
+            catcol.setPadding(dp(12), dp(12), dp(12), dp(12));
+            catcol.addView(text("Categories", 20, TEXT, true));
+            catcol.addView(cats, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+            panes.addView(catcol, new LinearLayout.LayoutParams(dp(240), ViewGroup.LayoutParams.MATCH_PARENT));
             LinearLayout gcol = column();
             gcol.addView(gridTitle);
             gcol.addView(items, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
@@ -2292,23 +2296,10 @@ public class MainActivity extends Activity {
         final TextView previewStatus = pvStatus, previewEpg = pvEpg;
         root.addView(panes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         if (posters) {
-            LinearLayout panel = new LinearLayout(this);
-            panel.setOrientation(LinearLayout.VERTICAL);
-            panel.setBackgroundColor(ThemePalette.surface());
-            panel.setPadding(dp(18), dp(24), dp(18), dp(16));
-            panel.addView(text("Categories", 22, TEXT, true));
-            panel.addView(cats, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-            // Like the Live TV guide: no Close button — Left on the remote (or Back/scrim) closes the categories.
-            cats.setOnKeyListener((v, code, ev) -> {
-                if (code != KeyEvent.KEYCODE_DPAD_LEFT) return false;
-                if (ev.getAction() == KeyEvent.ACTION_DOWN) { hidePanel(); items.requestFocus(); }
-                return true;
-            });
-            LinearLayout content = root;
-            // No always-visible category strip: the drawer only slides out from the Category pill (or Left at the row edge).
-            setContentView(sideDrawer(content, panel));
-            MediaCategoryNavigation.bind((android.widget.GridView) items, () -> { if (openCategories[0] != null) openCategories[0].run(); });
-        } else setContentView(root);
+            // Left at the first poster moves straight to the visible sidebar; there is no panel to open or close.
+            MediaCategoryNavigation.bind((android.widget.GridView) items, () -> { if (focusCategories[0] != null) focusCategories[0].run(); });
+        }
+        setContentView(root);
 
         // Whole section is loaded once (from the saved list) and split by category locally,
         // so "All" shows straight away and every category opens instantly.
@@ -2319,9 +2310,8 @@ public class MainActivity extends Activity {
         final boolean[] freshTop = { false };
         final int[] livePos = { -1 };
         final boolean[] restoring = { false };
-        // Reopening the categories drawer lands the highlight on the category you are in, not the top.
-        openCategories[0] = () -> {
-            showPanel();
+        // Moving to the visible sidebar lands the highlight on the category you are in, not the top.
+        focusCategories[0] = () -> {
             int at = CategoryMemory.indexOf(catRows, current[0]);
             if (at >= 0) { cats.setSelection(at); final int keep = at; cats.post(() -> cats.setSelection(keep)); }
             cats.requestFocus();
@@ -2373,7 +2363,7 @@ public class MainActivity extends Activity {
                     if (focusItems) items.requestFocus();
                 });
                 if (!kind.equals("live")) {
-                    epg.setText(c[1] + " · " + list.size() + " titles · ◀ Press Left for the categories");
+                    epg.setText(c[1] + " · " + list.size() + " titles");
                     gridTitle.setText(c[1].equals("All") ? (kind.equals("film") ? "All movies" : "All series") : c[1]);
                     if (hero != null) hero.show(shown.isEmpty() ? null : shown.get(0));
                 }
@@ -2415,8 +2405,7 @@ public class MainActivity extends Activity {
                     final int startAt = kind.equals("live") ? 0 : categoryMemory.startIndex(kind, catRows, "recent");
                     cats.setSelection(startAt);
                     showCat.accept(startAt, false);
-                    // Films/Series no longer open on the category sidebar: the grid has focus and the
-                    // Category pill (or row-edge Left) opens the drawer when the customer wants it.
+                    // The sidebar stays visible; the poster grid has focus on entry.
                     if (posters) items.requestFocus();
                     else cats.requestFocus();
                 });
@@ -2473,7 +2462,6 @@ public class MainActivity extends Activity {
         });
         cats.setOnItemClickListener((p, v, pos, id) -> {
             if (pendingCat[0] != null) ui.removeCallbacks(pendingCat[0]);
-            if (posters) hidePanel();
             showCat.accept(pos, true);
         });
 

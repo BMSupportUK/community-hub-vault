@@ -8,9 +8,9 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.GridView;
 import android.widget.ListView;
+import android.widget.TextView;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -25,7 +25,7 @@ import static org.robolectric.Shadows.shadowOf;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w960dp-h540dp-mdpi", application = PlayerApplication.class)
 public class MediaCategoryNavigationTest {
-    @Test public void leftOpensCategoriesAtEveryPosterRowEdgeButStillMovesAcrossPosters() {
+    @Test public void leftFocusesVisibleCategoriesAtEveryPosterRowEdgeButStillMovesAcrossPosters() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         GridView grid = new GridView(activity); grid.setNumColumns(4);
         ArrayList<String> names = new ArrayList<>(); for (int i = 0; i < 80; i++) names.add("Title " + i);
@@ -33,18 +33,18 @@ public class MediaCategoryNavigationTest {
         activity.setContentView(grid);
         grid.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
         grid.layout(0, 0, 960, 540);
-        int[] opens = {0}; MediaCategoryNavigation.bind(grid, () -> opens[0]++);
+        int[] focuses = {0}; MediaCategoryNavigation.bind(grid, () -> focuses[0]++);
         for (int row = 0; row < 20; row++) {
             grid.setSelection(row * 4);
             grid.layout(0, 0, 960, 540);
             assertTrue(MediaCategoryNavigation.handle(grid, KeyEvent.KEYCODE_DPAD_LEFT,
-                    new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT), () -> opens[0]++));
-            assertEquals(row + 1, opens[0]); assertEquals(row * 4, grid.getSelectedItemPosition());
+                    new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT), () -> focuses[0]++));
+            assertEquals(row + 1, focuses[0]); assertEquals(row * 4, grid.getSelectedItemPosition());
             grid.setSelection(row * 4 + 1);
             grid.layout(0, 0, 960, 540);
             assertFalse(MediaCategoryNavigation.handle(grid, KeyEvent.KEYCODE_DPAD_LEFT,
-                    new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT), () -> opens[0]++));
-            assertEquals(row + 1, opens[0]);
+                    new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT), () -> focuses[0]++));
+            assertEquals(row + 1, focuses[0]);
         }
     }
 
@@ -58,7 +58,22 @@ public class MediaCategoryNavigationTest {
         }
         return null;
     }
-    @Test public void filmsAndSeriesDrawerSelectsCategoryOnlyOnClickAndReturnsToGrid() throws Exception {
+    private ListView list(View v) {
+        if (v instanceof ListView) return (ListView) v;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            ListView result = list(((ViewGroup) v).getChildAt(i)); if (result != null) return result;
+        }
+        return null;
+    }
+    private boolean hasText(View v, String wanted) {
+        if (v instanceof TextView && wanted.contentEquals(((TextView) v).getText())) return true;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            if (hasText(((ViewGroup) v).getChildAt(i), wanted)) return true;
+        }
+        return false;
+    }
+
+    @Test public void filmsAndSeriesKeepCategorySidebarVisibleWithoutTopCategoryButton() throws Exception {
         for (String kind : new String[]{"film", "series"}) {
             org.robolectric.android.controller.ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class);
             MainActivity activity = controller.get();
@@ -74,23 +89,23 @@ public class MediaCategoryNavigationTest {
             ExecutorService queue = (ExecutorService) field(activity, "plIo");
             queue.submit(() -> {}).get(10, TimeUnit.SECONDS);
             shadowOf(Looper.getMainLooper()).idle();
-            ViewGroup panel = (ViewGroup) field(activity, "drawerPanel");
-            GridView posters = grid((View) field(activity, "drawerWrap")); assertNotNull(posters);
             View decor = activity.getWindow().getDecorView();
             decor.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
             decor.layout(0, 0, 960, 540);
-            Method show = MainActivity.class.getDeclaredMethod("showPanel"); show.setAccessible(true); show.invoke(activity);
-            ListView categories = (ListView) panel.getChildAt(1);
+
+            GridView posters = grid(decor); assertNotNull(posters);
+            ListView categories = list(decor); assertNotNull("categories must be in the visible screen, not a detached drawer", categories);
+            assertNull("Movies and Series must not create a sliding category drawer", field(activity, "drawerPanel"));
+            assertFalse("the top Category button is removed", hasText(decor, "▦ Category"));
+            assertEquals(View.VISIBLE, categories.getVisibility());
             assertEquals("Recently Added is pinned beside the provider category", 2, categories.getCount());
-            categories.requestFocus(); categories.setSelection(0);
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300));
-            assertTrue((Boolean) field(activity, "drawerShown"));
+            assertEquals(0, categories.getSelectedItemPosition());
+
             categories.performItemClick(null, 1, 1);
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300));
-            assertFalse((Boolean) field(activity, "drawerShown"));
-            decor.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
-            decor.layout(0, 0, 960, 540);
+            shadowOf(Looper.getMainLooper()).idle();
             assertEquals(1, posters.getCount()); assertEquals(0, posters.getSelectedItemPosition());
+            assertTrue("choosing a category returns to its posters", posters.hasFocus());
+            assertEquals("the category sidebar remains visible after selection", View.VISIBLE, categories.getVisibility());
             queue.shutdownNow();
         }
     }

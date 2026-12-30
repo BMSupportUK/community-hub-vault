@@ -3,7 +3,7 @@ package uk.bmsupport.player;
 import android.view.KeyEvent;
 import android.widget.GridView;
 
-/** Preserve normal horizontal poster navigation; Left at any row's edge opens categories. */
+/** Preserve normal horizontal poster navigation; Left at any row's edge focuses the visible categories. */
 final class MediaCategoryNavigation {
     static void bind(GridView grid, Runnable open) {
         grid.setOnKeyListener((view, key, event) -> handle(grid, key, event, open));
