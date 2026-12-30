@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
     static final class Item {
         String kind, id, name, ext, category;
         /** Series only: the wide background picture the provider's series list carries for it. */
-        String wide = "";
+        String wide = "", year = "";
         String norm, poster = "", seriesId = "", url = ""; long added; double rating; int pos; int archiveDays; String catchupId = ""; long catchupStart, catchupEnd, catchupListed;
         String epNum = "", epTitle = "";
         String norm() { if (norm == null) norm = normChannel(name == null ? "" : name); return norm; }
@@ -171,7 +171,7 @@ public class MainActivity extends Activity {
         @Override public String toString() { return "live".equals(kind) ? EventChannel.shown(name) : name; }
         Item copyAs(String cat) {
             Item c = new Item(kind, id, name, ext, cat);
-            c.poster = poster; c.wide = wide; c.seriesId = seriesId; c.url = url; c.added = added; c.rating = rating; c.pos = pos; c.archiveDays = archiveDays;
+            c.poster = poster; c.wide = wide; c.year = year; c.seriesId = seriesId; c.url = url; c.added = added; c.rating = rating; c.pos = pos; c.archiveDays = archiveDays;
             c.epNum = epNum; c.epTitle = epTitle; return c;
         }
         JSONObject toJson() {
@@ -2683,6 +2683,9 @@ public class MainActivity extends Activity {
         String sid = kind.equals("series") ? o.optString("series_id") : o.optString("stream_id");
         Item it = new Item(kind, sid, o.optString("name"), o.optString("container_extension"), category == null ? o.optString("category_id") : category);
         it.poster = kind.equals("series") ? o.optString("cover") : o.optString("stream_icon");
+        String release = o.optString("year", o.optString("releaseDate", o.optString("release_date", o.optString("releasedate", ""))));
+        java.util.regex.Matcher releaseYear = java.util.regex.Pattern.compile("^(?:19|20)\\d{2}").matcher(release);
+        if (releaseYear.find()) it.year = releaseYear.group();
         // The series list already names each series' wide picture; keeping it lets the page open with it showing.
         if (kind.equals("series")) it.wide = SeriesArt.listed(o);
         it.added = o.optLong(kind.equals("series") ? "last_modified" : "added", 0);
@@ -7939,9 +7942,9 @@ public class MainActivity extends Activity {
     private android.widget.GridView posterGrid() {
         android.widget.GridView g = new android.widget.GridView(this);
         g.setBackgroundColor(ThemePalette.surface());
-        // The favourite heart sits after the rating, so nothing overlays the poster; the selected card paints its own ring.
+        // Compact picture cards: score top-right, title/year at the bottom; the selected card paints its own ring.
         g.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        g.setColumnWidth(dp(130));
+        g.setColumnWidth(dp(120));
         g.setNumColumns(android.widget.GridView.AUTO_FIT);
         g.setStretchMode(android.widget.GridView.STRETCH_COLUMN_WIDTH);
         // Same gap across and down so every row sits an even distance below the one above.
@@ -7980,21 +7983,30 @@ public class MainActivity extends Activity {
                     GradientDrawable heartBg = new GradientDrawable();
                     heartBg.setColor(0xCC0B1220); heartBg.setCornerRadius(dp(16));
                     heart.setBackground(heartBg);
-                    card.addView(art, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(150)));
-                    t = text("", 13, TEXT, false); t.setLines(2); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setGravity(Gravity.CENTER);
-                    card.addView(t);
+                    card.addView(art, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(180)));
+                    t = text("", 12, TEXT, true); t.setMaxLines(3); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setGravity(Gravity.CENTER);
+                    t.setPadding(dp(4), dp(6), dp(4), dp(4));
+                    GradientDrawable titleShade = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x88000000, 0xEE000000});
+                    t.setBackground(titleShade);
+                    art.addView(t, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
                     LinearLayout progress = new LinearLayout(MainActivity.this);
                     progress.setOrientation(LinearLayout.VERTICAL);
-                    card.addView(progress);
-                    // The rating and its favourite heart share one row beneath the watched bar, the heart reading after the score.
+                    // Equal-height progress space preserves film watched bars without a separate rating row.
+                    card.addView(progress, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(28)));
                     LinearLayout ratingRow = new LinearLayout(MainActivity.this);
                     ratingRow.setOrientation(LinearLayout.HORIZONTAL);
+                    ratingRow.setBaselineAligned(false);
                     ratingRow.setGravity(Gravity.CENTER_VERTICAL);
-                    rt = text("", 12, ThemePalette.muted(), false);
-                    rt.setSingleLine(true); rt.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                    ratingRow.addView(rt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                    ratingRow.setPadding(dp(4), dp(2), dp(4), dp(2));
+                    GradientDrawable scoreBg = new GradientDrawable(); scoreBg.setColor(0xDD0B1220); scoreBg.setCornerRadius(dp(6));
+                    ratingRow.setBackground(scoreBg);
+                    rt = text("", 12, TEXT, true); rt.setSingleLine(true);
+                    ratingRow.addView(rt, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    heart.setPadding(dp(4), 0, 0, 0);
                     ratingRow.addView(heart, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                    card.addView(ratingRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    FrameLayout.LayoutParams scorePlace = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.RIGHT);
+                    scorePlace.setMargins(dp(3), dp(3), dp(3), 0);
+                    art.addView(ratingRow, scorePlace);
                     card.setTag(new Object[]{img, t, progress, heart, rt});
                 } else { card = (LinearLayout) cv; Object[] h = (Object[]) card.getTag(); img = (android.widget.ImageView) h[0]; t = (TextView) h[1]; heart = (TextView) h[3]; rt = (TextView) h[4]; }
                 Item it = l.get(i);
@@ -8012,14 +8024,29 @@ public class MainActivity extends Activity {
                     wb.setVisibility(View.INVISIBLE);
                 }
                 progress.addView(wb);
-                t.setLines(2); t.setText(it.name);
-                // The rating keeps its own single line under any watched bar, so the score and vote count are never cut off.
-                rt.setText(ratingText(it)); requestRating(it);
+                t.setText(posterTitle(it));
+                rt.setText(posterScore(it)); requestRating(it);
                 loadPoster(img, it.poster);
                 return card;
             }
         };
         return ratingAdapter;
+    }
+
+    private String posterScore(Item it) {
+        JSONObject rating = bmRatings.get(ratingKey(it));
+        return rating == null || rating.optInt("count") == 0 ? "☆ —" : String.format(java.util.Locale.UK, "★ %.1f", rating.optDouble("average"));
+    }
+
+    private String posterTitle(Item it) {
+        String name = it.name == null ? "" : it.name.trim();
+        java.util.regex.Matcher ending = java.util.regex.Pattern.compile("\\s*[\\(\\[]((?:19|20)\\d{2})[\\)\\]]\\s*$").matcher(name);
+        String year = it.year;
+        if (ending.find()) {
+            if (year.isEmpty()) year = ending.group(1);
+            name = name.substring(0, ending.start()).trim();
+        }
+        return name + (year.isEmpty() ? "" : "\n" + year);
     }
 
     private StateListDrawable posterCardBg() {

@@ -456,3 +456,5 @@
 - [ ] Detailed BM Player 7.22 Android / Amazon customer PDF (paused at owner credit check-in): 45 page topics / 216 steps drafted; native screen captures saved with draft/layout under /mnt/documents/.lovable/bm-player-guide-work. Remaining: missing playback, connection, radio and multi-screen pictures; verify captures; assemble and inspect every PDF page; deliver file. Website/player unchanged.
 
 - [x] Android/Amazon BM Player layout correction: home buttons align by box edges, Movies/Series header and posters use a single compact top inset. 610 native tests passed; release remains separate from this layout request.
+
+- [x] Android/Amazon compact Movies/Series posters: BM score and favourite heart top-right, title/year at bottom of picture, vote totals inside details, watched progress retained. Native tests passed; not released.
