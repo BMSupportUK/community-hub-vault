@@ -458,3 +458,5 @@
 - [x] Android/Amazon BM Player layout correction: home buttons align by box edges, Movies/Series header and posters use a single compact top inset. 610 native tests passed; release remains separate from this layout request.
 
 - [x] Android/Amazon compact Movies/Series posters: BM score and favourite heart top-right, title/year at bottom of picture, vote totals inside details, watched progress retained. Native tests passed; not released.
+
+- [x] Released Android/Amazon BM Player 7.23 (534): level equal-height home buttons, Movies/Series header right at the top, compact posters with top-right rating/heart and bottom title/year; voting stays in details and watched progress remains. All 611 native tests pass, APK signature matches 7.22, and the live download is byte-identical. Not checked on a physical TV.
