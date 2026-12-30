@@ -79,7 +79,7 @@ public class HomeRowTest {
         LinearLayout row = buildRow(activity, PLAIN, 960, true);
         for (int i = 0; i < row.getChildCount(); i++) {
             Button b = (Button) row.getChildAt(i);
-            assertFalse("Not forced onto a single line: " + b.getText(), b.getSingleLine());
+            assertFalse("Not forced onto a single line: " + b.getText(), b.isSingleLine());
             assertEquals("Two lines allowed for " + b.getText(), 2, b.getMaxLines());
         }
     }

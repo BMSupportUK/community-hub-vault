@@ -2161,11 +2161,20 @@ public class MainActivity extends Activity {
         final List<Item> currentList = new ArrayList<>();
         final Runnable[] applyFilter = new Runnable[1];
         focusCategories[0] = null;
+        final boolean posters = !kind.equals("live");
         LinearLayout root = column();
 
+        // Films/Series: one row above the posters carries the category name, Search and Sort.
+        // Removing the separate section-title row lets the poster grid start higher.
+        final TextView gridTitle = text(posters ? title : "", 17, TEXT, true);
+        gridTitle.setSingleLine(true);
+        gridTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout head = row(); head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(text(title, 26, TEXT, true));
-        head.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        if (posters) head.addView(gridTitle, weight(1, ViewGroup.LayoutParams.WRAP_CONTENT));
+        else {
+            head.addView(text(title, 26, TEXT, true));
+            head.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        }
         if (kind.equals("live")) head.addView(headerPill("📅 EPG", v -> showTvGuide(liveCatId)));
         int maxCons = Math.min(3, consPref(1));
         if (kind.equals("live") && maxCons >= 2) head.addView(headerPill("🖥 Multi-screen (" + maxCons + ")", v -> chooseMultiScreens(maxCons)));
@@ -2186,16 +2195,16 @@ public class MainActivity extends Activity {
         if (!kind.equals("live")) { Button sp = headerPill("⇅", v -> { if (openSort[0] != null) openSort[0].run(); }); sp.setContentDescription("Sort"); head.addView(sp); }
         head.setPadding(0, 0, dp(PlayerApplication.MAJOR_ICON_SLOT_DP), 0);
 
-        root.addView(head);
+        if (!posters) root.addView(head);
         TextView epg = text(kind.equals("live") ? "Pick a category" : "", 15, ThemePalette.muted(), false);
-        root.addView(epg);
+        if (posters) epg.setVisibility(View.GONE);
+        else root.addView(epg);
         // Films/Series details panel: the highlighted title's backdrop, rating · year · length · genre, cast, director and plot.
         // Films/Series: posters fill the screen; pressing one opens its details (review, cast, plot) with the play options.
         final MediaHero hero = null;
         stopPreview();
         LinearLayout panes = row();
         ListView cats = list();
-        final boolean posters = !kind.equals("live");
         final AbsListView items = posters ? posterGrid() : list();
         final List<Item> shown = new ArrayList<>();
         final String[] sortKey = { prefs.getString("sort_" + kind, "added") };
@@ -2212,7 +2221,6 @@ public class MainActivity extends Activity {
                 }).show();
             };
         }
-        final TextView gridTitle = text("", 17, TEXT, true);
         if (posters) {
             // Films/Series: the category list is always on display beside the posters, never in a hidden drawer.
             LinearLayout catcol = column();
@@ -2222,7 +2230,8 @@ public class MainActivity extends Activity {
             catcol.addView(cats, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
             panes.addView(catcol, new LinearLayout.LayoutParams(dp(240), ViewGroup.LayoutParams.MATCH_PARENT));
             LinearLayout gcol = column();
-            gcol.addView(gridTitle);
+            gcol.addView(head);
+            gcol.addView(epg);
             gcol.addView(items, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
             panes.addView(gcol, weight(1, ViewGroup.LayoutParams.MATCH_PARENT));
         } else {
@@ -2360,30 +2369,36 @@ public class MainActivity extends Activity {
                     if (focusItems) items.requestFocus();
                 });
                 if (!kind.equals("live")) {
-                    epg.setText(c[1] + " · " + list.size() + " titles");
-                    gridTitle.setText(c[1].equals("All") ? (kind.equals("film") ? "All movies" : "All series") : c[1]);
+                    String name = c[1].equals("All") ? (kind.equals("film") ? "All movies" : "All series") : c[1];
+                    gridTitle.setText(name + " · " + list.size() + " titles");
+                    epg.setVisibility(View.GONE);
                     if (hero != null) hero.show(shown.isEmpty() ? null : shown.get(0));
                 }
 
             };
             if (got != null && (!got.isEmpty() || c[0].equals(RecentlyAdded.ID))) {
                 render.accept(got);
-                if (got.isEmpty()) epg.setText(kind.equals("series") ? "New series will appear here when they are added." : "New films will appear here when they are added.");
+                if (got.isEmpty()) {
+                    epg.setText(kind.equals("series") ? "New series will appear here when they are added." : "New films will appear here when they are added.");
+                    epg.setVisibility(View.VISIBLE);
+                }
                 return;
             }
             // List had no category tags for this one – ask the server for just this category.
             epg.setText("Loading " + c[1] + "…");
+            if (posters) epg.setVisibility(View.VISIBLE);
             safeRun(plIo, () -> {
                 try {
                     List<Item> list = parseItems(kind, new JSONArray(cachedGet(kind, listAction, "&category_id=" + URLEncoder.encode(c[0], "UTF-8"))), c[1]);
                     ui.post(() -> render.accept(list));
-                } catch (Exception ex) { ui.post(() -> { if (c[0].equals(current[0])) epg.setText("Couldn't load this category."); }); }
+                } catch (Exception ex) { ui.post(() -> { if (c[0].equals(current[0])) { epg.setText("Couldn't load this category."); if (posters) epg.setVisibility(View.VISIBLE); } }); }
             });
         };
 
         if (!hasFullList(kind)) updatePlaylists(java.util.Collections.singletonList(kind), true);
         else if (plQueued.contains(kind)) showPlaylistDialog();
         epg.setText("Loading " + title + "…");
+        if (posters) epg.setVisibility(View.VISIBLE);
         // Own queue, not the playlist download queue, so opening a section never waits behind a download.
         openIo.execute(() -> {
             try {
@@ -2406,7 +2421,7 @@ public class MainActivity extends Activity {
                     if (posters) items.requestFocus();
                     else cats.requestFocus();
                 });
-            } catch (Exception ex) { ui.post(() -> epg.setText("Couldn't load " + title + ". Check your login in Settings, or press Refresh on the front screen.")); }
+            } catch (Exception ex) { ui.post(() -> { epg.setText("Couldn't load " + title + ". Check your login in Settings, or press Refresh on the front screen."); if (posters) epg.setVisibility(View.VISIBLE); }); }
         });
 
         // Left from the preview or its guide always goes back to the channel being watched,

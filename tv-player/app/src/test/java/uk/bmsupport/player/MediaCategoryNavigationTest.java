@@ -72,6 +72,13 @@ public class MediaCategoryNavigationTest {
         }
         return false;
     }
+    private boolean hasDescription(View v, String wanted) {
+        if (wanted.equals(v.getContentDescription())) return true;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            if (hasDescription(((ViewGroup) v).getChildAt(i), wanted)) return true;
+        }
+        return false;
+    }
 
     @Test public void filmsAndSeriesKeepCategorySidebarVisibleWithoutTopCategoryButton() throws Exception {
         for (String kind : new String[]{"film", "series"}) {
@@ -105,6 +112,15 @@ public class MediaCategoryNavigationTest {
             assertEquals(1, posters.getCount()); assertEquals(0, posters.getSelectedItemPosition());
             assertTrue("choosing a category returns to its posters", posters.hasFocus());
             assertEquals("the category sidebar remains visible after selection", View.VISIBLE, categories.getVisibility());
+
+            // Search and Sort share the category-heading row, so no separate section-title row
+            // pushes the poster grid down the screen.
+            ViewGroup posterColumn = (ViewGroup) posters.getParent();
+            View header = posterColumn.getChildAt(0);
+            assertTrue("category name and Search share one row", hasText(header, "Drama · 1 titles"));
+            assertTrue("Search sits in that row", hasText(header, "🔍 Search"));
+            assertTrue("Sort sits in that row", hasDescription(header, "Sort"));
+            assertSame("posters stay in the column below that header", posterColumn, posters.getParent());
             queue.shutdownNow();
         }
     }
