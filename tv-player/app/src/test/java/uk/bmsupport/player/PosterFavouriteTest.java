@@ -94,6 +94,9 @@ public class PosterFavouriteTest {
         TextView subtitle = (TextView) ((Object[]) film.getTag())[5];
         assertSame(film, title.getParent());
         assertSame(film, subtitle.getParent());
+        assertEquals(androidx.core.widget.TextViewCompat.AUTO_SIZE_TEXT_TYPE_UNIFORM,
+                androidx.core.widget.TextViewCompat.getAutoSizeTextType(subtitle));
+        assertNull("Year and watched status shrinks to fit instead of clipping", subtitle.getEllipsize());
         assertEquals(android.text.TextUtils.TruncateAt.END, title.getEllipsize());
         assertFalse(title.isSelected());
         assertEquals(1, title.getMaxLines());
@@ -115,5 +118,27 @@ public class PosterFavouriteTest {
         assertEquals(View.GONE, ((TextView) ((Object[]) other.getTag())[3]).getVisibility());
         View reused = adapter.getView(1, other, new FrameLayout(activity));
         assertEquals(View.VISIBLE, ((TextView) ((Object[]) reused.getTag())[3]).getVisibility());
+
+        // Watched progress updates both the bottom poster bar and the year/status subtitle.
+        Method watchKey = MainActivity.class.getDeclaredMethod("watchKey", String.class, String.class);
+        watchKey.setAccessible(true);
+        android.content.SharedPreferences sp = activity.getSharedPreferences("bmplayer", 0);
+        String key = (String) watchKey.invoke(activity, "film", "1");
+        items.get(0).year = "2025";
+        android.content.SharedPreferences.Editor ed = sp.edit();
+        WatchProgress.store(sp, ed, key, 620L, 1000L);
+        ed.apply();
+        View watching = adapter.getView(0, film, new FrameLayout(activity));
+        ProgressBar watchingBar = (ProgressBar) ((Object[]) watching.getTag())[2];
+        TextView watchingSub = (TextView) ((Object[]) watching.getTag())[5];
+        assertEquals(View.VISIBLE, watchingBar.getVisibility());
+        assertEquals(62, watchingBar.getProgress());
+        assertEquals("2025 · 62%", watchingSub.getText().toString());
+        ed = sp.edit();
+        WatchProgress.store(sp, ed, key, 950L, 1000L);
+        ed.apply();
+        View watched = adapter.getView(0, watching, new FrameLayout(activity));
+        assertEquals(100, ((ProgressBar) ((Object[]) watched.getTag())[2]).getProgress());
+        assertEquals("2025 · ✓ Watched", ((TextView) ((Object[]) watched.getTag())[5]).getText().toString());
     }
 }

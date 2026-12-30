@@ -7996,15 +7996,18 @@ public class MainActivity extends Activity {
                     t.setHorizontallyScrolling(false);
                     t.setEllipsize(android.text.TextUtils.TruncateAt.END);
                     t.setGravity(Gravity.CENTER_HORIZONTAL);
-                    t.setPadding(dp(2), dp(6), dp(2), 0);
+                    t.setPadding(dp(2), dp(5), dp(2), dp(1));
                     card.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                     sub = text("", 11, ThemePalette.muted(), false);
                     sub.setMaxLines(1);
                     sub.setHorizontallyScrolling(false);
-                    sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                    sub.setGravity(Gravity.CENTER_HORIZONTAL);
-                    sub.setPadding(dp(2), dp(1), dp(2), dp(2));
-                    card.addView(sub, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    sub.setEllipsize(null);
+                    sub.setGravity(Gravity.CENTER);
+                    sub.setPadding(dp(2), 0, dp(2), 0);
+                    // Auto-size keeps "2025 · 62%" and "2021 · ✓ Watched" from clipping at any card width or text size.
+                    androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(sub,
+                            dp(8), dp(11), dp(1), android.util.TypedValue.COMPLEX_UNIT_PX);
+                    card.addView(sub, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(18)));
                     LinearLayout ratingRow = new LinearLayout(MainActivity.this);
                     ratingRow.setOrientation(LinearLayout.HORIZONTAL);
                     ratingRow.setBaselineAligned(false);
