@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import AdSenseSlot from "@/components/app/AdSenseSlot";
+import { SportsGuidePdfReader } from "@/components/app/SportsGuidePdfReader";
 import sportsBgAsset from "@/assets/sports-bg.jpg.asset.json";
 const sportsBg = sportsBgAsset.url;
 const SG_FOCUS_KEY = "sports-guides-focus-id";
@@ -24,6 +25,14 @@ const SG_FOCUS_KEY = "sports-guides-focus-id";
 
 export const Route = createFileRoute("/_authenticated/_approved/sports-guides")({
   component: SportsGuidesRoute,
+  head: () => ({ meta: [
+    { title: "Sports Guide | BM Support" },
+    { name: "description", content: "Find sports fixtures and read the private BM Player sports channel and pass guide." },
+    { property: "og:title", content: "Sports Guide | BM Support" },
+    { property: "og:description", content: "Sports fixtures, channels and passes in BM Player." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   validateSearch: (search: Record<string, unknown>): { cat?: string; sub?: string; reset?: string } => ({
     cat: typeof search.cat === "string" ? search.cat : undefined,
     sub: typeof search.sub === "string" ? search.sub : undefined,
@@ -1518,6 +1527,7 @@ function SportsGuidesPage() {
               )}
               <TabsList className="flex flex-none rounded-full border border-purple-500/30 bg-purple-950/60 p-1">
                 <TabsTrigger value="welcome" className="rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-fuchsia-600 data-[state=active]:to-purple-600 data-[state=active]:text-white">Welcome</TabsTrigger>
+                <TabsTrigger value="readable" className="rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-fuchsia-600 data-[state=active]:to-purple-600 data-[state=active]:text-white">Readable sports guide</TabsTrigger>
                 {activeCat && (
                   <TabsTrigger value="guides" className="rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-fuchsia-600 data-[state=active]:to-purple-600 data-[state=active]:text-white">Guides</TabsTrigger>
                 )}
@@ -1530,6 +1540,14 @@ function SportsGuidesPage() {
         </header>
 
       <div className="relative px-8 py-6">
+
+          <TabsContent value="readable" className="mt-6">
+            <div className="rounded-2xl border border-border bg-card p-3 md:p-6">
+              <h2 className="mb-2 font-display text-xl font-bold">Sports channels &amp; passes</h2>
+              <p className="mb-4 text-sm text-muted-foreground">Read where to find each sport, channel and pass in BM Player. Checked 30 December 2026; use the fixture guides for current events.</p>
+              {tab === "readable" && <SportsGuidePdfReader key={user?.id} />}
+            </div>
+          </TabsContent>
 
           <TabsContent value="welcome" className="mt-6">
             <div className="relative grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
