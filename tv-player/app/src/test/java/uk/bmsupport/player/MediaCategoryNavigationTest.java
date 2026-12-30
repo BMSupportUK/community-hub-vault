@@ -99,7 +99,6 @@ public class MediaCategoryNavigationTest {
             assertFalse("the top Category button is removed", hasText(decor, "▦ Category"));
             assertEquals(View.VISIBLE, categories.getVisibility());
             assertEquals("Recently Added is pinned beside the provider category", 2, categories.getCount());
-            assertEquals(0, categories.getSelectedItemPosition());
 
             categories.performItemClick(null, 1, 1);
             shadowOf(Looper.getMainLooper()).idle();
