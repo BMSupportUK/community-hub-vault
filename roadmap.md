@@ -453,4 +453,4 @@
 - [ ] Publish the website so Check my connection's "Send to BM Support" works — waits on the owner.
 - [x] Released Android/Amazon BM Player 7.22 (533): Search/Sort beside poster category headings, Refresh boxes include updated date/time, long home-button names share one two-line height, and Strong outlines are not clipped. 609 tests pass; live APK byte-identical to the signed build. Not tried on physical devices.
 
-- [ ] Detailed BM Player 7.22 Android / Amazon customer PDF: real app-rendered sample screens, every feature and setting, step-by-step. File only; no website or player changes.
+- [ ] Detailed BM Player 7.22 Android / Amazon customer PDF (paused at owner credit check-in): 45 page topics / 216 steps drafted; native screen captures saved with draft/layout under /mnt/documents/.lovable/bm-player-guide-work. Remaining: missing playback, connection, radio and multi-screen pictures; verify captures; assemble and inspect every PDF page; deliver file. Website/player unchanged.
