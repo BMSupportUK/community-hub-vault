@@ -1631,6 +1631,7 @@ public class MainActivity extends Activity {
         small.addView(smallButton("🏆 Sports guide", v -> askSportsMode()), smallWeight("🏆 Sports guide"));
         small.addView(smallButton("⏰ Catch up", v -> pickCatchupChannel()), smallWeight("⏰ Catch up"));
         small.addView(smallButton("📻 Radio", v -> showRadio()), smallWeight("📻 Radio"));
+        small.addView(smallButton("▶ Continue watching", v -> showContinue()), smallWeight("▶ Continue watching"));
         small.addView(smallButton("★ Favourites", v -> showSaved("fav", "Favourites")), smallWeight("★ Favourites"));
         small.addView(smallButton("⟲ Recently watched", v -> showSaved("recent", "Recently watched")), smallWeight("⟲ Recently watched"));
         small.addView(smallButton("⚙ Settings", v -> showSettings()), smallWeight("⚙ Settings"));
@@ -1638,8 +1639,6 @@ public class MainActivity extends Activity {
         int knownCons = consPref(0);
         if (knownCons >= 2) addMultiButton(small, knownCons);
         root.addView(small);
-        View continuing = continueRow();
-        if (continuing != null) root.addView(continuing);
         setContentView(withHomeBackground(root));
         tiles.getChildAt(0).requestFocus();
         showNextEpisodeAlert();
@@ -5153,29 +5152,44 @@ public class MainActivity extends Activity {
                 prefs.getBoolean(key + ":watched", false), prefs.getLong(key + ":cwhide", -1));
     }
 
-    /** Home-screen Continue Watching: unfinished films and episodes, newest first; null when there is nothing to carry on with. */
-    private View continueRow() {
+    /** Continue watching section, opened from its own home button: unfinished films and episodes, newest first. */
+    private void showContinue() {
+        if (!"continue".equals(screen)) ProgressSync.pull(this, true, () -> { if ("continue".equals(screen)) showContinue(); });
+        screen = "continue"; back = this::showHome;
+        LinearLayout root = column();
+        root.addView(text("▶ Continue watching", 26, TEXT, true));
         JSONArray recent = saved("recent");
-        // Cheap look first: category names are only read when something is actually part-watched.
-        if (ContinueWatching.pick(recent, this::watchState, o -> true).isEmpty()) return null;
         java.util.Map<String, String> categories = recentCategoryNames();
         List<Integer> at = ContinueWatching.pick(recent, this::watchState, o -> recentAllowed(Item.fromJson(o), categories));
-        if (at.isEmpty()) return null;
-        LinearLayout wrap = new LinearLayout(this);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.setPadding(dp(4), dp(8), dp(4), 0);
-        TextView heading = text("▶ Continue watching", 16, 0xFFFFFFFF, true);
-        heading.setShadowLayer(4f, 0f, 1f, 0xFF000000);
-        wrap.addView(heading);
-        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(this);
-        scroll.setHorizontalScrollBarEnabled(false);
+        if (at.isEmpty()) {
+            TextView none = text("Nothing to carry on with yet. Films and episodes you start but don't finish appear here.", 18, ThemePalette.muted(), false);
+            none.setPadding(0, dp(12), 0, 0);
+            root.addView(none);
+            setContentView(root);
+            return;
+        }
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setClipChildren(false); scroll.setClipToPadding(false);
-        LinearLayout cards = row();
-        cards.setClipChildren(false);
-        for (int index : at) cards.addView(continueCard(Item.fromJson(recent.optJSONObject(index))));
-        scroll.addView(cards);
-        wrap.addView(scroll);
-        return wrap;
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(0, dp(8), 0, dp(8));
+        list.setClipChildren(false);
+        final int across = isPhone() ? 2 : 3;
+        LinearLayout line = null; View first = null;
+        for (int n = 0; n < at.size(); n++) {
+            if (n % across == 0) { line = row(); line.setClipChildren(false); list.addView(line); }
+            View card = continueCard(Item.fromJson(recent.optJSONObject(at.get(n))));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+            lp.setMargins(dp(6), dp(4), dp(6), dp(6));
+            line.addView(card, lp);
+            if (first == null) first = card;
+        }
+        // A short last line keeps its cards the same width as the lines above.
+        for (int n = at.size(); n % across != 0; n++) line.addView(new View(this), new LinearLayout.LayoutParams(0, 0, 1));
+        scroll.addView(list);
+        root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        setContentView(root);
+        if (first != null) first.requestFocus();
     }
 
     private View continueCard(Item it) {
@@ -5209,15 +5223,15 @@ public class MainActivity extends Activity {
         card.addView(info, new LinearLayout.LayoutParams(dp(170), ViewGroup.LayoutParams.WRAP_CONTENT));
         card.setContentDescription("Continue watching " + it.name + ", " + ContinueWatching.left(st.position, st.duration));
         final Runnable resume = () -> ProgressSync.beforeOpen(this, () -> {
-            if (!"home".equals(screen)) return;
+            if (!"continue".equals(screen)) return;
             ContinueWatching.State now = watchState(it.kind, it.id);
             startPlayback(it, false, WatchProgress.resumable(now.position, now.duration) ? now.position : 0);
         });
         final Runnable more = () -> new ThemeDialog.Builder(this).setTitle(it.name)
-                .setItems(new String[]{"▶ Resume", "Play from beginning", "Remove from this row"}, (d, w) -> {
+                .setItems(new String[]{"▶ Resume", "Play from beginning", "Remove from Continue watching"}, (d, w) -> {
                     if (w == 0) resume.run();
                     else if (w == 1) startPlayback(it, false, 0);
-                    else { prefs.edit().putLong(watchKey(it.kind, it.id) + ":cwhide", watchState(it.kind, it.id).position).apply(); showHome(); }
+                    else { prefs.edit().putLong(watchKey(it.kind, it.id) + ":cwhide", watchState(it.kind, it.id).position).apply(); showContinue(); }
                 }).setNegativeButton("Cancel", null).show();
         card.setOnClickListener(v -> resume.run());
         card.setOnLongClickListener(v -> { more.run(); return true; });
@@ -7254,7 +7268,7 @@ public class MainActivity extends Activity {
     /** Redraws Home/Settings when the installed version differs from what is on screen (e.g. after an update). */
     private void refreshVersionScreens() {
         if (drawnVersion == null || drawnVersion.equals(appVersion())) return;
-        if ("home".equals(screen)) showHome(); else if ("settings".equals(screen)) showSettings();
+        if ("home".equals(screen)) showHome(); else if ("settings".equals(screen)) showSettings(); else if ("continue".equals(screen)) showContinue();
     }
 
     private static int deviceOffsetMins() {
