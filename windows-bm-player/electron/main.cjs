@@ -159,13 +159,19 @@ async function refreshInner(startup){
  await prepareVpn();
  const kinds=['live','film','series'];let step=0;const span=60;
  const names={live:'Live TV',film:'Films',series:'Series'},words={live:'channels',film:'films',series:'series'};
- const finished=[];
+ const finished=[];const bars=require('../playlist-bars.cjs');
+ const rows=kinds.map(kind=>bars.row(kind,names[kind],words[kind],(store.playlistCounts||{})[kind]));
+ const show=kind=>send({type:'progress',locked:true,message:'Updating '+names[kind],percent:Math.floor(bars.overall(rows)*span),sections:bars.view(rows)});
  for(const kind of kinds){
-  send({type:'progress',locked:true,message:'Updating '+names[kind],percent:Math.round(step/3*span),detail:countLine(finished)});
+  const row=rows[step];row.state='downloading';show(kind);
   cache.delete(kind);
-  const result=await catalogue(kind,state=>send({type:'progress',locked:true,message:'Updating '+names[kind],percent:Math.round(step/3*span),detail:[countLine(finished),require('../playlist-download.cjs').detail(state,words[kind])].filter(Boolean).join(' · ')}));
-  finished.push({n:(result.items||[]).length,word:words[kind]});
-  send({type:'progress',locked:true,message:'Updating '+names[kind],percent:Math.round((step+1)/3*span),detail:countLine(finished)});
+  let result;
+  try{result=await catalogue(kind,state=>{row.received=state.count;row.bytes=state.bytes;show(kind);});}
+  catch(e){row.state='failed';show(kind);throw e;}
+  row.total=(result.items||[]).length;row.state='done';
+  store.playlistCounts={...(store.playlistCounts||{}),[kind]:row.total};save();
+  finished.push({n:row.total,word:words[kind]});
+  show(kind);
   step++;
  }
  send({type:'progress',locked:false,message:'Updating TV guide…',percent:span,detail:countLine(finished)});await loadGuideFile(state=>send({type:'progress',locked:false,message:'Updating TV guide…',percent:span,detail:countLine(finished)+' · '+(state.bytes/1048576).toFixed(2)+' MB guide downloaded'}));

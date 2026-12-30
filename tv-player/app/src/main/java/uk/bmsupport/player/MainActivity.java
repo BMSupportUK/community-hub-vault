@@ -729,7 +729,7 @@ public class MainActivity extends Activity {
         }
         return super.dispatchKeyEvent(e);
     }
-    @Override protected void onDestroy() { if (prefs != null) { stopPreview(); stopMulti(); stopPolling(); } ui.removeCallbacksAndMessages(null); guideIo.shutdownNow(); ratingIo.shutdownNow(); episodeAlertIo.shutdownNow(); posterIo.shutdownNow(); plIo.shutdownNow(); multiIo.shutdownNow(); posterWaiting.clear(); posterCache.evictAll(); super.onDestroy(); io.shutdownNow(); connectionIo.shutdownNow(); }
+    @Override protected void onDestroy() { stopPlaylistPulse(); if (prefs != null) { stopPreview(); stopMulti(); stopPolling(); } ui.removeCallbacksAndMessages(null); guideIo.shutdownNow(); ratingIo.shutdownNow(); episodeAlertIo.shutdownNow(); posterIo.shutdownNow(); plIo.shutdownNow(); multiIo.shutdownNow(); posterWaiting.clear(); posterCache.evictAll(); super.onDestroy(); io.shutdownNow(); connectionIo.shutdownNow(); }
 
     @Override public boolean onKeyDown(int keyCode, KeyEvent e) {
         if (keyCode == KeyEvent.KEYCODE_BACK) { goBack(); return true; }
@@ -4744,11 +4744,14 @@ public class MainActivity extends Activity {
     private final java.util.Set<String> plQueued = new java.util.HashSet<>();
     private int plDone, plTotal;
     private String plMsg = "";
-    /** "1,204 channels · 8,432 films" — sections the current update has already finished. */
-    private String plCounts = "";
-    private volatile String plReceiving = "";
+    /** One row per section in the current update: its own moving bar and numbers. */
+    private final java.util.Map<String, PlaylistBars.Row> plRows = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>());
+    private final java.util.Map<String, android.widget.ProgressBar> plRowBars = new java.util.HashMap<>();
+    private final java.util.Map<String, TextView> plRowTexts = new java.util.HashMap<>();
+    private LinearLayout plRowsBox;
+    private android.animation.ObjectAnimator plPulse;
     private AlertDialog plDialog;
-    private TextView plText, plPct, plCountsText;
+    private TextView plText, plPct;
     private android.widget.ProgressBar plBar;
 
     private boolean playlistsUpdating() { return plTotal > 0 && plDone < plTotal; }
@@ -4759,8 +4762,9 @@ public class MainActivity extends Activity {
         List<String> todo = new ArrayList<>();
         for (String k : kinds) if (plQueued.add(k)) todo.add(k);
         if (todo.isEmpty()) { if (popup && playlistsUpdating()) showPlaylistDialog(); return; }
-        if (!playlistsUpdating()) { plDone = 0; plTotal = 0; plCounts = ""; plReceiving = ""; }
+        if (!playlistsUpdating()) { plDone = 0; plTotal = 0; plRows.clear(); }
         plTotal += todo.size() * 2;
+        for (String k : todo) plRows.put(k, new PlaylistBars.Row(k, sectionName(k), plWord(k), prefs.getInt("pl_count_" + k, 0)));
         plMsg = "Getting ready…";
         if (popup) showPlaylistDialog();
         renderPlaylistProgress();
@@ -4768,36 +4772,38 @@ public class MainActivity extends Activity {
             ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText("Updating…"); });
             safeRun(plIo, () -> {
                 String name = sectionName(kind);
+                final PlaylistBars.Row bar = plRows.get(kind);
                 int steps = 0;
                 try {
+                    if (bar != null) { bar.received = 0; bar.bytes = 0; bar.state = PlaylistBars.DOWNLOADING; }
                     plSet("Downloading " + name + " categories…");
                     String cats = Net.get(api(catActionFor(kind)));
                     new JSONArray(cats);
                     steps++; plStepDone();
-                    final String what = kind.equals("live") ? "channels" : kind.equals("film") ? "films" : "series";
+                    final String what = plWord(kind);
                     plSet("Downloading " + name + " " + what + "…");
                     String list = Net.playlist(api(listActionFor(kind)), (count, bytes) -> {
-                        plReceiving = PlaylistDownload.detail(count, bytes, what);
+                        if (bar != null) { bar.received = count; bar.bytes = bytes; }
                         ui.post(this::renderPlaylistProgress);
                     });
                     int n = new JSONArray(list).length();
-                    plReceiving = "";
-                    plCounts = (plCounts.isEmpty() ? "" : plCounts + " · ") + String.format(java.util.Locale.UK, "%,d", n) + " " + what;
+                    if (bar != null) { bar.total = n; bar.state = PlaylistBars.PREPARING; }
                     clearCache(kind);
                     writeCache(kind, catActionFor(kind), cats);
                     writeCache(kind, listActionFor(kind), list);
-                    prefs.edit().putLong("refreshed_" + kind, System.currentTimeMillis()).apply();
+                    prefs.edit().putLong("refreshed_" + kind, System.currentTimeMillis()).putInt("pl_count_" + kind, n).apply();
                     // Read the fresh list now so the first visit to the guide, Films or Series opens instantly.
                     plSet("Preparing " + name + "…");
                     prepareSection(kind);
+                    if (bar != null) bar.state = PlaylistBars.DONE;
                     steps++; plStepDone();
                     ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText(n + " " + what + " · updated now"); });
                 } catch (Exception e) {
+                    if (bar != null) { bar.problem = NetworkWait.connected(this) ? "Couldn't update" : "No internet"; bar.state = PlaylistBars.FAILED; }
                     ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText(PlaybackProblem.updateFailed(NetworkWait.connected(this))); });
                     // Update failed: still get the list already saved on the device ready for an instant first open.
                     prepareSection(kind);
                 } finally {
-                    plReceiving = "";
                     while (steps++ < 2) plStepDone();
                     ui.post(() -> plQueued.remove(kind));
                 }
@@ -4863,6 +4869,7 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
+    private static String plWord(String kind) { return kind.equals("live") ? "channels" : kind.equals("film") ? "films" : "series"; }
     private void plSet(String msg) { plMsg = msg; ui.post(this::renderPlaylistProgress); }
     private void plStepDone() {
         ui.post(() -> {
@@ -4894,30 +4901,77 @@ public class MainActivity extends Activity {
         r.addView(plText, weight(1, ViewGroup.LayoutParams.WRAP_CONTENT));
         r.addView(plPct);
         box.addView(r);
-        plCountsText = text("", 15, ThemePalette.muted(), false);
-        plCountsText.setVisibility(View.GONE);
+        plRowsBox = column();
+        plRowBars.clear(); plRowTexts.clear();
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         cl.topMargin = dp(8);
-        box.addView(plCountsText, cl);
+        box.addView(plRowsBox, cl);
         Button hide = button("Hide – keep updating in the background", v -> { if (plDialog != null) plDialog.dismiss(); });
         box.addView(hide);
         plDialog = new ThemeDialog.Builder(this).setView(box).create();
-        plDialog.setOnDismissListener(d -> plDialog = null);
+        plDialog.setOnDismissListener(d -> { plDialog = null; stopPlaylistPulse(); });
         plDialog.show();
         hide.requestFocus();
         renderPlaylistProgress();
     }
 
+    private void stopPlaylistPulse() {
+        if (plPulse == null) return;
+        Object t = plPulse.getTarget();
+        plPulse.cancel(); plPulse = null;
+        if (t instanceof View) ((View) t).setAlpha(1f);
+    }
+
+    /** Adds the label, numbers and bar for a section the pop-up doesn't list yet. */
+    private void addPlaylistRow(PlaylistBars.Row r) {
+        LinearLayout head = row();
+        head.addView(text(r.label, 15, TEXT, true), weight(1, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView status = text("", 14, ThemePalette.muted(), false);
+        status.setSingleLine(true);
+        head.addView(status);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hl.topMargin = dp(8);
+        plRowsBox.addView(head, hl);
+        android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(1000);
+        android.content.res.ColorStateList tint = android.content.res.ColorStateList.valueOf(ThemePalette.accent());
+        bar.setProgressTintList(tint);
+        bar.setIndeterminateTintList(tint);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(10));
+        bl.topMargin = dp(4);
+        plRowsBox.addView(bar, bl);
+        plRowBars.put(r.kind, bar);
+        plRowTexts.put(r.kind, status);
+    }
+
     private void renderPlaylistProgress() {
         if (plBar == null || plDialog == null) return;
-        int pct = plTotal == 0 ? 100 : Math.min(100, plDone * 100 / plTotal);
-        plBar.setProgress(plTotal == 0 ? 1000 : Math.min(1000, plDone * 1000 / plTotal));
+        List<PlaylistBars.Row> rows;
+        synchronized (plRows) { rows = new ArrayList<>(plRows.values()); }
+        double overall = rows.isEmpty() ? (plTotal == 0 ? 1 : Math.min(1.0, plDone / (double) plTotal)) : PlaylistBars.overall(rows);
+        if (!playlistsUpdating()) overall = 1;
+        plBar.setProgress((int) Math.round(overall * 1000));
         plText.setText(plMsg);
-        plPct.setText("  " + pct + "%");
-        if (plCountsText != null) {
-            String detail = plCounts + (plCounts.isEmpty() || plReceiving.isEmpty() ? "" : " · ") + plReceiving;
-            plCountsText.setText(detail);
-            plCountsText.setVisibility(detail.isEmpty() ? View.GONE : View.VISIBLE);
+        plPct.setText("  " + (int) Math.floor(overall * 100) + "%");
+        if (plRowsBox == null) return;
+        android.widget.ProgressBar moving = null;
+        for (PlaylistBars.Row r : rows) {
+            if (!plRowBars.containsKey(r.kind)) addPlaylistRow(r);
+            android.widget.ProgressBar bar = plRowBars.get(r.kind);
+            boolean sweep = PlaylistBars.indeterminate(r);
+            if (bar.isIndeterminate() != sweep) bar.setIndeterminate(sweep);
+            if (!sweep) bar.setProgress((int) Math.round(PlaylistBars.fraction(r) * 1000));
+            plRowTexts.get(r.kind).setText(PlaylistBars.text(r));
+            if (PlaylistBars.active(r) && !sweep) moving = bar;
+        }
+        // The working bar keeps gently pulsing between chunks, so there is always movement on screen.
+        if (plPulse != null && plPulse.getTarget() != moving) stopPlaylistPulse();
+        if (moving != null && plPulse == null) {
+            plPulse = android.animation.ObjectAnimator.ofFloat(moving, View.ALPHA, 1f, 0.45f);
+            plPulse.setDuration(700);
+            plPulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            plPulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            plPulse.start();
         }
     }
 
