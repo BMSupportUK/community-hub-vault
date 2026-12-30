@@ -1622,6 +1622,9 @@ public class MainActivity extends Activity {
 
         LinearLayout tiles = row();
         tiles.setPadding(0, dp(20), 0, dp(12));
+        // Strong selection grows a tile slightly; never let the row cut its outline off.
+        tiles.setClipChildren(false);
+        tiles.setClipToPadding(false);
         tiles.addView(tileWithRefresh("Live TV", "📺", "live"), weight(1, ViewGroup.LayoutParams.WRAP_CONTENT));
         tiles.addView(tileWithRefresh("Films", "🎬", "film"), weight(1, ViewGroup.LayoutParams.WRAP_CONTENT));
         tiles.addView(tileWithRefresh("Series", "🎞", "series"), weight(1, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -4866,7 +4869,7 @@ public class MainActivity extends Activity {
         if (popup) showPlaylistDialog();
         renderPlaylistProgress();
         for (String kind : todo) {
-            ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText("Updating…"); });
+            ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText(refreshButtonText(kind, "Updating…")); });
             safeRun(plIo, () -> {
                 String name = sectionName(kind);
                 final PlaylistBars.Row bar = plRows.get(kind);
@@ -4894,10 +4897,10 @@ public class MainActivity extends Activity {
                     prepareSection(kind);
                     if (bar != null) bar.state = PlaylistBars.DONE;
                     steps++; plStepDone();
-                    ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText(n + " " + what + " · updated now"); });
+                    ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText(refreshButtonText(kind, n + " " + what + " · updated now")); });
                 } catch (Exception e) {
                     if (bar != null) { bar.problem = NetworkWait.connected(this) ? "Couldn't update" : "No internet"; bar.state = PlaylistBars.FAILED; }
-                    ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText(PlaybackProblem.updateFailed(NetworkWait.connected(this))); });
+                    ui.post(() -> { TextView s = tileStatus.get(kind); if (s != null) s.setText(refreshButtonText(kind, PlaybackProblem.updateFailed(NetworkWait.connected(this)))); });
                     // Update failed: still get the list already saved on the device ready for an instant first open.
                     prepareSection(kind);
                 } finally {
@@ -5084,22 +5087,26 @@ public class MainActivity extends Activity {
         return "Updated " + new java.text.SimpleDateFormat("d MMM, " + ("12".equals(prefs.getString("time_format", "24")) ? "h:mm a" : "HH:mm"), java.util.Locale.UK).format(new java.util.Date(t));
     }
 
+    private String refreshButtonText(String kind, String status) {
+        return "⟳  Refresh " + sectionName(kind) + "\n" + status;
+    }
+
     private View tileWithRefresh(String label, String icon, String kind) {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
+        // The Strong outline grows with the selected child; do not clip it at this box's edge.
+        col.setClipChildren(false);
+        col.setClipToPadding(false);
         col.addView(tile(label, icon, v -> browse(kind)), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(170)));
-        TextView status = text(plQueued.contains(kind) ? "Updating…" : refreshedLabel(kind), 14, 0xFFFFFFFF, true);
-        status.setGravity(Gravity.CENTER);
-        status.setShadowLayer(4f, 0f, 1f, 0xFF000000);
-        android.graphics.drawable.GradientDrawable sbg = new android.graphics.drawable.GradientDrawable();
-        sbg.setColor(0xB3000000); sbg.setCornerRadius(dp(12));
-        status.setBackground(sbg); status.setPadding(dp(10), dp(4), dp(10), dp(4));
-        tileStatus.put(kind, status);
-        Button r = button("⟳  Refresh " + label, v -> refreshSection(kind, status));
+        String status = plQueued.contains(kind) ? "Updating…" : refreshedLabel(kind);
+        Button r = button(refreshButtonText(kind, status), null);
+        r.setGravity(Gravity.CENTER);
+        r.setMaxLines(3);
+        r.setOnClickListener(v -> refreshSection(kind, r));
+        tileStatus.put(kind, r);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(8);
         col.addView(r, lp);
-        col.addView(status);
         return col;
     }
 

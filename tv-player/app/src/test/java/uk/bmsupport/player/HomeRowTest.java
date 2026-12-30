@@ -133,6 +133,26 @@ public class HomeRowTest {
                 boxOf(row, longLabel) > boxOf(row, "\u2699 Settings"));
     }
 
+
+    /** The refresh box carries its own updated date/time, and Strong's grown outline is not clipped. */
+    @Test
+    public void refreshTileCombinesUpdatedTimeAndDoesNotClipStrongOutline() throws Exception {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).get();
+        java.lang.reflect.Field prefs = MainActivity.class.getDeclaredField("prefs");
+        prefs.setAccessible(true);
+        prefs.set(activity, activity.getSharedPreferences("bmplayer", 0));
+        activity.getSharedPreferences("bmplayer", 0).edit().putLong("refreshed_live", 1700000000000L).apply();
+        Method tile = MainActivity.class.getDeclaredMethod("tileWithRefresh", String.class, String.class, String.class);
+        tile.setAccessible(true);
+        LinearLayout box = (LinearLayout) tile.invoke(activity, "Live TV", "📺", "live");
+        assertEquals("Refresh and its updated time are one box", 2, box.getChildCount());
+        Button refresh = (Button) box.getChildAt(1);
+        String label = refresh.getText().toString();
+        assertTrue(label, label.startsWith("⟳  Refresh Live TV\nUpdated "));
+        assertFalse("The tile box must not clip the Strong outline", box.getClipChildren());
+        assertFalse("The tile box must not clip at its padding", box.getClipToPadding());
+    }
+
     /** The header search pills must not sit flush against each other. */
     @Test
     public void searchPillsAreSpacedApart() throws Exception {
