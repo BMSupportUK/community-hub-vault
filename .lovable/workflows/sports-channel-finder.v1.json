@@ -1,0 +1,50 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.4.1",
+  "workflowId": "sports-channel-finder",
+  "description": "Checks the sports channel directory daily and updates the private BM Sports Channel Finder PDF when channels change.",
+  "workflowVersion": "v1",
+  "triggers": [
+    {
+      "id": "sports-channel-finder-daily",
+      "schedule": {
+        "cadence": {
+          "daily": {
+            "hours": [
+              6
+            ]
+          }
+        },
+        "timeZone": "Europe/London",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {}
+      }
+    }
+  ],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Update channel finder",
+        "step": {
+          "stepId": "refresh-channel-finder",
+          "description": "Checks the current service catalogue and refreshes BM Sports Channel Finder.\n- Adds newly listed sports channels and removes channels no longer in the catalogue.\n- Excludes entertainment, adult, radio, test and UHD-only categories.\n- Keeps the existing PDF if the source fails or returns no sports channels.\n- Replaces the PDF only when channel names or category locations change; records every successful daily check.\n- Keeps the PDF private under the Sports Guide's existing access rules; sends nothing to other services.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}

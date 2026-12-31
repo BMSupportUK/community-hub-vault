@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.4.0",
+  "sdkVersion": "1.4.1",
   "workflowId": "football-fixture-cards",
   "description": "Sends Discord Premier League, iFollow, EFL Trophy, National League TV, Rugby Pass, NFL Game Pass, NBA League Pass and NHL Center Ice fixture cards directly to their existing league guides. Missing dates and unreadable pictures stay in review; other sports remain unchanged.",
   "workflowVersion": "v8",
