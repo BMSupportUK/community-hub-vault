@@ -40,9 +40,11 @@ export function checkSportsImport(
   sourceZone: TimeZoneChoice | null,
   nowMs: number = Date.now(),
   guideTitle?: string | null,
+  /** Date carried from the earlier part of the same listing, for an undated post. */
+  date?: string | null,
 ): ImportCheckResult {
   const issues: ImportCheckIssue[] = [];
-  const formatted = formatSportsListingBlock({ raw, sourceZone, guideTitle, nowMs });
+  const formatted = formatSportsListingBlock({ raw, sourceZone, guideTitle, nowMs, date: date ?? undefined });
   const events = formatted ? parseSportsListingBlock(formatted) : [];
 
   // Every explicit competition heading is carried onto every event name.

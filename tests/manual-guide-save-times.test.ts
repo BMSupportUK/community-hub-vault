@@ -24,3 +24,7 @@ test("a manual save still stops when an event name or channel would change", () 
   expect(() => assertStableManualListing(events, changed)).toThrow("Save stopped");
   expect(() => assertStableManualListing(events, html("Friday, 1st January 2027\n\n12:30 GMT\nSky Sports Football\nSky Sports Football"))).toThrow("Save stopped");
 });
+
+test("a manual save stops when the start time itself would move", () => {
+  expect(() => save(html("Friday, 1st January 2027\n\n7:00pm ET\nBRUINS v RANGERS\nSky Sports Football"))).toThrow("Save stopped");
+});

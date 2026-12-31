@@ -25,3 +25,9 @@ test("an undated section of one post continues on the date of the section above 
     "Friday, 1st January\n\n12:30 GMT\nEFL: CHAMPIONSHIP: MILLWALL v WOLVES\nSky Sports Football | Supersport ESPN\n\n15:00 GMT\nEFL: LEAGUE TWO: ACCRINGTON STANLEY v SHREWSBURY TOWN\nSky Sports Football",
   );
 });
+
+test("the review check shows an undated part on its carried date", async () => {
+  const { checkSportsImport } = await import("../src/lib/sports-import-check");
+  expect(checkSportsImport(leagueTwo, null, newYearsEve, "EFL League Two", "Friday, 1st January").events.map((event) => event.date)).toEqual(["Friday, 1st January"]);
+  expect(checkSportsImport(leagueTwo, null, newYearsEve, "EFL League Two").events.map((event) => event.date)).toEqual(["Thursday, 31st December"]);
+});

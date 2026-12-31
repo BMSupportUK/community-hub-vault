@@ -1,3 +1,4 @@
+import { parseClockTime } from "./import-time";
 import { parseSportsListingBlock, type SportsListingEvent } from "./sports-listing-format";
 
 /** Public guides are an allowlist of event fields, never arbitrary body lines. */
@@ -37,8 +38,15 @@ export function assertStableSportsListing(events: SportsListingEvent[], formatte
  */
 export function assertStableManualListing(events: SportsListingEvent[], formatted: string): void {
   const readBack = parseSportsListingBlock(formatted);
+  // Only wording may differ: a start time that reads back as a different
+  // clock (an ET time moved to UK, say) is a real change and stops the save.
+  const sameClock = (a: string, b: string | undefined) => {
+    const typed = parseClockTime(a);
+    const saved = parseClockTime(b);
+    return !!typed && !!saved && typed.hour === saved.hour && typed.minute === saved.minute;
+  };
   assertStableSportsListing(
-    events.map((event, index) => ({ ...event, time: readBack[index]?.time ?? event.time })),
+    events.map((event, index) => (sameClock(event.time, readBack[index]?.time) ? { ...event, time: readBack[index].time } : event)),
     formatted,
   );
 }

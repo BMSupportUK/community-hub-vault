@@ -447,7 +447,8 @@ export const splitQueueItem = createServerFn({ method: "POST" })
     if (picturePost.fixture_cards?.length || (picturePost.fixture_attachments?.length && (!picturePost.raw?.trim() || isPremierLeagueGuide(picturePost.raw)))) throw new Error("Keep Premier League picture posts together — read the pictures and import the whole post.");
 
     const raw = normalizeSportsListingText(String((item.parsed_event as any)?.raw ?? item.raw_text ?? ""));
-    const headDate = headlineListingDate(raw);
+    // An undated part keeps the date carried from the post sent before it.
+    const headDate = headlineListingDate(raw) ?? ((item.parsed_event as any)?.date as string | null | undefined) ?? null;
     // Premier League fixture posts split into one block per channel group
     // first, so each block keeps the fixture name and kick-off time.
     const events = sortSportsListingEvents(parseSportsListingBlock(splitFixtureChannelBlocks(raw, { separateGroups: true }))).map((e) => ({ ...e, date: e.date || headDate }));
@@ -551,12 +552,14 @@ export const splitQueueItemAtLine = createServerFn({ method: "POST" })
     const raw = normalizeSportsListingText(String((item.parsed_event as any)?.raw ?? item.raw_text ?? ""));
     const [first, second] = splitSportsListingAtLine(raw, data.line);
 
+    const carriedDate = ((item.parsed_event as any)?.date as string | null | undefined) ?? null;
     const mkRow = (text: string, part: number) => ({
       raw_text: text,
       parsed_event: {
         title: null,
         time: null,
-        date: null,
+        // An undated half keeps the date carried from the post sent before it.
+        date: listingBlockHasDate(text) ? null : carriedDate,
         channels: [],
         raw: text,
         suggested_category: null,
@@ -604,7 +607,8 @@ export const splitQueueItemByProvider = createServerFn({ method: "POST" })
     const sections = splitListingSections(raw);
     if (sections.length < 2) throw new Error("Only one listing name found in this post");
 
-    const headDate = headlineListingDate(raw);
+    // An undated part keeps the date carried from the post sent before it.
+    const headDate = headlineListingDate(raw) ?? ((item.parsed_event as any)?.date as string | null | undefined) ?? null;
     const rows = sections.map((section, i) => {
       const sectionRaw = headDate && !listingBlockHasDate(section.raw)
         ? `${headDate}\n${section.raw.trim()}`
