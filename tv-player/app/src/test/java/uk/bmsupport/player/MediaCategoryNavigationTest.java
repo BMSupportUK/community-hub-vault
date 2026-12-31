@@ -126,7 +126,8 @@ public class MediaCategoryNavigationTest {
             header.getLocationInWindow(headerPos); posters.getLocationInWindow(gridPos);
             assertTrue("Header right at top: " + headerPos[1], headerPos[1] <= 12);
             assertEquals("Grid follows the controls immediately", headerPos[1] + header.getHeight(), gridPos[1]);
-            assertEquals("No padding space between the Search/Sort row and the posters", 0, posters.getPaddingTop());
+            assertTrue("Padding space below Search/Sort controls: " + header.getPaddingBottom(), header.getPaddingBottom() >= 8);
+            assertTrue("Padding space above the posters: " + posters.getPaddingTop(), posters.getPaddingTop() >= 8);
             String out = System.getenv("BM_LAYOUT_SHOTS");
             if (out != null) {
                 android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(960, 540, android.graphics.Bitmap.Config.ARGB_8888);

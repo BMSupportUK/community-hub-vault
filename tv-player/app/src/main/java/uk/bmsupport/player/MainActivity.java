@@ -2202,7 +2202,7 @@ public class MainActivity extends Activity {
         // Films/Series: Sort is an icon pill straight after Voice search (no sort row).
         final Runnable[] openSort = new Runnable[1];
         if (!kind.equals("live")) { Button sp = headerPill("⇅", v -> { if (openSort[0] != null) openSort[0].run(); }); sp.setContentDescription("Sort"); head.addView(sp); }
-        head.setPadding(0, 0, dp(PlayerApplication.MAJOR_ICON_SLOT_DP), 0);
+        head.setPadding(0, 0, dp(PlayerApplication.MAJOR_ICON_SLOT_DP), posters ? dp(10) : 0);
         if (posters) {
             for (int i = 0; i < head.getChildCount(); i++) {
                 View child = head.getChildAt(i);
@@ -2250,9 +2250,8 @@ public class MainActivity extends Activity {
             panes.addView(catcol, new LinearLayout.LayoutParams(dp(240), ViewGroup.LayoutParams.MATCH_PARENT));
             LinearLayout gcol = column();
             gcol.setPadding(dp(12), 0, 0, 0);
-            // No padding space between the Search/Sort row and the posters: the grid starts flush
-            // under the bubble, so the first poster row sits right beneath it.
-            items.setPadding(dp(6), 0, dp(6), dp(6));
+            // Keep a clear padding space between the Search/Sort row and the first row of posters.
+            items.setPadding(dp(6), dp(10), dp(6), dp(6));
             gcol.addView(head);
             gcol.addView(epg);
             gcol.addView(items, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
