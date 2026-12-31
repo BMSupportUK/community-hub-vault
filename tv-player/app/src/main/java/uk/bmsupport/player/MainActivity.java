@@ -2948,13 +2948,22 @@ public class MainActivity extends Activity {
             actions.addView(button("▶ Continue watching · " + WatchProgress.percent(position, duration) + "%",
                     v -> startPlayback(it, defaultVlc(), position)));
         }
-        actions.addView(button(position > 0 ? "▶ Play from beginning" : "▶ Play", v -> startPlayback(it, defaultVlc(), 0)));
+        Button play = button(position > 0 ? "▶ Play from beginning" : "▶ Play",
+                v -> startPlayback(it, defaultVlc(), 0));
+        play.setId(View.generateViewId());
+        actions.addView(play);
         actions.addView(button(isSaved("fav", it) ? "★ Remove favourite" : "☆ Add favourite", v -> {
             toggleSaved("fav", it);
             ((Button) v).setText(isSaved("fav", it) ? "★ Remove favourite" : "☆ Add favourite");
         }));
         actions.addView(button("☆ Vote", v -> showVote(it)));
         if (platform().equals("phone")) actions.addView(button("📺 Cast to TV", v -> castToTv(it)));
+        // Moving down the page must reach Play first: the back pill steps to the description, and the
+        // description steps straight to Play, never to the favourite or vote pills.
+        h.plot.setId(View.generateViewId());
+        close.setNextFocusDownId(h.plot.getId());
+        h.plot.setNextFocusDownId(play.getId());
+        play.setNextFocusUpId(h.plot.getId());
         setContentView(frame);
         close.requestFocus();
         scroll.post(() -> scroll.scrollTo(0, 0));
