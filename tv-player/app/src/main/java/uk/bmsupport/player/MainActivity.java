@@ -2250,7 +2250,9 @@ public class MainActivity extends Activity {
             panes.addView(catcol, new LinearLayout.LayoutParams(dp(240), ViewGroup.LayoutParams.MATCH_PARENT));
             LinearLayout gcol = column();
             gcol.setPadding(dp(12), 0, 0, 0);
-            items.setPadding(dp(6), dp(6), dp(6), dp(6));
+            // No padding space between the Search/Sort row and the posters: the grid starts flush
+            // under the bubble, so the first poster row sits right beneath it.
+            items.setPadding(dp(6), 0, dp(6), dp(6));
             gcol.addView(head);
             gcol.addView(epg);
             gcol.addView(items, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
