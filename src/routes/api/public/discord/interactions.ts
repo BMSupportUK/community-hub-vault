@@ -115,12 +115,24 @@ async function queuePost(interaction: any): Promise<string> {
       // The admin decides whether to split it inside the importer.
       void splitListingSections;
       const blocks = [{ title: postHeading(text), raw: text.slice(0, 50_000) }];
+      // A post with no date of its own is the next part of the dated post
+      // sent just before it in the same channel.
+      const { inheritedListingDate, CONTINUATION_WINDOW_MS } = await import("@/lib/listing-continuation-date");
+      const { data: earlierPosts } = await supabaseAdmin
+        .from("discord_import_queue")
+        .select("raw_text")
+        .eq("source", "discord")
+        .eq("forwarded_from", channelName ? `#${channelName}` : "Discord")
+        .gte("created_at", new Date(Date.now() - CONTINUATION_WINDOW_MS).toISOString())
+        .order("created_at", { ascending: false })
+        .limit(10);
+      const carriedDate = inheritedListingDate(text, (earlierPosts ?? []).map((post) => String(post.raw_text ?? "")));
       const rows = blocks.map((block, index) => ({
         raw_text: block.raw.slice(0, 50_000),
         parsed_event: {
           title: block.title,
           time: null,
-          date: null,
+          date: carriedDate,
           channels: [],
           raw: block.raw.slice(0, 50_000),
           suggested_category: null,
