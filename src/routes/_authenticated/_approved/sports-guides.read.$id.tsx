@@ -17,6 +17,7 @@ import { useUserTimezone } from "@/hooks/use-user-timezone";
 import { useIsDemoAccount } from "@/hooks/use-demo-account";
 import { demoSportsGuides } from "@/lib/demo-data";
 import { guidePictureRevision, sportsGuideLiveOptions } from "@/lib/sports-guide-live";
+import { SPORTS_GUIDE_READ_CHANGED } from "@/hooks/use-sports-guide-unread";
 
 export const Route = createFileRoute("/_authenticated/_approved/sports-guides/read/$id")({
   validateSearch: (search: Record<string, unknown>): { eventSearch?: string } => ({
@@ -144,12 +145,13 @@ function ReadPage() {
               | undefined,
           ) => (prev ? { ...prev, reads: { ...prev.reads, [id]: readAt } } : prev),
         );
-        await supabase
+        const { error: readError } = await supabase
           .from("sports_blog_reads")
           .upsert(
             { user_id: user.id, blog_id: id, read_at: readAt },
             { onConflict: "user_id,blog_id" },
           );
+        if (!readError) window.dispatchEvent(new Event(SPORTS_GUIDE_READ_CHANGED));
         queryClient.invalidateQueries({ queryKey: ["sports-guides-data", user.id] });
       }
     })();

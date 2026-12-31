@@ -12599,6 +12599,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      sports_guide_unread_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       staff_checkout_order_details: {
         Args: { p_order_id: string }
         Returns: Json

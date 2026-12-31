@@ -36,6 +36,8 @@ import { PendingOrdersBadge } from "@/components/app/PendingOrdersBadge";
 import { RAIL_ORDER_CHANGED, railOrderRows, sortRailItems, staffRailGroup, memberRailGroup } from "./rail-order";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { isTalkUser } from "@/lib/portal-home";
+import { useSportsGuideUnread } from "@/hooks/use-sports-guide-unread";
+import { useIsDemoAccount } from "@/hooks/use-demo-account";
 
 /** Middlesbrough FC badge, used as the Boro Fan Zone rail icon. */
 function BoroBadgeIcon({ className }: { className?: string }) {
@@ -159,6 +161,8 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
     hasAny(["admin", "management", "boro_fan_zone_moderator", "boro_fan_zone_member"]) ||
     fanZoneInfo?.status === "approved";
   const [unreadNewContent, setUnreadNewContent] = useState(cachedUnreadNewContent);
+  const isDemo = useIsDemoAccount();
+  const unreadSportsGuides = useSportsGuideUnread(isDemo ? null : user?.id ?? null);
   // LOCKED: side rail chat counter — total people in Talk Channels (staff included).
   // Do not change, restyle, or remove without explicit authorisation. See mem://constraints/chat-counters-locked
   const chatroomCount = useTalkChannelTotalCount();
@@ -290,7 +294,7 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
     // Customers reach Tickets through the Customer Portal tabs; staff keep it here.
     { to: "/tickets", label: "Tickets", icon: Ticket, show: false },
     // Shop, My Orders and Install Guides sit in the customer rail under Home.
-    { to: "/sports-guides", label: "Sports guides", icon: SportsGuideIcon, show: true, resetSportsGuides: true },
+    { to: "/sports-guides", label: "Sports guides", icon: SportsGuideIcon, show: true, resetSportsGuides: true, badge: unreadSportsGuides },
     // Staff reach Referrals straight after the Sports Guide; customers have it in their portal pages.
     { to: "/leaderboard", key: "staff-referrals", label: "Referrals", icon: Trophy, show: !!user && isStaff },
     { to: "/what-to-watch", label: "What to Watch", icon: Popcorn, show: false },

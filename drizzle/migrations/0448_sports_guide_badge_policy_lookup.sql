@@ -1,0 +1,1 @@
+ALTER POLICY "Sports guide badge private signals" ON realtime.messages USING (realtime.topic()='sports-guide-badge' OR realtime.topic()='sports-guide-reads:'||(select auth.uid())::text);

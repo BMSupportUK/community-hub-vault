@@ -1,4 +1,5 @@
 import { sportsGuideLiveOptions } from "@/lib/sports-guide-live";
+import { SPORTS_GUIDE_READ_CHANGED } from "@/hooks/use-sports-guide-unread";
 import { createFileRoute, useNavigate, Outlet, useChildMatches } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -282,6 +283,7 @@ function SportsGuidesPage() {
           .update({ sports_blogs_baseline_at: baseline })
           .eq("id", user.id);
         if (error) baseline = null;
+        else window.dispatchEvent(new Event(SPORTS_GUIDE_READ_CHANGED));
       }
       return {
         categories: (cats ?? []) as Category[],
@@ -1153,6 +1155,7 @@ function SportsGuidesPage() {
                             { onConflict: "user_id,blog_id" },
                           );
                         if (error) { toast.error(error.message); load(); return; }
+                        window.dispatchEvent(new Event(SPORTS_GUIDE_READ_CHANGED));
                         toast.success("Marked all as read");
                       }}
                       className="text-[10px] font-semibold px-2 py-1 rounded-md bg-fuchsia-600/80 hover:bg-fuchsia-500 text-white shadow-sm transition-colors"
