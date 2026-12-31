@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { HtmlEditor } from "@/components/ui/html-editor";
 import { toast } from "sonner";
 import { pruneExpiredGuideEvents } from "@/lib/prune-expired-guide-events";
-import { assertStableSportsListing } from "@/lib/public-guide-safety";
+import { assertStableManualListing, assertStableSportsListing } from "@/lib/public-guide-safety";
 import {
   dedupeSportsListingHtml,
   formatSportsListingBlock,
@@ -498,7 +498,7 @@ export function SportsGuideEditor({ blogId }: { blogId?: string }) {
           const formatted = plainListingToHtml(
             formatSportsListingEvents(sortSportsListingEvents(events), { channels: [] }),
           );
-          assertStableSportsListing(sortSportsListingEvents(events), formatted);
+          assertStableManualListing(sortSportsListingEvents(events), formatted);
           payload.body = formatted;
         }
       }

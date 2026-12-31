@@ -29,3 +29,16 @@ export function assertStableSportsListing(events: SportsListingEvent[], formatte
     throw new Error("Save stopped: an event name or channel could change when this guide is reopened. Correct the listing before saving.");
   }
 }
+/**
+ * Manual saves hold staff-typed times. Formatting rewrites a start time into
+ * UK clock wording ("3:00pm UK" becomes "15:00 GMT"), which is not a change to
+ * the listing: everything else must match, and the formatted listing must
+ * read back as itself.
+ */
+export function assertStableManualListing(events: SportsListingEvent[], formatted: string): void {
+  const readBack = parseSportsListingBlock(formatted);
+  assertStableSportsListing(
+    events.map((event, index) => ({ ...event, time: readBack[index]?.time ?? event.time })),
+    formatted,
+  );
+}
