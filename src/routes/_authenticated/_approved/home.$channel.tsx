@@ -1640,8 +1640,9 @@ function ChannelPage() {
               <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-2/60 px-3 py-2 text-xs text-muted-foreground">
                 <Trash2 className="size-3.5 text-primary shrink-0" />
                 <span>
-                  Messages in this channel are automatically cleared every 24 hours. Pinned messages
-                  are kept.
+                  {isContentChannel(slug)
+                    ? "Automatic posters are removed seven days after posting. Other messages are kept."
+                    : "Messages in this channel are automatically cleared every 24 hours. Pinned messages are kept."}
                 </span>
               </div>
             )}
