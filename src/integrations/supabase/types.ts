@@ -9497,6 +9497,7 @@ export type Database = {
       talk_content_announcements: {
         Row: {
           announcement_key: string
+          category: string
           channel_id: string
           created_at: string
           details: string
@@ -9509,6 +9510,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           announcement_key: string
+          category?: string
           channel_id: string
           created_at?: string
           details?: string
@@ -9520,6 +9522,7 @@ export type Database = {
         }
         Update: {
           announcement_key?: string
+          category?: string
           channel_id?: string
           created_at?: string
           details?: string

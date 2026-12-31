@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { isContentChannel, safePoster, unexpiredPost } from '@/lib/talk-new-content';
 import { Button } from '@/components/ui/button';
-export type ContentPoster = {id:string;title:string;poster_url:string|null;label:string;details:string;created_at:string;expires_at:string};
+export type ContentPoster = {id:string;title:string;poster_url:string|null;label:string;details:string;category?:string;created_at:string;expires_at:string};
 // One private room, shared across remounts; never attach listeners to a subscribed room.
 type Watcher = {listeners:Set<(reconnected:boolean)=>void>;channel:ReturnType<typeof supabase.channel>;timer?:ReturnType<typeof setTimeout>};
 const watchers = new Map<string,Watcher>();
@@ -32,13 +32,17 @@ export function ContentPosterList({posts,now}:{posts:ContentPoster[];now:number}
   return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Automatic content posters">
     {posts.filter(post=>unexpiredPost(post.expires_at,now)).map((post,index)=>{
       const poster=safePoster(post.poster_url);
+      const category=post.category?.trim() ?? '';
+      // Older title posts already embed the category after the year; show it only in its own bottom line.
+      const details=post.label==='New episodes added'||!category?post.details:post.details===category?'':post.details.endsWith(` · ${category}`)?post.details.slice(0,-(category.length+3)):post.details;
       return <article key={post.id} className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface-2">
         {poster && <img src={poster} alt={`${post.title} poster`} width={300} height={450} loading={index===0?'eager':'lazy'} fetchPriority={index===0?'high':'auto'} className="aspect-[2/3] w-full object-contain bg-surface" onError={event=>{event.currentTarget.style.visibility='hidden';}}/>}
         <div className="space-y-2 p-4">
           <p className="text-xs font-semibold text-primary">{post.label} · Automatic</p>
           <h3 className="break-words text-base font-bold">{post.title}</h3>
-          <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{post.details}</p>
+          {details && <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{details}</p>}
           <p className="text-xs text-muted-foreground">Added {new Date(post.created_at).toLocaleDateString('en-GB',{timeZone:'Europe/London'})} · Available here for 7 days</p>
+          <p className="break-words text-sm text-muted-foreground"><span className="font-semibold">Category:</span> {category||'Unavailable'}</p>
         </div>
       </article>;
     })}
@@ -51,7 +55,7 @@ export function TalkContentPosters({channelId,slug}:{channelId:string;slug:strin
   const [now,setNow]=useState(0);
   const query=useInfiniteQuery({queryKey:key,enabled:allowed,initialPageParam:null as {created_at:string;id:string}|null,
     queryFn:async({pageParam})=>{
-      let request=supabase.from('talk_content_announcements').select('id,title,poster_url,label,details,created_at,expires_at').eq('channel_id',channelId).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(50);
+      let request=supabase.from('talk_content_announcements').select('id,title,poster_url,label,details,category,created_at,expires_at').eq('channel_id',channelId).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(50);
       if(pageParam)request=request.or(`created_at.lt.${pageParam.created_at},and(created_at.eq.${pageParam.created_at},id.lt.${pageParam.id})`);
       const {data,error}=await request;if(error)throw error;return data ?? [];
     },getNextPageParam:lastPage=>lastPage.length===50?lastPage[lastPage.length-1]:undefined,staleTime:10_000,refetchOnWindowFocus:true,refetchOnReconnect:true});
