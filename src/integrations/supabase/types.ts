@@ -9494,6 +9494,116 @@ export type Database = {
         }
         Relationships: []
       }
+      talk_content_announcements: {
+        Row: {
+          announcement_key: string
+          channel_id: string
+          created_at: string
+          details: string
+          expires_at: string
+          id: string
+          label: string
+          poster_url: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          announcement_key: string
+          channel_id: string
+          created_at?: string
+          details?: string
+          expires_at?: string
+          id?: string
+          label: string
+          poster_url?: string | null
+          title: string
+        }
+        Update: {
+          announcement_key?: string
+          channel_id?: string
+          created_at?: string
+          details?: string
+          expires_at?: string
+          id?: string
+          label?: string
+          poster_url?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "talk_content_announcements_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "chat_channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      talk_content_catalog_state: {
+        Row: {
+          baseline_at: string | null
+          checked_at: string | null
+          kind: string
+          last_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          baseline_at?: string | null
+          checked_at?: string | null
+          kind: string
+          last_count?: number
+        }
+        Update: {
+          baseline_at?: string | null
+          checked_at?: string | null
+          kind?: string
+          last_count?: number
+        }
+        Relationships: []
+      }
+      talk_content_seen: {
+        Row: {
+          catalog_seen_at: string | null
+          category: string
+          content_id: string
+          episode_seen: Json | null
+          episodes_checked_at: string | null
+          episodes_pending: boolean
+          kind: string
+          modified: string
+          poster_url: string | null
+          release_year: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          catalog_seen_at?: string | null
+          category?: string
+          content_id: string
+          episode_seen?: Json | null
+          episodes_checked_at?: string | null
+          episodes_pending?: boolean
+          kind: string
+          modified?: string
+          poster_url?: string | null
+          release_year?: string
+          title: string
+        }
+        Update: {
+          catalog_seen_at?: string | null
+          category?: string
+          content_id?: string
+          episode_seen?: Json | null
+          episodes_checked_at?: string | null
+          episodes_pending?: boolean
+          kind?: string
+          modified?: string
+          poster_url?: string | null
+          release_year?: string
+          title?: string
+        }
+        Relationships: []
+      }
       telegram_sports_sources: {
         Row: {
           created_at: string
@@ -12879,6 +12989,14 @@ export type Database = {
           user_id: string
           username: string
         }[]
+      }
+      talk_content_episodes: {
+        Args: { _episodes: Json; _id: string }
+        Returns: number
+      }
+      talk_content_ingest: {
+        Args: { _baseline: boolean; _kind: string; _rows: Json }
+        Returns: number
       }
       ticket_screen_share_state: { Args: { _ticket_id: string }; Returns: Json }
       touch_tv_session: { Args: { _id: string }; Returns: undefined }

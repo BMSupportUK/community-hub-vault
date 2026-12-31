@@ -1,0 +1,80 @@
+import { useEffect, useState } from 'react';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/use-auth';
+import { isContentChannel, safePoster, unexpiredPost } from '@/lib/talk-new-content';
+import { Button } from '@/components/ui/button';
+export type ContentPoster = {id:string;title:string;poster_url:string|null;label:string;details:string;created_at:string;expires_at:string};
+// One private room, shared across remounts; never attach listeners to a subscribed room.
+type Watcher = {listeners:Set<(reconnected:boolean)=>void>;channel:ReturnType<typeof supabase.channel>;timer?:ReturnType<typeof setTimeout>};
+const watchers = new Map<string,Watcher>();
+const closing = new Map<string,Promise<unknown>>();
+function watch(topic:string,refresh:(reconnected:boolean)=>void) {
+  let stopped=false, watcher:Watcher|undefined;
+  const start=()=>{
+    if(stopped)return;
+    watcher=watchers.get(topic);
+    if(!watcher){
+      const listeners=new Set<(reconnected:boolean)=>void>(); let subscribed=false;
+      const channel=supabase.channel(topic,{config:{private:true}}).on('broadcast',{event:'changed'},()=>listeners.forEach(fn=>fn(true))).subscribe(status=>{
+        if(status==='SUBSCRIBED'){listeners.forEach(fn=>fn(subscribed));subscribed=true;}
+      });
+      watcher={listeners,channel};watchers.set(topic,watcher);
+    }
+    clearTimeout(watcher.timer);watcher.listeners.add(refresh);
+  };
+  const pending=closing.get(topic);if(pending)void pending.then(start);else start();
+  return()=>{stopped=true;if(!watcher)return;watcher.listeners.delete(refresh);if(watcher.listeners.size)return;const last=watcher;
+    last.timer=setTimeout(()=>{watchers.delete(topic);const done=supabase.removeChannel(last.channel);closing.set(topic,done);void done.finally(()=>closing.delete(topic));},0);
+  };
+}
+export function ContentPosterList({posts,now}:{posts:ContentPoster[];now:number}) {
+  return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Automatic content posters">
+    {posts.filter(post=>unexpiredPost(post.expires_at,now)).map((post,index)=>{
+      const poster=safePoster(post.poster_url);
+      return <article key={post.id} className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface-2">
+        {poster && <img src={poster} alt={`${post.title} poster`} width={300} height={450} loading={index===0?'eager':'lazy'} fetchPriority={index===0?'high':'auto'} className="aspect-[2/3] w-full object-contain bg-surface" onError={event=>{event.currentTarget.style.visibility='hidden';}}/>}
+        <div className="space-y-2 p-4">
+          <p className="text-xs font-semibold text-primary">{post.label} · Automatic</p>
+          <h3 className="break-words text-base font-bold">{post.title}</h3>
+          <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{post.details}</p>
+          <p className="text-xs text-muted-foreground">Added {new Date(post.created_at).toLocaleDateString('en-GB',{timeZone:'Europe/London'})} · Available here for 7 days</p>
+        </div>
+      </article>;
+    })}
+  </div>;
+}
+export function TalkContentPosters({channelId,slug}:{channelId:string;slug:string}) {
+  const {user,hasAny}=useAuth();const queryClient=useQueryClient();
+  const allowed=!!user && isContentChannel(slug) && hasAny(['admin','management','staff','moderator','subscriber']) && !hasAny(['pending','banned']);
+  const key=['talk-content-posters',user?.id ?? '',channelId];
+  const [now,setNow]=useState(0);
+  const query=useInfiniteQuery({queryKey:key,enabled:allowed,initialPageParam:null as {created_at:string;id:string}|null,
+    queryFn:async({pageParam})=>{
+      let request=supabase.from('talk_content_announcements').select('id,title,poster_url,label,details,created_at,expires_at').eq('channel_id',channelId).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(50);
+      if(pageParam)request=request.or(`created_at.lt.${pageParam.created_at},and(created_at.eq.${pageParam.created_at},id.lt.${pageParam.id})`);
+      const {data,error}=await request;if(error)throw error;return data ?? [];
+    },getNextPageParam:lastPage=>lastPage.length===50?lastPage[lastPage.length-1]:undefined,staleTime:10_000,refetchOnWindowFocus:true,refetchOnReconnect:true});
+  const posts=query.data?.pages.flat() ?? [];
+  useEffect(()=>{if(!allowed)return;if(!now)setNow(Date.now());
+    const expiries=posts.map(post=>Date.parse(post.expires_at)).filter(at=>at>Date.now());
+    const next=Math.min(...expiries);if(!Number.isFinite(next))return;
+    const timer=setTimeout(()=>setNow(Date.now()),Math.min(2147483647,Math.max(1,next-Date.now())));
+    return()=>clearTimeout(timer);
+  },[allowed,query.data,now]);
+  useEffect(()=>{if(!allowed)return;let timer:ReturnType<typeof setTimeout>|undefined;
+    const refresh=(force:boolean)=>{const state=queryClient.getQueryState(['talk-content-posters',user!.id,channelId]);if(!force && (state?.fetchStatus==='fetching'||(state&&Date.now()-state.dataUpdatedAt<10000)))return;clearTimeout(timer);timer=setTimeout(()=>void queryClient.invalidateQueries({queryKey:['talk-content-posters',user!.id,channelId]}),100);};
+    const stop=watch(`talk-content:${channelId}`,refresh);
+    const onFocus=()=>setNow(Date.now());window.addEventListener('focus',onFocus);
+    return()=>{clearTimeout(timer);stop();window.removeEventListener('focus',onFocus);};
+  },[allowed,user?.id,channelId,queryClient]);
+  if(!allowed)return null;
+  return <section className="space-y-4" aria-label="New content announcements">
+    <p className="text-sm text-muted-foreground">New additions are checked hourly. Episode checks rotate through the series catalogue. Automatic posters stay here for seven days.</p>
+    {query.isPending?<p role="status">Loading new content…</p>:query.isError?<p role="alert">New content could not be loaded. <Button variant="outline" onClick={()=>void query.refetch()}>Try again</Button></p>:<>
+      <ContentPosterList posts={posts} now={now}/>
+      {!posts.some(post=>unexpiredPost(post.expires_at,now))&&<p>No new additions to show yet.</p>}
+      {query.hasNextPage&&<Button variant="outline" disabled={query.isFetchingNextPage} onClick={()=>void query.fetchNextPage()}>More posters</Button>}
+    </>}
+  </section>;
+}

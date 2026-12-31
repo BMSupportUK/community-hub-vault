@@ -73,6 +73,8 @@ import { formatLastSeen } from "@/lib/relative-time";
 import { useRoleFlashMap, roleFlashClass, resolveAvatarUrl } from "@/lib/role-flash";
 import { useHomeChannelContentReady } from "@/components/app/HomeChannelReadyContext";
 import { WorkingStatusBox } from "@/components/app/WorkingStatusBox";
+import { TalkContentPosters } from "@/components/app/TalkContentPosters";
+import { isContentChannel } from "@/lib/talk-new-content";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 export const Route = createFileRoute("/_authenticated/_approved/home/$channel")({
@@ -1643,6 +1645,7 @@ function ChannelPage() {
                 </span>
               </div>
             )}
+            {isContentChannel(slug) && <TalkContentPosters key={channel.id} channelId={channel.id} slug={slug} />}
             {messages.length === 0
               ? null
               : messages
