@@ -38,8 +38,8 @@ async function load() {
   return sharedCatalogue(loadCatalogue);
 }
 
-async function loadCatalogue() {
-  if (cache && Date.now() - cache.at < TTL) return cache;
+async function loadCatalogue(fresh = false) {
+  if (!fresh && cache && Date.now() - cache.at < TTL) return cache;
   const url = await base();
   if (!url) throw new Error("No playlist login or DNS saved.");
   const [c, s] = await Promise.all([
@@ -74,8 +74,8 @@ export async function playlistCategoryChannels(names: string[]): Promise<Map<str
 }
 
 /** Every live channel with its category name, in playlist order. */
-export async function playlistAllChannels(): Promise<{ name: string; category: string }[]> {
-  const { cats, streams } = await load();
+export async function playlistAllChannels(fresh = false): Promise<{ name: string; category: string }[]> {
+  const { cats, streams } = fresh ? await loadCatalogue(true) : await load();
   const byId = new Map(cats.map((c) => [c.category_id, c.category_name]));
   return streams.filter((s) => s.name).map((s) => ({ name: s.name, category: byId.get(s.category_id) ?? "Other" }));
 }

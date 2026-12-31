@@ -1535,7 +1535,7 @@ function SportsGuidesPage() {
               )}
               <TabsList className="flex flex-none rounded-full border border-purple-500/30 bg-purple-950/60 p-1">
                 <TabsTrigger value="welcome" className="rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-fuchsia-600 data-[state=active]:to-purple-600 data-[state=active]:text-white">Welcome</TabsTrigger>
-                <TabsTrigger value="readable" className="rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-fuchsia-600 data-[state=active]:to-purple-600 data-[state=active]:text-white">Sports Finder</TabsTrigger>
+                <TabsTrigger value="readable" className="rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-fuchsia-600 data-[state=active]:to-purple-600 data-[state=active]:text-white">BM Sports Channel Finder</TabsTrigger>
                 {activeCat && (
                   <TabsTrigger value="guides" className="rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-fuchsia-600 data-[state=active]:to-purple-600 data-[state=active]:text-white">Guides</TabsTrigger>
                 )}
@@ -1551,8 +1551,8 @@ function SportsGuidesPage() {
 
           <TabsContent value="readable" className="mt-6">
             <div className="rounded-2xl border border-border bg-card p-3 md:p-6">
-              <h2 className="mb-2 font-display text-xl font-bold">BM Support Sports Finder</h2>
-              <p className="mb-4 text-sm text-muted-foreground">Read where to find each sport, channel and pass in BM Player. Checked 30 December 2026; use the fixture guides for current events.</p>
+              <h2 className="mb-2 font-display text-xl font-bold">BM Sports Channel Finder</h2>
+              <p className="mb-4 text-sm text-muted-foreground">Read where to find each sport, channel and pass in BM Player. The catalogue is checked daily for added or removed channels; use the fixture guides for current events.</p>
               {tab === "readable" && <SportsGuidePdfReader key={user?.id} />}
             </div>
           </TabsContent>
