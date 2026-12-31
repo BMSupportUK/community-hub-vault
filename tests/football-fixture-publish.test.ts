@@ -128,6 +128,30 @@ test("NFL New Year card survives cleanup and replaces the previous guide summary
   expect(parseSportsListingBlock(guide.body)[0]).toMatchObject({ title: card.title, time: "01:15 GMT", channels: ["NFL 01"] });
 });
 
+test("EPL January first listing keeps its picture and channels through both cleanup paths", async () => {
+  setSystemTime(new Date("2026-12-31T16:09:00Z"));
+  const { pruneStaleSportsListingHtml } = await import("../src/lib/sports-listing-format");
+  const { pruneExpiredGuideEvents } = await import("../src/lib/prune-expired-guide-events");
+  const { findEarliestEventUtcMs } = await import("../src/lib/parse-event-times");
+  const { matchingFixturePicture, liveFixtureCards } = await import("../src/lib/premier-league-fixture-cards");
+  const guideTitle = fixtureGuideTitles[0];
+  const renamed = "English Premier League";
+  guides.delete(guideTitle);
+  const guide = { id: renamed, title: renamed, body: "", fixture_cards: [] as unknown, updated_at: null };
+  guides.set(renamed, guide);
+  const card = { title: "Leeds United vs Everton", date: "Friday, 1 January 2027", time: "20:00", path: "86eaad81-b5c5-4f9d-a21a-b862c71ec178/0.png" };
+  const raw = "Friday, 1 January 2027\n\n20:00 GMT\nLeeds United vs Everton\nLeeds United EPL SD | Everton EPL SD";
+  expect(await publishFootballFixtures("post", [{ guideTitle, cards: [card], raw }])).toEqual({ imported: 1 });
+  const event = parseSportsListingBlock(guide.body)[0]!;
+  expect(event).toMatchObject({ title: "Leeds United v Everton", time: "20:00 GMT", channels: ["Leeds United EPL SD", "Everton EPL SD"] });
+  const utc = findEarliestEventUtcMs(`${event.date}\n${event.time}`);
+  expect(utc).toBe(Date.parse("2027-01-01T20:00:00Z"));
+  expect(matchingFixturePicture(event.title, utc!, [{ ...card, url: "https://example.test/fixture.png" }])?.path).toBe(card.path);
+  expect(pruneStaleSportsListingHtml(guide.body, Date.now())).toBeNull();
+  expect(pruneExpiredGuideEvents(guide.body, Date.now())).toBe(guide.body);
+  expect(liveFixtureCards(guide.fixture_cards, Date.now(), 10)).toEqual([card]);
+});
+
 
 test("NBA pictures publish only to League Pass with UK times and do not duplicate", async () => {
   const guideTitle = "NBA League Pass";
