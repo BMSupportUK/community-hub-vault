@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { pruneStaleSportsListingHtml } from "./sports-listing-format";
+import { GUIDE_STALE_HOURS, pruneStaleSportsListingHtml } from "./sports-listing-format";
+import { fixtureCards, liveFixtureCards } from "./premier-league-fixture-cards";
+import { removeUnusedFixtureCards } from "./sports-guide-files.server";
 import { pruneExpiredGuideEvents } from "./prune-expired-guide-events";
 
 // Sweep at most this often, however many people open the guides page.
@@ -19,12 +21,17 @@ export const pruneStaleSportsGuides = createServerFn({ method: "POST" }).middlew
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
     .from("sports_blogs")
-    .select("id, body, updated_at, created_at")
-    .not("body", "is", null);
+    .select("id, body, updated_at, created_at, fixture_cards");
   if (error || !data) return { cleared: 0, skipped: false };
 
   let cleared = 0;
-  for (const row of data as { id: string; body: string | null; updated_at: string | null; created_at: string | null }[]) {
+  for (const row of data as { id: string; body: string | null; updated_at: string | null; created_at: string | null; fixture_cards: unknown }[]) {
+    // Finished fixtures lose their saved picture as well as their listing.
+    const saved = fixtureCards(row.fixture_cards);
+    const live = liveFixtureCards(row.fixture_cards, now, GUIDE_STALE_HOURS);
+    if (live.length < saved.length) {
+      await supabaseAdmin.rpc("prune_sports_blog_fixture_cards", { _id: row.id, _cards: live, _expected: row.fixture_cards as never });
+    }
     if (!row.body) continue;
     const stamp = row.updated_at ?? row.created_at;
     const fallback = stamp ? Date.parse(stamp) : null;
@@ -46,5 +53,7 @@ export const pruneStaleSportsGuides = createServerFn({ method: "POST" }).middlew
     });
     if (!upErr && pruned) cleared += 1;
   }
-  return { cleared, skipped: false };
+  // Pictures nothing uses any more (finished, replaced or from a deleted guide) leave storage.
+  const pictures = await removeUnusedFixtureCards(supabaseAdmin);
+  return { cleared, skipped: false, pictures };
 });

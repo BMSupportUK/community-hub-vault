@@ -88,3 +88,16 @@ export function collectFixtureAttachments(message: unknown): z.infer<typeof Fixt
   visit(message, 0);
   return [...result.values()].slice(0, 10);
 }
+/**
+ * Pictures of fixtures that started more than `staleHours` ago are no longer
+ * shown (their listing has been cleared), so they are dropped and their files
+ * can be removed from storage. A card whose date can't be read is kept: it is
+ * never treated as finished on a guess.
+ */
+export function liveFixtureCards(value: unknown, nowMs: number, staleHours: number): FixtureCardData[] {
+  const cutoff = nowMs - staleHours * 60 * 60 * 1000;
+  return fixtureCards(value).filter((card) => {
+    const instant = ukListingInstant(card.date, card.time);
+    return instant === null || instant === undefined || !Number.isFinite(instant) || instant > cutoff;
+  });
+}

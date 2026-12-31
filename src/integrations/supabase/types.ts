@@ -12409,6 +12409,10 @@ export type Database = {
         Args: { _body: string; _expected_body?: string; _id: string }
         Returns: boolean
       }
+      prune_sports_blog_fixture_cards: {
+        Args: { _cards: Json; _expected: Json; _id: string }
+        Returns: boolean
+      }
       purge_player_connection_log: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -12879,6 +12883,10 @@ export type Database = {
         Returns: Json
       }
       unmute_user: { Args: { _user_id: string }; Returns: boolean }
+      unused_sports_fixture_card_paths: {
+        Args: { _min_age?: string; _only?: string[] }
+        Returns: string[]
+      }
       upsert_my_signup_vpn: {
         Args: {
           _city: string

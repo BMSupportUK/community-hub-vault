@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { pruneStaleSportsGuides } from "@/lib/sports-guide-prune.functions";
+import { deleteSportsGuide } from "@/lib/sports-guide-delete.functions";
 import { findEarliestEventUtcMs } from "@/lib/parse-event-times";
 import { Plus, Search, Pencil, Trash2, ImageIcon, GripVertical, X, ChevronDown, ChevronRight, ArrowUp, ArrowDown, ArrowLeft, Home } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -242,6 +243,7 @@ function SportsGuidesPage() {
 
   const queryKey = ["sports-guides-data", user?.id ?? "anon", isDemo] as const;
   const prune = useServerFn(pruneStaleSportsGuides);
+  const removeGuide = useServerFn(deleteSportsGuide);
   const lastPruneRef = useRef(0);
   const dataQuery = useQuery({
     queryKey,
@@ -682,8 +684,11 @@ function SportsGuidesPage() {
 
   const deleteBlog = async (id: string) => {
     if (!confirm("Delete this blog?")) return;
-    const { error } = await supabase.from("sports_blogs").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    try {
+      await removeGuide({ data: { id } });
+    } catch (e) {
+      return toast.error(e instanceof Error ? e.message : "This guide could not be deleted.");
+    }
     toast.success("Deleted");
     load();
   };
