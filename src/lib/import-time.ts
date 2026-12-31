@@ -49,7 +49,20 @@ export function parseClockTime(time: string | null | undefined): { hour: number;
 }
 
 /** Pulls a calendar date out of free text like "Saturday 3 October 2026". */
-export function parseListingDate(date: string | null | undefined): { y: number; m: number; d: number } | null {
+/**
+ * A date written without a year means its nearest occurrence, so "1st January"
+ * posted on 31 December is tomorrow, not the start of the year just ending.
+ */
+export function nearestYear(monthIdx: number, day: number, nowMs: number = Date.now()): number {
+  const year = new Date(nowMs).getUTCFullYear();
+  let best = year;
+  for (const candidate of [year - 1, year + 1]) {
+    if (Math.abs(Date.UTC(candidate, monthIdx, day) - nowMs) < Math.abs(Date.UTC(best, monthIdx, day) - nowMs)) best = candidate;
+  }
+  return best;
+}
+
+export function parseListingDate(date: string | null | undefined, nowMs: number = Date.now()): { y: number; m: number; d: number } | null {
   if (!date) return null;
   const t = date.toLowerCase();
 
@@ -58,7 +71,7 @@ export function parseListingDate(date: string | null | undefined): { y: number; 
   if (m) {
     const monthIdx = MONTHS.findIndex((name) => name.startsWith(m![2].slice(0, 3)));
     if (monthIdx >= 0) {
-      return { y: m[3] ? Number(m[3]) : new Date().getFullYear(), m: monthIdx, d: Number(m[1]) };
+      return { y: m[3] ? Number(m[3]) : nearestYear(monthIdx, Number(m[1]), nowMs), m: monthIdx, d: Number(m[1]) };
     }
   }
   // "October 3 2026"
@@ -66,7 +79,7 @@ export function parseListingDate(date: string | null | undefined): { y: number; 
   if (m) {
     const monthIdx = MONTHS.findIndex((name) => name.startsWith(m![1].slice(0, 3)));
     if (monthIdx >= 0) {
-      return { y: m[3] ? Number(m[3]) : new Date().getFullYear(), m: monthIdx, d: Number(m[2]) };
+      return { y: m[3] ? Number(m[3]) : nearestYear(monthIdx, Number(m[2]), nowMs), m: monthIdx, d: Number(m[2]) };
     }
   }
   // "03/10/2026", "03-10-2026", "03.10.2026" (UK order)
