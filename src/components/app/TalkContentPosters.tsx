@@ -1,10 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { isContentChannel, safePoster, unexpiredPost } from '@/lib/talk-new-content';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { getTalkContentDetails } from '@/lib/talk-content-details.functions';
+import type { TalkContentDetails } from '@/lib/talk-content-details';
 export type ContentPoster = {id:string;title:string;poster_url:string|null;label:string;details:string;category?:string;created_at:string;expires_at:string};
+type DetailsLoader = (posterId:string)=>Promise<TalkContentDetails>;
 // One private room, shared across remounts; never attach listeners to a subscribed room.
 type Watcher = {listeners:Set<(reconnected:boolean)=>void>;channel:ReturnType<typeof supabase.channel>;timer?:ReturnType<typeof setTimeout>};
 const watchers = new Map<string,Watcher>();
@@ -28,8 +33,25 @@ function watch(topic:string,refresh:(reconnected:boolean)=>void) {
     last.timer=setTimeout(()=>{watchers.delete(topic);const done=supabase.removeChannel(last.channel);closing.set(topic,done);void done.finally(()=>closing.delete(topic));},0);
   };
 }
-export function ContentPosterList({posts,now}:{posts:ContentPoster[];now:number}) {
-  return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Automatic content posters">
+export function ContentPosterDetails({post,loadDetails,onClose}:{post:ContentPoster;loadDetails:DetailsLoader;onClose:()=>void}) {
+  const [details,setDetails]=useState<TalkContentDetails|null>(null);
+  const [failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    let active=true;setDetails(null);setFailed(false);
+    void loadDetails(post.id).then(value=>{if(active)setDetails(value);},()=>{if(active)setFailed(true);});
+    return()=>{active=false;};
+  },[post.id,loadDetails,attempt]);
+  return <Dialog open onOpenChange={open=>{if(!open)onClose();}}><DialogContent className="max-w-2xl">
+    <DialogHeader><DialogTitle className="break-words pr-6">{post.title}</DialogTitle><DialogDescription>Synopsis and cast</DialogDescription></DialogHeader>
+    {failed?<div role="alert"><p>Details could not be loaded. Please try again.</p><Button variant="outline" onClick={()=>setAttempt(value=>value+1)}>Try again</Button></div>:!details?<p role="status">Loading details…</p>:<div className="space-y-5 break-words">
+      <section><h4 className="mb-2 font-semibold">Synopsis</h4><p className="whitespace-pre-line text-sm">{details.synopsis||'A synopsis has not been supplied for this title.'}</p></section>
+      <section><h4 className="mb-2 font-semibold">Starring</h4><p className="whitespace-pre-line text-sm">{details.cast||'Cast information has not been supplied for this title.'}</p></section>
+    </div>}
+  </DialogContent></Dialog>;
+}
+export function ContentPosterList({posts,now,loadDetails}:{posts:ContentPoster[];now:number;loadDetails?:DetailsLoader}) {
+  const [selected,setSelected]=useState<ContentPoster|null>(null);
+  return <><div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Automatic content posters">
     {posts.filter(post=>unexpiredPost(post.expires_at,now)).map((post,index)=>{
       const poster=safePoster(post.poster_url);
       const category=post.category?.trim() ?? '';
@@ -43,13 +65,16 @@ export function ContentPosterList({posts,now}:{posts:ContentPoster[];now:number}
           {details && <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{details}</p>}
           <p className="text-xs text-muted-foreground">Added {new Date(post.created_at).toLocaleDateString('en-GB',{timeZone:'Europe/London'})} · Available here for 7 days</p>
           <p className="break-words text-sm text-muted-foreground"><span className="font-semibold">BM Player section:</span> {post.label==='New film added'?'Movies':'Series'} → {category||'Section unavailable'}</p>
+          {loadDetails && <Button variant="outline" onClick={()=>setSelected(post)}>View details</Button>}
         </div>
       </article>;
     })}
-  </div>;
+  </div>{selected&&loadDetails&&unexpiredPost(selected.expires_at,now)&&<ContentPosterDetails key={selected.id} post={selected} loadDetails={loadDetails} onClose={()=>setSelected(null)}/>}</>;
 }
 export function TalkContentPosters({channelId,slug}:{channelId:string;slug:string}) {
   const {user,hasAny}=useAuth();const queryClient=useQueryClient();
+  const fetchDetails=useServerFn(getTalkContentDetails);
+  const loadDetails=useCallback((posterId:string)=>fetchDetails({data:{posterId}}),[fetchDetails]);
   const allowed=!!user && isContentChannel(slug) && hasAny(['admin','management','staff','moderator','subscriber']) && !hasAny(['pending','banned']);
   const key=['talk-content-posters',user?.id ?? '',channelId];
   const [now,setNow]=useState(0);
@@ -76,7 +101,7 @@ export function TalkContentPosters({channelId,slug}:{channelId:string;slug:strin
   return <section className="space-y-4" aria-label="New content announcements">
     <p className="text-sm text-muted-foreground">New additions are checked hourly. Episode checks rotate through the series catalogue. Automatic posters stay here for seven days.</p>
     {query.isPending?<p role="status">Loading new content…</p>:query.isError?<p role="alert">New content could not be loaded. <Button variant="outline" onClick={()=>void query.refetch()}>Try again</Button></p>:<>
-      <ContentPosterList posts={posts} now={now}/>
+      <ContentPosterList posts={posts} now={now} loadDetails={loadDetails}/>
       {!posts.some(post=>unexpiredPost(post.expires_at,now))&&<p>No new additions to show yet.</p>}
       {query.hasNextPage&&<Button variant="outline" disabled={query.isFetchingNextPage} onClick={()=>void query.fetchNextPage()}>More posters</Button>}
     </>}
