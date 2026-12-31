@@ -10,7 +10,7 @@ mock.module("@tanstack/react-router", () => ({ createFileRoute: () => (options: 
 mock.module("@/lib/premier-league-direct-import.server", () => ({ startDirectFixturePost: async (id: string) => { starts.push(id); return { runId: "run" }; } }));
 mock.module("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: () => {
   let inserted = false;
-  const query = { select: () => query, eq: () => query, limit: () => query, insert: () => { inserted = true; return query; }, then: (resolve: (v: unknown) => void) => resolve({ error: null, data: inserted || existing ? [{ id: "post", status: "pending" }] : [] }) };
+  const query = { select: () => query, eq: () => query, gte: () => query, order: () => query, limit: () => query, insert: () => { inserted = true; return query; }, then: (resolve: (v: unknown) => void) => resolve({ error: null, data: inserted || existing ? [{ id: "post", status: "pending" }] : [] }) };
   return query;
 } } }));
 const route = (await import("../src/routes/api/public/discord/interactions")).Route as unknown as { server: { handlers: { POST: (arg: { request: Request }) => Promise<Response> } } };

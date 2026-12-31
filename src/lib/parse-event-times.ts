@@ -1,5 +1,6 @@
 import { zonedWallTimeToUtcMs, dateInTimeZone } from "@/hooks/use-timezone";
 import { fixtureTeams, isLikelyChannelLabel, normalizeSportsEventTitle } from "@/lib/sports-listing-format";
+import { nearestYear } from "@/lib/import-time";
 
 /** Club-feed labels can contain full stops (St. Johnstone), not sentence endings. */
 export function isSportsChannelLine(value: string, eventTitle: string): boolean {
@@ -507,8 +508,10 @@ function parseGuideDate(text: string): string | null {
     const [, d, mon, y] = named;
     const month = months.findIndex((m) => mon.toLowerCase().startsWith(m)) + 1;
     if (!month) return null;
+    // No year written: the nearest one, so "1st January" read in late
+    // December is next year's, not eleven months ago.
     const year = !y
-      ? new Date().getUTCFullYear()
+      ? nearestYear(month - 1, parseInt(d, 10))
       : y.length === 2
         ? 2000 + parseInt(y, 10)
         : parseInt(y, 10);
@@ -535,8 +538,10 @@ function parseGuideDate(text: string): string | null {
     const [, mon, d, y] = monthFirst;
     const month = months.findIndex((m) => mon.toLowerCase().startsWith(m)) + 1;
     if (!month) return null;
+    // No year written: the nearest one, so "1st January" read in late
+    // December is next year's, not eleven months ago.
     const year = !y
-      ? new Date().getUTCFullYear()
+      ? nearestYear(month - 1, parseInt(d, 10))
       : y.length === 2
         ? 2000 + parseInt(y, 10)
         : parseInt(y, 10);
