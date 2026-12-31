@@ -42,7 +42,7 @@ export function ContentPosterList({posts,now}:{posts:ContentPoster[];now:number}
           <h3 className="break-words text-base font-bold">{post.title}</h3>
           {details && <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{details}</p>}
           <p className="text-xs text-muted-foreground">Added {new Date(post.created_at).toLocaleDateString('en-GB',{timeZone:'Europe/London'})} · Available here for 7 days</p>
-          <p className="break-words text-sm text-muted-foreground"><span className="font-semibold">Category:</span> {category||'Unavailable'}</p>
+          <p className="break-words text-sm text-muted-foreground"><span className="font-semibold">BM Player section:</span> {post.label==='New film added'?'Movies':'Series'} → {category||'Section unavailable'}</p>
         </div>
       </article>;
     })}
