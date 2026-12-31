@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { parseSportsListingBlock } from "@/lib/sports-listing-format";
+import { nearestYear } from "@/lib/import-time";
 import { publicGuideEvents } from "@/lib/public-guide-safety";
 import { findEarliestEventUtcMs } from "@/lib/parse-event-times";
 
@@ -112,7 +113,8 @@ function parseEventDate(label: string | null): Date | null {
   // dd/mm when either part exceeds 12 or a 4-digit year is present; else
   // assume dd/mm (UK guides) — mm/dd only when the first part can't be a day.
   const [day, month] = a > 12 ? [a, b] : b > 12 ? [b, a] : [a, b];
-  let year = m[3] ? Number(m[3]) : todayLondon().getUTCFullYear();
+  // No year written: the nearest occurrence, so "1/1" on New Year's Eve is tomorrow.
+  let year = m[3] ? Number(m[3]) : nearestYear(month - 1, day, todayLondon().getTime());
   if (year < 100) year += 2000;
   const d = new Date(Date.UTC(year, month - 1, day));
   return Number.isNaN(d.getTime()) ? null : d;

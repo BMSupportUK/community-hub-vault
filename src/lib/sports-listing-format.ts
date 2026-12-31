@@ -1898,10 +1898,17 @@ function formatSportsListingBlockAt(input: ListingInput): string | null {
   // No date written anywhere in the post: date it from the import day rather
   // than leaving the guide dateless for someone to fill in afterwards.
   const base = input.date ?? importDayListingDate(input.nowMs);
+  // A later section with no date of its own ("# EFL: LEAGUE TWO" after a
+  // dated "# EFL: CHAMPIONSHIP") continues on the date the section above it
+  // ended on, never the import day.
+  let carried: string | null = null;
   const processSection = (text: string): SportsListingEvent[] => {
     const parsed = parseSportsListingBlock(text);
-    const dated = rollOvernightEvents(applyImplicitDateRollover(parsed, base));
-    return convertEventsToUk(dated, { ...input, date: base ?? input.date });
+    const written = parsed.map((event) => event.date).filter((date): date is string => !!date);
+    const sectionBase = written.length ? base : carried ?? base;
+    if (written.length) carried = written[written.length - 1];
+    const dated = rollOvernightEvents(applyImplicitDateRollover(parsed, sectionBase));
+    return convertEventsToUk(dated, { ...input, date: sectionBase ?? input.date });
   };
 
   // Every explicit competition heading belongs on the events beneath it

@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { CONTINUATION_WINDOW_MS, inheritedListingDate } from "@/lib/listing-continuation-date";
 
 // ── Telegram → Sports Guide import queue ──────────────────────────
 // Server-only module (called from the Telegram webhook route). Forwarded
@@ -30,12 +31,23 @@ export async function ingestTelegramPost(opts: {
   if (selErr) throw new Error(selErr.message);
   if ((existing ?? []).length > 0) return { queued: 0 };
 
+  // A post with no date of its own is the next part of the dated post sent
+  // just before it from the same source.
+  let earlier = supabaseAdmin
+    .from("discord_import_queue")
+    .select("raw_text")
+    .eq("source", "telegram")
+    .gte("created_at", new Date(Date.now() - CONTINUATION_WINDOW_MS).toISOString());
+  earlier = opts.forwardedFrom === null ? earlier.is("forwarded_from", null) : earlier.eq("forwarded_from", opts.forwardedFrom);
+  const { data: earlierPosts } = await earlier.order("created_at", { ascending: false }).limit(10);
+  const carriedDate = inheritedListingDate(text, (earlierPosts ?? []).map((post) => String(post.raw_text ?? "")));
+
   const { error } = await supabaseAdmin.from("discord_import_queue").insert({
     raw_text: text,
     parsed_event: {
       title: postHeading(text),
       time: null,
-      date: null,
+      date: carriedDate,
       channels: [],
       raw: text,
       suggested_category: null,

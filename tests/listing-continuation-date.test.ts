@@ -18,3 +18,10 @@ test("a post with its own date keeps it, and nothing is carried without an earli
   expect(inheritedListingDate(leagueTwo, [])).toBeNull();
   expect(inheritedListingDate(leagueTwo, [leagueTwo])).toBeNull();
 });
+
+test("an undated section of one post continues on the date of the section above it", () => {
+  const body = formatSportsListingBlock({ raw: `${championship}\n\n${leagueTwo}`, nowMs: newYearsEve });
+  expect(body).toBe(
+    "Friday, 1st January\n\n12:30 GMT\nEFL: CHAMPIONSHIP: MILLWALL v WOLVES\nSky Sports Football | Supersport ESPN\n\n15:00 GMT\nEFL: LEAGUE TWO: ACCRINGTON STANLEY v SHREWSBURY TOWN\nSky Sports Football",
+  );
+});
