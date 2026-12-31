@@ -18,7 +18,9 @@ export async function publishTargetFixturePost(id: string, raw: string, cards: u
     if (!merged) throw new Error("Fixture details could not be merged safely.");
     const body = plainListingToHtml(merged);
     assertStableSportsListing(parseSportsListingBlock(merged), body);
-    let update = supabaseAdmin.from("sports_blogs").update({ body, fixture_cards: mergeFixtureCards(guide.fixture_cards, pictures), updated_at: new Date().toISOString() }).eq("id", guide.id);
+    const next = parseSportsListingBlock(merged)[0];
+    const excerpt = next?.time ? `${next.date ? next.date + " · " : ""}${next.time}` : (next?.date ?? null);
+    let update = supabaseAdmin.from("sports_blogs").update({ body, excerpt, fixture_cards: mergeFixtureCards(guide.fixture_cards, pictures), updated_at: new Date().toISOString() }).eq("id", guide.id);
     update = guide.updated_at === null ? update.is("updated_at", null) : update.eq("updated_at", guide.updated_at);
     const { data: saved, error: saveError } = await update.select("id");
     if (saveError) throw new Error("The fixture card could not be sent to its league guide.");

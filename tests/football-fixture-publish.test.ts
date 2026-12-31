@@ -112,6 +112,22 @@ test("NFL Sunday picture saves to the existing Games Pass guide with exact numbe
   expect(await publishFootballFixtures("post", [{ guideTitle, cards: [card], raw }])).toEqual({ imported: 0 });
 });
 
+test("NFL New Year card survives cleanup and replaces the previous guide summary", async () => {
+  setSystemTime(new Date("2026-12-31T16:00:00Z"));
+  const { pruneStaleSportsListingHtml } = await import("../src/lib/sports-listing-format");
+  const { pruneExpiredGuideEvents } = await import("../src/lib/prune-expired-guide-events");
+  const guideTitle = "NFL Games Pass";
+  const card = { title: "Ravens at Bengals", date: "Friday, 1 January 2027", time: "01:15", path: "11111111-1111-1111-1111-111111111111/0.png" };
+  const guide = guides.get(guideTitle)!;
+  Object.assign(guide, { excerpt: "Thursday, 24th December · 18:00 GMT" });
+  const raw = formatSportsListingEvents([{ ...card, channels: ["NFL 01"] }], { sourceZone: "gmt", guideTitle });
+  expect(await publishFootballFixtures("post", [{ guideTitle, cards: [card], raw }])).toEqual({ imported: 1 });
+  expect(guide).toMatchObject({ excerpt: "Friday, 1st January · 01:15 GMT" });
+  expect(pruneStaleSportsListingHtml(guide.body, Date.now())).toBeNull();
+  expect(pruneExpiredGuideEvents(guide.body, Date.now())).toBe(guide.body);
+  expect(parseSportsListingBlock(guide.body)[0]).toMatchObject({ title: card.title, time: "01:15 GMT", channels: ["NFL 01"] });
+});
+
 
 test("NBA pictures publish only to League Pass with UK times and do not duplicate", async () => {
   const guideTitle = "NBA League Pass";
