@@ -422,6 +422,8 @@ function ChannelPage() {
   const latestMessageRef = useRef<Message | null>(null);
   const latestContentAtRef = useRef<string | null>(null);
   const [readMarkerReady, setReadMarkerReady] = useState(false);
+  // Which room the loaded marker belongs to, so a room switch cannot reuse the last room's.
+  const markerChannelRef = useRef<string | null>(null);
 
   // Messages flip from "Unread" to "Read" 10s after they first appear on screen.
   const seenAtRef = useRef<Map<string, number>>(new Map());
@@ -516,8 +518,14 @@ function ChannelPage() {
 
   const handleLatestContentActivity = useCallback((createdAt: string | null) => {
     latestContentAtRef.current = createdAt;
-    if (readMarkerReady && document.visibilityState === "visible") persistLatestRead();
-  }, [persistLatestRead, readMarkerReady]);
+    if (readMarkerReady && markerChannelRef.current === channel?.id && document.visibilityState === "visible") persistLatestRead();
+  }, [persistLatestRead, readMarkerReady, channel?.id]);
+
+  // Posters load alongside the saved read marker; whichever finishes last
+  // saves the read position, so neither has to wait for the other.
+  useEffect(() => {
+    if (readMarkerReady && markerChannelRef.current === channel?.id && document.visibilityState === "visible") persistLatestRead();
+  }, [readMarkerReady, persistLatestRead, channel?.id]);
 
   const { expand: expandQuickReply } = useQuickReplies();
 
@@ -663,6 +671,7 @@ function ChannelPage() {
         }
       }
       if (cancelled) return;
+      markerChannelRef.current = channel.id;
       setReadMarkerReady(true);
 
       const { data } = await supabase
@@ -1667,7 +1676,7 @@ function ChannelPage() {
                 </span>
               </div>
             )}
-            {isContentChannel(slug) && readMarkerReady && <TalkContentPosters key={channel.id} channelId={channel.id} slug={slug} onLatestActivity={handleLatestContentActivity} />}
+            {isContentChannel(slug) && <TalkContentPosters key={channel.id} channelId={channel.id} slug={slug} onLatestActivity={handleLatestContentActivity} />}
             {messages.length === 0
               ? null
               : messages

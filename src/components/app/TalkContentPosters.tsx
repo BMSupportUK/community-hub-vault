@@ -15,7 +15,7 @@ type DetailsLoader = (posterId:string)=>Promise<TalkContentDetails>;
 type Watcher = {listeners:Set<(reconnected:boolean)=>void>;channel:ReturnType<typeof supabase.channel>;timer?:ReturnType<typeof setTimeout>};
 const watchers = new Map<string,Watcher>();
 const closing = new Map<string,Promise<unknown>>();
-function watch(topic:string,refresh:(reconnected:boolean)=>void) {
+export function watchTalkContent(topic:string,refresh:(reconnected:boolean)=>void) {
   let stopped=false, watcher:Watcher|undefined;
   const start=()=>{
     if(stopped)return;
@@ -96,7 +96,7 @@ export function TalkContentPosters({channelId,slug,onLatestActivity}:{channelId:
   },[allowed,query.data,now]);
   useEffect(()=>{if(!allowed)return;let timer:ReturnType<typeof setTimeout>|undefined;
     const refresh=(force:boolean)=>{const state=queryClient.getQueryState(['talk-content-posters',user!.id,channelId]);if(!force && (state?.fetchStatus==='fetching'||(state&&Date.now()-state.dataUpdatedAt<10000)))return;clearTimeout(timer);timer=setTimeout(()=>void queryClient.invalidateQueries({queryKey:['talk-content-posters',user!.id,channelId]}),100);};
-    const stop=watch(`talk-content:${channelId}`,refresh);
+    const stop=watchTalkContent(`talk-content:${channelId}`,refresh);
     const onFocus=()=>setNow(Date.now());window.addEventListener('focus',onFocus);
     return()=>{clearTimeout(timer);stop();window.removeEventListener('focus',onFocus);};
   },[allowed,user?.id,channelId,queryClient]);

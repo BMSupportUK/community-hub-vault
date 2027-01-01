@@ -14,6 +14,8 @@ import { DndDialogButton } from "@/components/app/DndDialogButton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { unreadRefreshScheduler } from "./unread-refresh";
 import { countUnreadTalkChannel } from "@/lib/talk-channel-unread";
+import { isContentChannel } from "@/lib/talk-new-content";
+import { watchTalkContent } from "@/components/app/TalkContentPosters";
 
 const CHANNEL_READ_EVENT = "bm-support:channel-read";
 
@@ -204,6 +206,11 @@ export function ChannelColumn({
         scheduleLoad,
       )
       .subscribe((status) => { if (status === "SUBSCRIBED") scheduleLoad(); });
+    // New posters ring their own private room; refresh that badge at once
+    // instead of waiting for the recovery poll.
+    const stopPosterWatch = items
+      .filter((item) => isContentChannel(item.slug))
+      .map((item) => watchTalkContent(`talk-content:${item.id}`, () => scheduler.request(item.id)));
     const recoveryPoll = setInterval(() => {
       if (document.visibilityState === "visible") scheduleLoad();
     }, 10_000);
@@ -220,6 +227,7 @@ export function ChannelColumn({
       cancelled = true;
       scheduler.stop();
       clearInterval(recoveryPoll);
+      stopPosterWatch.forEach((stop) => stop());
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", scheduleLoad);
       window.removeEventListener("online", scheduleLoad);
