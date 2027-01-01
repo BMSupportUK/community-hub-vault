@@ -132,3 +132,16 @@ test("Cymru text-only listings retain their existing review path", async () => {
   await send("Cymru TV\n01/01/2027\nBarry Town v Caernarfon\n14:30 GMT\nCymru Football 1", false);
   expect(starts).toEqual([]);
 });
+test("Scottish Premier League pictures with listing captions start on send and retry", async () => {
+  for (const retry of [false, true]) {
+    existing = retry;
+    const response = await send("**SC | Scottish Premiership**\n02/01/2027\nCeltic v Rangers\n12:30 GMT\nSky Sports Football");
+    expect((await response.json()).data.content).toContain("Scotland Premier League Streams");
+  }
+  expect(starts).toEqual(["post", "post"]);
+  expect(rugbyTextStarts).toEqual([]);
+});
+test("Scottish text-only listings retain review rather than start a picture import", async () => {
+  await send("Scottish Premier League Streams\n02/01/2027\nCeltic v Rangers\n12:30 GMT\nSky Sports Football", false);
+  expect(starts).toEqual([]);
+});

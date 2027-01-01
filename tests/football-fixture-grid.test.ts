@@ -136,3 +136,16 @@ test("Center Ice picture keeps converted UK date and time with its numbered NHL 
   await expect(readCenterIce()).rejects.toThrow("explicitly identify");
   expect(uploaded).toBe(1);
 });
+
+test("Scottish Premier League card retains its picture, January date, UK time and broadcaster", async () => {
+  fixtures = [{ ...original[0]!, title: "Celtic v Rangers", league: "Scottish Premier League", date: "02/01/2027", time: "12:30", channels: ["Sky Sports Football"], crop: { x: 0, y: 0, width: 1, height: 1 } }];
+  const result = await read();
+  expect(result.guideTitle).toBe("Scotland Premier League Streams");
+  expect(result.cards[0]).toMatchObject({ title: "Celtic v Rangers", date: "Saturday, 2 January 2027", time: "12:30", path: "11111111-1111-1111-1111-111111111111/0.png" });
+  expect(result.raw).toContain("Sky Sports Football");
+  expect(result.raw).not.toContain("Under Team Channels");
+  expect(uploaded).toBe(1);
+  fixtures[0]!.date = "";
+  await expect(read()).rejects.toThrow("fixture date");
+  expect(uploaded).toBe(1);
+});

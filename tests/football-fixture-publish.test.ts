@@ -189,3 +189,20 @@ test("Center Ice publication keeps the converted UK time without converting it t
   expect(parseSportsListingBlock(guides.get(guideTitle)!.body)[0]).toMatchObject({ title: card.title, time: "03:30 GMT", channels: ["NHL 11"] });
   expect(guides.get(guideTitle)!.fixture_cards).toEqual([card]);
 });
+
+test("Scottish Premier League card publishes to Streams, retaining details without duplicates", async () => {
+  setSystemTime(new Date("2027-01-01T19:38:00Z"));
+  const guideTitle = "Scotland Premier League Streams";
+  const channelsTitle = "Scotland Premier League Channels";
+  guides.set(channelsTitle, { id: channelsTitle, title: channelsTitle, body: "", fixture_cards: [], updated_at: null });
+  const card = { title: "Celtic v Rangers", date: "Saturday, 2 January 2027", time: "12:30", path: "11111111-1111-1111-1111-111111111111/0.png" };
+  const raw = formatSportsListingEvents([{ ...card, channels: ["Sky Sports Football"] }], { sourceZone: "gmt", guideTitle });
+  const input = [{ guideTitle, raw, cards: [card] }] as const;
+  const results = input.map((r) => ({ ...r, cards: [...r.cards] }));
+  expect(await publishFootballFixtures("post", results)).toEqual({ imported: 1 });
+  expect(targets).toEqual([guideTitle]);
+  expect(parseSportsListingBlock(guides.get(guideTitle)!.body)[0]).toMatchObject({ title: card.title, time: "12:30 GMT", channels: ["Sky Sports Football"] });
+  expect(guides.get(guideTitle)!.fixture_cards).toEqual([card]);
+  expect(guides.get(channelsTitle)!.fixture_cards).toEqual([]);
+  expect(await publishFootballFixtures("post", results)).toEqual({ imported: 0 });
+});

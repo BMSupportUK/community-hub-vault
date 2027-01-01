@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
 import { footballFixtureTarget, fixtureGuideNames, isWholePictureGuide, isFixturePictureGuide } from "../src/lib/football-fixture-target";
+test("Scottish Premier League cards target Streams only with an explicit league", () => {
+  for (const label of ["Scottish Premier League", "Scotland Premier League Streams", "Scottish Premiership", "UK | Scotland Premiership", "VIP | Scottish Premier League Streams", "SC | Scottish Premiership"]) expect(footballFixtureTarget(label)).toBe("Scotland Premier League Streams");
+  for (const label of ["Scotland Premier League Channels", "Scottish Championship", "Scottish Cup", "Premiership Rugby", "Celtic v Rangers", "SPFL"]) expect(footballFixtureTarget(label)).toBeNull();
+  expect(isFixturePictureGuide("Scotland Premier League Streams")).toBe(true);
+  expect(isFixturePictureGuide("Scotland Premier League Channels")).toBe(false);
+  expect(fixtureGuideNames("Scotland Premier League Streams")).toEqual(["Scotland Premier League Streams"]);
+});
 test("Cymru fixture pictures target only the explicit Cymru TV guide", () => {
   for (const label of ["Cymru TV", "Cymru Football TV", "UK | Cymru TV", "VIP | Cymru Football TV"]) expect(footballFixtureTarget(label)).toBe("Cymru Football TV");
   for (const label of ["Cymru", "Cymru Premier", "Welsh Rugby", "Barry Town v Caernarfon", "Cymru TV 01"]) expect(footballFixtureTarget(label)).toBeNull();
