@@ -119,3 +119,16 @@ test("Rugby Pass without a picture retains direct text import", async () => {
   expect(starts).toEqual([]);
   expect(rugbyTextStarts).toEqual(["post"]);
 });
+test("Cymru TV pictures with listing captions start direct imports on send and retry", async () => {
+  for (const retry of [false, true]) {
+    existing = retry;
+    const response = await send("**Cymru TV**\n01/01/2027\nBarry Town v Caernarfon\n14:30 GMT\nCymru Football 1");
+    expect((await response.json()).data.content).toContain("Cymru Football TV");
+  }
+  expect(starts).toEqual(["post", "post"]);
+  expect(rugbyTextStarts).toEqual([]);
+});
+test("Cymru text-only listings retain their existing review path", async () => {
+  await send("Cymru TV\n01/01/2027\nBarry Town v Caernarfon\n14:30 GMT\nCymru Football 1", false);
+  expect(starts).toEqual([]);
+});

@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
 import { footballFixtureTarget, fixtureGuideNames, isWholePictureGuide, isFixturePictureGuide } from "../src/lib/football-fixture-target";
+test("Cymru fixture pictures target only the explicit Cymru TV guide", () => {
+  for (const label of ["Cymru TV", "Cymru Football TV", "UK | Cymru TV", "VIP | Cymru Football TV"]) expect(footballFixtureTarget(label)).toBe("Cymru Football TV");
+  for (const label of ["Cymru", "Cymru Premier", "Welsh Rugby", "Barry Town v Caernarfon", "Cymru TV 01"]) expect(footballFixtureTarget(label)).toBeNull();
+  expect(isFixturePictureGuide("Cymru Football TV")).toBe(true);
+  expect(isWholePictureGuide("Cymru Football TV")).toBe(true);
+  expect(fixtureGuideNames("Cymru Football TV")).toEqual(["Cymru Football TV"]);
+});
 for (const [label, destination] of [
   ["iFollow | Championship", "iFollow | Championship"],
   ["EFL | League One", "iFollow | League One"],

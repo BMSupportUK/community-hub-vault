@@ -4,6 +4,7 @@ import { splitListingSections } from "@/lib/sports-listing-format";
 import { collectFixtureAttachments, isFixturePicturePost } from "@/lib/premier-league-fixture-cards";
 import { afterResponse } from "@/lib/after-response.server";
 import { isRugbyPassPost } from "@/lib/rugby-pass-import";
+import { isCymruFixturePost } from "@/lib/football-fixture-target";
 
 // Receives Discord interaction webhooks. We register a MESSAGE context-menu
 // command ("Send to Sports Guide") on the user's own bot; right-clicking a
@@ -73,7 +74,7 @@ async function queuePost(interaction: any): Promise<string> {
     const text: string = extractMessageText(message);
     // A text listing with a logo attached (DAZN, Peacock) is an ordinary
     // listing for review, never a Premier League fixture picture.
-    const fixtureAttachments = (isFixturePicturePost(text) || isRugbyPassPost(text)) ? collectFixtureAttachments(message) : [];
+    const fixtureAttachments = (isFixturePicturePost(text) || isRugbyPassPost(text) || isCymruFixturePost(text)) ? collectFixtureAttachments(message) : [];
     const channelName: string | null = interaction.channel?.name ?? null;
 
     if (!text && !fixtureAttachments.length) {
@@ -107,7 +108,7 @@ async function queuePost(interaction: any): Promise<string> {
         return fixtureAttachments.length
             ? existing?.[0]?.status === "imported"
               ? "This fixture picture is already in its league guide — no duplicate created."
-              : "Sending fixture pictures straight to their matching Premier League, iFollow, EFL Trophy, National League TV, Rugby Pass, NFL Game Pass, NBA League Pass or NHL Center Ice guides — no duplicate created."
+              : "Sending fixture pictures straight to their matching Premier League, iFollow, EFL Trophy, National League TV, Rugby Pass, NFL Game Pass, NBA League Pass, NHL Center Ice or Cymru Football TV guides — no duplicate created."
             : "Already in the review queue — no duplicate created.";
       }
 
@@ -163,7 +164,7 @@ async function queuePost(interaction: any): Promise<string> {
         if (!id) throw new Error("No fixture post was saved.");
         const { startDirectFixturePost } = await import("@/lib/premier-league-direct-import.server");
         await startDirectFixturePost(id);
-        return "Sending fixture pictures straight to their matching Premier League, iFollow, EFL Trophy, National League TV, Rugby Pass, NFL Game Pass, NBA League Pass or NHL Center Ice guides. Include the match date in your picture or Discord caption; no manual import is needed.";
+        return "Sending fixture pictures straight to their matching Premier League, iFollow, EFL Trophy, National League TV, Rugby Pass, NFL Game Pass, NBA League Pass, NHL Center Ice or Cymru Football TV guides. Include the match date in your picture or Discord caption; no manual import is needed.";
       }
 
       // Discord posts stay pending for manual review — nothing auto-publishes.

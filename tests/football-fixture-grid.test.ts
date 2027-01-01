@@ -11,6 +11,17 @@ afterAll(() => { globalThis.fetch = saved; });
 beforeEach(() => { uploaded = 0; fixtures = structuredClone(original); });
 const { readQueuedFootballGridPictures } = await import("../src/lib/football-fixture-grid.server");
 const read = () => readQueuedFootballGridPictures("11111111-1111-1111-1111-111111111111", { fixture_attachments: [{ url: "https://cdn.discordapp.com/attachments/1/2/grid.png", filename: "grid.png", size: 2 }] }, "");
+test("Cymru TV cards preserve January 2027 dates, UK times, channels and picture paths", async () => {
+  fixtures = [{ ...original[0]!, title: "Barry Town v Caernarfon", league: "Cymru TV", date: "01/01/2027", time: "14:30", channels: ["Cymru Football 1"], crop: { x: 0, y: 0, width: 1, height: 1 } }];
+  const result = await read();
+  expect(result.guideTitle).toBe("Cymru Football TV");
+  expect(result.cards[0]).toMatchObject({ title: "Barry Town v Caernarfon", date: "Friday, 1 January 2027", time: "14:30", path: "11111111-1111-1111-1111-111111111111/0.png" });
+  expect(result.raw).toContain("Cymru Football 1");
+  expect(uploaded).toBe(1);
+  fixtures[0]!.date = "";
+  await expect(read()).rejects.toThrow("fixture date");
+  expect(uploaded).toBe(1);
+});
 test("four-match Trophy grid retains all crops, times and individual EFL channels", async () => {
   const result = await read();
   expect(result.guideTitle).toBe("EFL Trophy Streams");

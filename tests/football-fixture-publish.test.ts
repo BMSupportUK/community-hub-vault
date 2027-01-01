@@ -47,6 +47,21 @@ test("mixed leagues are separated before the queue item is marked imported", asy
   expect(await publishFootballFixtures("post", [result(fixtureGuideTitles[1]), result(fixtureGuideTitles[2], 1), result(fixtureGuideTitles[3], 2)])).toEqual({ imported: 3 });
   expect(targets).toEqual(fixtureGuideTitles.slice(1, 4)); expect(status).toBe("imported");
 });
+test("Cymru card publishes to its existing guide with January 2027 details and no duplicate", async () => {
+  setSystemTime(new Date("2027-01-01T13:06:00Z"));
+  const { findEarliestEventUtcMs } = await import("../src/lib/parse-event-times");
+  const guideTitle = "Cymru Football TV";
+  const card = { title: "Barry Town v Caernarfon", date: "Friday, 1 January 2027", time: "14:30", path: "11111111-1111-1111-1111-111111111111/0.png" };
+  const raw = formatSportsListingEvents([{ ...card, channels: ["Cymru Football 1"] }], { sourceZone: "gmt", guideTitle });
+  const input = [{ guideTitle, cards: [card], raw }] as const;
+  const results = input.map((r) => ({ ...r, cards: [...r.cards] }));
+  expect(await publishFootballFixtures("post", results)).toEqual({ imported: 1 });
+  expect(targets).toEqual([guideTitle]);
+  expect(parseSportsListingBlock(guides.get(guideTitle)!.body)[0]).toMatchObject({ title: card.title, time: "14:30 GMT", channels: ["Cymru Football 1"] });
+  expect(findEarliestEventUtcMs(guides.get(guideTitle)!.body)).toBe(Date.parse("2027-01-01T14:30:00Z"));
+  expect(guides.get(guideTitle)!.fixture_cards).toEqual([card]);
+  expect(await publishFootballFixtures("post", results)).toEqual({ imported: 0 });
+});
 test("missing destination leaves the post pending and repeated partial saves do not duplicate", async () => {
   missing = fixtureGuideTitles[2];
   const results = [result(fixtureGuideTitles[1]), result(fixtureGuideTitles[2], 1)];
