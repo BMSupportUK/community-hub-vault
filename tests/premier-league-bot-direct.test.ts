@@ -5,16 +5,18 @@ const savedKey = process.env["DISCORD_APP_PUBLIC_KEY"];
 process.env["DISCORD_APP_PUBLIC_KEY"] = publicKey.export({ format: "der", type: "spki" }).subarray(-32).toString("hex");
 afterAll(() => { if (savedKey === undefined) delete process.env["DISCORD_APP_PUBLIC_KEY"]; else process.env["DISCORD_APP_PUBLIC_KEY"] = savedKey; });
 const starts: string[] = [];
+const rugbyTextStarts: string[] = [];
 let existing = false;
 mock.module("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options }));
 mock.module("@/lib/premier-league-direct-import.server", () => ({ startDirectFixturePost: async (id: string) => { starts.push(id); return { runId: "run" }; } }));
+mock.module("@/lib/rugby-pass-import.server", () => ({ startRugbyPassPost: async (id: string) => { rugbyTextStarts.push(id); return { runId: "rugby-run" }; } }));
 mock.module("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: () => {
   let inserted = false;
   const query = { select: () => query, eq: () => query, gte: () => query, order: () => query, limit: () => query, insert: () => { inserted = true; return query; }, then: (resolve: (v: unknown) => void) => resolve({ error: null, data: inserted || existing ? [{ id: "post", status: "pending" }] : [] }) };
   return query;
 } } }));
 const route = (await import("../src/routes/api/public/discord/interactions")).Route as unknown as { server: { handlers: { POST: (arg: { request: Request }) => Promise<Response> } } };
-beforeEach(() => { starts.length = 0; existing = false; });
+beforeEach(() => { starts.length = 0; rugbyTextStarts.length = 0; existing = false; });
 async function send(caption: string, picture = true, validSignature = true) {
   const body = JSON.stringify({ type: 2, data: { type: 3, target_id: "message", resolved: { messages: { message: { content: caption, attachments: picture ? [{ url: "https://cdn.discordapp.com/attachments/1/2/fixture.png", filename: "fixture.png", size: 2000 }] : [] } } } } });
   const timestamp = "1808236800";
@@ -95,4 +97,25 @@ test("Center Ice picture starts direct processing and reuses a pending post", as
     expect(reply).toContain("Sending fixture pictures straight");
   }
   expect(starts).toEqual(["post", "post"]);
+});
+
+test("Rugby Pass pictures take the picture workflow even with channel listings and pending retries", async () => {
+  for (const caption of [
+    "Rugby Pass\n01/01/2027\nRugby Pass 01: Munster v Leinster 19:45",
+    "**VIP | Rugby Pass**\n01/01/2027\nRugby Pass 01:\nMunster v Leinster 19:45\nRugby Pass 02:\nBath v Leicester 17:30",
+  ]) {
+    for (const retry of [false, true]) {
+      existing = retry;
+      const response = await send(caption);
+      expect((await response.json()).data.content).toContain("Sending fixture pictures straight");
+    }
+  }
+  expect(starts).toEqual(["post", "post", "post", "post"]);
+  expect(rugbyTextStarts).toEqual([]);
+});
+
+test("Rugby Pass without a picture retains direct text import", async () => {
+  await send("Rugby Pass\n01/01/2027\nRugby Pass 01: Munster v Leinster 19:45", false);
+  expect(starts).toEqual([]);
+  expect(rugbyTextStarts).toEqual(["post"]);
 });

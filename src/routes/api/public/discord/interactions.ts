@@ -73,7 +73,7 @@ async function queuePost(interaction: any): Promise<string> {
     const text: string = extractMessageText(message);
     // A text listing with a logo attached (DAZN, Peacock) is an ordinary
     // listing for review, never a Premier League fixture picture.
-    const fixtureAttachments = isFixturePicturePost(text) ? collectFixtureAttachments(message) : [];
+    const fixtureAttachments = (isFixturePicturePost(text) || isRugbyPassPost(text)) ? collectFixtureAttachments(message) : [];
     const channelName: string | null = interaction.channel?.name ?? null;
 
     if (!text && !fixtureAttachments.length) {
@@ -90,7 +90,7 @@ async function queuePost(interaction: any): Promise<string> {
         .eq("source_ref", sourceRef)
         .limit(1);
       if ((existing ?? []).length > 0) {
-        if (isRugbyPassPost(text)) {
+        if (!fixtureAttachments.length && isRugbyPassPost(text)) {
           const post = existing?.[0];
           if (!post) throw new Error("Rugby Pass post not found.");
           if (post.status === "imported") return "This Rugby Pass post is already imported — no duplicate created.";
@@ -150,7 +150,7 @@ async function queuePost(interaction: any): Promise<string> {
         .select("id");
       if (error) throw new Error(error.message);
 
-      if (isRugbyPassPost(text)) {
+      if (!fixtureAttachments.length && isRugbyPassPost(text)) {
         const id = insertedRows?.[0]?.id;
         if (!id) throw new Error("No Rugby Pass post was saved.");
         const { startRugbyPassPost } = await import("@/lib/rugby-pass-import.server");
