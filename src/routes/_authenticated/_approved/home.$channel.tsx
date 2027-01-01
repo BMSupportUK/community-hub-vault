@@ -75,6 +75,7 @@ import { useHomeChannelContentReady } from "@/components/app/HomeChannelReadyCon
 import { WorkingStatusBox } from "@/components/app/WorkingStatusBox";
 import { TalkContentPosters } from "@/components/app/TalkContentPosters";
 import { isContentChannel } from "@/lib/talk-new-content";
+import { latestChannelActivityAt } from "@/lib/talk-channel-unread";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 export const Route = createFileRoute("/_authenticated/_approved/home/$channel")({
@@ -419,6 +420,8 @@ function ChannelPage() {
   const lastReadAtRef = useRef<string | null>(null);
   const firstUnreadRef = useRef<HTMLDivElement | null>(null);
   const latestMessageRef = useRef<Message | null>(null);
+  const latestContentAtRef = useRef<string | null>(null);
+  const [readMarkerReady, setReadMarkerReady] = useState(false);
 
   // Messages flip from "Unread" to "Read" 10s after they first appear on screen.
   const seenAtRef = useRef<Map<string, number>>(new Map());
@@ -482,7 +485,7 @@ function ChannelPage() {
     };
   }, [channel?.id]);
 
-  const persistLastRead = (iso: string) => {
+  const persistLastRead = useCallback((iso: string) => {
     if (!channel || !user) return;
     const prev = lastReadAtRef.current;
     const nextTime = Date.parse(iso);
@@ -504,7 +507,17 @@ function ChannelPage() {
         }
         window.dispatchEvent(new CustomEvent(CHANNEL_READ_EVENT, { detail }));
       });
-  };
+  }, [channel, user]);
+
+  const persistLatestRead = useCallback(() => {
+    const latest = latestChannelActivityAt(latestMessageRef.current?.created_at, latestContentAtRef.current);
+    if (latest) persistLastRead(latest);
+  }, [persistLastRead]);
+
+  const handleLatestContentActivity = useCallback((createdAt: string | null) => {
+    latestContentAtRef.current = createdAt;
+    if (readMarkerReady && document.visibilityState === "visible") persistLatestRead();
+  }, [persistLatestRead, readMarkerReady]);
 
   const { expand: expandQuickReply } = useQuickReplies();
 
@@ -568,6 +581,8 @@ function ChannelPage() {
   // Load channel
   useEffect(() => {
     setChannel(null);
+    setReadMarkerReady(false);
+    latestContentAtRef.current = null;
     setMissing(false);
     setMessages([]);
     (async () => {
@@ -627,6 +642,8 @@ function ChannelPage() {
     setFirstUnreadId(null);
     lastReadAtRef.current = null;
     latestMessageRef.current = null;
+    latestContentAtRef.current = null;
+    setReadMarkerReady(false);
     setBaselineReadAt(null);
     let cancelled = false;
     (async () => {
@@ -645,6 +662,8 @@ function ChannelPage() {
           setBaselineReadAt(readRow.last_read_at);
         }
       }
+      if (cancelled) return;
+      setReadMarkerReady(true);
 
       const { data } = await supabase
         .from("chat_messages")
@@ -656,6 +675,7 @@ function ChannelPage() {
       const rows = (data as Message[] | null) ?? [];
       latestMessageRef.current = rows[rows.length - 1] ?? null;
       setMessages(rows);
+      if (rows.length === 0 && document.visibilityState === "visible") persistLatestRead();
       if (user) {
         const mine = [...rows].reverse().find((r) => r.sender_id === user.id);
         setLastSentAt(mine ? new Date(mine.created_at).getTime() : null);
@@ -690,7 +710,7 @@ function ChannelPage() {
           latestMessageRef.current = m;
           setMessages((prev) => (prev.some((p) => p.id === m.id) ? prev : [...prev, m]));
           await loadProfiles([m.sender_id]);
-          if (document.visibilityState === "visible") persistLastRead(m.created_at);
+          if (document.visibilityState === "visible") persistLatestRead();
         },
       )
       .on(
@@ -828,13 +848,11 @@ function ChannelPage() {
         el.scrollTo({ top: el.scrollHeight });
       }
       initialScrollDoneRef.current = true;
-      const latest = messages[messages.length - 1];
-      if (latest) persistLastRead(latest.created_at);
+      persistLatestRead();
     } else if (isAtBottom()) {
       // New message arrived while user is at the bottom -> follow it.
       el.scrollTo({ top: el.scrollHeight });
-      const latest = messages[messages.length - 1];
-      if (latest) persistLastRead(latest.created_at);
+      persistLatestRead();
     }
   }, [messages, user?.id]);
 
@@ -842,8 +860,7 @@ function ChannelPage() {
     if (!channel || !user) return;
     const markVisibleMessagesRead = () => {
       if (document.visibilityState !== "visible") return;
-      const latest = latestMessageRef.current;
-      if (latest) persistLastRead(latest.created_at);
+      persistLatestRead();
     };
     const timer = window.setTimeout(markVisibleMessagesRead, READ_DELAY_MS);
     document.addEventListener("visibilitychange", markVisibleMessagesRead);
@@ -862,12 +879,16 @@ function ChannelPage() {
   useEffect(() => {
     return () => {
       if (!channel || !user) return;
-      const latest = latestMessageRef.current;
-      if (!latest) return;
+      const latestAt = latestChannelActivityAt(
+        latestMessageRef.current?.created_at,
+        latestContentAtRef.current,
+        lastReadAtRef.current,
+      );
+      if (!latestAt) return;
       void supabase
         .from("channel_reads")
         .upsert(
-          { user_id: user.id, channel_id: channel.id, last_read_at: latest.created_at },
+          { user_id: user.id, channel_id: channel.id, last_read_at: latestAt },
           { onConflict: "user_id,channel_id" },
         );
     };
@@ -1646,7 +1667,7 @@ function ChannelPage() {
                 </span>
               </div>
             )}
-            {isContentChannel(slug) && <TalkContentPosters key={channel.id} channelId={channel.id} slug={slug} />}
+            {isContentChannel(slug) && readMarkerReady && <TalkContentPosters key={channel.id} channelId={channel.id} slug={slug} onLatestActivity={handleLatestContentActivity} />}
             {messages.length === 0
               ? null
               : messages

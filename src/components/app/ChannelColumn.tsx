@@ -13,6 +13,7 @@ import { UserAvatarMenu } from "@/components/app/UserAvatarMenu";
 import { DndDialogButton } from "@/components/app/DndDialogButton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { unreadRefreshScheduler } from "./unread-refresh";
+import { countUnreadTalkChannel } from "@/lib/talk-channel-unread";
 
 const CHANNEL_READ_EVENT = "bm-support:channel-read";
 
@@ -147,21 +148,20 @@ export function ChannelColumn({
       await Promise.all(
         items.filter((item) => !dirtyRooms || dirtyRooms.has(item.id)).map(async (item) => {
           if (item.slug === activeSlug) return [item.slug, 0] as const;
-          let query = supabase
-            .from("chat_messages")
-            .select("id", { count: "exact", head: true })
-            .eq("channel_id", item.id)
-            .neq("sender_id", uid);
-          const since = readMap.get(item.id);
-          if (since) query = query.gt("created_at", since);
-          const { count, error } = await query;
+          const { count, error } = await countUnreadTalkChannel(supabase, {
+            channelId: item.id,
+            slug: item.slug,
+            userId: uid,
+            since: readMap.get(item.id) ?? null,
+            now: new Date().toISOString(),
+          });
           // Publish each room as soon as it returns; one slow room must not
           // hold every other badge at zero.
           if (!cancelled && version === requestVersion && !error) {
-            setLocalUnreadCounts((prev) => ({ ...prev, [item.slug]: count ?? 0 }));
+            setLocalUnreadCounts((prev) => ({ ...prev, [item.slug]: count }));
             setLocalUnreadLoaded(true);
           }
-          return [item.slug, error ? 0 : (count ?? 0)] as const;
+          return [item.slug, error ? 0 : count] as const;
         }),
       );
 

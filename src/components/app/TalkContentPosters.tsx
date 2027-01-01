@@ -4,6 +4,7 @@ import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { isContentChannel, safePoster, unexpiredPost } from '@/lib/talk-new-content';
+import { latestUnexpiredPostAt } from '@/lib/talk-channel-unread';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { getTalkContentDetails } from '@/lib/talk-content-details.functions';
@@ -71,7 +72,7 @@ export function ContentPosterList({posts,now,loadDetails}:{posts:ContentPoster[]
     })}
   </div>{selected&&loadDetails&&unexpiredPost(selected.expires_at,now)&&<ContentPosterDetails key={selected.id} post={selected} loadDetails={loadDetails} onClose={()=>setSelected(null)}/>}</>;
 }
-export function TalkContentPosters({channelId,slug}:{channelId:string;slug:string}) {
+export function TalkContentPosters({channelId,slug,onLatestActivity}:{channelId:string;slug:string;onLatestActivity?:(createdAt:string|null)=>void}) {
   const {user,hasAny}=useAuth();const queryClient=useQueryClient();
   const fetchDetails=useServerFn(getTalkContentDetails);
   const loadDetails=useCallback((posterId:string)=>fetchDetails({data:{posterId}}),[fetchDetails]);
@@ -85,6 +86,8 @@ export function TalkContentPosters({channelId,slug}:{channelId:string;slug:strin
       const {data,error}=await request;if(error)throw error;return data ?? [];
     },getNextPageParam:lastPage=>lastPage.length===50?lastPage[lastPage.length-1]:undefined,staleTime:10_000,refetchOnWindowFocus:true,refetchOnReconnect:true});
   const posts=query.data?.pages.flat() ?? [];
+  const latestPostAt=latestUnexpiredPostAt(posts,Date.now());
+  useEffect(()=>{if(allowed)onLatestActivity?.(latestPostAt);},[allowed,onLatestActivity,latestPostAt]);
   useEffect(()=>{if(!allowed)return;if(!now)setNow(Date.now());
     const expiries=posts.map(post=>Date.parse(post.expires_at)).filter(at=>at>Date.now());
     const next=Math.min(...expiries);if(!Number.isFinite(next))return;
