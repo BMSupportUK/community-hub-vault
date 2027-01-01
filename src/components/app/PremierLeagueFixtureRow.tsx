@@ -65,12 +65,22 @@ export function searchedFixtureRow(items: string[], query: string, pictures: Fix
   return path ? items.findIndex((html) => fixtureRowPicture(html, pictures)?.picture.path === path) : index;
 }
 /** Existing annotated rows keep their dates, local-day notices and text fallback. */
-export function PremierLeagueFixtureRow({ html, pictures, whole = false, hideUnpictured = false, onFailed }: { html: string; pictures: FixturePicture[]; whole?: boolean; hideUnpictured?: boolean; onFailed?: (path: string) => void }) {
+type FixtureRowProps = {
+  html: string;
+  pictures: FixturePicture[];
+  whole?: boolean;
+  hideUnpictured?: boolean;
+  postponed?: boolean;
+  onFailed?: (path: string) => void;
+  onPostpone?: (picture: FixturePicture) => void;
+};
+
+export function PremierLeagueFixtureRow({ html, pictures, whole = false, hideUnpictured = false, postponed = false, onFailed, onPostpone }: FixtureRowProps) {
   const [failed, setFailed] = useState(false);
   const view = useMemo(() => fixtureRowPicture(html, pictures), [html, pictures]);
   if (!view || failed) return hideUnpictured ? null : <div dangerouslySetInnerHTML={{ __html: html }} />;
-  return (
-    <div className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-2" data-testid="premier-league-fixture-picture">
+  const card = (
+    <div className={`flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-2 ${postponed ? "opacity-50 saturate-50" : ""}`}>
       <div className="h-16 shrink-0 overflow-y-auto" dangerouslySetInnerHTML={{ __html: view.dates }} />
       <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg" data-testid="fixture-picture-frame">
         <img src={view.picture.url} alt={view.picture.title} width={1365} height={768}
@@ -80,4 +90,25 @@ export function PremierLeagueFixtureRow({ html, pictures, whole = false, hideUnp
       </div>
     </div>
   );
+  const banner = postponed ? (
+    <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden rounded-xl" data-testid="fixture-postponed-banner">
+      <div className="w-[125%] -rotate-6 border-y-4 border-red-200 bg-red-700/95 py-2 text-center text-xl font-black uppercase tracking-[0.16em] text-white shadow-xl sm:text-2xl">
+        Postponed
+      </div>
+    </div>
+  ) : null;
+  if (onPostpone && !postponed) {
+    return (
+      <button
+        type="button"
+        data-testid="premier-league-fixture-picture"
+        aria-label={`Postpone ${view.picture.title}`}
+        className="relative block h-full w-full min-w-0 cursor-pointer rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={() => onPostpone(view.picture)}
+      >
+        {card}
+      </button>
+    );
+  }
+  return <div className="relative h-full min-w-0" data-testid="premier-league-fixture-picture">{card}{banner}</div>;
 }

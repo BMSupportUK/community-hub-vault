@@ -8837,6 +8837,39 @@ export type Database = {
           },
         ]
       }
+      sports_fixture_postponements: {
+        Row: {
+          blog_id: string
+          created_at: string
+          fixture_path: string
+          fixture_title: string
+          postponed_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          blog_id: string
+          created_at?: string
+          fixture_path: string
+          fixture_title: string
+          postponed_by: string
+        }
+        Update: {
+          blog_id?: string
+          created_at?: string
+          fixture_path?: string
+          fixture_title?: string
+          postponed_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sports_fixture_postponements_blog_id_fkey"
+            columns: ["blog_id"]
+            isOneToOne: false
+            referencedRelation: "sports_blogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sports_subcategories: {
         Row: {
           category_id: string

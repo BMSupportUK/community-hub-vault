@@ -34,3 +34,38 @@ export const getGuideFixturePictures = createServerFn({ method: "GET" })
       return url ? [{ ...c, url }] : [];
     }) };
   });
+
+export const postponeGuideFixture = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    id: z.string().uuid(),
+    fixturePath: z.string().regex(/^[0-9a-f-]{36}\/\d+\.(?:png|jpg|webp)$/i),
+  }).strict().parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: roles, error: roleError } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId);
+    if (roleError || !(roles ?? []).some((r) => r.role === "admin")) throw new Error("Admin access required");
+
+    const { data: guide, error: guideError } = await context.supabase
+      .from("sports_blogs")
+      .select("title,fixture_cards")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (guideError || !guide) throw new Error("Guide not available");
+    if (!isFixturePictureGuide(guide.title)) throw new Error("Fixture cards are not available here");
+    const card = fixtureCards(guide.fixture_cards).find((candidate) => candidate.path === data.fixturePath);
+    if (!card) throw new Error("Fixture not found");
+
+    const { error: saveError } = await context.supabase
+      .from("sports_fixture_postponements")
+      .insert({
+        blog_id: data.id,
+        fixture_path: card.path,
+        fixture_title: card.title,
+        postponed_by: context.userId,
+      });
+    if (saveError && saveError.code !== "23505") throw new Error("Could not postpone fixture");
+    return { postponed: true, fixturePath: card.path };
+  });

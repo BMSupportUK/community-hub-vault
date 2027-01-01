@@ -111,3 +111,29 @@ test("search for a second match opens the visible shared whole picture", () => {
   expect(searchedFixtureRow([first, second], "Bath Leicester", pictures, true)).toBe(0);
   expect(searchedFixtureRow([first, second], "Bath Leicester", pictures, false)).toBe(1);
 });
+
+test("a postponed fixture is dimmed with a large red banner and is not clickable", async () => {
+  const container = win.document.createElement("div") as unknown as HTMLElement;
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<PremierLeagueFixtureRow html={html} pictures={[picture]} postponed onPostpone={() => { throw new Error("postponed cards must not open the action"); }} />));
+    expect(container.querySelector('[data-testid="fixture-postponed-banner"]')?.textContent).toBe("Postponed");
+    expect(container.querySelector('[data-testid="fixture-postponed-banner"] > div')?.className).toContain("bg-red-700/95");
+    expect(container.querySelector('[data-testid="premier-league-fixture-picture"] > div')?.className).toContain("opacity-50");
+    expect(container.querySelector("button")).toBeNull();
+  } finally { await act(async () => root.unmount()); container.remove(); }
+});
+
+test("an admin fixture click selects that picture for the confirmation dialog", async () => {
+  const container = win.document.createElement("div") as unknown as HTMLElement;
+  const root = createRoot(container);
+  let selected = "";
+  try {
+    await act(async () => root.render(<PremierLeagueFixtureRow html={html} pictures={[picture]} onPostpone={(p) => { selected = p.path; }} />));
+    const button = container.querySelector("button")!;
+    expect(button.getAttribute("aria-label")).toBe(`Postpone ${picture.title}`);
+    await act(async () => button.click());
+    expect(selected).toBe(picture.path);
+    expect(container.querySelector('[data-testid="fixture-postponed-banner"]')).toBeNull();
+  } finally { await act(async () => root.unmount()); container.remove(); }
+});

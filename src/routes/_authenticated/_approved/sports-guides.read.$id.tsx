@@ -1,11 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, RefreshCw } from "lucide-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getGuideFixturePictures } from "@/lib/premier-league-fixture-cards.functions";
+import { getGuideFixturePictures, postponeGuideFixture } from "@/lib/premier-league-fixture-cards.functions";
 import { isFixturePictureGuide, isWholePictureGuide } from "@/lib/football-fixture-target";
 import { PremierLeagueFixtureRow, repeatedPictureRows, sortFixtureRowsByStart, searchedFixtureRow, fixtureRowPicture } from "@/components/app/PremierLeagueFixtureRow";
+import { PostponeFixtureDialog } from "@/components/app/PostponeFixtureDialog";
+import type { FixturePicture } from "@/lib/premier-league-fixture-cards";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeRichHtml } from "@/lib/sanitize-html";
 import { useAuth } from "@/hooks/use-auth";
@@ -54,12 +56,13 @@ function ReadPage() {
   const { id } = Route.useParams();
   const { eventSearch } = Route.useSearch();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
   const queryClient = useQueryClient();
   const viewerTz = useUserTimezone();
   const isDemo = useIsDemoAccount();
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [blog, setBlog] = useState<Blog | null>(null);
+  const [postponing, setPostponing] = useState<FixturePicture | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const guideQueryOptions = {
@@ -77,6 +80,17 @@ function ReadPage() {
     if (!isDemo && guideQuery.data) setBlog(guideQuery.data as Blog);
   }, [guideQuery.data, isDemo]);
   const getPictures = useServerFn(getGuideFixturePictures);
+  const postpone = useServerFn(postponeGuideFixture);
+  const canPostpone = !isDemo && hasRole("admin");
+  const postponeMutation = useMutation({
+    mutationFn: (fixturePath: string) => postpone({ data: { id, fixturePath } }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["guide-fixture-postponements", user?.id, id] });
+      setPostponing(null);
+      toast.success("Fixture marked as postponed");
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Could not postpone fixture"),
+  });
   const pictureQuery = useQuery({
     queryKey: ["guide-fixture-pictures", user?.id, id, guidePictureRevision(guideQuery.data)],
     queryFn: () => getPictures({ data: { id } }),
@@ -85,6 +99,20 @@ function ReadPage() {
     refetchInterval: 30 * 60 * 1000,
     retry: false,
   });
+  const postponementQuery = useQuery({
+    queryKey: ["guide-fixture-postponements", user?.id, id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("sports_fixture_postponements")
+        .select("fixture_path")
+        .eq("blog_id", id);
+      if (error) throw error;
+      return (data ?? []).map((row) => row.fixture_path);
+    },
+    enabled: Boolean(user && blog && isFixturePictureGuide(blog.title) && !isDemo),
+    ...sportsGuideLiveOptions,
+  });
+  const postponedPaths = useMemo(() => new Set(postponementQuery.data ?? []), [postponementQuery.data]);
   // Re-run the annotator on an interval so events whose stale window
   // (>10h past start) has elapsed drop out of the reader without the user
   // needing to refresh the page. Multi-date guides otherwise kept showing
@@ -414,16 +442,35 @@ function ReadPage() {
             {blog.body && (
               <div ref={stageRef}>
                 <div className={`prose prose-invert max-w-none text-purple-50/90 leading-relaxed grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 ${isFixturePictureGuide(blog.title) ? "auto-rows-fr" : "2xl:grid-cols-3"} gap-3 pb-3`}>
-                  {bodyItems.map((html, i) => repeatedRows.has(i) || (/^nfl games? pass$/i.test(blog.title.trim()) && !fixtureRowPicture(html, guidePictures ?? [])) ? null : (
-                    <div key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} data-event-card={i} tabIndex={-1} className="min-w-0 scroll-mt-24">
-                      <PremierLeagueFixtureRow html={html} pictures={guidePictures ?? []} whole={wholePictures} hideUnpictured={/^nfl games? pass$/i.test(blog.title.trim())} onFailed={(path) => setFailedPictures((old) => (old.includes(path) ? old : [...old, path]))} />
-                    </div>
-                  ))}
+                  {bodyItems.map((html, i) => {
+                    const fixture = fixtureRowPicture(html, guidePictures ?? []);
+                    if (repeatedRows.has(i) || (/^nfl games? pass$/i.test(blog.title.trim()) && !fixture)) return null;
+                    return (
+                      <div key={`bi-${i}-${pictureQuery.dataUpdatedAt}`} data-event-card={i} tabIndex={-1} className="min-w-0 scroll-mt-24">
+                        <PremierLeagueFixtureRow
+                          html={html}
+                          pictures={guidePictures ?? []}
+                          whole={wholePictures}
+                          hideUnpictured={/^nfl games? pass$/i.test(blog.title.trim())}
+                          postponed={fixture ? postponedPaths.has(fixture.picture.path) : false}
+                          onPostpone={canPostpone && fixture ? (picture) => { postponeMutation.reset(); setPostponing(picture); } : undefined}
+                          onFailed={(path) => setFailedPictures((old) => (old.includes(path) ? old : [...old, path]))}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
           </article>
         )}
+        <PostponeFixtureDialog
+          fixture={postponing}
+          open={Boolean(postponing)}
+          pending={postponeMutation.isPending}
+          onOpenChange={(open) => { if (!open && !postponeMutation.isPending) setPostponing(null); }}
+          onConfirm={() => { if (postponing) postponeMutation.mutate(postponing.path); }}
+        />
       </div>
     </div>
   );
