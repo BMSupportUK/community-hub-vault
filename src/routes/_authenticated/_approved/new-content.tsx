@@ -387,8 +387,8 @@ function NewContentPage() {
           <TabsContent value="category" className="mt-6">{renderList(categories, "category")}</TabsContent>
           {canViewPosters && (
             <>
-              <TabsContent value="movies" forceMount className="mt-6"><NewContentPosters slug="new-films" onCountChange={onMoviesCount} /></TabsContent>
-              <TabsContent value="series" forceMount className="mt-6"><NewContentPosters slug="new-series" onCountChange={onSeriesCount} /></TabsContent>
+              <TabsContent value="movies" forceMount hidden={tab !== "movies"} className="mt-6"><NewContentPosters slug="new-films" onCountChange={onMoviesCount} /></TabsContent>
+              <TabsContent value="series" forceMount hidden={tab !== "series"} className="mt-6"><NewContentPosters slug="new-series" onCountChange={onSeriesCount} /></TabsContent>
             </>
           )}
         </Tabs>
