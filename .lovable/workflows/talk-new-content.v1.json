@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "sdkVersion": "1.4.1",
   "workflowId": "talk-new-content",
-  "description": "Posts newly added films, series and episodes to staff/subscriber Talk channels and removes automatic posts after seven days.",
+  "description": "Posts newly added films, series and episodes to staff/subscriber New Content tabs and removes automatic posts after seven days.",
   "workflowVersion": "v1",
   "triggers": [
     {
@@ -42,7 +42,7 @@
         "label": "Check new films",
         "step": {
           "stepId": "check-films",
-          "description": "Checks the provider for newly added films.\n- The initial catalogue is remembered without posting historical films.\n- Adult content is excluded; existing titles and retries are not posted again.\n- New film posters go only to the staff/subscriber New Films channel.\n- Failed or unexpectedly changed catalogues preserve the baseline.",
+          "description": "Checks the provider for newly added films.\n- The initial catalogue is remembered without posting historical films.\n- Adult content is excluded; existing titles and retries are not posted again.\n- New film posters go only to the staff/subscriber New Content Movies tab.\n- Failed or unexpectedly changed catalogues preserve the baseline.",
           "executionPolicy": {
             "maxAttempts": 1,
             "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
@@ -56,7 +56,7 @@
         "label": "Check new series",
         "step": {
           "stepId": "check-series",
-          "description": "Checks the provider for genuinely new series.\n- Existing catalogue entries are remembered without historical posts.\n- Adult content and metadata-only changes are not announced.\n- New series posters go only to the staff/subscriber New Series channel.",
+          "description": "Checks the provider for genuinely new series.\n- Existing catalogue entries are remembered without historical posts.\n- Adult content and metadata-only changes are not announced.\n- New series posters go only to the staff/subscriber New Content Series tab.",
           "executionPolicy": {
             "maxAttempts": 1,
             "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
