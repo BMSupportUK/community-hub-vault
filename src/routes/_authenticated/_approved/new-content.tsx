@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Sparkles,
   Plus,
@@ -21,9 +21,25 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import defaultCover from "@/assets/new-content-cover.jpg";
 import newContentBg from "@/assets/new-content-bg.jpg";
+import { NewContentPosters } from "@/components/app/NewContentPosters";
+import { newContentTotal, resolveNewContentTab, type NewContentTab } from "@/lib/new-content-tabs";
 
 export const Route = createFileRoute("/_authenticated/_approved/new-content")({
+  validateSearch: (search: Record<string, unknown>): { tab?: string } => {
+    const tab = search["tab"];
+    return typeof tab === "string" ? { tab } : {};
+  },
   component: NewContentPage,
+  head: () => ({
+    meta: [
+      { title: "New Content | BM Support" },
+      { name: "description", content: "See newly added BM Support channels, categories, films and series, including the latest episode additions." },
+      { property: "og:title", content: "New Content | BM Support" },
+      { property: "og:description", content: "See newly added BM Support channels, categories, films and series, including the latest episode additions." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
 });
 
 type Kind = "channel" | "category";
@@ -98,14 +114,26 @@ function AttachmentList({ items }: { items: Attachment[] }) {
 function NewContentPage() {
   const { user, hasAny } = useAuth();
   const canManage = hasAny(["admin", "management", "staff"]);
+  const canViewPosters = hasAny(["admin", "management", "staff", "moderator", "subscriber"]) && !hasAny(["pending", "banned"]);
+  const navigate = useNavigate();
+  const requestedTab = Route.useSearch().tab;
+  const tab = resolveNewContentTab(requestedTab, canViewPosters);
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [reads, setReads] = useState<Record<string, string>>({});
   const [baselineAt, setBaselineAt] = useState<string | null>(null);
-  const [tab, setTab] = useState<"welcome" | "channel" | "category">("welcome");
   const [editor, setEditor] = useState<{ open: boolean; kind: Kind; post?: Post } | null>(null);
   const [viewing, setViewing] = useState<Post | null>(null);
+  const [posterCounts, setPosterCounts] = useState({ movies: 0, series: 0 });
 
-
+  const setTab = useCallback((value: NewContentTab) => {
+    void navigate({ to: "/new-content", search: value === "welcome" ? {} : { tab: value }, replace: true });
+  }, [navigate]);
+  const onMoviesCount = useCallback((count: number) => {
+    setPosterCounts((previous) => previous.movies === count ? previous : { ...previous, movies: count });
+  }, []);
+  const onSeriesCount = useCallback((count: number) => {
+    setPosterCounts((previous) => previous.series === count ? previous : { ...previous, series: count });
+  }, []);
 
   const load = async () => {
     const { data } = await supabase
@@ -174,6 +202,12 @@ function NewContentPage() {
 
   const channels = useMemo(() => (posts ?? []).filter((p) => p.kind === "channel"), [posts]);
   const categories = useMemo(() => (posts ?? []).filter((p) => p.kind === "category"), [posts]);
+  const totalCount = newContentTotal({
+    channels: channels.length,
+    categories: categories.length,
+    movies: posterCounts.movies,
+    series: posterCounts.series,
+  }, canViewPosters);
 
   const remove = async (id: string) => {
     if (!confirm("Delete this post?")) return;
@@ -305,20 +339,26 @@ function NewContentPage() {
         </div>
         <div className="min-w-0">
           <h1 className="font-display text-xl md:text-3xl font-bold text-gradient-primary bg-clip-text text-transparent">New Content</h1>
-          <p className="text-muted-foreground mt-1 text-xs md:text-sm">Announcements about new channels and categories</p>
+          <p className="text-muted-foreground mt-1 text-xs md:text-sm">New channels, categories, films and series</p>
         </div>
       </header>
 
       <div className="px-4 md:px-8 py-4 md:py-6">
-        <Tabs value={tab} onValueChange={(v) => setTab(v as any)} className="w-full min-w-0">
-          <TabsList className="grid grid-cols-1 min-[380px]:grid-cols-3 w-full max-w-2xl h-auto gap-1 bg-surface/70 border border-border overflow-hidden">
-            <TabsTrigger value="welcome" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Welcome</TabsTrigger>
+        <Tabs value={tab} onValueChange={(v) => setTab(v as NewContentTab)} className="w-full min-w-0">
+          <TabsList className={`grid grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-3 ${canViewPosters ? "xl:grid-cols-5" : "xl:grid-cols-3"} w-full max-w-5xl h-auto gap-1 bg-surface/70 border border-border overflow-hidden`}>
+            <TabsTrigger value="welcome" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Welcome ({totalCount})</TabsTrigger>
             <TabsTrigger value="channel" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              New Channels{channels.length ? ` (${channels.length})` : ""}
+              New Channels ({channels.length})
             </TabsTrigger>
             <TabsTrigger value="category" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              New Categories{categories.length ? ` (${categories.length})` : ""}
+              New Categories ({categories.length})
             </TabsTrigger>
+            {canViewPosters && (
+              <>
+                <TabsTrigger value="movies" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Movies ({posterCounts.movies})</TabsTrigger>
+                <TabsTrigger value="series" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Series ({posterCounts.series})</TabsTrigger>
+              </>
+            )}
           </TabsList>
 
           <TabsContent value="welcome" className="mt-6">
@@ -327,10 +367,10 @@ function NewContentPage() {
                 Welcome to New Content
               </h2>
               <p className="mt-3 text-base sm:text-lg text-foreground/90 max-w-2xl">
-                Stay up to date with every new channel and category added to the platform.
+                Stay up to date with every new channel, category, film and series added to the platform.
               </p>
               <p className="mt-4 text-muted-foreground max-w-2xl">
-                Browse the <span className="font-semibold text-foreground">New Channels</span> tab for newly added channels, or the <span className="font-semibold text-foreground">New Categories</span> tab for new content categories. Owners post details, images, and setup info here so you'll never miss what's new.
+                Browse the <span className="font-semibold text-foreground">New Channels</span> and <span className="font-semibold text-foreground">New Categories</span> tabs for TV additions{canViewPosters ? ", or Movies and Series for the latest titles and episode updates" : ""}. Automatic film and series posters stay here for seven days.
               </p>
               <div className="mt-6 grid gap-2 sm:flex sm:flex-wrap">
                 <Button onClick={() => setTab("channel")} className="w-full sm:w-auto min-w-0 bg-gradient-primary text-primary-foreground border-0 shadow-glow hover:opacity-90">
@@ -345,6 +385,12 @@ function NewContentPage() {
 
           <TabsContent value="channel" className="mt-6">{renderList(channels, "channel")}</TabsContent>
           <TabsContent value="category" className="mt-6">{renderList(categories, "category")}</TabsContent>
+          {canViewPosters && (
+            <>
+              <TabsContent value="movies" forceMount className="mt-6"><NewContentPosters slug="new-films" onCountChange={onMoviesCount} /></TabsContent>
+              <TabsContent value="series" forceMount className="mt-6"><NewContentPosters slug="new-series" onCountChange={onSeriesCount} /></TabsContent>
+            </>
+          )}
         </Tabs>
       </div>
 

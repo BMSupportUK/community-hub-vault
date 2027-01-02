@@ -9,6 +9,7 @@ import { WorkingStatusBox } from "@/components/app/WorkingStatusBox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { isContentChannel } from "@/lib/talk-new-content";
 import {
   Dialog,
   DialogContent,
@@ -112,7 +113,7 @@ function HomeLayout() {
       ]);
       const orderValue = (orderRows?.value ?? {}) as { labels?: unknown };
       return {
-        channels: (channelRows as ChannelRow[] | null) ?? [],
+        channels: ((channelRows as ChannelRow[] | null) ?? []).filter((channel) => !isContentChannel(channel.slug)),
         categoryIcons: (iconRows?.value ?? {}) as Record<string, string>,
         categoryOrder: Array.isArray(orderValue.labels)
           ? orderValue.labels.filter((v): v is string => typeof v === "string")

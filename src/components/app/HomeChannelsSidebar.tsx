@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { isContentChannel } from "@/lib/talk-new-content";
 import { getIcon } from "@/components/app/IconPicker";
 
 interface ChannelRow {
@@ -36,7 +37,7 @@ function useChannelGroups() {
       ]);
       const value = (order?.value ?? {}) as { labels?: unknown };
       return {
-        channels: (ch as ChannelRow[] | null) ?? [],
+        channels: ((ch as ChannelRow[] | null) ?? []).filter((channel) => !isContentChannel(channel.slug)),
         categoryIcons: (icons?.value ?? {}) as Record<string, string>,
         categoryOrder: Array.isArray(value.labels)
           ? value.labels.filter((v): v is string => typeof v === "string")

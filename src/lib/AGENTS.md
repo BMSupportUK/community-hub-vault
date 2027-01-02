@@ -57,4 +57,4 @@
 - Sports fixture pictures are stored only while shown: the guide tidy-up drops cards 10h after kick-off and deletes files the service-only unused_sports_fixture_card_paths RPC reports; guide deletion goes through deleteSportsGuide. Why: finished, replaced and deleted fixtures otherwise fill storage.
 - A listing date written without a year resolves to its nearest occurrence (nearestYear in import-time.ts), never blindly the current year. Why: "1st January" posted in late December was read as a year old and auto-cleared.
 
-- Talk automatic content posts use separate seven-day rows and service-only baselines in an hourly workflow, never staff sender identities or ordinary chat retention. Why: automated posters must expire independently without changing Talk chat.
+- Automatic film and series posts live in New Content Movies/Series tabs, not Talk channels; they use separate seven-day rows and service-only baselines in an hourly workflow, never staff sender identities or ordinary chat retention. Why: automated posters must expire independently without changing Talk chat.

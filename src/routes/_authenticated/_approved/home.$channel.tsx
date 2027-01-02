@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -73,14 +73,17 @@ import { formatLastSeen } from "@/lib/relative-time";
 import { useRoleFlashMap, roleFlashClass, resolveAvatarUrl } from "@/lib/role-flash";
 import { useHomeChannelContentReady } from "@/components/app/HomeChannelReadyContext";
 import { WorkingStatusBox } from "@/components/app/WorkingStatusBox";
-import { TalkContentPosters } from "@/components/app/TalkContentPosters";
-import { isContentChannel } from "@/lib/talk-new-content";
+import { newContentTabForTalkSlug } from "@/lib/new-content-tabs";
 import { latestChannelActivityAt } from "@/lib/talk-channel-unread";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 export const Route = createFileRoute("/_authenticated/_approved/home/$channel")({
   validateSearch: (search: Record<string, unknown>): { msg?: string } =>
     typeof search.msg === "string" ? { msg: search.msg } : {},
+  beforeLoad: ({ params }) => {
+    const tab = newContentTabForTalkSlug(params.channel);
+    if (tab) throw redirect({ to: "/new-content", search: { tab } });
+  },
   component: ChannelPage,
   head: () => ({
     meta: [
@@ -420,7 +423,6 @@ function ChannelPage() {
   const lastReadAtRef = useRef<string | null>(null);
   const firstUnreadRef = useRef<HTMLDivElement | null>(null);
   const latestMessageRef = useRef<Message | null>(null);
-  const latestContentAtRef = useRef<string | null>(null);
   const [readMarkerReady, setReadMarkerReady] = useState(false);
   // Which room the loaded marker belongs to, so a room switch cannot reuse the last room's.
   const markerChannelRef = useRef<string | null>(null);
@@ -512,17 +514,11 @@ function ChannelPage() {
   }, [channel, user]);
 
   const persistLatestRead = useCallback(() => {
-    const latest = latestChannelActivityAt(latestMessageRef.current?.created_at, latestContentAtRef.current);
+    const latest = latestChannelActivityAt(latestMessageRef.current?.created_at);
     if (latest) persistLastRead(latest);
   }, [persistLastRead]);
 
-  const handleLatestContentActivity = useCallback((createdAt: string | null) => {
-    latestContentAtRef.current = createdAt;
-    if (readMarkerReady && markerChannelRef.current === channel?.id && document.visibilityState === "visible") persistLatestRead();
-  }, [persistLatestRead, readMarkerReady, channel?.id]);
-
-  // Posters load alongside the saved read marker; whichever finishes last
-  // saves the read position, so neither has to wait for the other.
+  // Save the read position once the saved marker has loaded.
   useEffect(() => {
     if (readMarkerReady && markerChannelRef.current === channel?.id && document.visibilityState === "visible") persistLatestRead();
   }, [readMarkerReady, persistLatestRead, channel?.id]);
@@ -590,7 +586,6 @@ function ChannelPage() {
   useEffect(() => {
     setChannel(null);
     setReadMarkerReady(false);
-    latestContentAtRef.current = null;
     setMissing(false);
     setMessages([]);
     (async () => {
@@ -650,7 +645,6 @@ function ChannelPage() {
     setFirstUnreadId(null);
     lastReadAtRef.current = null;
     latestMessageRef.current = null;
-    latestContentAtRef.current = null;
     setReadMarkerReady(false);
     setBaselineReadAt(null);
     let cancelled = false;
@@ -890,7 +884,6 @@ function ChannelPage() {
       if (!channel || !user) return;
       const latestAt = latestChannelActivityAt(
         latestMessageRef.current?.created_at,
-        latestContentAtRef.current,
         lastReadAtRef.current,
       );
       if (!latestAt) return;
@@ -1670,13 +1663,10 @@ function ChannelPage() {
               <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-2/60 px-3 py-2 text-xs text-muted-foreground">
                 <Trash2 className="size-3.5 text-primary shrink-0" />
                 <span>
-                  {isContentChannel(slug)
-                    ? "Automatic posters are removed seven days after posting. Other messages are kept."
-                    : "Messages in this channel are automatically cleared every 24 hours. Pinned messages are kept."}
+                  {"Messages in this channel are automatically cleared every 24 hours. Pinned messages are kept."}
                 </span>
               </div>
             )}
-            {isContentChannel(slug) && <TalkContentPosters key={channel.id} channelId={channel.id} slug={slug} onLatestActivity={handleLatestContentActivity} />}
             {messages.length === 0
               ? null
               : messages

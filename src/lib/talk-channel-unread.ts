@@ -1,41 +1,26 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isContentChannel } from "./talk-new-content";
 
 export type TalkChannelUnreadInput = {
   channelId: string;
-  slug: string;
   userId: string;
   since: string | null;
-  now: string;
 };
 
-/** Ordinary Talk messages plus, for the two content rooms, their automatic posters. */
+/** Ordinary Talk messages only; automatic posters now live in New Content. */
 export async function countUnreadTalkChannel(
   client: SupabaseClient,
   input: TalkChannelUnreadInput,
 ): Promise<{ count: number; error: boolean }> {
-  let messageQuery = client
+  let query = client
     .from("chat_messages")
     .select("id", { count: "exact", head: true })
     .eq("channel_id", input.channelId)
     .neq("sender_id", input.userId);
-  if (input.since) messageQuery = messageQuery.gt("created_at", input.since);
+  if (input.since) query = query.gt("created_at", input.since);
 
-  const posterRequest = isContentChannel(input.slug)
-    ? (() => {
-        let query = client
-          .from("talk_content_announcements")
-          .select("id", { count: "exact", head: true })
-          .eq("channel_id", input.channelId)
-          .gt("expires_at", input.now);
-        if (input.since) query = query.gt("created_at", input.since);
-        return query;
-      })()
-    : null;
-
-  const [messageResult, posterResult] = await Promise.all([messageQuery, posterRequest]);
-  if (messageResult.error || posterResult?.error) return { count: 0, error: true };
-  return { count: (messageResult.count ?? 0) + (posterResult?.count ?? 0), error: false };
+  const result = await query;
+  if (result.error) return { count: 0, error: true };
+  return { count: result.count ?? 0, error: false };
 }
 
 export function latestChannelActivityAt(...timestamps: Array<string | null | undefined>): string | null {
@@ -49,13 +34,4 @@ export function latestChannelActivityAt(...timestamps: Array<string | null | und
     latestTime = time;
   }
   return latest;
-}
-
-export function latestUnexpiredPostAt(
-  posts: readonly { created_at: string; expires_at: string }[],
-  now: number,
-): string | null {
-  return latestChannelActivityAt(
-    ...posts.filter((post) => Date.parse(post.expires_at) > now).map((post) => post.created_at),
-  );
 }
