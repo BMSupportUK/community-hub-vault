@@ -71,17 +71,15 @@ export async function readQueuedFootballGridPictures(id: string, parsed: Record<
       if (!target) throw new Error("The picture must explicitly identify Premier League, Championship, League One, League Two, EFL Trophy National League TV Rugby Pass, NFL Game Pass, NBA League Pass, NHL Center Ice Cymru Football TV or Scotland Premier League Streams. No league will be guessed.");
       if (guideTitle && guideTitle !== target) throw new Error("Read each fixture picture separately before sending mixed leagues.");
       guideTitle = target;
-      // A postponed card has no kick-off to list. Skip it without rejecting
-      // the other active fixtures in the same post.
-      if (fixture.postponed || /^postponed$/i.test(fixture.time.trim())) continue;
+      const postponed = fixture.postponed || /^postponed$/i.test(fixture.time.trim());
       const date = explicitDate || resolveFixtureDate(fixture.date, received ? new Date(received) : new Date());
       if (!date || !/^\d{2}\/\d{2}\/\d{4}$/.test(date)) throw new Error("Enter the fixture date, then read the pictures again. No date will be guessed.");
       const [day, month, year] = date.split("/").map(Number);
       const d = new Date(Date.UTC(year, month - 1, day));
       if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) throw new Error("Enter a valid fixture date.");
-      let eventTime = fixture.time;
+      let eventTime = postponed ? "POSTPONED" : fixture.time;
       const eventDate = new Date(d);
-      if (target === "NHL Center Ice") {
+      if (target === "NHL Center Ice" && !postponed) {
         const converted = sourceTimeToUkParts(fixture.time, date, "et", received ? Date.parse(received) : Date.now());
         if (!converted) throw new Error("The Center Ice start time could not be read.");
         eventTime = converted.time;
@@ -90,9 +88,10 @@ export async function readQueuedFootballGridPictures(id: string, parsed: Record<
       const labelled = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(eventDate);
       const event = { title: fixture.title, date: labelled, time: eventTime, channels: fixture.channels };
       if (!safePublicEventTitle(event)) throw new Error("The fixture title could not be read safely. Keep this post for manual review.");
-      events.push(event);
+      // Postponed pictures remain visible, but never become timed player listings.
+      if (!postponed) events.push(event);
       const path = `${id}/${index + offset}.${ext}`;
-      cards.push({ title: fixture.title, date: labelled, time: eventTime, path, crop: fixture.crop });
+      cards.push({ title: fixture.title, date: labelled, time: eventTime, path, crop: fixture.crop, ...(postponed ? { postponed: true } : {}) });
     }
     if (cards.length === cardsBefore) continue;
     const path = `${id}/${index + offset}.${ext}`;
@@ -105,7 +104,7 @@ export async function readQueuedFootballGridPictures(id: string, parsed: Record<
   // The formatter normalizes date labels and adds GMT/BST; validate its
   // canonical events, not the unformatted OCR values.
   assertStableSportsListing(readBack, plainListingToHtml(raw));
-  if (readBack.length !== cards.length) throw new Error("The picture details need manual review before importing.");
+  if (readBack.length !== cards.filter((card) => !card.postponed).length) throw new Error("The picture details need manual review before importing.");
   if (!guideTitle) throw new Error("No fixture league was read.");
   return { raw, cards, guideTitle };
 }

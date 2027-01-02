@@ -1,6 +1,6 @@
 import { beforeEach, afterAll, expect, mock, setSystemTime, test } from "bun:test";
 import { fixtureGuideTitles } from "../src/lib/football-fixture-target";
-import { formatSportsListingEvents, parseSportsListingBlock } from "../src/lib/sports-listing-format";
+import { formatSportsListingEvents, parseSportsListingBlock, plainListingToHtml } from "../src/lib/sports-listing-format";
 let status = "pending";
 let missing = "";
 let queueFails = false;
@@ -205,4 +205,18 @@ test("Scottish Premier League card publishes to Streams, retaining details witho
   expect(guides.get(guideTitle)!.fixture_cards).toEqual([card]);
   expect(guides.get(channelsTitle)!.fixture_cards).toEqual([]);
   expect(await publishFootballFixtures("post", results)).toEqual({ imported: 0 });
+});
+
+test("postponed-only import preserves active listings and saves a visible picture with no invented time", async () => {
+  const guideTitle = "National League TV";
+  const initial = result(guideTitle);
+  const guide = guides.get(guideTitle)!;
+  guide.body = plainListingToHtml(initial.raw);
+  const originalBody = guide.body;
+  guide.fixture_cards = initial.cards;
+  const card = { ...initial.cards[0]!, title: "Forest Green Rovers vs Barrow", date: "Saturday, 2 January 2027", time: "POSTPONED", postponed: true, path: "11111111-1111-1111-1111-111111111111/1.png" };
+  expect(await publishFootballFixtures("post", [{ guideTitle, raw: "", cards: [card] }])).toEqual({ imported: 1 });
+  expect(parseSportsListingBlock(guide.body).map((event) => event.title)).toEqual([initial.cards[0]!.title]);
+  expect(guide.body).toBe(originalBody);
+  expect(guide.fixture_cards).toEqual([...initial.cards, card]);
 });

@@ -55,15 +55,16 @@ test("National League fixture picture retains date, time, crop and numbered chan
   expect(uploaded).toBe(1);
 });
 
-test("a postponed National League card does not block active fixtures in the same picture", async () => {
+test("a postponed National League card is retained without inventing a kick-off or blocking active fixtures", async () => {
   fixtures = [
     { ...original[0]!, title: "Forest Green Rovers v Barrow", league: "National League TV", date: "02/01/2027", time: "POSTPONED", postponed: true, channels: ["National League 7"], crop: { x: 0, y: 0, width: 1, height: 1 } },
     { ...original[0]!, title: "Wealdstone v Aldershot Town", league: "National League TV", date: "02/01/2027", time: "15:00", channels: ["National League 1"], crop: { x: 0, y: 0, width: 1, height: 1 } },
   ];
   const result = await read();
   expect(result.guideTitle).toBe("National League TV");
-  expect(result.cards).toHaveLength(1);
-  expect(result.cards[0]).toMatchObject({ title: "Wealdstone v Aldershot Town", date: "Saturday, 2 January 2027", time: "15:00" });
+  expect(result.cards).toHaveLength(2);
+  expect(result.cards[0]).toMatchObject({ title: "Forest Green Rovers v Barrow", date: "Saturday, 2 January 2027", time: "POSTPONED", postponed: true });
+  expect(result.cards[1]).toMatchObject({ title: "Wealdstone v Aldershot Town", date: "Saturday, 2 January 2027", time: "15:00" });
   expect(result.raw).toContain("Wealdstone v Aldershot Town");
   expect(result.raw).not.toContain("Forest Green Rovers");
   expect(uploaded).toBe(1);

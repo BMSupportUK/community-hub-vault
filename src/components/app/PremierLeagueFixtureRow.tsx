@@ -73,15 +73,17 @@ type FixtureRowProps = {
   postponed?: boolean;
   onFailed?: (path: string) => void;
   onPostpone?: (picture: FixturePicture) => void;
+  picture?: FixturePicture;
 };
 
-export function PremierLeagueFixtureRow({ html, pictures, whole = false, hideUnpictured = false, postponed = false, onFailed, onPostpone }: FixtureRowProps) {
+export function PremierLeagueFixtureRow({ html, pictures, whole = false, hideUnpictured = false, postponed: marked = false, picture, onFailed, onPostpone }: FixtureRowProps) {
   const [failed, setFailed] = useState(false);
-  const view = useMemo(() => fixtureRowPicture(html, pictures), [html, pictures]);
+  const view = useMemo(() => picture ? { picture, dates: "" } : fixtureRowPicture(html, pictures), [html, pictures, picture]);
+  const postponed = marked || Boolean(view?.picture.postponed);
   if (!view || failed) return hideUnpictured ? null : <div dangerouslySetInnerHTML={{ __html: html }} />;
   const card = (
     <div className={`flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-2 ${postponed ? "opacity-50 saturate-50" : ""}`}>
-      <div className="h-16 shrink-0 overflow-y-auto" dangerouslySetInnerHTML={{ __html: view.dates }} />
+      {picture ? <div className="h-16 shrink-0 overflow-y-auto">{picture.date} · Postponed</div> : <div className="h-16 shrink-0 overflow-y-auto" dangerouslySetInnerHTML={{ __html: view.dates }} />}
       <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg" data-testid="fixture-picture-frame">
         <img src={view.picture.url} alt={view.picture.title} width={1365} height={768}
           loading="lazy" className="absolute inset-0 m-0 h-full w-full object-contain"

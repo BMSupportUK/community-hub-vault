@@ -439,7 +439,7 @@ function ReadPage() {
                 </div>
               </div>
             </div>
-            {blog.body && (
+            {(blog.body || guidePictures?.some((picture) => picture.postponed)) && (
               <div ref={stageRef}>
                 <div className={`prose prose-invert max-w-none text-purple-50/90 leading-relaxed grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 ${isFixturePictureGuide(blog.title) ? "auto-rows-fr" : "2xl:grid-cols-3"} gap-3 pb-3`}>
                   {bodyItems.map((html, i) => {
@@ -459,6 +459,9 @@ function ReadPage() {
                       </div>
                     );
                   })}
+                  {guidePictures?.filter((picture) => picture.postponed).map((picture) => (
+                    <PremierLeagueFixtureRow key={picture.path} html="" pictures={[]} picture={picture} whole postponed />
+                  ))}
                 </div>
               </div>
             )}

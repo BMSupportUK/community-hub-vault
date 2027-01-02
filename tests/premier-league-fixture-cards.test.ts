@@ -72,3 +72,10 @@ test("a text listing with a logo attached is not a fixture picture post", () => 
   expect(isFixturePicturePost("20/12/2026")).toBe(true);
   expect(isFixturePicturePost("**## DAZN**\n\n`Monday, 21st December`\n\nChelsea vs. Aston Villa\n- 21-12-2026 7:57 PM until 21-12-2026 10:17 PM - Dazn 2 HD")).toBe(false);
 });
+
+test("postponed cards expire after their dated UK day without inventing kick-off times", async () => {
+  const { liveFixtureCards } = await import("../src/lib/premier-league-fixture-cards");
+  const postponed = { ...card, date: "Saturday, 2 January 2027", time: "POSTPONED", postponed: true };
+  expect(liveFixtureCards([postponed], Date.parse("2027-01-02T16:00:00Z"), 10)).toEqual([postponed]);
+  expect(liveFixtureCards([postponed], Date.parse("2027-01-03T10:00:00Z"), 10)).toEqual([]);
+});

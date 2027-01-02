@@ -137,3 +137,18 @@ test("an admin fixture click selects that picture for the confirmation dialog", 
     expect(container.querySelector('[data-testid="fixture-postponed-banner"]')).toBeNull();
   } finally { await act(async () => root.unmount()); container.remove(); }
 });
+
+test("a postponed bot picture shows its date and red banner without a invented kick-off", async () => {
+  const container = win.document.createElement("div") as unknown as HTMLElement;
+  const root = createRoot(container);
+  const postponed = { ...picture, title: "Forest Green Rovers vs Barrow", date: "Saturday, 2 January 2027", time: "POSTPONED", postponed: true };
+  try {
+    await act(async () => root.render(<PremierLeagueFixtureRow html="" pictures={[]} picture={postponed} whole />));
+    expect(container.querySelector("img")?.getAttribute("alt")).toBe(postponed.title);
+    expect(container.textContent).toContain(postponed.date);
+    expect(container.querySelector('[data-testid="fixture-postponed-banner"]')?.textContent).toContain("Postponed");
+    expect(container.querySelector(".opacity-50")).not.toBeNull();
+    expect(container.textContent).not.toContain("00:00");
+    expect(container.querySelector("button")).toBeNull();
+  } finally { await act(async () => root.unmount()); }
+});

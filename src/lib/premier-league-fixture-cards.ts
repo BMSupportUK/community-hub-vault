@@ -19,6 +19,7 @@ export const FixtureAttachment = z.object({
 export const FixtureCard = z.object({
   title: z.string().min(1).max(300), date: z.string().min(1).max(100),
   time: z.string().min(1).max(40),
+  postponed: z.boolean().optional(),
   crop: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1), width: z.number().positive().max(1), height: z.number().positive().max(1) }).refine((c) => c.x + c.width <= 1.001 && c.y + c.height <= 1.001).optional(),
   path: z.string().regex(/^[0-9a-f-]{36}\/\d+\.(?:png|jpg|webp)$/i),
 });
@@ -32,7 +33,7 @@ const fixtureName = (title: string) =>
   title.toLowerCase().replace(/(?:\s*@\s*|\b(?:vs?\.?|versus|at)\b)/g, "v").replace(/[^a-z0-9]/g, "");
 export function fixtureKey(card: Pick<FixtureCardData, "title" | "date" | "time">): string {
   const instant = ukListingInstant(card.date, card.time);
-  return `${fixtureName(card.title)}:${instant ?? "unknown"}`;
+  return `${fixtureName(card.title)}:${instant ?? card.date}`;
 }
 const ukDay = (utc: number) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/London" }).format(utc);
 function fixtureDay(card: Pick<FixtureCardData, "title" | "date" | "time">): string | null {
@@ -97,7 +98,7 @@ export function collectFixtureAttachments(message: unknown): z.infer<typeof Fixt
 export function liveFixtureCards(value: unknown, nowMs: number, staleHours: number): FixtureCardData[] {
   const cutoff = nowMs - staleHours * 60 * 60 * 1000;
   return fixtureCards(value).filter((card) => {
-    const instant = ukListingInstant(card.date, card.time);
+    const instant = card.postponed ? ukListingInstant(card.date, "23:59") : ukListingInstant(card.date, card.time);
     return instant === null || instant === undefined || !Number.isFinite(instant) || instant > cutoff;
   });
 }
