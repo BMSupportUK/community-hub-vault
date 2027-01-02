@@ -3186,6 +3186,13 @@
       "when": 1798831205056,
       "tag": "0454_sports_fixture_postponement_policy_initplan",
       "breakpoints": true
+    },
+    {
+      "idx": 455,
+      "version": "7",
+      "when": 1798886843518,
+      "tag": "0455_new_content_tv_automation",
+      "breakpoints": true
     }
   ]
 }

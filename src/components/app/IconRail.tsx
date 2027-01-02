@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { isFanZonePath } from "@/lib/fan-zone-nav";
 import { useInFanZoneChrome } from "@/lib/sports-guides-origin";
 import { useEffect, useRef, useState } from "react";
+import { newContentCutoff } from "@/lib/new-content-expiry";
 import { supabase } from "@/integrations/supabase/client";
 import { UserAvatarMenu } from "@/components/app/UserAvatarMenu";
 import { BmInboxBell } from "@/components/app/BmInboxBell";
@@ -185,7 +186,7 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
     let cancelled = false;
     const load = async () => {
       const [{ data: posts }, { data: rs }, { data: prof }] = await Promise.all([
-        supabase.from("new_content_posts").select("id, created_at, updated_at"),
+        supabase.from("new_content_posts").select("id, created_at, updated_at").gt("created_at", newContentCutoff()),
         supabase.from("new_content_reads").select("post_id, read_at").eq("user_id", user.id),
         supabase.from("profiles").select("new_content_baseline_at").eq("id", user.id).maybeSingle(),
       ]);
@@ -205,9 +206,16 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
       setUnreadNewContent(count);
     };
     const id = window.setTimeout(() => void load(), 250);
+    const expiryRefresh = window.setInterval(() => void load(), 30_000);
+    const channel = supabase.channel(`new-content-rail-${crypto.randomUUID()}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "new_content_posts" }, () => void load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "new_content_reads", filter: `user_id=eq.${user.id}` }, () => void load())
+      .subscribe();
     return () => {
       cancelled = true;
       window.clearTimeout(id);
+      window.clearInterval(expiryRefresh);
+      void supabase.removeChannel(channel);
     };
   }, [isPending, inSheet, user?.id]);
 

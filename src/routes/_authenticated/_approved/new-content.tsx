@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import defaultCover from "@/assets/new-content-cover.jpg";
 import newContentBg from "@/assets/new-content-bg.jpg";
+import { currentNewContent, newContentCutoff } from "@/lib/new-content-expiry";
 import { NewContentPosters } from "@/components/app/NewContentPosters";
 import { newContentTotal, resolveNewContentTab, type NewContentTab } from "@/lib/new-content-tabs";
 
@@ -139,17 +140,19 @@ function NewContentPage() {
     const { data } = await supabase
       .from("new_content_posts")
       .select("id, kind, title, description, attachments, created_at, updated_at, created_by")
+      .gt("created_at", newContentCutoff())
       .order("created_at", { ascending: false });
-    setPosts((data as Post[] | null) ?? []);
+    setPosts(currentNewContent((data as Post[] | null) ?? []));
   };
 
   useEffect(() => {
     load();
+    const expiryRefresh = window.setInterval(() => load(), 30_000);
     const ch = supabase
-      .channel("new-content-posts")
+      .channel(`new-content-posts-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "new_content_posts" }, () => load())
       .subscribe();
-    return () => { supabase.removeChannel(ch); };
+    return () => { window.clearInterval(expiryRefresh); supabase.removeChannel(ch); };
   }, []);
 
   useEffect(() => {
@@ -370,7 +373,7 @@ function NewContentPage() {
                 Stay up to date with every new channel, category, film and series added to the platform.
               </p>
               <p className="mt-4 text-muted-foreground max-w-2xl">
-                Browse the <span className="font-semibold text-foreground">New Channels</span> and <span className="font-semibold text-foreground">New Categories</span> tabs for TV additions{canViewPosters ? ", or Movies and Series for the latest titles and episode updates" : ""}. Automatic film and series posters stay here for seven days.
+                Browse the <span className="font-semibold text-foreground">New Channels</span> and <span className="font-semibold text-foreground">New Categories</span> tabs for TV additions{canViewPosters ? ", or Movies and Series for the latest titles and episode updates" : ""}. All new-content entries stay here for seven days after posting.
               </p>
               <div className="mt-6 grid gap-2 sm:flex sm:flex-wrap">
                 <Button onClick={() => setTab("channel")} className="w-full sm:w-auto min-w-0 bg-gradient-primary text-primary-foreground border-0 shadow-glow hover:opacity-90">

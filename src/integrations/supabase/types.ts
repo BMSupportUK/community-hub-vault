@@ -5420,6 +5420,41 @@ export type Database = {
         }
         Relationships: []
       }
+      new_content_tv_seen: {
+        Row: {
+          kind: string
+          provider_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          provider_id: string
+        }
+        Update: {
+          kind?: string
+          provider_id?: string
+        }
+        Relationships: []
+      }
+      new_content_tv_state: {
+        Row: {
+          baseline_at: string | null
+          id: number
+          last_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          baseline_at?: string | null
+          id: number
+          last_count?: number
+        }
+        Update: {
+          baseline_at?: string | null
+          id?: number
+          last_count?: number
+        }
+        Relationships: []
+      }
       notification_channel_prefs: {
         Row: {
           browser: boolean
@@ -11806,6 +11841,10 @@ export type Database = {
         Returns: Json
       }
       end_tv_session: { Args: { _id: string }; Returns: undefined }
+      expire_new_content_tv: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       export_app_credentials_for_backup: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -12186,6 +12225,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      ingest_new_content_tv: { Args: { _rows: Json }; Returns: Json }
       insert_my_location_event: {
         Args: {
           _accuracy_m?: number
