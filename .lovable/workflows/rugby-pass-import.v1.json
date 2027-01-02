@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.4.1",
+  "sdkVersion": "1.5.0",
   "workflowId": "rugby-pass-import",
   "description": "Sends sports-bot Rugby Pass text listings directly to the existing Rugby Pass guide.",
   "workflowVersion": "v1",

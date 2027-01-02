@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.4.1",
+  "sdkVersion": "1.5.0",
   "workflowId": "sports-channel-finder",
   "description": "Checks the sports channel directory daily and updates the private BM Sports Channel Finder PDF when channels change.",
   "workflowVersion": "v1",

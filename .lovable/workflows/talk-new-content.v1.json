@@ -1,23 +1,10 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.4.1",
+  "sdkVersion": "1.5.0",
   "workflowId": "talk-new-content",
   "description": "Posts newly added films, series and episodes to staff/subscriber New Content tabs and removes automatic posts after seven days.",
   "workflowVersion": "v1",
-  "triggers": [
-    {
-      "id": "talk-new-content-hourly",
-      "schedule": {
-        "cadence": {
-          "hourly": {}
-        },
-        "timeZone": "Europe/London",
-        "enabled": true,
-        "overlapPolicy": "skip",
-        "input": {}
-      }
-    }
-  ],
+  "triggers": [],
   "graph": {
     "source": "inferred",
     "scope": "handler",
@@ -122,6 +109,6 @@
     ],
     "diagnostics": []
   },
-  "current": true,
+  "current": false,
   "routePath": "/api/workflows"
 }
