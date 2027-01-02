@@ -312,18 +312,18 @@ function NewContentPage() {
         <Tabs value={tab} onValueChange={(v) => setTab(v as NewContentTab)} className="w-full min-w-0">
           <TabsList className={`grid grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-3 ${canViewPosters ? "xl:grid-cols-5" : "xl:grid-cols-3"} w-full max-w-5xl h-auto gap-1 bg-surface/70 border border-border overflow-hidden`}>
             <TabsTrigger value="welcome" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Welcome</TabsTrigger>
-            <TabsTrigger value="channel" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              New Channels ({contentCounts.counts.channels})
-            </TabsTrigger>
-            <TabsTrigger value="category" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              New Categories ({contentCounts.counts.categories})
-            </TabsTrigger>
             {canViewPosters && (
               <>
                 <TabsTrigger value="movies" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Movies ({contentCounts.counts.movies})</TabsTrigger>
                 <TabsTrigger value="series" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Series ({contentCounts.counts.series})</TabsTrigger>
               </>
             )}
+            <TabsTrigger value="channel" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              New Channels ({contentCounts.counts.channels})
+            </TabsTrigger>
+            <TabsTrigger value="category" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              New Categories ({contentCounts.counts.categories})
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="welcome" className="mt-6">

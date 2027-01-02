@@ -220,7 +220,7 @@ export function NewContentPosters({ slug, active = false, onCountChange }: { slu
     refetchOnReconnect: true,
   });
   const posts = query.data?.pages.flatMap((page) => page.rows) ?? [];
-  const count = query.data?.pages[0]?.count ?? 0;
+  const count = readState.counts[section];
 
   const newest = posts[0]?.created_at;
   useEffect(() => {

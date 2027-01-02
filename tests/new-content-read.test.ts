@@ -1,7 +1,15 @@
 import { test, expect } from "bun:test";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { contentIsUnread, readableContentSection } from "../src/lib/new-content-read";
+import { contentIsUnread, latestContentRead, readableContentSection } from "../src/lib/new-content-read";
+
+test("earlier Talk reads count only additions since the last read, not all retained posters", () => {
+  const marker = latestContentRead(undefined, "2027-01-02T12:00:00Z");
+  const dates = ["2027-01-01T12:00:00Z", "2027-01-02T12:00:00Z", "2027-01-02T12:01:00Z"];
+  expect(dates.filter((date) => contentIsUnread(date, marker))).toEqual(["2027-01-02T12:01:00Z"]);
+  expect(latestContentRead("2027-01-02T13:00:00Z", marker)).toBe("2027-01-02T13:00:00Z");
+  expect(latestContentRead("2027-01-02T11:00:00Z", marker)).toBe(marker);
+});
 
 test("reading a section clears existing items but a later addition is unread", () => {
   expect(contentIsUnread("2027-01-02T12:00:00Z")).toBe(true);

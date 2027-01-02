@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { newContentCutoff } from "@/lib/new-content-expiry";
+import { latestContentRead } from "@/lib/new-content-read";
 import type { NewContentCounts, NewContentTab } from "@/lib/new-content-tabs";
 
 export const EMPTY_CONTENT_COUNTS: NewContentCounts = { channels: 0, categories: 0, movies: 0, series: 0 };
@@ -22,6 +23,21 @@ export function useNewContentCounts(canViewPosters: boolean) {
       if (error || readError) throw error ?? readError;
       const markers: Record<string, string> = {};
       for (const position of positions ?? []) markers[position.section] = position.read_at;
+      const posterChannels = canViewPosters
+        ? await supabase.from("chat_channels").select("id,slug").in("slug", ["new-films", "new-series"])
+        : { data: [], error: null };
+      if (posterChannels.error) throw posterChannels.error;
+      const channelRows = posterChannels.data ?? [];
+      if (channelRows.length) {
+        const legacy = await supabase.from("channel_reads").select("channel_id,last_read_at").eq("user_id", user.id).in("channel_id", channelRows.map((channel) => channel.id));
+        if (legacy.error) throw legacy.error;
+        for (const read of legacy.data ?? []) {
+          const channel = channelRows.find((row) => row.id === read.channel_id);
+          if (!channel) continue;
+          const section = channel.slug === "new-films" ? "movies" : "series";
+          markers[section] = latestContentRead(markers[section], read.last_read_at);
+        }
+      }
       const tvCount = async (kind: "channel" | "category") => {
         let request = supabase.from("new_content_posts").select("id", { count: "exact", head: true }).eq("kind", kind).gt("created_at", newContentCutoff());
         if (markers[kind]) request = request.gt("created_at", markers[kind]!);
@@ -33,10 +49,9 @@ export function useNewContentCounts(canViewPosters: boolean) {
       };
       const posterCount = async (slug: string, section: string) => {
         if (!canViewPosters) return 0;
-        const channel = await supabase.from("chat_channels").select("id").eq("slug", slug).maybeSingle();
-        if (channel.error) throw channel.error;
-        if (!channel.data) return 0;
-        let request = supabase.from("talk_content_announcements").select("id", { count: "exact", head: true }).eq("channel_id", channel.data.id).gt("expires_at", new Date().toISOString());
+        const channel = channelRows.find((row) => row.slug === slug);
+        if (!channel) return 0;
+        let request = supabase.from("talk_content_announcements").select("id", { count: "exact", head: true }).eq("channel_id", channel.id).gt("expires_at", new Date().toISOString());
         if (markers[section]) request = request.gt("created_at", markers[section]!);
         const result = await request;
         if (result.error) throw result.error;

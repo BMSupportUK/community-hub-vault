@@ -1,5 +1,9 @@
 import { expect, test } from "bun:test";
-import { newContentTabForTalkSlug, newContentTotal, resolveNewContentTab } from "../src/lib/new-content-tabs";
+import { NEW_CONTENT_TABS, newContentTabForTalkSlug, newContentTotal, resolveNewContentTab } from "../src/lib/new-content-tabs";
+
+test("Movies and Series follow Welcome before the TV tabs", () => {
+  expect(NEW_CONTENT_TABS).toEqual(["welcome", "movies", "series", "channel", "category"]);
+});
 
 test("New Content defaults to Welcome and accepts the four content tabs", () => {
   expect(resolveNewContentTab(undefined, true)).toBe("welcome");
@@ -16,7 +20,7 @@ test("Movies and Series tabs are withheld from users without poster access", () 
   expect(resolveNewContentTab("category", false)).toBe("category");
 });
 
-test("Welcome counts every current item, including zero, without exposing posters to other roles", () => {
+test("navigation totals the unread section counts without exposing posters to other roles", () => {
   const counts = { channels: 3, categories: 4, movies: 2, series: 21 };
   expect(newContentTotal(counts, true)).toBe(30);
   expect(newContentTotal(counts, false)).toBe(7);

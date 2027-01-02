@@ -1,4 +1,4 @@
-export const NEW_CONTENT_TABS = ["welcome", "channel", "category", "movies", "series"] as const;
+export const NEW_CONTENT_TABS = ["welcome", "movies", "series", "channel", "category"] as const;
 export type NewContentTab = (typeof NEW_CONTENT_TABS)[number];
 export type NewContentCounts = {
   channels: number;
