@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { PORTAL_QUICK_LINKS } from "@/components/app/portal-quick-links";
+import { NewContentLink } from "@/components/app/NewContentLink";
 import { Headphones, Star } from "lucide-react";
 import heroImg from "@/assets/member-hero.jpg";
 import staffHeroImg from "@/assets/staff-portal-hero.jpg";
@@ -174,15 +175,17 @@ export function PortalHome({ staff }: { staff: boolean }) {
           </div>
       </section>
       <nav aria-label="More from BM Support" className="grid grid-cols-2 gap-3 p-4 pt-0 sm:grid-cols-4 xl:px-6 xl:pb-6">
-        {PORTAL_QUICK_LINKS.map(({ to, label, blurb, Icon }) => (
-          <Link key={to} to={to} className="group flex items-center gap-3 rounded-2xl border border-white/15 bg-gradient-to-br from-violet-600 via-fuchsia-600 to-blue-600 p-3 text-white shadow-xl transition-transform hover:-translate-y-0.5 xl:p-4">
+        {PORTAL_QUICK_LINKS.map(({ to, label, blurb, Icon }) => {
+          const className = "group flex items-center gap-3 rounded-2xl border border-white/15 bg-gradient-to-br from-violet-600 via-fuchsia-600 to-blue-600 p-3 text-white shadow-xl transition-transform hover:-translate-y-0.5 xl:p-4";
+          const content = <>
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25"><Icon className="size-5" /></span>
             <span className="min-w-0">
               <span className="block truncate font-display text-sm font-bold">{label}</span>
               <span className="block truncate text-[11px] text-white/80">{blurb}</span>
             </span>
-          </Link>
-        ))}
+          </>;
+          return to === "/new-content" ? <NewContentLink key={to} className={className}>{content}</NewContentLink> : <Link key={to} to={to} className={className}>{content}</Link>;
+        })}
       </nav>
       </div>
 

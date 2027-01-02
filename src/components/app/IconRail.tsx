@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { isFanZonePath } from "@/lib/fan-zone-nav";
 import { useInFanZoneChrome } from "@/lib/sports-guides-origin";
 import { useEffect, useRef, useState } from "react";
-import { newContentCutoff } from "@/lib/new-content-expiry";
+import { NewContentLink } from "@/components/app/NewContentLink";
 import { supabase } from "@/integrations/supabase/client";
 import { UserAvatarMenu } from "@/components/app/UserAvatarMenu";
 import { BmInboxBell } from "@/components/app/BmInboxBell";
@@ -116,7 +116,6 @@ function PredictionsGoalIcon({ className }: { className?: string }) {
 type PagePermMap = Record<string, string[]>;
 type NavOrderMap = Record<string, number>;
 
-let cachedUnreadNewContent = 0;
 let cachedNavOrder: NavOrderMap = {};
 let cachedPagePerms: PagePermMap = {};
 
@@ -161,7 +160,6 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
   const canSeeFanZoneMembers =
     hasAny(["admin", "management", "boro_fan_zone_moderator", "boro_fan_zone_member"]) ||
     fanZoneInfo?.status === "approved";
-  const [unreadNewContent, setUnreadNewContent] = useState(cachedUnreadNewContent);
   const isDemo = useIsDemoAccount();
   const unreadSportsGuides = useSportsGuideUnread(isDemo ? null : user?.id ?? null);
   // LOCKED: side rail chat counter — total people in Talk Channels (staff included).
@@ -181,43 +179,6 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
     window.location.replace("/login");
   };
 
-  useEffect(() => {
-    if (isPending || inSheet || !user?.id) return;
-    let cancelled = false;
-    const load = async () => {
-      const [{ data: posts }, { data: rs }, { data: prof }] = await Promise.all([
-        supabase.from("new_content_posts").select("id, created_at, updated_at").gt("created_at", newContentCutoff()),
-        supabase.from("new_content_reads").select("post_id, read_at").eq("user_id", user.id),
-        supabase.from("profiles").select("new_content_baseline_at").eq("id", user.id).maybeSingle(),
-      ]);
-      if (cancelled) return;
-      const reads: Record<string, string> = {};
-      for (const r of (rs ?? []) as { post_id: string; read_at: string }[]) reads[r.post_id] = r.read_at;
-      const baseline = (prof as { new_content_baseline_at: string | null } | null)?.new_content_baseline_at ?? null;
-      const baseTs = baseline ? new Date(baseline).getTime() : 0;
-      let count = 0;
-      for (const p of (posts ?? []) as { id: string; created_at: string; updated_at: string | null }[]) {
-        const upd = new Date(p.updated_at ?? p.created_at).getTime();
-        if (baseline && upd <= baseTs) continue;
-        const r = reads[p.id];
-        if (!r || new Date(r).getTime() < upd) count++;
-      }
-      cachedUnreadNewContent = count;
-      setUnreadNewContent(count);
-    };
-    const id = window.setTimeout(() => void load(), 250);
-    const expiryRefresh = window.setInterval(() => void load(), 30_000);
-    const channel = supabase.channel(`new-content-rail-${crypto.randomUUID()}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "new_content_posts" }, () => void load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "new_content_reads", filter: `user_id=eq.${user.id}` }, () => void load())
-      .subscribe();
-    return () => {
-      cancelled = true;
-      window.clearTimeout(id);
-      window.clearInterval(expiryRefresh);
-      void supabase.removeChannel(channel);
-    };
-  }, [isPending, inSheet, user?.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -306,7 +267,7 @@ export function IconRail({ inSheet = false }: { inSheet?: boolean } = {}) {
     // Staff reach Referrals straight after the Sports Guide; customers have it in their portal pages.
     { to: "/leaderboard", key: "staff-referrals", label: "Referrals", icon: Trophy, show: !!user && isStaff },
     { to: "/what-to-watch", label: "What to Watch", icon: Popcorn, show: false },
-    { to: "/new-content", label: "New content", icon: Tv, show: false, badge: unreadNewContent },
+    { to: "/new-content", label: "New content", icon: Tv, show: false },
     // Members and Staff directories open from the boxes at the bottom of the
     // Staff Portal home, so they stay out of the rail.
     { to: "/jobs", label: "BM Support jobs", icon: ClipboardList, show: true },
@@ -520,6 +481,11 @@ function RailIcon({
   resetSportsGuides?: boolean;
   extra?: React.ReactNode;
 }) {
+  if (to === "/new-content") return (
+    <NewContentLink className={cn("group relative z-10 size-[52px] rounded-2xl flex items-center justify-center transition-all duration-200", active ? "bg-gradient-primary text-primary-foreground shadow-glow ring-2 ring-primary-glow" : "bg-surface text-primary-glow ring-1 ring-primary-glow/35 hover:bg-gradient-primary hover:text-primary-foreground")}>
+      <Icon className="size-[22px]" />
+    </NewContentLink>
+  );
   return (
     <TooltipProvider delayDuration={150}>
       <Tooltip>

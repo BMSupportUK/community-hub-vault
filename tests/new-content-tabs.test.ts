@@ -23,6 +23,12 @@ test("Welcome counts every current item, including zero, without exposing poster
   expect(newContentTotal({ channels: 0, categories: 0, movies: 0, series: 0 }, true)).toBe(0);
 });
 
+test("navigation tooltip total retains the exact count above 99", () => {
+  const counts = { channels: 5, categories: 2, movies: 70, series: 50 };
+  expect(newContentTotal(counts, true)).toBe(127);
+  expect(newContentTotal(counts, false)).toBe(7);
+});
+
 test("old Talk poster links map to their New Content tabs", () => {
   expect(newContentTabForTalkSlug("new-films")).toBe("movies");
   expect(newContentTabForTalkSlug("new-series")).toBe("series");
