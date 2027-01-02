@@ -10,11 +10,11 @@ Keep the existing New Content page as the home for everything newly added:
 - Movies
 - Series
 
-New Channels and New Categories remain separate, as chosen. Movies and Series move out of Talk and become their own New Content tabs. Each content tab shows a number for its current items.
+New Channels and New Categories remain separate, as chosen. Movies and Series move out of Talk and become their own New Content tabs. The Home/Welcome tab gets its own overall counter, and each content tab shows a number for its current items.
 
 ## Current state
 
-- New Content currently has Welcome, New Channels and New Categories tabs. The channel and category tabs already show total post counts.
+- New Content currently has Welcome, New Channels and New Categories tabs. Welcome has no counter; the channel and category tabs already show total post counts.
 - New Films and New Series are Talk channels containing automatic posters. They currently hold 2 active film posters and 21 active series posters, with no ordinary chat messages.
 - The existing hourly workflow checks for new films, genuinely new series and newly added episodes. Posters expire individually after seven days.
 - Poster access is limited to admin, management, staff, moderators and current subscribers. Other roles must not gain access when the posters move.
@@ -26,8 +26,9 @@ New Channels and New Categories remain separate, as chosen. Movies and Series mo
 - Add Movies and Series tabs alongside the existing New Channels and New Categories tabs; do not combine the TV posts into one tab.
 - Put the selected tab in the page URL, so a tab survives refresh and can be linked directly.
 - Show a count on every content tab:
+  - Home/Welcome: the overall total of current items across New Channels, New Categories, Movies and Series.
   - New Channels: current channel posts.
-  - New Categories: current category posts.
+  - New Categories: its own current category-post count.
   - Movies: current unexpired film posters.
   - Series: current unexpired new-series and new-episode posters.
 - Show zero as well, rather than hiding a count when a tab is empty.
@@ -59,7 +60,7 @@ New Channels and New Categories remain separate, as chosen. Movies and Series mo
 
 ## Verification
 
-- Add focused tests for tab counts, zero counts, seven-day expiry filtering, Movies/Series role access, and old Talk links opening the correct New Content tab.
+- Add focused tests for the Home/Welcome overall count, individual tab counts, zero counts, seven-day expiry filtering, Movies/Series role access, and old Talk links opening the correct New Content tab.
 - Check that New Films and New Series no longer appear in Talk while all other channels and their unread badges still work.
 - Check that the hourly workflow still creates film, new-series and grouped new-episode posters without duplicates.
 - Run the related tests, full test suite, typecheck and build.
