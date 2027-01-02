@@ -1,44 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { newContentCutoff } from "@/lib/new-content-expiry";
-import { newContentTotal, type NewContentCounts } from "@/lib/new-content-tabs";
+import { useNewContentCounts } from "@/hooks/use-new-content-counts";
+import { newContentTotal } from "@/lib/new-content-tabs";
 import { watchTalkContent } from "@/components/app/NewContentPosters";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-const EMPTY: NewContentCounts = { channels: 0, categories: 0, movies: 0, series: 0 };
 
 export function NewContentLink({ children, className }: { children: ReactNode; className: string }) {
   const { user, hasAny } = useAuth();
   const canViewPosters = hasAny(["admin", "management", "staff", "moderator", "subscriber"]) && !hasAny(["pending", "banned"]);
   const client = useQueryClient();
-  const key = ["new-content-navigation-counts", user?.id, canViewPosters] as const;
-  const query = useQuery({
-    queryKey: key,
-    enabled: !!user,
-    queryFn: async () => {
-      const tvCount = async (kind: "channel" | "category") => {
-        const { count, error } = await supabase.from("new_content_posts").select("id", { count: "exact", head: true }).eq("kind", kind).gt("created_at", newContentCutoff());
-        if (error) throw error;
-        return count ?? 0;
-      };
-      const posterCount = async (slug: string) => {
-        if (!canViewPosters) return 0;
-        const { data: channel, error: channelError } = await supabase.from("chat_channels").select("id").eq("slug", slug).maybeSingle();
-        if (channelError) throw channelError;
-        if (!channel) return 0;
-        const { count, error } = await supabase.from("talk_content_announcements").select("id", { count: "exact", head: true }).eq("channel_id", channel.id).gt("expires_at", new Date().toISOString());
-        if (error) throw error;
-        return count ?? 0;
-      };
-      const [channels, categories, movies, series] = await Promise.all([tvCount("channel"), tvCount("category"), posterCount("new-films"), posterCount("new-series")]);
-      return { channels, categories, movies, series };
-    },
-    staleTime: 10_000,
-    refetchInterval: 30_000,
-  });
+  const query = useNewContentCounts(canViewPosters);
 
   useEffect(() => {
     if (!user) return;
@@ -64,7 +39,7 @@ export function NewContentLink({ children, className }: { children: ReactNode; c
     };
   }, [user?.id, canViewPosters, client]);
 
-  const counts = user ? query.data ?? EMPTY : EMPTY;
+  const counts = query.counts;
   const total = newContentTotal(counts, canViewPosters);
   return (
     <TooltipProvider delayDuration={150}>
@@ -81,7 +56,7 @@ export function NewContentLink({ children, className }: { children: ReactNode; c
             <p>New Channels: {counts.channels}</p>
             <p>New Categories: {counts.categories}</p>
             {canViewPosters && <><p>Movies: {counts.movies}</p><p>Series: {counts.series}</p></>}
-            <p className="mt-1 text-[10px]">Additions from the last seven days</p>
+            <p className="mt-1 text-[10px]">Unread additions from the last seven days</p>
           </>}
         </TooltipContent>
       </Tooltip>

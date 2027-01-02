@@ -11,8 +11,6 @@ import {
   Trash2,
   Hash,
   FolderPlus,
-  Check,
-  Circle,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -22,8 +20,11 @@ import { toast } from "sonner";
 import defaultCover from "@/assets/new-content-cover.jpg";
 import newContentBg from "@/assets/new-content-bg.jpg";
 import { currentNewContent, newContentCutoff } from "@/lib/new-content-expiry";
+import { useNewContentCounts } from "@/hooks/use-new-content-counts";
+import { contentIsUnread } from "@/lib/new-content-read";
+import { useQueryClient } from "@tanstack/react-query";
 import { NewContentPosters } from "@/components/app/NewContentPosters";
-import { newContentTotal, resolveNewContentTab, type NewContentTab } from "@/lib/new-content-tabs";
+import { resolveNewContentTab, type NewContentTab } from "@/lib/new-content-tabs";
 
 export const Route = createFileRoute("/_authenticated/_approved/new-content")({
   validateSearch: (search: Record<string, unknown>): { tab?: string } => {
@@ -121,20 +122,13 @@ function NewContentPage() {
   const tab = resolveNewContentTab(requestedTab, canViewPosters);
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [reads, setReads] = useState<Record<string, string>>({});
-  const [baselineAt, setBaselineAt] = useState<string | null>(null);
+  const contentCounts = useNewContentCounts(canViewPosters);
+  const queryClient = useQueryClient();
   const [editor, setEditor] = useState<{ open: boolean; kind: Kind; post?: Post } | null>(null);
   const [viewing, setViewing] = useState<Post | null>(null);
-  const [posterCounts, setPosterCounts] = useState({ movies: 0, series: 0 });
-
   const setTab = useCallback((value: NewContentTab) => {
     void navigate({ to: "/new-content", search: value === "welcome" ? {} : { tab: value }, replace: true });
   }, [navigate]);
-  const onMoviesCount = useCallback((count: number) => {
-    setPosterCounts((previous) => previous.movies === count ? previous : { ...previous, movies: count });
-  }, []);
-  const onSeriesCount = useCallback((count: number) => {
-    setPosterCounts((previous) => previous.series === count ? previous : { ...previous, series: count });
-  }, []);
 
   const load = async () => {
     const { data } = await supabase
@@ -158,29 +152,21 @@ function NewContentPage() {
   useEffect(() => {
     if (!user?.id) return;
     (async () => {
-      const [{ data: rs }, { data: prof }] = await Promise.all([
-        supabase.from("new_content_reads").select("post_id, read_at").eq("user_id", user.id),
-        supabase.from("profiles").select("new_content_baseline_at").eq("id", user.id).maybeSingle(),
-      ]);
+      const { data: rs } = await supabase.from("new_content_reads").select("post_id, read_at").eq("user_id", user.id);
       const map: Record<string, string> = {};
-      for (const r of (rs ?? []) as { post_id: string; read_at: string }[]) map[r.post_id] = r.read_at;
+      for (const r of rs ?? []) map[r.post_id] = r.read_at;
       setReads(map);
-      let baseline = (prof as { new_content_baseline_at: string | null } | null)?.new_content_baseline_at ?? null;
-      if (!baseline) {
-        baseline = new Date().toISOString();
-        await supabase.from("profiles").update({ new_content_baseline_at: baseline }).eq("id", user.id);
-      }
-      setBaselineAt(baseline);
     })();
   }, [user?.id]);
 
-  const isUnread = (p: Post) => {
-    const upd = new Date(p.updated_at ?? p.created_at).getTime();
-    if (baselineAt && upd <= new Date(baselineAt).getTime()) return false;
-    const r = reads[p.id];
-    if (!r) return true;
-    return new Date(r).getTime() < upd;
-  };
+  const isUnread = (p: Post) => contentIsUnread(p.created_at, contentCounts.markers[p.kind], reads[p.id]);
+
+  useEffect(() => {
+    if (!contentCounts.isSuccess || (tab !== "channel" && tab !== "category")) return;
+    const newest = posts?.find((post) => post.kind === tab)?.created_at;
+    if (!newest || !contentIsUnread(newest, contentCounts.markers[tab])) return;
+    void contentCounts.markSectionRead(tab, newest).catch(() => toast.error("Could not save your read position. Please try again."));
+  }, [tab, posts, contentCounts.isSuccess, contentCounts.markers, contentCounts.markSectionRead]);
 
   const markRead = async (p: Post) => {
     if (!user?.id) return;
@@ -190,27 +176,12 @@ function NewContentPage() {
       .from("new_content_reads")
       .upsert({ user_id: user.id, post_id: p.id, read_at: now }, { onConflict: "user_id,post_id" });
     if (error) toast.error(error.message);
+    else void queryClient.invalidateQueries({ queryKey: ["new-content-navigation-counts", user?.id] });
   };
 
-  const markUnread = async (p: Post) => {
-    if (!user?.id) return;
-    setReads((prev) => { const n = { ...prev }; delete n[p.id]; return n; });
-    const { error } = await supabase
-      .from("new_content_reads")
-      .delete()
-      .eq("user_id", user.id)
-      .eq("post_id", p.id);
-    if (error) toast.error(error.message);
-  };
 
   const channels = useMemo(() => (posts ?? []).filter((p) => p.kind === "channel"), [posts]);
   const categories = useMemo(() => (posts ?? []).filter((p) => p.kind === "category"), [posts]);
-  const totalCount = newContentTotal({
-    channels: channels.length,
-    categories: categories.length,
-    movies: posterCounts.movies,
-    series: posterCounts.series,
-  }, canViewPosters);
 
   const remove = async (id: string) => {
     if (!confirm("Delete this post?")) return;
@@ -286,15 +257,6 @@ function NewContentPage() {
                     >
                       Click to Read
                     </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="text-muted-foreground hover:text-foreground hover:bg-surface-2"
-                      title={unread ? "Mark as read" : "Mark as unread"}
-                      onClick={() => (unread ? markRead(p) : markUnread(p))}
-                    >
-                      {unread ? <Check className="size-4" /> : <Circle className="size-4" />}
-                    </Button>
                     {canManage && (
                       <>
                         <Button
@@ -349,17 +311,17 @@ function NewContentPage() {
       <div className="px-4 md:px-8 py-4 md:py-6">
         <Tabs value={tab} onValueChange={(v) => setTab(v as NewContentTab)} className="w-full min-w-0">
           <TabsList className={`grid grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-3 ${canViewPosters ? "xl:grid-cols-5" : "xl:grid-cols-3"} w-full max-w-5xl h-auto gap-1 bg-surface/70 border border-border overflow-hidden`}>
-            <TabsTrigger value="welcome" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Welcome ({totalCount})</TabsTrigger>
+            <TabsTrigger value="welcome" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Welcome</TabsTrigger>
             <TabsTrigger value="channel" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              New Channels ({channels.length})
+              New Channels ({contentCounts.counts.channels})
             </TabsTrigger>
             <TabsTrigger value="category" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              New Categories ({categories.length})
+              New Categories ({contentCounts.counts.categories})
             </TabsTrigger>
             {canViewPosters && (
               <>
-                <TabsTrigger value="movies" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Movies ({posterCounts.movies})</TabsTrigger>
-                <TabsTrigger value="series" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Series ({posterCounts.series})</TabsTrigger>
+                <TabsTrigger value="movies" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Movies ({contentCounts.counts.movies})</TabsTrigger>
+                <TabsTrigger value="series" className="min-w-0 w-full text-xs sm:text-sm px-2 sm:px-3 py-2 whitespace-normal text-center leading-tight break-words data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Series ({contentCounts.counts.series})</TabsTrigger>
               </>
             )}
           </TabsList>
@@ -390,8 +352,8 @@ function NewContentPage() {
           <TabsContent value="category" className="mt-6">{renderList(categories, "category")}</TabsContent>
           {canViewPosters && (
             <>
-              <TabsContent value="movies" forceMount hidden={tab !== "movies"} className="mt-6"><NewContentPosters slug="new-films" onCountChange={onMoviesCount} /></TabsContent>
-              <TabsContent value="series" forceMount hidden={tab !== "series"} className="mt-6"><NewContentPosters slug="new-series" onCountChange={onSeriesCount} /></TabsContent>
+              <TabsContent value="movies" forceMount hidden={tab !== "movies"} className="mt-6"><NewContentPosters slug="new-films" active={tab === "movies"} /></TabsContent>
+              <TabsContent value="series" forceMount hidden={tab !== "series"} className="mt-6"><NewContentPosters slug="new-series" active={tab === "series"} /></TabsContent>
             </>
           )}
         </Tabs>

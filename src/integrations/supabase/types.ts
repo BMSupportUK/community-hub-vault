@@ -5420,6 +5420,33 @@ export type Database = {
         }
         Relationships: []
       }
+      new_content_section_reads: {
+        Row: {
+          read_at: string
+          section: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          read_at: string
+          section: string
+          user_id: string
+        }
+        Update: {
+          read_at?: string
+          section?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "new_content_section_reads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       new_content_tv_seen: {
         Row: {
           kind: string
@@ -12394,6 +12421,10 @@ export type Database = {
         Returns: string
       }
       mark_fan_dm_thread_read: { Args: { _thread: string }; Returns: undefined }
+      mark_new_content_section_read: {
+        Args: { _section: string; _through: string }
+        Returns: undefined
+      }
       mark_order_paid: {
         Args: { p_order_id: string; p_transaction_id?: string }
         Returns: Json

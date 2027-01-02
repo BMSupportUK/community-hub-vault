@@ -1,3 +1,6 @@
+import { useNewContentCounts } from "@/hooks/use-new-content-counts";
+import { contentIsUnread } from "@/lib/new-content-read";
+import { toast } from "sonner";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -168,12 +171,14 @@ export function ContentPosterList({ posts, now, loadDetails }: { posts: ContentP
   );
 }
 
-export function NewContentPosters({ slug, onCountChange }: { slug: string; onCountChange?: (count: number) => void }) {
+export function NewContentPosters({ slug, active = false, onCountChange }: { slug: string; active?: boolean; onCountChange?: (count: number) => void }) {
   const { user, hasAny } = useAuth();
   const queryClient = useQueryClient();
   const fetchDetails = useServerFn(getTalkContentDetails);
   const loadDetails = useCallback((posterId: string) => fetchDetails({ data: { posterId } }), [fetchDetails]);
   const allowed = !!user && isContentChannel(slug) && hasAny(["admin", "management", "staff", "moderator", "subscriber"]) && !hasAny(["pending", "banned"]);
+  const readState = useNewContentCounts(allowed);
+  const section = slug === "new-films" ? "movies" : "series";
   const channelQuery = useQuery({
     queryKey: ["new-content-channel", slug],
     enabled: allowed,
@@ -216,6 +221,12 @@ export function NewContentPosters({ slug, onCountChange }: { slug: string; onCou
   });
   const posts = query.data?.pages.flatMap((page) => page.rows) ?? [];
   const count = query.data?.pages[0]?.count ?? 0;
+
+  const newest = posts[0]?.created_at;
+  useEffect(() => {
+    if (!readState.isSuccess || !active || !allowed || !newest || !contentIsUnread(newest, readState.markers[section])) return;
+    void readState.markSectionRead(section, newest).catch(() => toast.error("Could not save your read position. Please try again."));
+  }, [active, allowed, newest, section, readState.isSuccess, readState.markers, readState.markSectionRead]);
 
   useEffect(() => {
     onCountChange?.(allowed ? count : 0);
